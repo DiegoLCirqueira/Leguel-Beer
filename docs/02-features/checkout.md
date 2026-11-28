@@ -30,12 +30,17 @@ tags:
 # language: pt
 Funcionalidade: Checkout
 
-  Cenário: Fluxo completo com o endereço padrão
+  Esquema do Cenário: Finalizar pedido numa página só
     Dado que entrei na conta com 3 Maré Alta e 2 Cupuaçu Ale na Geladeira e o endereço padrão "Casa" a 5,2 km
-    Quando abro "/checkout", sigo com "Casa" na Entrega, escolho Pix no Pagamento e toco em "Confirmar pedido" na Revisão
-    Então é criado um pedido "Aguardando pagamento" com subtotal de R$ 149,00, frete de R$ 13,00, total de R$ 162,00, o endereço "Casa" e Pix
+    Quando abro "Finalizar pedido", escolho <entrega>, escolho Pix em "Pagamento (apenas visual)" e toco em "Finalizar pedido"
+    Então é criado um pedido "Aguardando pagamento" com subtotal de R$ 149,00, frete de <frete>, total de <total> e <destino>
     E as 5 unidades ficam reservadas por 30 minutos
-    E sou levado à tela de pagamento do pedido (até ela existir, a "Meus pedidos")
+    E sou levado à tela de pagamento visual do pedido (até ela existir, a "Meus pedidos")
+
+    Exemplos:
+      | entrega                        | frete     | total      | destino                         |
+      | "Entrega" no endereço "Casa"   | R$ 13,00  | R$ 162,00  | o endereço "Casa" e Pix         |
+      | "Retirada" em nossa fábrica    | R$ 0,00   | R$ 149,00  | retirada na fábrica e Pix       |
 
   Cenário: Endereço fora da área de entrega
     Dado que meu endereço padrão está a 26 km de rota da cervejaria
@@ -77,6 +82,20 @@ Funcionalidade: Checkout
 ```
 
 ## Regras de negócio
+
+> [!info] Design exato do Diego (28/11): "Finalizar pedido" é UMA página; prevalece sobre as etapas abaixo e sobre o GPT
+> Origem: `Imagens/design correto/finalizar_pedido_correto.png`. Onde o texto de "Entrada e etapas", "Etapa Entrega", "Etapa Pagamento" e "Etapa Revisão" falar em páginas separadas (`/checkout/entrega`, `/checkout/pagamento`, `/checkout/revisao`), vale esta seção; as regras de negócio por baixo (conta, maioridade, revalidação, criar o pedido, idempotência, reserva) **não mudam**.
+> - **Página:** cabeçalho com o botão de voltar, o logo central e a barra inferior com "Finalizar pedido" ativo ([[layout-loja]]; substitui "sem a barra inferior"). Título "Finalizar Pedido" em script com o texto "Revise seu pedido e escolha a forma de entrega e pagamento.", sobre fundo com barril de madeira.
+> - **Indicador "Resumo — Entrega — Pagamento"** (círculos com ícone e linha entre eles): marca as três **seções da mesma página**; o círculo da seção completa fica verde-limão e tocar num círculo leva à seção. Não é navegação entre páginas e substitui "1 Entrega — 2 Pagamento — 3 Revisão".
+> - **Seção "Seu pedido"** (cartão com selo "N itens"): cada cerveja com miniatura (garrafa sobre lúpulo), nome, "estilo · volume", preço unitário em verde-limão, o **stepper − N +** e o total da linha; a barra de madeira embaixo mostra "Subtotal (N itens)" e o valor grande em verde-limão. **Conflito:** a Revisão antiga dizia "sem alterar quantidades"; agora o stepper altera a Geladeira ao vivo, com o mesmo limite de quantidade e o aviso "Só temos N unidades" da [[geladeira]]; "−" em 1 unidade remove a cerveja com "Desfazer"; Geladeira vazia mostra o estado vazio com "Voltar à Geladeira". Mudar a quantidade recalcula subtotal, frete e total.
+> - **Seção "Entrega ou retirada"**: duas opções de rádio: **"Entrega" ("Receba no seu endereço")**, pré-selecionada, e **"Retirada" ("Retire em nossa fábrica")**. Com Entrega, uma linha mostra o endereço selecionado (o padrão; tocar leva a "Meus endereços" e volta com a escolha, [[enderecos-entrega]]) com a seta; fora da área, sem endereço e mapas fora do ar seguem como estão na "Etapa Entrega". Com Retirada, a linha do endereço some e aparece o endereço da fábrica (texto fixo) e o **frete é R$ 0,00**. A linha "Frete" e o "Total" aparecem logo abaixo da barra de madeira (o design não os mostra; recomendação vetável): na entrega, o frete do endereço; na retirada, "Retirada · Grátis".
+> - **Seção "Pagamento (apenas visual)"**: três cartões de rádio: **Cartão** ("Débito ou Crédito"), pré-selecionado, **Pix** ("Aprovação na hora") e **Boleto** ("Até 1 dia útil"). O aviso de projeto sem fins lucrativos e o "Voltar" continuam nas telas de pagamento que se abrem depois ([[pagamento]], [[ADR-020-aviso-de-portfolio-no-pagamento]]); nada é cobrado. **Conflito:** a spec dizia "só Pix e cartão de crédito, sem débito e boleto, com Pix pré-selecionado": vale o design (Cartão pré-selecionado, rótulo "Débito ou Crédito" e Boleto), tudo **só visual**.
+> - **Botão "Finalizar pedido ✓ >"** (verde-limão, largura toda) no fim da página, no lugar de "Confirmar pedido"; faz o que "Confirmar pedido" fazia (maioridade, revalidação, criar o pedido com chave de idempotência, desabilitado com carregamento enquanto a API responde) e leva à tela visual do método escolhido ([[pagamento]]; o boleto mostra uma tela visual própria, sem código válido, com o mesmo aviso e "Voltar").
+> - **Rota:** `/checkout` é a página única; as rotas `/checkout/entrega|pagamento|revisao` deixam de existir (redirecionam para `/checkout`). O estado (entrega ou retirada, endereço, método) fica guardado na aba como antes.
+> - **O que muda para o Back:** (1) o corpo de criar o pedido ganha o modo de entrega (`entrega` ou `retirada`), com `enderecoId` só na entrega e frete zero na retirada; o pedido guarda o modo e, na retirada, a marca de "retirada" no lugar do endereço copiado ([[pedidos-cliente]], [[acompanhar-pedido]] mostram "Retirada na fábrica"); (2) a forma de pagamento aceita `boleto` além de `pix` e `cartao`, só como rótulo (sem código, sem cobrança, o admin confirma como nos outros, [[pagamento]]); (3) os totais e o `TOTAL_CHANGED` seguem iguais. **Para o Front:** trocar as telas e os E2E das três rotas por esta página.
+
+> [!todo] Preencher: endereço e horário da fábrica para a retirada
+> O Diego precisa informar o endereço de retirada (e se há horário). Até lá o texto fica provisório: "Retire em nossa fábrica, em Maceió/AL. Combinamos o horário depois da confirmação." (marca e conteúdo são dele).
 
 ### Entrada e etapas (LB-55)
 
