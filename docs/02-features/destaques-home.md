@@ -30,8 +30,8 @@ Funcionalidade: Cervejas em destaque na home
   Cenário: Mostrar no máximo 6 destaques
     Dado 7 cervejas ativas marcadas como destaque, todas com quantidade disponível
     Quando abro a home
-    Então vejo a seção "Cervejas em destaque" com 6 cards
-    E vejo o link "Ver todas"
+    Então vejo a seção "Destaques da Leguelé" com 6 cards, 2 por vez, num carrossel com 3 pontos
+    E vejo o link "Ver catálogo"
 
   Cenário: Destaques na ordem de relevância
     Dado cervejas em destaque de categorias diferentes
@@ -51,7 +51,7 @@ Funcionalidade: Cervejas em destaque na home
   Cenário: Sem destaques
     Dado que nenhuma cerveja ativa está marcada como destaque
     Quando abro a home
-    Então a seção "Cervejas em destaque" não aparece
+    Então a seção "Destaques da Leguelé" não aparece
 ```
 
 ## Regras de negócio
@@ -59,8 +59,8 @@ Funcionalidade: Cervejas em destaque na home
 - Entram só cervejas ativas marcadas como destaque, no máximo 6.
 - Ordem: a mesma da relevância do [[catalogo]] entre destaques (ordem das categorias e depois o nome), com as esgotadas sempre no fim.
 - Com mais de 6 destaques, aparecem os 6 primeiros dessa ordem. O seed tem 8 destaques ([[catalogo]], "Destaques"), então a home mostra 6 e o corte é exercitado com dados reais.
-- Grade de cards com 2 colunas no celular e 3 ou mais no desktop.
-- "Ver todas" leva a `/catalogo`.
+- **Design exato do Diego (28/11):** título "Destaques da Leguelé" em fonte script, link "Ver catálogo →" à direita (substitui "Ver todas") que leva a `/catalogo`; **carrossel horizontal** com rolagem por encaixe, **2 cards visíveis por vez** no celular, e **pontos** abaixo (um por par de cards: 3 pontos com 6 destaques; o ponto da posição atual em verde-limão, os outros apagados); a partir de 1024 px, grade de 3 ou mais colunas, sem pontos. Substitui a grade fixa de 2 colunas.
+- **Card do destaque** (design exato): fundo com cena (lúpulo/madeira desfocados, atrás da garrafa), garrafa, nome, "Estilo · volume" (ex.: "IPA · 600 ml"), preço em destaque e botão **"+" verde-limão circular** no canto inferior direito, que é o Adicionar de [[adicionar-do-card]]. Os dados vêm da API; o card do catálogo não muda.
 - Os cards são os mesmos do catálogo, com o Adicionar de [[adicionar-do-card]].
 
 ## Referência visual
@@ -69,7 +69,7 @@ Telas em `Imagens/figma/telas/` (fora do repo), só como referência visual; reg
 
 | Tela | Data do arquivo | Vale para |
 | --- | --- | --- |
-| `02-inicio.png` | 30/10/2026 | Faixa de categorias, seção "Cervejas em destaque" e "Ver todas" |
+| `02-inicio.png` | 30/10/2026 | Faixa de categorias, seção "Destaques da Leguelé" e "Ver catálogo" (substituída por `Imagens/design correto/inico_correto.png`) |
 | `27-inicio-sem-destaques.png` | 08/11/2026 | Home sem destaques |
 
 **Não entra:** o banner rotativo (LB-32, MVP+); o banner do Clube; coração de favoritar (Pós-MVP); preço riscado (promoção ainda sem spec); "Stouts" e "23" na faixa de categorias (são 4 categorias e 16 cervejas); "Mix & Match" e "Carrinho" na barra inferior (o termo é Geladeira).

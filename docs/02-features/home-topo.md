@@ -27,25 +27,25 @@ Funcionalidade: Topo da home
 
   Cenário: Herói com a chamada e o botão do catálogo
     Dado que abro a home
-    Então vejo no topo o selo "Cervejas artesanais"
+    Então vejo no topo o selo "CERVEJAS ARTESANAIS"
     E vejo o título "Sabor de verdade em cada gole!"
     E vejo o texto "Cervejas artesanais feitas com os melhores ingredientes e muito mais sabor."
-    E vejo o botão "Ver catálogo"
+    E vejo o botão "Montar minha Geladeira" com seta
 
-  Cenário: "Ver catálogo" abre o catálogo
+  Cenário: "Montar minha Geladeira" abre a Geladeira
     Dado que estou na home
-    Quando toco em "Ver catálogo" no herói
-    Então abro o catálogo sem filtros
+    Quando toco em "Montar minha Geladeira" no herói
+    Então abro a Geladeira
 
   Cenário: Faixa de categorias na home
     Dado 4 categorias com cervejas ativas, somando 16 cervejas
     Quando abro a home
-    Então vejo a faixa "Todas (16)", "IPAs (4)", "Frutas (4)", "Malt (4)" e "Lager (4)"
-    E ao tocar em "IPAs (4)" abro o catálogo filtrado em IPAs
+    Então vejo a faixa com ícones "Todas", "IPA", "Malt", "Frutas" e "Lager", com "Todas" selecionada
+    E ao tocar em "IPA" abro o catálogo filtrado em IPAs
 
   Cenário: Cabeçalho com a marca e a Geladeira
     Dado que abro a home com 3 unidades na Geladeira
-    Então vejo no cabeçalho o logo da Leguelé Beer e o ícone da Geladeira com o contador "3"
+    Então vejo o logo da Leguelé Beer centralizado no cabeçalho e o ícone da Geladeira com o contador "3" à direita
     E ao tocar no logo continuo na home
     E ao tocar na Geladeira abro a Geladeira
 
@@ -53,7 +53,7 @@ Funcionalidade: Topo da home
     Dado que nenhuma cerveja ativa está marcada como destaque
     Quando abro a home
     Então vejo o herói, o cabeçalho e a faixa de categorias
-    E a seção "Cervejas em destaque" não aparece
+    E a seção "Destaques da Leguelé" não aparece
 ```
 
 ## Regras de negócio
@@ -68,6 +68,16 @@ Funcionalidade: Topo da home
 - **Ordem na tela:** cabeçalho, herói, faixa de categorias, seção "Cervejas em destaque" ([[destaques-home]]).
 - **Sem destaques:** a seção some e o topo continua ([[destaques-home]]); a tela 27 do design (mensagem "Nenhum destaque no momento") não vale.
 - **Barra inferior:** a mesma da loja (Início, Catálogo, Geladeira, Perfil); "Mix & Match" e "Carrinho" do design não entram (o termo é Geladeira).
+
+> [!info] Design exato do Diego (28/11), prevalece sobre o texto acima e sobre o GPT
+> Origem: `Imagens/design correto/inico_correto.png`. **Conflitos resolvidos a favor do design:**
+> - **Botão do herói:** "Montar minha Geladeira →" (leva à Geladeira) no lugar de "Ver catálogo"; "Ver catálogo →" passa a ser o link da seção de destaques ([[destaques-home]]). O selo aparece em maiúsculas (estilo).
+> - **Chips da faixa:** com **ícone** (caneca em "Todas", lúpulo em "IPA", espiga em "Malt", maçã em "Frutas", montanha em "Lager"), **sem contador** e **nesta ordem: Todas, IPA, Malt, Frutas, Lager** (substitui "IPAs (4)" e a ordem do catálogo); "Todas" nasce selecionada, em verde-limão com brilho; tocar abre o catálogo com o filtro. Os rótulos vêm da API; sem cerveja ativa a categoria não aparece.
+> - **Cabeçalho:** logo **centralizado**, ícone da Geladeira com contador à direita e folhagens nos cantos ([[layout-loja]]); substitui "logo à esquerda".
+> - **Destaques:** título "Destaques da Leguelé", carrossel de 2 cards com pontos, cartões com cena de fundo, preço e "+" ([[destaques-home]]).
+> - **Faixa de confiança** (nova, abaixo dos destaques e dos pontos): três itens com ícone, separados por fio, "Produção Artesanal" (folha), "Ingredientes Selecionados" (lúpulo) e "Direto de Maceió/AL" (pino de mapa), texto fixo, sem link, com folhagens nos cantos. Ordem na tela: cabeçalho, herói, chips, "Destaques da Leguelé", pontos, faixa de confiança, barra inferior ([[layout-loja]]).
+> - **Barra inferior:** a de 4 abas de [[layout-loja]] (substitui "Início, Catálogo, Geladeira, Perfil").
+> - **Para o Front:** E2E e testes de componente que procuram "Ver catálogo" no herói, os contadores dos chips e "Cervejas em destaque". **Para o Back:** nada (o catálogo já devolve categorias e destaques).
 
 ## Referência visual
 
