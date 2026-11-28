@@ -294,7 +294,7 @@ Recomendações aplicadas pelo Spec em 10/11, em modo autônomo; qualquer uma po
 - **Avisos da revalidação** numa lista no topo da Geladeira, que some ao sair da página.
 
 > [!info] Design exato do Diego (28/11), prevalece sobre o texto anterior e sobre o GPT
-> Origem: `Imagens/design correto/geladeira_correto.png`. Muda: placas em pílula com selo "×N", pílula "Toque no + para escolher uma <Categoria>" com lúpulo, letreiro neon na base, barra "Subtotal (N itens)" com "Resumo >" e linha "Pagamento (visual) >", cabeçalho e abas de [[layout-loja]]. **Conflito resolvido a favor do design:** a barra "Ver resumo" vira "Resumo", e a linha "Pagamento (visual)" é nova (leva ao checkout; o pagamento segue só visual, [[ADR-020-pagamento-so-visual]]). **Para o Front:** trocar os textos e E2E que buscam "Ver resumo"; nada para o Back.
+> Origem: `Imagens/design correto/geladeira_correto.png`. Muda: placas em pílula com selo "×N", pílula "Toque no + para escolher uma <Categoria>" com lúpulo, letreiro neon na base, barra "Subtotal (N itens)" com "Resumo >" e linha "Pagamento (visual) >", cabeçalho e abas de [[layout-loja]]. **Conflito resolvido a favor do design:** a barra "Ver resumo" vira "Resumo", e a linha "Pagamento (visual)" é nova (leva ao checkout; o pagamento segue só visual, [[ADR-020-aviso-de-portfolio-no-pagamento]]). **Para o Front:** trocar os textos e E2E que buscam "Ver resumo"; nada para o Back.
 
 ## Pendências para o Diego
 
