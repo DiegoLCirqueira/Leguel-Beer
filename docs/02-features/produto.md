@@ -32,9 +32,10 @@ Funcionalidade: Página de produto
   Cenário: Ver a ficha da cerveja
     Dado a cerveja "Maré Alta" da categoria IPA, estilo "American IPA", teor 6,5%, IBU 65, 330 ml e preço R$ 32,00
     Quando abro a página dela a partir do card
-    Então vejo o nome, o estilo, o selo da categoria e a imagem
-    E vejo a ficha com teor alcoólico 6,5%, IBU 65 e volume 330 ml
-    E vejo o preço R$ 32,00 e a descrição da cerveja
+    Então vejo a garrafa grande, a pílula da categoria "IPA", o nome "Maré Alta" em script e o estilo "American IPA" em verde-limão
+    E vejo a descrição e os três indicadores "Amargor Alto" (IBU 65), "Teor Alcoólico 6,5%" e "Volume 330 ml"
+    E vejo o cartão "Notas de Sabor" com o texto da cerveja
+    E vejo "Quantidade" com o seletor e "Preço unitário R$ 32,00"
 
   Esquema do Cenário: Desconto calculado a partir do preço anterior
     Dado uma cerveja com preço atual R$ 32,00 e preço anterior <anterior>
@@ -63,7 +64,7 @@ Funcionalidade: Página de produto
     Dado uma cerveja esgotada
     Quando abro a página dela
     Então vejo o selo "Esgotado"
-    E o botão "Adicionar à geladeira" está desabilitado e não há seletor de quantidade
+    E o botão "Adicionar ao pedido" está desabilitado e não há seletor de quantidade
 
   Cenário: Cerveja que não existe ou está inativa
     Dado um endereço de cerveja inexistente ou de cerveja inativa
@@ -72,7 +73,7 @@ Funcionalidade: Página de produto
 
   Cenário: Adicionar com a quantidade escolhida (testável depois do LB-47)
     Dado a Maré Alta com quantidade disponível 5 e nenhuma unidade na Geladeira
-    Quando escolho a quantidade 3 e toco em "Adicionar à geladeira"
+    Quando escolho a quantidade 3 e toco em "Adicionar ao pedido"
     Então a Geladeira passa a ter 3 unidades da Maré Alta
     E vejo o toast "Maré Alta foi para a geladeira" com a ação "Desfazer"
 ```
@@ -80,15 +81,20 @@ Funcionalidade: Página de produto
 ## Regras de negócio
 
 - **Página:** `/catalogo/<slug>`, aberta pelo card do catálogo e dos destaques. Só cerveja ativa; inativa ou inexistente mostra o estado do cenário "não existe" (a API responde 404).
-- **Ficha (LB-40):** nome, estilo, categoria (`StyleBadge`), imagem (a padrão da categoria, se não houver), descrição, teor alcoólico, IBU, volume e preço. A descrição é um texto curto de cadastro; sem descrição, a seção não aparece.
+- **Ficha (LB-40), design exato do Diego (28/11):** pílula da categoria, nome em script e **estilo em verde-limão logo abaixo** ("Jaraguá" / "IPA"), descrição, **três indicadores com ícone** (lúpulo: Amargor; caneca: Teor Alcoólico; copo medidor: Volume) separados por fio, garrafa grande à esquerda com cena de fundo (lúpulo, madeira, cobre), imagem padrão da categoria se não houver foto. **Amargor deixa de ser o número do IBU e vira o nível** derivado do IBU com as mesmas faixas do filtro do [[catalogo]]: abaixo de 20 = "Baixo", 20 a menos de 40 = "Médio", 40 ou mais = "Alto" (função pura no `@leguele/shared`); o número do IBU segue nos dados e vai no texto para leitor de tela ("Amargor Alto, IBU 65"). Sem IBU, o indicador de amargor não aparece. A descrição é um texto curto de cadastro; sem descrição, a seção não aparece.
 - **Desconto (LB-41):** o preço anterior é opcional. Com preço anterior maior que o atual, mostra o anterior riscado e o selo "-N%", em que N é `(anterior - atual) / anterior` arredondado ao inteiro mais próximo (32 de 36,90 dá 13%). Com preço anterior igual ou menor que o atual, ou sem valor, não mostra nada (o design da tela 28 mostra -11%, que não bate com os números). Quando o desconto arredondado dá menos de 1% (ex.: 32,01 e 32,00), também não há selo nem preço riscado: a tela decide pelo `descontoPercentual` do contrato (nulo ou zero esconde tudo), nunca pela comparação de preços. O desconto só vale para a página de produto; o card e a Geladeira seguem com o preço atual.
 - **Estoque baixo:** com quantidade disponível de 1 a 5, mostra "Últimas N unidades em estoque!" ("Última unidade em estoque!" para 1). O limiar de 5 é uma constante em `@leguele/shared`.
+- **Notas de Sabor (novo, design do Diego):** cartão com o título "Notas de Sabor" em script, o texto (1 a 2 frases, ex.: "Cítrico, herbal e levemente resinoso, com amargor persistente.") e a ilustração de lúpulo, abaixo da ficha. O texto vem do cadastro (`notasDeSabor`, opcional, até 160 caracteres); sem o campo, o cartão não aparece. **Para o Back:** campo novo no contrato (`@leguele/shared`), no schema (migration) e no seed das 16 cervejas, e no cadastro do admin ([[admin]]); texto de marca é do Diego ([[identidade-visual]]), então o seed leva um texto provisório por cerveja, trocável.
+- **Quantidade e preço** (design exato): "Quantidade" com o seletor (− e + redondos, número no meio) à esquerda e, separado por um fio, "Preço unitário" com o valor grande em verde-limão à direita; o desconto (LB-41) e o aviso de estoque seguem, junto ao preço.
 - **Quantidade (LB-42):** seletor de 1 até a quantidade disponível, começando em 1. O total na Geladeira de uma cerveja não passa da quantidade disponível; ao passar, mostra "Só temos N unidades" (singular: "Só temos 1 unidade") e nada muda, igual a [[adicionar-do-card]].
-- **Botão fixo:** "Adicionar à geladeira" fica fixo na parte de baixo da tela, sempre visível. A página não tem a barra inferior da loja, para o botão ocupar o lugar dela. O cabeçalho tem o botão de voltar e o contador da Geladeira. A barra fixa publica a própria altura numa variável CSS, para o toast ficar acima dela. A página não tem rodapé, como o resto da loja ([[termos-privacidade]], decisão do Diego, 2026-11-08).
+- **Botão e barra inferior** (design exato do Diego, 28/11, substitui "Botão fixo"): o botão primário em verde-limão **"Adicionar ao pedido →"**, com o ícone da Geladeira, fica **abaixo de "Quantidade" e "Preço unitário"**, na largura toda, e a página **tem a barra inferior da loja** com "Produto" ativo ([[layout-loja]]). O botão põe a quantidade escolhida **na Geladeira** (é a mesma operação "adicionar com limite" de antes; o texto vem do design). O cabeçalho tem o botão de voltar (círculo com seta, à esquerda), o logo central e o ícone da Geladeira com contador; a altura da barra inferior continua publicada numa variável CSS para o toast ficar acima dela. A página não tem rodapé ([[termos-privacidade]]).
 - **Toast:** o mesmo do card: "<nome> foi para a geladeira" com "Desfazer", por 5 segundos, e o contador do header atualiza. "Desfazer" devolve a Geladeira ao estado de antes daquele toque, inclusive quando foram várias unidades.
 - **Convidado:** adiciona sem conta, como no card.
 - **Frete grátis:** uma linha informativa fixa "Frete grátis em compras a partir de R$ 150,00" (texto alinhado à regra de [[enderecos-entrega]] em 12/11; o ajuste no site está listado lá) ([[visao]], [[checkout]]), sem seta e sem cálculo de quanto falta.
-- **Enquanto a Geladeira não existe (até o LB-47):** o seletor aparece, mas o botão "Adicionar à geladeira" fica desabilitado; ele passa a funcionar no item 3 da [[sequencia-telas]], como no card.
+- **Enquanto a Geladeira não existe (até o LB-47):** o seletor aparece, mas o botão "Adicionar ao pedido" fica desabilitado; ele passa a funcionar no item 3 da [[sequencia-telas]], como no card.
+
+> [!info] Design exato do Diego (28/11), prevalece sobre o texto anterior e sobre o GPT
+> Origem: `Imagens/design correto/produto_correto.png`. **Conflitos resolvidos a favor do design:** botão "Adicionar ao pedido →" (era "Adicionar à geladeira"), no fluxo da página e com a barra inferior presente (era fixo e sem a barra); **Amargor** como nível Baixo/Médio/Alto no lugar do número do IBU (a regra "Sem Amargor: só o IBU" cai); **Notas de Sabor** (novo campo). O design mostra Jaraguá IPA 330 ml R$ 24,90, mas o catálogo e o checkout têm outros valores (Jaraguá Lager 600 ml R$ 25,00): **vale o dado da API**, o desenho é só layout. **Para o Front:** trocar textos e E2E que buscam "Adicionar à geladeira" e o IBU na ficha. **Para o Back:** `notasDeSabor`.
 
 ## Referência visual
 
