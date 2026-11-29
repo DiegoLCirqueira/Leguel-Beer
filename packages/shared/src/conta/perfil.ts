@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { nomeCompletoSchema } from "./nome.js";
-import { dataDeNascimentoSchema } from "./nascimento.js";
+import { dataDeNascimentoMaiorSchema, dataDeNascimentoSchema } from "./nascimento.js";
 import { telefoneSchema } from "./telefone.js";
 
 /**
@@ -9,7 +9,7 @@ import { telefoneSchema } from "./telefone.js";
  */
 export const criarPerfilRequestSchema = z.strictObject({
   nome: nomeCompletoSchema,
-  telefone: telefoneSchema,
+  dataNascimento: dataDeNascimentoMaiorSchema,
   aceite: z.literal(true, "Aceite os termos para criar sua conta."),
 });
 
