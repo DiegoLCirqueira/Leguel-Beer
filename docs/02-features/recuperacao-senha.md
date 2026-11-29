@@ -78,7 +78,7 @@ Funcionalidade: Recuperação de senha
 
 - **Endereços:** `/recuperar-senha` (pedir o link) e `/nova-senha` (definir a nova senha, aberta pelo link).
 - **Aviso genérico:** o mesmo para e-mail com ou sem conta; nunca revela se o e-mail está cadastrado.
-- **Validade do link:** 1 hora, como diz a tela do Figma. O link vale uma única vez; um pedido novo invalida o anterior.
+- **Validade do link:** 1 hora ("como diz a tela do Figma": **superado em 29/11**; o design do Diego não mostra a validade na tela, então ela **só aparece no e-mail**). O link vale uma única vez; um pedido novo invalida o anterior.
 - **Quando o link é gasto:** abrir `/nova-senha` pelo link não gasta nada, para que scanners de e-mail que abrem links não o invalidem (como na confirmação do cadastro, #167). Só o POST de salvar a nova senha usa o link. Por isso o link vencido, já usado ou substituído só é detectado ao salvar: aí aparece "Este link expirou ou já foi usado." com "Pedir novo link" (decisão técnica do Orchestrator, 2026-10-31).
 - **Nova senha:** mesmas regras do cadastro (8 a 72 caracteres), com confirmação ([[cadastro-login]]).
 - **Altura da tela de nova senha:** em 390x844, o conteúdo de `/nova-senha` (título, campos e botão "Salvar nova senha") fica agrupado, sem vão grande entre os blocos nem embaixo. O Diego pediu "tentar usar melhor o espaço em branco" e, na 2ª rodada, achou que o limite de 96 px deixou "espaçado demais" (2026-11-02). Critério (decisão do Orchestrator de 2026-11-02, técnica e reversível, sujeita à inspeção do Diego): vão de 24 a 48 px entre dois blocos vizinhos; o grupo de conteúdo fica centralizado na altura disponível, e o espaço livre se reparte em cima e embaixo, sem esticar os blocos; nenhum bloco se sobrepõe nem sai da tela; sem limite de vão embaixo. Sem texto novo.
@@ -89,7 +89,7 @@ Funcionalidade: Recuperação de senha
 - **Estado "E-mail enviado!"** (design exato): depois de enviar, aparece abaixo do botão um cartão com o ícone de envelope confirmado, o título **"E-mail enviado!"** e o texto. **A regra de neutralidade continua:** o texto é o aviso genérico, igual para e-mail com ou sem conta: **"Se houver uma conta com esse e-mail, você vai receber o link em instantes. Verifique sua caixa de entrada e também o spam."** O desenho diz "Enviamos um link para redefinir sua senha": **desvio vetável**, porque isso afirmaria que o e-mail existe. O título "E-mail enviado!" é o mesmo nos dois casos.
 - **Nova senha** (`/nova-senha`) segue como está até a sua tela (a próxima da lista).
 
-- **"Nosso suporte":** texto sem link (decisão do Diego, 2026-10-29).
+- **"Nosso suporte":** texto sem link (decisão do Diego, 2026-10-29). **Superado em 29/11:** o texto de suporte saiu da tela com o design novo.
 
 ## Textos
 
