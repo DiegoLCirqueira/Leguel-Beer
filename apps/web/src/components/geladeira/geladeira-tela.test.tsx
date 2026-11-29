@@ -87,18 +87,18 @@ describe("GeladeiraTela", () => {
   describe("resumo (LB-51)", () => {
     const comMaisUma = { ...mare, id: "umbu", slug: "umbu", nome: "Umbu", precoCentavos: 2800 };
 
-    it("no celular, a barra mostra o subtotal e 'Ver resumo' abre o sheet com as linhas e as ações", async () => {
+    it("no celular, a barra mostra o subtotal e 'Resumo' abre o sheet com as linhas e as ações", async () => {
       guardar([
         { cerveja: mare, quantidade: 2 },
         { cerveja: comMaisUma, quantidade: 1 },
       ]);
       abrir();
 
-      const barra = screen.getByRole("button", { name: "Ver resumo" }).parentElement!;
+      const barra = screen.getByRole("button", { name: "Resumo" }).parentElement!;
       expect(within(barra).getByText("Subtotal (3 itens)")).toBeInTheDocument();
       expect(within(barra).getByText("R$ 92,00")).toBeInTheDocument();
 
-      await userEvent.click(screen.getByRole("button", { name: "Ver resumo" }));
+      await userEvent.click(screen.getByRole("button", { name: "Resumo" }));
 
       const sheet = screen.getByRole("dialog", { name: "Resumo da Geladeira" });
       expect(within(sheet).getAllByRole("listitem")).toHaveLength(2);
@@ -115,7 +115,7 @@ describe("GeladeiraTela", () => {
     it("vazia, não há barra nem resumo", () => {
       abrir();
 
-      expect(screen.queryByRole("button", { name: "Ver resumo" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Resumo" })).not.toBeInTheDocument();
     });
 
     it("a partir de 1024 px o resumo é a coluna da direita, sem barra nem sheet", () => {
@@ -129,7 +129,7 @@ describe("GeladeiraTela", () => {
       guardar([{ cerveja: mare, quantidade: 2 }]);
       abrir();
 
-      expect(screen.queryByRole("button", { name: "Ver resumo" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Resumo" })).not.toBeInTheDocument();
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
       const resumo = screen.getByRole("complementary", { name: "Resumo da Geladeira" });
       expect(within(resumo).getAllByRole("listitem")).toHaveLength(1);
@@ -140,7 +140,7 @@ describe("GeladeiraTela", () => {
   describe("alterar e remover (LB-50)", () => {
     const abrirResumo = async () => {
       abrir();
-      await userEvent.click(screen.getByRole("button", { name: "Ver resumo" }));
+      await userEvent.click(screen.getByRole("button", { name: "Resumo" }));
       return screen.getByRole("dialog", { name: "Resumo da Geladeira" });
     };
 
@@ -151,7 +151,7 @@ describe("GeladeiraTela", () => {
       await userEvent.click(within(sheet).getByRole("button", { name: "Remover Maré Alta" }));
 
       expect(screen.getByText("Maré Alta saiu da geladeira")).toBeInTheDocument();
-      expect(screen.queryByRole("button", { name: "Ver resumo" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Resumo" })).not.toBeInTheDocument();
 
       await userEvent.click(screen.getByRole("button", { name: "Desfazer" }));
 

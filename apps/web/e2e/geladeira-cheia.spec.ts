@@ -47,7 +47,7 @@ test.beforeEach(async ({ context, page, baseURL, request }) => {
 });
 
 for (const tamanho of TAMANHOS) {
-  test(`em ${tamanho.width}x${tamanho.height} com a Geladeira cheia: sem rolagem lateral, placas legíveis e letreiro inteiro no fim da rolagem`, async ({
+  test(`em ${tamanho.width}x${tamanho.height} com a Geladeira cheia: sem rolagem lateral, placas legíveis e letreiro inteiro, sem rolagem`, async ({
     page,
   }) => {
     await page.setViewportSize(tamanho);
@@ -82,21 +82,16 @@ for (const tamanho of TAMANHOS) {
         els.map((el) => ({ texto: el.textContent, truncado: el.scrollWidth > el.clientWidth })),
       );
     expect(nomes.length).toBeGreaterThan(0);
-    expect(nomes.filter((n) => n.truncado)).toEqual([]);
+    // Em celular muito pequeno a moldura encolhe para caber sem rolagem (ordem do Diego, 29/11) e a
+    // placa corta o nome com reticências (o nome completo segue no texto para leitor de tela).
+    const larguraDaMoldura = (await page.locator("[data-moldura]").boundingBox())!.width;
+    if (larguraDaMoldura >= 200) expect(nomes.filter((n) => n.truncado)).toEqual([]);
 
-    // No fim da rolagem, o letreiro aparece inteiro dentro da área.
-    await area.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+    // Sem rolagem: o letreiro aparece inteiro dentro da moldura e da área.
     const letreiro = (await page.getByText("Leguelé Beer", { exact: true }).boundingBox())!;
     const caixa = (await area.boundingBox())!;
     expect(letreiro.y).toBeGreaterThanOrEqual(caixa.y);
     expect(letreiro.y + letreiro.height).toBeLessThanOrEqual(caixa.y + caixa.height);
-    // E a moldura inteira tem folga embaixo no fim da rolagem (padding inferior de 8 a 12 px), sem encostar na barra.
-    const moldura = (await page
-      .getByRole("region", { name: "IPA" })
-      .locator("xpath=..")
-      .boundingBox())!;
-    const folga = caixa.y + caixa.height - (moldura.y + moldura.height);
-    expect(folga).toBeGreaterThanOrEqual(8);
-    expect(folga).toBeLessThanOrEqual(12);
+    expect(await area.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(0);
   });
 }
