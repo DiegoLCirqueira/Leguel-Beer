@@ -66,9 +66,9 @@ Funcionalidade: Checkout
     Então só um pedido é criado e a unidade fica reservada para ele
     E o outro cliente vê na página o aviso "Graviola Witbier não está mais disponível" e nenhum pedido criado
 
-  Cenário: Toque duplo em "Confirmar pedido"
+  Cenário: Toque duplo em "Finalizar pedido"
     Dado que estou em "Finalizar pedido"
-    Quando "Confirmar pedido" chega duas vezes à API com a mesma chave de idempotência
+    Quando "Finalizar pedido" chega duas vezes à API com a mesma chave de idempotência
     Então só um pedido é criado e só uma reserva é feita
     E a segunda resposta repete a primeira
 
@@ -78,7 +78,7 @@ Funcionalidade: Checkout
     Quando toco em "Finalizar pedido"
     Então nenhum pedido é criado
     E a página mostra o novo total de R$ 141,50 com o aviso "O preço de Maré Alta mudou"
-    E posso tocar em "Confirmar pedido" de novo com o total novo
+    E posso tocar em "Finalizar pedido" de novo com o total novo
 ```
 
 ## Regras de negócio
