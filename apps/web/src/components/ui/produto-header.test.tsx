@@ -4,30 +4,24 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ProdutoHeader } from "./produto-header";
 
 describe("ProdutoHeader", () => {
-  it("tem o botão Voltar e a Geladeira com o contador recebido", () => {
-    render(<ProdutoHeader count={2} />);
+  it("tem o botão Voltar e não repete a Geladeira (ela fica na barra de abas)", () => {
+    render(<ProdutoHeader />);
 
     expect(screen.getByRole("link", { name: "Voltar" })).toHaveAttribute("href", "/catalogo");
-    const geladeira = screen.getByRole("link", { name: "Geladeira, 2 unidades" });
-    expect(geladeira).toHaveAttribute("href", "/geladeira");
-    expect(geladeira).toHaveTextContent("2");
+    expect(screen.queryByRole("link", { name: /Geladeira/ })).not.toBeInTheDocument();
   });
 
   it("mostra o logo centralizado e não mostra o ícone da conta", () => {
-    render(<ProdutoHeader count={0} />);
+    render(<ProdutoHeader />);
 
     expect(screen.getByRole("link", { name: "Leguelé Beer, início" })).toHaveAttribute("href", "/");
     expect(screen.queryByRole("link", { name: "Minha conta" })).not.toBeInTheDocument();
   });
 
-  it("o destino do Voltar pode mudar e a Geladeira vazia mostra 0 itens, com 1 no singular", () => {
-    const { rerender } = render(<ProdutoHeader count={0} voltarHref="/" />);
+  it("o destino do Voltar pode mudar", () => {
+    render(<ProdutoHeader voltarHref="/" />);
+
     expect(screen.getByRole("link", { name: "Voltar" })).toHaveAttribute("href", "/");
-    expect(screen.getByRole("link", { name: "Geladeira, 0 unidades" })).toBeInTheDocument();
-
-    rerender(<ProdutoHeader count={1} />);
-
-    expect(screen.getByRole("link", { name: "Geladeira, 1 unidade" })).toBeInTheDocument();
   });
 
   describe("Voltar", () => {
@@ -49,7 +43,7 @@ describe("ProdutoHeader", () => {
       const voltar = vi.spyOn(window.history, "back").mockImplementation(() => undefined);
       window.history.pushState({}, "", "/catalogo/mare-alta");
       definir("", 3, "/");
-      render(<ProdutoHeader count={0} />);
+      render(<ProdutoHeader />);
 
       await userEvent.click(screen.getByRole("link", { name: "Voltar" }));
 
@@ -59,7 +53,7 @@ describe("ProdutoHeader", () => {
     it("aba nova (histórico de 1) cai no catálogo: o botão não fica morto", async () => {
       const voltar = vi.spyOn(window.history, "back").mockImplementation(() => undefined);
       definir(`${origem}/`, 1);
-      render(<ProdutoHeader count={0} />);
+      render(<ProdutoHeader />);
 
       const link = screen.getByRole("link", { name: "Voltar" });
       expect(link).toHaveAttribute("href", "/catalogo");
@@ -71,7 +65,7 @@ describe("ProdutoHeader", () => {
     it("link direto, sem página anterior do site, segue o link para o catálogo", async () => {
       const voltar = vi.spyOn(window.history, "back").mockImplementation(() => undefined);
       definir("", 4);
-      render(<ProdutoHeader count={0} />);
+      render(<ProdutoHeader />);
 
       await userEvent.click(screen.getByRole("link", { name: "Voltar" }));
 
@@ -82,7 +76,7 @@ describe("ProdutoHeader", () => {
       const voltar = vi.spyOn(window.history, "back").mockImplementation(() => undefined);
       window.history.pushState({}, "", "/catalogo/mare-alta");
       definir("", 3, "/");
-      render(<ProdutoHeader count={0} />);
+      render(<ProdutoHeader />);
       const link = screen.getByRole("link", { name: "Voltar" });
 
       fireEvent.click(link, { ctrlKey: true });

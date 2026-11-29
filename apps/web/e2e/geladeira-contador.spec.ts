@@ -49,9 +49,9 @@ test("o contador do header soma as unidades da Geladeira guardada no navegador, 
   await page.goto("/");
   await aguardarRevelacao(page);
 
-  await expect(page.getByRole("link", { name: "Geladeira, 3 unidades" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "3 cervejas na Geladeira" })).toBeVisible();
   await page.reload();
-  await expect(page.getByRole("link", { name: "Geladeira, 3 unidades" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "3 cervejas na Geladeira" })).toBeVisible();
   expect(erros.filter((e) => /hydrat|did not match/i.test(e))).toEqual([]);
 });
 
@@ -61,7 +61,7 @@ test("cópia local inválida começa vazia, sem quebrar a página", async ({ pag
   await page.goto("/");
   await aguardarRevelacao(page);
 
-  await expect(page.getByRole("link", { name: "Geladeira, 0 unidades" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Geladeira, vazia" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 1, name: "Leguelé Beer" })).toBeVisible();
 });
 
@@ -80,7 +80,7 @@ test("sem sessão, a cópia de quem saiu da conta é apagada e o contador volta 
   await page.goto("/");
   await aguardarRevelacao(page);
 
-  await expect(page.getByRole("link", { name: "Geladeira, 0 unidades" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Geladeira, vazia" })).toBeVisible();
   await expect
     .poll(() => page.evaluate(() => window.localStorage.getItem("lb:geladeira")))
     .toBeNull();

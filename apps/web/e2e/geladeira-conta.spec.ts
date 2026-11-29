@@ -26,7 +26,7 @@ test.describe("Geladeira ao entrar na conta", () => {
       );
     }, beer);
     await page.reload();
-    await expect(page.getByRole("link", { name: "Geladeira, 2 unidades" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "2 cervejas na Geladeira" })).toBeVisible();
 
     const email = emailUnico("geladeira");
     const password = "senha-segura-123";
@@ -55,6 +55,6 @@ test.describe("Geladeira ao entrar na conta", () => {
       })
       .toEqual([{ beerId: beer.id, quantity: 2 }]);
     await page.reload();
-    await expect(page.getByRole("link", { name: "Geladeira, 2 unidades" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "2 cervejas na Geladeira" })).toBeVisible();
   });
 });

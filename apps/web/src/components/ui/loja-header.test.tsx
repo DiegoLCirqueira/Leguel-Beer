@@ -7,18 +7,18 @@ describe("LojaHeader", () => {
     render(<LojaHeader count={3} />);
 
     expect(screen.getByRole("link", { name: "Leguelé Beer, início" })).toHaveAttribute("href", "/");
-    const geladeira = screen.getByRole("link", { name: "Geladeira, 3 unidades" });
+    const geladeira = screen.getByRole("link", { name: "3 cervejas na Geladeira" });
     expect(geladeira).toHaveAttribute("href", "/geladeira");
     expect(geladeira).toHaveTextContent("3");
   });
 
   it("com a Geladeira vazia não mostra o número, e com um item usa o singular", () => {
     const { rerender } = render(<LojaHeader count={0} />);
-    expect(screen.getByRole("link", { name: "Geladeira, 0 unidades" })).not.toHaveTextContent("0");
+    expect(screen.getByRole("link", { name: "Geladeira, vazia" })).not.toHaveTextContent("0");
 
     rerender(<LojaHeader count={1} />);
 
-    expect(screen.getByRole("link", { name: "Geladeira, 1 unidade" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "1 cerveja na Geladeira" })).toBeInTheDocument();
   });
 
   it("tem o ícone da conta à esquerda e a folhagem decorativa escondida do leitor de tela", () => {

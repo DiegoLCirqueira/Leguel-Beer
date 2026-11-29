@@ -7,7 +7,7 @@ import { GeladeiraProvider } from "@/components/geladeira/geladeira-provider";
 import ProdutoLayout from "./layout";
 
 describe("layout do produto", () => {
-  it("tem o cabeçalho com Voltar e a Geladeira e a barra inferior com Produto ativa", () => {
+  it("tem o cabeçalho com Voltar e a barra inferior com Produto ativa", () => {
     render(
       <GeladeiraProvider>
         <ProdutoLayout>
@@ -17,7 +17,6 @@ describe("layout do produto", () => {
     );
 
     expect(screen.getByRole("link", { name: "Voltar" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Geladeira, 0 unidades" })).toBeInTheDocument();
     expect(screen.getByRole("main")).toHaveTextContent("Conteúdo");
     const barra = screen.getByRole("navigation", { name: "Principal" });
     expect(within(barra).getByRole("link", { name: "Produto" })).toHaveAttribute(
