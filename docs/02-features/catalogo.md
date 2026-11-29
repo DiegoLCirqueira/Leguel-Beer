@@ -30,17 +30,16 @@ tags:
 # language: pt
 Funcionalidade: Catálogo de cervejas
 
-  Esquema do Cenário: Combinar filtros e ordenação
-    Dado que <quantidade> IPAs ativas têm IBU dentro de uma faixa de IBU
-    E as outras cervejas são de outras categorias ou têm IBU fora dessa faixa
-    Quando filtro pela categoria IPA e por essa faixa de IBU e ordeno por menor preço
+  Esquema do Cenário: Filtrar por categoria e ordenar
+    Dado que <quantidade> IPAs ativas e as outras cervejas são de outras categorias
+    Quando toco no chip "IPA" e escolho "Ordenar por" "Menor preço"
     Então vejo só essas IPAs, da mais barata para a mais cara
-    E vejo a contagem "<contagem>" e a ação "Limpar filtros"
+    E vejo a contagem "<contagem>" e o chip "IPA" destacado
 
     Exemplos:
-      | quantidade | contagem   |
-      | 3          | 3 cervejas |
-      | 1          | 1 cerveja  |
+      | quantidade | contagem                |
+      | 3          | 3 cervejas encontradas  |
+      | 1          | 1 cerveja encontrada    |
 
   Cenário: Abrir um link compartilhado com filtros
     Dado uma URL do catálogo com filtros e ordenação aplicados
@@ -53,15 +52,16 @@ Funcionalidade: Catálogo de cervejas
     Então vejo "Nenhuma cerveja encontrada com esses filtros." e a ação "Limpar filtros"
     E ao tocar em "Limpar filtros" vejo todas as cervejas ativas
 
-  Cenário: Filtrar pela faixa de categorias com contador
+  Cenário: Faixa de categorias e cartões do catálogo
     Dado 6 IPAs ativas e 1 IPA inativa
     E uma categoria sem nenhuma cerveja ativa
-    Quando toco no chip "IPAs" da faixa de categorias na home
-    Então vejo o catálogo só com as 6 IPAs ativas
-    E o chip "IPAs" fica destacado e mostra 6
-    E a categoria sem cervejas ativas não aparece na faixa
+    Quando abro o catálogo
+    Então vejo o título "Nosso Catálogo", o texto "Cervejas artesanais, para todos os gostos." e os chips "Todas", "IPA", "Malt", "Frutas" e "Lager" sem contador, com "Todas" destacado
+    E a categoria sem cervejas ativas não aparece nos chips
+    E cada cartão mostra a pílula do estilo, o nome, a descrição, "volume | teor Vol.", o preço e o botão "+"
+    E ao tocar no chip "IPA" vejo só as 6 IPAs ativas
 
-  Esquema do Cenário: Ordem padrão por relevância e "mais novas"
+  Esquema do Cenário: Ordem padrão "Mais populares" e "Mais novas"
     Dado que existem estas cervejas ativas, todas com quantidade disponível:
       | cerveja      | categoria | destaque | cadastrada em |
       | Lager Praia  | Lager     | sim      | 2026-10-01    |
@@ -74,32 +74,44 @@ Funcionalidade: Catálogo de cervejas
 
     Exemplos:
       | ordenação             | ordem                                            |
-      | padrão (sem escolher) | Lager Praia, IPA Aratu, IPA Zabumba, Frutas Caju |
-      | "mais novas"          | Frutas Caju, IPA Zabumba, IPA Aratu, Lager Praia |
+      | padrão ("Mais populares") | Lager Praia, IPA Aratu, IPA Zabumba, Frutas Caju |
+      | "Mais novas"          | Frutas Caju, IPA Zabumba, IPA Aratu, Lager Praia |
 
   Cenário: Cerveja esgotada por reservas vai para o fim
     Dado uma cerveja com estoque 3 e 3 unidades reservadas em pedidos pendentes
     E outras cervejas com quantidade disponível
-    Quando ordeno o catálogo por menor preço
-    Então a cerveja esgotada mostra o selo "Esgotado" e o botão "Adicionar" desabilitado
+    Quando escolho "Ordenar por" "Menor preço"
+    Então a cerveja esgotada mostra o selo "Esgotado" e o botão "+" desabilitado
     E ela aparece depois de todas as cervejas com quantidade disponível, mesmo sendo a mais barata
 ```
 
 ## Regras de negócio
 
+> [!info] Design exato do Diego (29/11), prevalece sobre o texto abaixo e sobre o GPT
+> Origem: `Imagens/design correto/catalogo_correto.png`. Substitui o desenho da tela 16 (`16-catalogo.png`). Layout do catálogo:
+> - **Cabeçalho e barra** de [[layout-loja]] (logo central, Geladeira com contador à direita, folhagens nos cantos; aba "Produto" ativa). Título **"Nosso Catálogo"** em script ("Catálogo" em verde-limão, com faíscas dos dois lados), texto "Cervejas artesanais, para todos os gostos." e um fio com o lúpulo no meio.
+> - **Chips** de categoria de texto, **sem ícone e sem contador**, na ordem **Todas, IPA, Malt, Frutas, Lager**; "Todas" nasce selecionada (cheia, verde-limão); os outros têm só borda verde. O rótulo "IPA" vale o do design (o site mapeia o "IPAs" da API). Categoria sem cerveja ativa não aparece. Substitui "IPAs (4)" com contador (a regra de contagem por categoria fica só na API).
+> - **Linha de controle:** à esquerda "N cervejas encontradas" ("1 cerveja encontrada" no singular); à direita **"Ordenar por:"** com um seletor em pílula (padrão **"Mais populares"**).
+> - **Ordenação:** as opções do seletor são "Mais populares" (é a **relevância** de antes: destaques, ordem das categorias e nome; não há dado de venda, o nome é só rótulo do design), "Menor preço", "Maior preço" e "Mais novas". Esgotadas continuam no fim.
+> - **Filtros avançados:** o design **não tem** botão de filtros, então a tela **não mostra o bottom sheet** de teor, IBU, preço e "Só disponíveis" (decisão do Orchestrator por seguir o design, vetável). A API e a URL seguem aceitando esses filtros e o cenário "sem resultado" vale para link com filtros; "Limpar filtros" aparece só quando a URL traz um filtro que a tela não mostra.
+> - **Cartão** (2 por linha no celular): fundo com cena (madeira, lúpulo, copo ao lado da garrafa), **garrafa à esquerda**; à direita a **pílula do estilo** (ex.: "IPA", "Pale Ale", "Witbier"; o estilo vem do cadastro), o **nome**, a **descrição** (até 3 linhas, cortada com reticências, a do cadastro), "ícone de garrafa volume | teor Vol." (ex.: "600 ml | 6,5% Vol."), o **preço** em verde-limão e o botão **"+" verde-limão circular** no canto inferior direito (o Adicionar de [[adicionar-do-card]]). Esgotada: selo "Esgotado" e "+" desabilitado. O card inteiro abre a página da cerveja ([[produto]]).
+> - **O que o desenho traz e não vale:** "12 cervejas", nomes e preços do mockup (Farol Stout, Maré Alta Lager...) e "Sour (Frutas)": vale o dado da API; o MVP tem 16 cervejas, 4 categorias e sem Stout.
+> - **Descrição no cartão:** `descricao` é o campo de cadastro já usado na página do produto ([[produto]]); sem descrição, o cartão não mostra a linha.
+> - **Para o Front:** trocar o card, o cabeçalho da lista, os chips e o seletor; E2E que procuram o bottom sheet, o contador nos chips ou "Relevância". **Para o Back:** `descricao` (nullable) no `cervejaCardSchema` e na listagem do catálogo, e o texto das 16 cervejas no seed (o seed já tem a descrição da página do produto: reaproveitar); ordenação e filtros não mudam.
+
 - **Página:** `/catalogo` com todas as cervejas ativas. Cervejas inativas nunca aparecem, nem pelo link direto.
 - **Tamanho do catálogo no MVP:** 16 cervejas em 4 categorias, 4 por categoria, todas da marca (decisão do Diego, 08/11; ver "Catálogo do MVP"), sem Stout. As categorias vêm do cadastro e podem mudar.
-- **Filtros:** categoria, teor alcoólico, IBU, faixa de preço e "só disponíveis", num bottom sheet.
+- **Filtros:** na tela, só os chips de categoria (design do Diego, ver o aviso no início das regras). Teor alcoólico, IBU, faixa de preço e "só disponíveis" **não têm controle na tela** (sem bottom sheet), mas a API e a URL os aceitam e valem como abaixo.
   - Categoria: uma por vez; o chip "Todas" remove o filtro.
   - Teor alcoólico, IBU e preço usam **faixas fixas** (valores em "Faixas de filtro"). Cada faixa inclui o limite inferior e exclui o superior (ex.: uma faixa de 30 a 60 inclui IBU 30 e não inclui IBU 60). Uma faixa por atributo; "Qualquer" remove o filtro.
   - "Só disponíveis" esconde as cervejas esgotadas.
-- **Ordenação:** relevância (padrão), menor preço, maior preço, mais novas.
+- **Ordenação:** relevância (padrão, rótulo "Mais populares" na tela), menor preço, maior preço, mais novas.
   - **Relevância:** cervejas em destaque primeiro, depois a ordem das categorias e, por fim, o nome.
   - **Mais novas:** pela data de cadastro, da mais recente para a mais antiga.
   - **Esgotadas sempre no fim:** a lista tem dois grupos, primeiro as cervejas com quantidade disponível e depois as esgotadas; a ordenação escolhida vale dentro de cada grupo.
 - **URL:** filtros e ordenação ficam na URL (ex.: `?categoria=ipa`), e o mesmo link reproduz a mesma lista.
-- **Contagem de resultados:** "N cervejas" (singular: "1 cerveja"), com a ação "Limpar filtros".
-- **Estado vazio:** "Nenhuma cerveja encontrada com esses filtros." com a ação "Limpar filtros".
+- **Contagem de resultados:** "N cervejas encontradas" (singular: "1 cerveja encontrada"). A ação "Limpar filtros" **só aparece quando a URL traz um filtro que a tela não mostra** (teor, IBU, preço ou "só disponíveis"); a categoria se limpa com o chip "Todas".
+- **Estado vazio:** "Nenhuma cerveja encontrada com esses filtros." com a ação "Limpar filtros" (só alcançável por uma URL com filtros).
 - **Faixa de categorias:** começa com "Todas"; cada chip mostra a quantidade de cervejas ativas da categoria; categoria sem cervejas ativas não aparece.
 - **Esgotada:** cerveja ativa com quantidade disponível (estoque menos reservas de pedidos pendentes) igual a zero. Mostra o selo "Esgotado" e o botão "Adicionar" desabilitado.
 - **Convidado:** navega pelo catálogo e monta a Geladeira sem conta; só precisa entrar na conta para finalizar a compra (ver [[adicionar-do-card]] e [[visao]]).
@@ -123,17 +135,17 @@ Telas do design (fora do repo, em `Imagens/figma/telas/`), só como referência 
 
 | Tela | Data do arquivo | Vale para |
 | --- | --- | --- |
-| `16-catalogo.png` | 08/11/2026 | Catálogo: cabeçalho, faixa de categorias, grade de cards e bottom sheet "Filtros e ordenação" |
+| `16-catalogo.png` | 08/11/2026 | Catálogo (substituída por `catalogo_correto.png`, ver o aviso das regras): cabeçalho, faixa de categorias, grade de cards e bottom sheet, que não valem mais |
 | `25-catalogo-sem-resultado.png` | 08/11/2026 | Estado vazio dos filtros |
 | `26-card-esgotado.png` | 08/11/2026 | Card esgotado |
 | `02-inicio.png` | 30/10/2026 | Home: faixa de categorias e seção de destaques (ver [[destaques-home]]) |
 
-**Entra:** lista em grade de 2 colunas; faixa de categorias com contador; bottom sheet com categoria, três faixas, "Só disponíveis", "Ordenar por", "Limpar filtros" e "Aplicar"; card esgotado com selo e "Adicionar" desabilitado; estado vazio com "Limpar filtros".
+**Entra:** lista em grade de 2 colunas; chips de categoria sem contador; "N cervejas encontradas" e o seletor "Ordenar por"; card esgotado com selo e "+" desabilitado; estado vazio com "Limpar filtros" (só por URL).
 
 **Não entra (o design diverge da spec; vale a spec):**
 - "Stouts" e o total "23": o catálogo tem 4 categorias e 16 cervejas, sem Stout.
 - Sliders de teor, IBU e preço: viram faixas fixas.
-- "Mais vendidos": a ordenação padrão é "Relevância" (não há dado de venda no MVP).
+- "Mais vendidos": não há dado de venda no MVP; a ordenação padrão é a relevância, que a tela chama de **"Mais populares"** (só rótulo do design, não é ranking de vendas).
 - "Só disponíveis" ligado: começa desligado.
 - Busca e a lupa (LB-37, MVP+), coração de favoritar (Pós-MVP), "Mix & Match", abas extras e o banner do Clube.
 - "Carrinho": o termo é Geladeira.
@@ -194,7 +206,7 @@ Decisões pequenas e fáceis de reverter, tomadas pela política de autonomia do
 - **História de usuário:** aceita como proposta (decisão do Orchestrator sobre a pergunta 6, 2026-10-28).
 - **Parâmetro inválido na URL:** é ignorado e o catálogo abre sem aquele filtro, sem mensagem de erro.
 - **Chip na home:** tocar num chip da faixa de categorias na home abre `/catalogo` filtrado por aquela categoria.
-- **Contadores fixos:** o contador de cada chip conta as cervejas ativas da categoria, incluindo as esgotadas, e não muda com os outros filtros aplicados.
+- **Sem contador nos chips** (design do Diego, 29/11): a tela não mostra contagem por categoria; a API pode seguir devolvendo a contagem, sem uso na tela.
 - **"Mais novas":** pela data de cadastro da cerveja.
 - **"Só disponíveis":** começa desligado.
 - **Nomes nos exemplos:** os nomes de cerveja dos cenários (Lager Praia, IPA Aratu etc.) são dados de teste, não rótulos da Leguelé.
@@ -209,8 +221,8 @@ Reconciliação com as issues migradas do milestone MVP, para as três specs do 
 | Issue | Título atual | Ajuste proposto | Motivo |
 | --- | --- | --- | --- |
 | #20 | [Épico] Catálogo fácil de explorar | Título mantido. Descrição: links para [[catalogo]], [[destaques-home]] e [[adicionar-do-card]]. | O épico não aponta para as specs. |
-| #25 | [LB-36] Criar página de catálogo com filtros e ordenação | Título mantido. Descrição: link para `docs/02-features/catalogo.md`. Critérios: cenários "Combinar filtros e ordenação", "Abrir um link compartilhado com filtros", "Filtros sem nenhum resultado" e "Ordem padrão por relevância e 'mais novas'"; relevância como ordenação padrão (destaques, ordem das categorias, nome); "mais novas" pela data de cadastro; faixas fixas com limite inferior incluído e superior excluído; parâmetro inválido ignorado; textos de contagem e estado vazio. Valores das faixas: propostos em 08/11 (ver "Faixas de filtro"). | A issue não traz critério nenhum; a spec define relevância, faixas, estado vazio e textos, que o card não tinha. |
-| #22 | [LB-33] Filtrar cervejas por categoria com contadores | Título mantido. Descrição: link para a spec; faixa com "Todas" + IPA, Frutas, Malt e Lager (sem Stouts). Critérios: cenário "Filtrar pela faixa de categorias com contador"; uma categoria por vez; chip na home abre `/catalogo` filtrado; contador fixo, incluindo esgotadas. | O card lista Stouts, que saíram do catálogo; seleção e contador não estavam definidos. |
+| #25 | [LB-36] Criar página de catálogo com filtros e ordenação | Título mantido. Descrição: link para `docs/02-features/catalogo.md`. Critérios: cenários "Filtrar por categoria e ordenar", "Abrir um link compartilhado com filtros", "Filtros sem nenhum resultado" e "Ordem padrão 'Mais populares' e 'Mais novas'"; relevância (rótulo "Mais populares") como ordenação padrão (destaques, ordem das categorias, nome); "mais novas" pela data de cadastro; faixas fixas com limite inferior incluído e superior excluído; parâmetro inválido ignorado; textos de contagem e estado vazio. Valores das faixas: propostos em 08/11 (ver "Faixas de filtro"). | A issue não traz critério nenhum; a spec define relevância, faixas, estado vazio e textos, que o card não tinha. |
+| #22 | [LB-33] Filtrar cervejas por categoria com contadores | Título mantido. Descrição: link para a spec; faixa com "Todas" + IPA, Frutas, Malt e Lager (sem Stouts). Critérios: cenário "Faixa de categorias e cartões do catálogo"; uma categoria por vez; chip na home abre `/catalogo` filtrado; sem contador na tela (design do Diego, 29/11). | O card lista Stouts, que saíram do catálogo; seleção e contador não estavam definidos. |
 | #27 | [LB-38] Sinalizar cervejas esgotadas | Título mantido. Descrição: link para a spec e definição de quantidade disponível do [[GLOSSARY]]. Critérios: cenário "Cerveja esgotada por reservas vai para o fim"; esgotadas no fim com qualquer ordenação; "só disponíveis" esconde esgotadas. Dependência explícita de #32 (LB-56, reserva de estoque). | A regra de ordem das esgotadas com outras ordenações e a interação com "só disponíveis" não estavam definidas. |
 | #23 | [LB-34] Exibir cervejas em destaque na home | Título mantido. Descrição: link para `docs/02-features/destaques-home.md`. Critérios: os cenários da spec (até 6 destaques, ordem de relevância, esgotada no fim com selo, seção some sem destaques). | A issue não traz critério; a ordem dos destaques e o caso sem destaques não estavam definidos. |
 | #24 | [LB-35] Adicionar cerveja à geladeira direto do card | Título: "[LB-35] Adicionar cerveja à Geladeira direto do card" (Geladeira com maiúscula, termo oficial). Descrição: link para `docs/02-features/adicionar-do-card.md`. Critérios: os cenários da spec, incluindo convidado sem login, limite pela quantidade disponível e botão desabilitado para esgotada. | O papel do convidado e o limite pela quantidade disponível (com reservas) não estavam explícitos. |
@@ -230,7 +242,7 @@ Estado do código em 08/11 (`main` 65d4c35): `apps/api` só tem os módulos `acc
 
 Front e Back fixam estes schemas Zod, com testes, antes de começar: um **PR próprio e primeiro**, só em `@leguele/shared`, feito pelo Back, antes do LB-4 (modelos, migration e seed). Ver [[ADR-010-validacao-com-zod]]:
 
-- **`cervejaCardSchema`:** `id`, `slug`, `nome`, `estilo` (ex.: "American IPA"), `categoria` (`slug`, `nome` e `ordem`), `teorAlcoolico` (número, em %), `ibu` (inteiro), `volumeMl` (inteiro), `precoCentavos` (inteiro; formatado por `formatPriceBRL`), `destaque` (booleano), `quantidadeDisponivel` (inteiro), `esgotada` (booleano, verdadeiro quando `quantidadeDisponivel` é 0), `imagemUrl` (texto ou nulo; nulo usa a imagem padrão da categoria) e `cadastradaEm` (data ISO).
+- **`cervejaCardSchema`:** `id`, `slug`, `nome`, `estilo` (ex.: "American IPA"), `categoria` (`slug`, `nome` e `ordem`), `teorAlcoolico` (número, em %), `ibu` (inteiro), `volumeMl` (inteiro), `precoCentavos` (inteiro; formatado por `formatPriceBRL`), `destaque` (booleano), `quantidadeDisponivel` (inteiro), `esgotada` (booleano, verdadeiro quando `quantidadeDisponivel` é 0), `descricao` (texto ou nulo; a descrição de cadastro que o cartão mostra em até 3 linhas), `imagemUrl` (texto ou nulo; nulo usa a imagem padrão da categoria) e `cadastradaEm` (data ISO).
 - **`catalogoQuerySchema`:** `categoria` (slug), `teor`, `ibu`, `preco` (ids das faixas), `disponiveis` (booleano) e `ordem` (`relevancia` padrão, `menor-preco`, `maior-preco`, `mais-novas`). Valor inválido é ignorado, não rejeitado (decisão desta spec).
 - **`faixasDeFiltro`:** as 3 faixas de cada atributo da tabela acima (id, rótulo, mínimo, máximo) e a função que diz se um valor pertence à faixa.
 - **`catalogoResponseSchema`:** `itens` (lista de `cervejaCard`, já filtrada e ordenada pela API), `total` e `categorias` (lista de `slug`, `nome`, `ordem` (inteiro) e `quantidade`: só as com cerveja ativa, ordenada por `ordem`; o contador não muda com os outros filtros e inclui as esgotadas).
