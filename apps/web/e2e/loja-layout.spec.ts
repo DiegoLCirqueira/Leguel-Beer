@@ -16,7 +16,7 @@ test("a home tem cabeçalho com a Geladeira, barra inferior fixa, sem rodapé, e
   await aguardarRevelacao(page);
 
   await expect(page.getByRole("link", { name: "Geladeira, 0 unidades" })).toBeVisible();
-  const barra = page.getByRole("navigation", { name: "Menu da loja" });
+  const barra = page.getByRole("navigation", { name: "Principal" });
   await expect(barra).toBeVisible();
   await expect(barra.getByRole("link", { name: "Início" })).toHaveAttribute("aria-current", "page");
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
@@ -48,7 +48,7 @@ for (const caminho of ["/", "/catalogo", "/entregas"]) {
 test("as telas de acesso não têm a barra da loja", async ({ page }) => {
   await page.goto("/entrar");
 
-  await expect(page.getByRole("navigation", { name: "Menu da loja" })).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "Principal" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: /Geladeira, / })).toHaveCount(0);
 });
 
@@ -62,7 +62,7 @@ for (const medida of [
     await page.setViewportSize(medida);
     await page.goto("/");
     await aguardarRevelacao(page);
-    const barra = page.getByRole("navigation", { name: "Menu da loja" });
+    const barra = page.getByRole("navigation", { name: "Principal" });
 
     const rotulos = await barra.locator("a span").evaluateAll((spans) =>
       spans.map((s) => ({
@@ -100,7 +100,7 @@ for (const medida of [
     await page.goto("/");
     await aguardarRevelacao(page);
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-    const barra = await page.getByRole("navigation", { name: "Menu da loja" }).boundingBox();
+    const barra = await page.getByRole("navigation", { name: "Principal" }).boundingBox();
 
     const controles = page.locator("main a, main button");
     for (const controle of await controles.all()) {

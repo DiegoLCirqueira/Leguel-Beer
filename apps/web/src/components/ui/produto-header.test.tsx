@@ -13,6 +13,13 @@ describe("ProdutoHeader", () => {
     expect(geladeira).toHaveTextContent("2");
   });
 
+  it("mostra o logo centralizado e não mostra o ícone da conta", () => {
+    render(<ProdutoHeader count={0} />);
+
+    expect(screen.getByRole("link", { name: "Leguelé Beer, início" })).toHaveAttribute("href", "/");
+    expect(screen.queryByRole("link", { name: "Minha conta" })).not.toBeInTheDocument();
+  });
+
   it("o destino do Voltar pode mudar e a Geladeira vazia mostra 0 itens, com 1 no singular", () => {
     const { rerender } = render(<ProdutoHeader count={0} voltarHref="/" />);
     expect(screen.getByRole("link", { name: "Voltar" })).toHaveAttribute("href", "/");

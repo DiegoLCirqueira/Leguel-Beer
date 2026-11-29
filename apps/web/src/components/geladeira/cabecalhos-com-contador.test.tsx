@@ -63,24 +63,4 @@ describe("cabeçalhos com o contador real da Geladeira", () => {
 
     expect(screen.getByRole("link", { name: "Geladeira, 2 unidades" })).toBeInTheDocument();
   });
-
-  it("só na home o logo do cabeçalho da loja é maior", () => {
-    caminho.atual = "/";
-    const { container, unmount } = render(
-      <GeladeiraProvider>
-        <LojaHeaderComContador />
-      </GeladeiraProvider>,
-    );
-    expect(container.querySelector("img")).toHaveClass("w-28");
-    unmount();
-
-    caminho.atual = "/catalogo";
-    const outra = render(
-      <GeladeiraProvider>
-        <LojaHeaderComContador />
-      </GeladeiraProvider>,
-    );
-
-    expect(outra.container.querySelector("img")).toHaveClass("w-16");
-  });
 });

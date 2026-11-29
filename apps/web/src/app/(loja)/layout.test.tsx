@@ -19,7 +19,7 @@ describe("layout da loja", () => {
     expect(screen.getByRole("link", { name: "Geladeira, 0 unidades" })).toBeInTheDocument();
     expect(screen.getByRole("main")).toHaveTextContent("Conteúdo da página");
     expect(screen.queryByRole("contentinfo")).not.toBeInTheDocument();
-    expect(screen.getByRole("navigation", { name: "Menu da loja" })).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: "Principal" })).toBeInTheDocument();
   });
 
   it("publica a altura da barra inferior numa variável CSS para o que flutua acima dela", () => {
