@@ -15,7 +15,7 @@ tags:
 # Página de produto
 
 > [!info] Origem
-> Derivada dos cards do Notion **LB-40** (#82, dados e ficha técnica), **LB-41** (#83, desconto a partir do preço anterior) e **LB-42** (#84, adicionar com quantidade e botão fixo), do épico E10, com a pré-revisão das telas 03 e 28 do design (08/11). As decisões que o card não tinha foram tomadas pelo Spec como recomendação aplicada, vetável pelo Diego (seção "Decisões tomadas sem consulta"). Os termos seguem o [[GLOSSARY]]. Parte do épico E10 que fica fora do MVP: ver "Fora de escopo".
+> Derivada dos cards do Notion **LB-40** (#82, dados e ficha técnica), **LB-41** (#83, desconto a partir do preço anterior) e **LB-42** (#84, adicionar com quantidade), do épico E10, com a pré-revisão das telas 03 e 28 do design (08/11). As decisões que o card não tinha foram tomadas pelo Spec como recomendação aplicada, vetável pelo Diego (seção "Decisões tomadas sem consulta"). Os termos seguem o [[GLOSSARY]]. Parte do épico E10 que fica fora do MVP: ver "Fora de escopo".
 
 ## História de usuário
 
@@ -34,8 +34,15 @@ Funcionalidade: Página de produto
     Quando abro a página dela a partir do card
     Então vejo a garrafa grande, a pílula da categoria "IPA", o nome "Maré Alta" em script e o estilo "American IPA" em verde-limão
     E vejo a descrição e os três indicadores "Amargor Alto" (IBU 65), "Teor Alcoólico 6,5%" e "Volume 330 ml"
-    E vejo o cartão "Notas de Sabor" com o texto da cerveja
+    E vejo o cartão "Notas de Sabor" com o texto da cerveja, se ela tiver
     E vejo "Quantidade" com o seletor e "Preço unitário R$ 32,00"
+
+  Cenário: Cerveja sem notas de sabor e sem IBU
+    Dado uma cerveja sem "notas de sabor" e sem IBU
+    Quando abro a página dela
+    Então não vejo o cartão "Notas de Sabor"
+    E não vejo o indicador "Amargor"
+    E vejo "Teor Alcoólico" e "Volume"
 
   Esquema do Cenário: Desconto calculado a partir do preço anterior
     Dado uma cerveja com preço atual R$ 32,00 e preço anterior <anterior>
@@ -84,10 +91,10 @@ Funcionalidade: Página de produto
 - **Ficha (LB-40), design exato do Diego (28/11):** pílula da categoria, nome em script e **estilo em verde-limão logo abaixo** ("Jaraguá" / "IPA"), descrição, **três indicadores com ícone** (lúpulo: Amargor; caneca: Teor Alcoólico; copo medidor: Volume) separados por fio, garrafa grande à esquerda com cena de fundo (lúpulo, madeira, cobre), imagem padrão da categoria se não houver foto. **Amargor deixa de ser o número do IBU e vira o nível** derivado do IBU com as mesmas faixas do filtro do [[catalogo]]: abaixo de 20 = "Baixo", 20 a menos de 40 = "Médio", 40 ou mais = "Alto" (função pura no `@leguele/shared`); o número do IBU segue nos dados e vai no texto para leitor de tela ("Amargor Alto, IBU 65"). Sem IBU, o indicador de amargor não aparece. A descrição é um texto curto de cadastro; sem descrição, a seção não aparece.
 - **Desconto (LB-41):** o preço anterior é opcional. Com preço anterior maior que o atual, mostra o anterior riscado e o selo "-N%", em que N é `(anterior - atual) / anterior` arredondado ao inteiro mais próximo (32 de 36,90 dá 13%). Com preço anterior igual ou menor que o atual, ou sem valor, não mostra nada (o design da tela 28 mostra -11%, que não bate com os números). Quando o desconto arredondado dá menos de 1% (ex.: 32,01 e 32,00), também não há selo nem preço riscado: a tela decide pelo `descontoPercentual` do contrato (nulo ou zero esconde tudo), nunca pela comparação de preços. O desconto só vale para a página de produto; o card e a Geladeira seguem com o preço atual.
 - **Estoque baixo:** com quantidade disponível de 1 a 5, mostra "Últimas N unidades em estoque!" ("Última unidade em estoque!" para 1). O limiar de 5 é uma constante em `@leguele/shared`.
-- **Notas de Sabor (novo, design do Diego):** cartão com o título "Notas de Sabor" em script, o texto (1 a 2 frases, ex.: "Cítrico, herbal e levemente resinoso, com amargor persistente.") e a ilustração de lúpulo, abaixo da ficha. O texto vem do cadastro (`notasDeSabor`, opcional, até 160 caracteres); sem o campo, o cartão não aparece. **Para o Back:** campo novo no contrato (`@leguele/shared`), no schema (migration) e no seed das 16 cervejas, e no cadastro do admin ([[admin]]); texto de marca é do Diego ([[identidade-visual]]), então o seed leva um texto provisório por cerveja, trocável.
+- **Notas de Sabor (novo, design do Diego):** cartão com o título "Notas de Sabor" em script, o texto (1 a 2 frases, ex.: "Cítrico, herbal e levemente resinoso, com amargor persistente.") e a ilustração de lúpulo, abaixo da ficha. O texto vem do cadastro (`notasDeSabor`, opcional, até 160 caracteres); sem o campo, o cartão não aparece. **Para o Back:** campo novo no contrato (`@leguele/shared`), no schema (migration) e no seed das 16 cervejas, e no cadastro do admin ([[admin]]); texto de marca é do Diego ([[identidade-visual]]), o texto de cada cerveja é **pendência de conteúdo** (projeto de portfólio: o Back põe um texto simples no seed, trocável pelo admin; não é pergunta ao Diego).
 - **Quantidade e preço** (design exato): "Quantidade" com o seletor (− e + redondos, número no meio) à esquerda e, separado por um fio, "Preço unitário" com o valor grande em verde-limão à direita; o desconto (LB-41) e o aviso de estoque seguem, junto ao preço.
 - **Quantidade (LB-42):** seletor de 1 até a quantidade disponível, começando em 1. O total na Geladeira de uma cerveja não passa da quantidade disponível; ao passar, mostra "Só temos N unidades" (singular: "Só temos 1 unidade") e nada muda, igual a [[adicionar-do-card]].
-- **Botão e barra inferior** (design exato do Diego, 28/11, substitui "Botão fixo"): o botão primário em verde-limão **"Adicionar ao pedido →"**, com o ícone da Geladeira, fica **abaixo de "Quantidade" e "Preço unitário"**, na largura toda, e a página **tem a barra inferior da loja** com "Produto" ativo ([[layout-loja]]). O botão põe a quantidade escolhida **na Geladeira** (é a mesma operação "adicionar com limite" de antes; o texto vem do design). O cabeçalho tem o botão de voltar (círculo com seta, à esquerda), o logo central e o ícone da Geladeira com contador; a altura da barra inferior continua publicada numa variável CSS para o toast ficar acima dela. A página não tem rodapé ([[termos-privacidade]]).
+- **Botão e barra inferior** (design exato do Diego, 28/11): o botão primário em verde-limão **"Adicionar ao pedido →"**, com o ícone da Geladeira, fica **abaixo de "Quantidade" e "Preço unitário"**, na largura toda, no fluxo da página, e a página **tem a barra inferior da loja** com "Produto" ativo ([[layout-loja]]). O botão põe a quantidade escolhida **na Geladeira** (mesma operação "adicionar com limite" do card). O cabeçalho tem **só o botão de voltar (círculo com seta, à esquerda) e o logo central**, sem o contador da Geladeira ([[layout-loja]]). O toast fica acima da barra inferior da loja. A página não tem rodapé ([[termos-privacidade]]).
 - **Toast:** o mesmo do card: "<nome> foi para a geladeira" com "Desfazer", por 5 segundos, e o contador do header atualiza. "Desfazer" devolve a Geladeira ao estado de antes daquele toque, inclusive quando foram várias unidades.
 - **Convidado:** adiciona sem conta, como no card.
 - **Frete grátis:** uma linha informativa fixa "Frete grátis em compras a partir de R$ 150,00" (texto alinhado à regra de [[enderecos-entrega]] em 12/11; o ajuste no site está listado lá) ([[visao]], [[checkout]]), sem seta e sem cálculo de quanto falta.
@@ -102,21 +109,21 @@ Telas do design (fora do repo, em `Imagens/figma/telas/`), só como referência 
 
 | Tela | Data do arquivo | Vale para |
 | --- | --- | --- |
-| `03-produto-especificacoes.png` | 30/10/2026 | Estrutura da página: título, selo, ficha, preço com seletor e botão fixo |
+| `03-produto-especificacoes.png` | 30/10/2026 | Estrutura da página (substituída pelo design exato, ver acima): título, selo, ficha e preço com seletor |
 | `28-produto-estoque-baixo-e-adicionado.png` | 08/11/2026 | Aviso de estoque baixo e toast com "Desfazer" |
 
-**Entra:** título com selo da categoria, imagem da garrafa, descrição, ficha (teor, IBU, volume), bloco de preço com seletor de quantidade, aviso de estoque baixo, linha de frete grátis, toast com "Desfazer" e botão fixo.
+**Entra:** título com selo da categoria, imagem da garrafa, descrição, ficha (teor, IBU, volume), bloco de preço com seletor de quantidade, aviso de estoque baixo, linha de frete grátis, toast com "Desfazer" e botão "Adicionar ao pedido".
 
 **Não entra (o design diverge da spec; vale a spec):**
 - Favoritar (coração): Pós-MVP.
 - Estrelas e avaliações ("4,8, 1,2 mil avaliações"): fora do MVP.
 - Abas Descrição, Ingredientes, Harmonização e Avaliações, e os blocos de lúpulos, malte, cor e "Combina muito com" (LB-43, MVP+): a página mostra só a descrição.
-- "Amargor Moderado": não há regra de amargor; fica só o IBU.
+- Amargor como número solto: vale o nível Baixo/Médio/Alto derivado do IBU (ver "Ficha").
 - Linha "Leguelé Beer" sob o título.
 - "-11%": o desconto é calculado (13% com 32 de 36,90).
 - Seta na linha de frete grátis e o "quanto falta" (LB-44, MVP+).
 - Texto "Adicionado à geladeira!" do toast: vale "<nome> foi para a geladeira".
-- Barra de status do iPhone e a barra inferior da loja nesta página.
+- Barra de status do iPhone.
 
 ## Contrato compartilhado (`@leguele/shared`, pasta `catalogo/`)
 
@@ -134,9 +141,9 @@ Endpoint público ([[ADR-009-guard-global-fechado]], `@Public()`): `GET /catalog
 
 Em `apps/web/src/components/ui`, cada um na vitrine `/dev/tokens` ([[identidade-visual]], "Componentes reutilizáveis"), nunca dentro da tela:
 
-- cabeçalho da página de produto, com voltar e contador da Geladeira;
+- cabeçalho da página de produto, com voltar e logo (sem contador);
 - bloco de preço, com o preço anterior riscado e o selo "-N%";
-- barra fixa com o botão (publica a altura numa variável CSS);
+- bloco de quantidade, preço unitário e botão "Adicionar ao pedido";
 - estado "Cerveja não encontrada".
 
 Os demais já existem: `StyleBadge`, `Stepper`, `Toast` e `Button`.
@@ -156,8 +163,8 @@ Os demais já existem: `StyleBadge`, `Stepper`, `Toast` e `Button`.
 | --- | --- | --- | --- |
 | 1 | Contrato (LB-40, #82) | Back | PR só em `@leguele/shared`, com testes: `cervejaDetalheSchema`, `calcularDesconto` e `estoqueBaixo` |
 | 2 | LB-40 e LB-41 (#82, #83), API | Back | Campos `descricao` e `precoAnterior` no modelo da cerveja, migration, seed com as 16 descrições de exemplo e 2 preços anteriores (Maré Alta e Cajupá Sour, ver [[catalogo]], "Catálogo do MVP"); `GET /catalogo/:slug` |
-| 3 | LB-40 e LB-41, tela | Front | `/catalogo/[slug]`, já com o layout sem a barra inferior (grupo de rotas próprio ou variante do layout da loja): título, ficha, preço com desconto, aviso de estoque, frete grátis e estado "não encontrada"; o card passa a abrir esta página |
-| 4 | LB-42 (#84) | Front | Seletor de quantidade e botão fixo; o botão só funciona depois do LB-47 (item 3 da [[sequencia-telas]]) |
+| 3 | LB-40 e LB-41, tela | Front | `/catalogo/[slug]`, com o layout da loja e a barra inferior de 4 abas ([[layout-loja]]): título, ficha, preço com desconto, aviso de estoque, frete grátis e estado "não encontrada"; o card passa a abrir esta página |
+| 4 | LB-42 (#84) | Front | Seletor de quantidade e botão "Adicionar ao pedido"; o botão só funciona depois do LB-47 (item 3 da [[sequencia-telas]]) |
 
 Depois do contrato (fatia 1), as fatias 2 e 3 andam em paralelo, e o Front usa dado real só depois da fatia 2. A fatia 4 usa o `Stepper` e o `Toast` que já existem.
 
@@ -185,13 +192,11 @@ Recomendações aplicadas pelo Spec em 08/11, fáceis de reverter; qualquer uma 
 - **Desconto:** arredondado ao inteiro mais próximo; só aparece quando o preço anterior é maior que o atual e o desconto arredondado é de pelo menos 1% (decisão vetável do Back, 08/11); só na página de produto.
 - **Descrição e preço anterior:** campos opcionais novos na cerveja; o texto do seed é de exemplo, e o conteúdo final vem do cadastro (admin).
 - **Rota:** `/catalogo/<slug>`.
-- **Sem barra inferior da loja** na página, para o botão fixo ocupar o lugar dela.
-- **Barra fixa, toast e rodapé:** a barra publica a altura numa variável CSS (o toast fica acima dela). A página de produto não tem rodapé, como o resto da loja ([[termos-privacidade]], decisão do Diego, 2026-11-08).
+- **Toast e rodapé:** o toast fica acima da barra inferior da loja. A página de produto não tem rodapé, como o resto da loja ([[termos-privacidade]], decisão do Diego, 2026-11-08).
 - **Toast:** o mesmo do card, com o nome da cerveja e 5 segundos, mesmo com várias unidades.
 - **Linha de frete grátis:** informativa, sem "quanto falta".
-- **Sem "Amargor":** só o IBU.
 - **Estado "não encontrada":** texto "Cerveja não encontrada" com a ação "Ver catálogo" (o card não definia).
 
 ## Tickets propostos
 
-Reconciliação das issues #82, #83 e #84, a pedir ao Orchestrator depois do merge desta spec (aprovação permanente para reconciliar issue com spec mergeada): título mantido; descrição com link para esta spec e os cenários correspondentes (#82: ficha, não encontrada e esgotada; #83: desconto; #84: quantidade, estoque baixo e botão fixo, com dependência do #54, LB-47). Nenhuma issue nova.
+Reconciliação das issues #82, #83 e #84, a pedir ao Orchestrator depois do merge desta spec (aprovação permanente para reconciliar issue com spec mergeada): título mantido; descrição com link para esta spec e os cenários correspondentes (#82: ficha, não encontrada e esgotada; #83: desconto; #84: quantidade, estoque baixo e botão "Adicionar ao pedido", com dependência do #54, LB-47). Nenhuma issue nova.
