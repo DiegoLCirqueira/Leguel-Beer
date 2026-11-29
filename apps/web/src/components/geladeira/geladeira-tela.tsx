@@ -16,7 +16,6 @@ import {
 import type { FreteEstimado } from "@/components/ui";
 import type { Desfazer } from "@/lib/geladeira/estado";
 import { mensagemDoLimite } from "@/lib/geladeira/estado";
-import { useRolavel } from "@/lib/use-rolavel";
 import { useTelaLarga } from "@/lib/use-tela-larga";
 import { useGeladeira } from "./geladeira-provider";
 import { ListaDeAdicionar } from "./lista-de-adicionar";
@@ -73,7 +72,6 @@ export function GeladeiraTela({ cotarFrete, catalogo = [] }: Props) {
     desfazer,
   } = useGeladeira();
   const larga = useTelaLarga();
-  const [areaRef, areaRolavel] = useRolavel<HTMLDivElement>(`${pronta}-${falhouAoBuscar}`);
   // Os avisos valem para esta visita: ao sair da Geladeira, somem.
   useEffect(() => limparAjustes, [limparAjustes]);
   const [sheetAberto, setSheetAberto] = useState(false);
@@ -150,10 +148,7 @@ export function GeladeiraTela({ cotarFrete, catalogo = [] }: Props) {
       <div
         role="region"
         aria-label="Prateleiras da Geladeira"
-        ref={areaRef}
-        data-area-rolavel=""
-        tabIndex={areaRolavel ? 0 : undefined}
-        className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto overflow-x-hidden px-[5.5%] pb-2.5 pt-4 outline-offset-[-2px] focus-visible:outline-2 focus-visible:outline-primaria lg:aspect-[710/1573] lg:flex-none lg:overflow-visible lg:px-0"
+        className="flex min-h-0 flex-1 flex-col items-center overflow-hidden px-[5.5%] pb-2.5 pt-2 lg:aspect-[710/1573] lg:flex-none lg:overflow-visible lg:px-0"
       >
         <h1 className="sr-only">Geladeira</h1>
         <AvisosDaGeladeira ajustes={ajustes} />
@@ -179,12 +174,14 @@ export function GeladeiraTela({ cotarFrete, catalogo = [] }: Props) {
           </div>
         ) : null}
         {pronta ? (
-          <MolduraDaGeladeira
-            itens={estado.itens}
-            desatualizada={falhouAoBuscar}
-            className="w-full max-w-[26rem] flex-none lg:min-h-0 lg:w-auto lg:max-w-none lg:flex-1"
-            aoAdicionar={(categoria) => setCategoriaAberta(categoria)}
-          />
+          <div className="flex min-h-0 w-full flex-1 items-center justify-center lg:contents">
+            <MolduraDaGeladeira
+              itens={estado.itens}
+              desatualizada={falhouAoBuscar}
+              className="h-full max-w-full flex-none lg:min-h-0 lg:w-auto lg:max-w-none lg:flex-1"
+              aoAdicionar={(categoria) => setCategoriaAberta(categoria)}
+            />
+          </div>
         ) : (
           <>
             <p role="status" className="sr-only">
@@ -192,7 +189,7 @@ export function GeladeiraTela({ cotarFrete, catalogo = [] }: Props) {
             </p>
             <Skeleton
               data-testid="esqueleto-da-geladeira"
-              className="aspect-[710/1573] w-full max-w-[26rem] flex-none rounded-2xl lg:min-h-0 lg:w-auto lg:max-w-none lg:flex-1"
+              className="min-h-0 flex-1 aspect-[710/1573] max-w-full rounded-2xl lg:w-auto lg:max-w-none"
             />
           </>
         )}
