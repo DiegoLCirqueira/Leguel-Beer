@@ -154,7 +154,7 @@ Funcionalidade: Endereços e entrega
 
 - "Usar minha localização" e mapa com pino (pergunta 7).
 - Endereços fora de Alagoas e lista de espera para novas regiões.
-- Prazo de entrega (LB-65), frete dinâmico por horário ou chuva, retirada no local.
+- Prazo de entrega (LB-65), frete dinâmico por horário ou chuva, retirada com local físico (a opção "Retirada" do checkout é só um rótulo do design, sem local, e tem frete zero, [[checkout]]).
 - Tela de admin das configurações de entrega (item 8).
 - Etapa Entrega do checkout (item 5, [[checkout]]): usa esta spec, mas a tela é do LB-55.
 

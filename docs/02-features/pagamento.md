@@ -115,7 +115,7 @@ Funcionalidade: Pagamento só visual com Pix e cartão
 
 ### Fluxo das telas
 
-- **Escolha na etapa Pagamento** do checkout ([[checkout]]): Pix ou cartão de crédito. Boleto fora.
+- **Escolha na seção "Pagamento (apenas visual)"** da página Finalizar pedido ([[checkout]]): Cartão (Débito ou Crédito), Pix ou Boleto, tudo só visual; o cartão vem pré-selecionado e as **parcelas existem só no crédito**. O boleto abre uma tela visual própria, sem código válido, com o mesmo aviso e "Voltar".
 - **Pix:** a etapa Pagamento só registra a escolha. Depois de "Confirmar pedido" na Revisão, o site abre a tela de pagamento do pedido. O QR nunca aparece antes de confirmar ([[sequencia-telas]], divergência 18 e 30).
 - **Cartão:** os campos do cartão de teste ficam na etapa Pagamento e são conferidos só no site. A criação do pedido recebe só a forma "cartão" e as parcelas; depois, o site abre a tela de pagamento do pedido em "Pagamento em análise".
 - **Tela de pagamento do pedido** `/pedido/[id]/pagamento`: exige conta; posse antes de qualquer desvio (pedido de outro cliente ou inexistente dá "não encontrada", como em [[pedidos-cliente]]). Pedido "Pago" ou depois leva à confirmação; "Cancelado" mostra "Pix expirado" (expirado) ou "Pedido cancelado" (pelo admin), com "Refazer pedido". Sem troca de forma de pagamento.
@@ -146,7 +146,7 @@ Para o Back, no item 6 ou antes, se atrapalhar: a porta `PaymentGateway` da expi
 ## Fora de escopo
 
 - Gateway real ou simulado, cobrança, webhook, aprovação automática, troca de forma de pagamento, recusa, conta, chaves, spike LB-54, CPF e formulário seguro de terceiros ([[ADR-018-pagamento-simulado]]).
-- Boleto, Pix automático, salvar cartão, assinaturas do Clube.
+- Código de boleto real, Pix automático, salvar cartão, assinaturas do Clube.
 - Reembolso, estorno e chargeback (não há dinheiro).
 - Atualização em tempo real por WebSocket e e-mails de pagamento (LB-81 em aberto, [[pedidos-cliente]]).
 
