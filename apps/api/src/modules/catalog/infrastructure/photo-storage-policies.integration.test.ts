@@ -128,6 +128,44 @@ describe("buckets e políticas das fotos das cervejas (Supabase local)", () => {
     });
   });
 
+  it("a política de apagar vale por si: com a leitura aberta a todos, o cliente comum ainda não apaga o envio", async () => {
+    await client.query(
+      `INSERT INTO storage.objects (bucket_id, name) VALUES ('cervejas-envio', 'w.webp')`,
+    );
+    await client.query(
+      `CREATE POLICY "leitura aberta (so no teste)" ON storage.objects FOR SELECT TO authenticated USING (true)`,
+    );
+    await asUser(customerId);
+    await allowDelete();
+    expect(await attempt(`DELETE FROM storage.objects WHERE name = 'w.webp'`)).toMatchObject({
+      rows: 0,
+    });
+  });
+
+  it("nem o admin grava em outro bucket", async () => {
+    await client.query(
+      `INSERT INTO storage.buckets (id, name, public) VALUES ('outro', 'outro', false)`,
+    );
+    await asUser(adminId);
+    expect((await upload("outro", "z.webp")).ok).toBe(false);
+  });
+
+  it("o bucket público não é listado nem lido pela API por visitante ou cliente comum (a foto sai pela URL pública)", async () => {
+    await client.query(
+      `INSERT INTO storage.objects (bucket_id, name) VALUES ('cervejas', 'p.webp')`,
+    );
+    for (const id of [null, customerId]) {
+      await asUser(id);
+      expect(
+        await attempt(`SELECT name FROM storage.objects WHERE bucket_id = 'cervejas'`),
+      ).toMatchObject({ rows: 0 });
+      await allowDelete();
+      expect(await attempt(`DELETE FROM storage.objects WHERE name = 'p.webp'`)).toMatchObject({
+        rows: 0,
+      });
+    }
+  });
+
   it("is_admin() responde pelo papel no banco, sem abrir a tabela de perfis ao papel authenticated", async () => {
     await asUser(adminId);
     expect((await client.query(`SELECT app_guard.is_admin() AS admin`)).rows[0]).toEqual({
