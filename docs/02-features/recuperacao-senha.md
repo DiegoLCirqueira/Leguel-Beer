@@ -52,7 +52,7 @@ Funcionalidade: Recuperação de senha
     Dado um link de recuperação <situação>
     Quando abro o link
     Então vejo a tela de nova senha, sem nenhum aviso
-    E ao salvar uma nova senha válida vejo o aviso de que o link expirou ou já foi usado
+    E ao salvar uma nova senha válida vejo o cartão "Link inválido ou expirado"
     E a senha da conta não muda
     E a ação "Pedir novo link" me leva a "Recuperar senha"
 
@@ -87,7 +87,10 @@ Funcionalidade: Recuperação de senha
 - **Pedidos repetidos:** um novo pedido para o mesmo e-mail só é aceito 60 segundos depois do anterior; antes disso, o aviso genérico aparece igual e nenhum e-mail novo sai.
 - **Tela "Recuperar Senha"** (design exato do Diego, 29/11, `recuperar_senha_correto.png`, prevalece sobre o texto anterior e sobre o GPT; `/recuperar-senha`): botão de voltar (círculo com seta, à esquerda) que leva a `/entrar`; logo central; título **"Recuperar Senha"** em script ("Senha" em verde-limão, faíscas dos lados); o texto "Informe seu e-mail para receber um link de redefinição de senha."; o fio com o lúpulo; o campo **E-mail** (ícone, asterisco, placeholder "Ex.: seuemail@email.com"); o botão primário **"Enviar link de recuperação"** (com o ícone de envio); e, no fim, **"Lembrou sua senha? Entrar"** (o link leva a `/entrar`). Folhagens de lúpulo nos cantos. **Sem barra inferior de abas e sem contador** (decisão do Orchestrator, vetável: telas de acesso). Substitui o desenho do Figma, que tinha os cartões "Verifique sua caixa de entrada", "O link tem validade" e "Precisa de ajuda?" e o link "Voltar para o login": **esses cartões saem da tela** (a validade de 1 hora fica no e-mail; "Nosso suporte" sai).
 - **Estado "E-mail enviado!"** (design exato): depois de enviar, aparece abaixo do botão um cartão com o ícone de envelope confirmado, o título **"E-mail enviado!"** e o texto. **A regra de neutralidade continua:** o texto é o aviso genérico, igual para e-mail com ou sem conta: **"Se houver uma conta com esse e-mail, você vai receber o link em instantes. Verifique sua caixa de entrada e também o spam."** O desenho diz "Enviamos um link para redefinir sua senha": **desvio vetável**, porque isso afirmaria que o e-mail existe. O título "E-mail enviado!" é o mesmo nos dois casos.
-- **Nova senha** (`/nova-senha`) segue como está até a sua tela (a próxima da lista).
+- **Tela "Nova Senha"** (design exato do Diego, 29/11, `nova_senha_correto.png`, prevalece sobre o texto anterior e sobre o GPT; `/nova-senha`): botão de voltar (leva a `/entrar`); logo central; título **"Nova Senha"** em script ("Senha" em verde-limão, faíscas dos lados); o texto "Defina uma nova senha para continuar acessando sua conta."; o fio com o lúpulo; os campos **"Nova senha"** ("Digite sua nova senha") e **"Confirmar nova senha"** ("Confirme sua nova senha"), cada um com ícone de cadeado e o **olho** que mostra e esconde; o cartão **"Requisitos da senha:"** com o selo de escudo; o botão primário **"✓ Salvar nova senha"**; folhagens nos cantos. **Sem barra inferior de abas e sem contador** (decisão do Orchestrator, vetável: telas de acesso).
+- **Requisitos da senha** (decisão do Orchestrator, vetável): o desenho lista maiúscula, minúscula e número, que **não existem na regra** (8 a 72 caracteres, sem exigência de tipos, [[cadastro-login]]), e **não viram regra nova**. O cartão mostra **só "Mínimo de 8 caracteres"**, que ganha o ✓ verde quando a senha digitada tem 8 ou mais caracteres e fica com o círculo vazio antes disso.
+- **Estado "Link inválido ou expirado"** (design exato): um cartão vermelho com o ícone de corrente quebrada, o título **"Link inválido ou expirado"**, o texto **"O link de redefinição de senha não é mais válido. Solicite um novo link para continuar."** e o botão de contorno **"Pedir novo link"**, que leva a `/recuperar-senha`. **O comportamento não muda:** o cartão só aparece **ao salvar** (abrir a página pelo link não gasta nem confere nada). Substitui o texto "Este link expirou ou já foi usado.". O estado de sucesso segue como está ("Senha alterada. Você já está na sua conta." e a ida à home).
+- **Estados na mesma imagem:** o desenho junta os requisitos e o cartão de link inválido num quadro só; na tela real o cartão vermelho aparece **abaixo do botão** depois de uma tentativa de salvar com link inválido.
 
 - **"Nosso suporte":** texto sem link (decisão do Diego, 2026-10-29).
 
@@ -99,9 +102,9 @@ Aprovados pelo Diego em 2026-10-29 (pergunta 4), que autorizou acrescentar os te
 | --- | --- |
 | Aviso genérico de envio | "Se houver uma conta com esse e-mail, você vai receber o link em instantes. Verifique sua caixa de entrada e também o spam." (título do cartão: "E-mail enviado!") |
 | Título da tela de nova senha | "Nova senha" (mesmo estilo de "Recuperar senha") |
-| Campos da nova senha | "Nova senha" / "Digite a nova senha" e "Confirmar senha" / "Confirme a nova senha" |
+| Campos da nova senha | "Nova senha" / "Digite sua nova senha" e "Confirmar nova senha" / "Confirme sua nova senha" (design do Diego, 29/11) |
 | Botão | "Salvar nova senha" |
-| Link inválido | "Este link expirou ou já foi usado." e a ação "Pedir novo link" |
+| Link inválido | Título "Link inválido ou expirado", texto "O link de redefinição de senha não é mais válido. Solicite um novo link para continuar." e a ação "Pedir novo link" (design do Diego, 29/11; era "Este link expirou ou já foi usado.") |
 | Assunto do e-mail | "Redefina sua senha da Leguelé Beer" |
 | Corpo do e-mail * | "Recebemos um pedido para redefinir sua senha. O link vale por 1 hora." e o botão "Redefinir senha"; abaixo, "Se não foi você, ignore este e-mail." |
 | Depois de salvar a nova senha * | "Senha alterada. Você já está na sua conta." |
