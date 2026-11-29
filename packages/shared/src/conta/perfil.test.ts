@@ -85,6 +85,10 @@ describe("perfilResponseSchema", () => {
     expect(perfilResponseSchema.parse({ ...perfil, papel: "admin" }).papel).toBe("admin");
   });
 
+  it("o telefone pode ser null: o cadastro não pede e ele entra em Dados pessoais", () => {
+    expect(perfilResponseSchema.parse({ ...perfil, telefone: null }).telefone).toBeNull();
+  });
+
   it("traz a data de nascimento ou null quando o cliente ainda não informou", () => {
     expect(perfilResponseSchema.parse({ ...perfil, dataNascimento: "1992-03-15" })).toMatchObject({
       dataNascimento: "1992-03-15",
@@ -132,6 +136,21 @@ describe("editarPerfilRequestSchema", () => {
     ]) {
       expect(editarPerfilRequestSchema.parse(corpo).dataNascimento).toBeNull();
     }
+  });
+
+  it("o telefone é opcional: ausente, nulo ou em branco guarda null; preenchido segue valendo 10 ou 11 dígitos", () => {
+    const semTelefone = { nome: valido.nome, dataNascimento: valido.dataNascimento };
+    for (const corpo of [
+      semTelefone,
+      { ...semTelefone, telefone: null },
+      { ...semTelefone, telefone: "" },
+      { ...semTelefone, telefone: "  " },
+    ]) {
+      expect(editarPerfilRequestSchema.parse(corpo).telefone).toBeNull();
+    }
+    expect(editarPerfilRequestSchema.safeParse({ ...valido, telefone: "(82) 1234" }).success).toBe(
+      false,
+    );
   });
 
   it("aponta o campo de cada dado inválido", () => {
