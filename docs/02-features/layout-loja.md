@@ -46,18 +46,18 @@ Funcionalidade: Cabeçalho e barra inferior da loja
   Cenário: A aba Produto fica ativa na página de uma cerveja
     Dado que abro a página de uma cerveja a partir de um card
     Então a aba "Produto" está destacada
-    E o cabeçalho mostra o botão de voltar no lugar do ícone da conta
+    E o cabeçalho mostra o botão de voltar e o logo, sem o ícone da Geladeira nem o da conta
 
   Cenário: Cabeçalho com a marca e o contador da Geladeira
     Dado que tenho 8 cervejas na Geladeira
-    Quando abro qualquer página da loja
+    Quando abro a Início, a Geladeira ou o catálogo
     Então vejo o logo da Leguelé Beer centralizado no cabeçalho
     E vejo à direita o ícone da Geladeira com o contador "8"
     E tocar nesse ícone abre a Geladeira
 
   Cenário: Contador some com a Geladeira vazia
     Dado que a Geladeira está vazia
-    Quando abro qualquer página da loja
+    Quando abro a Início, a Geladeira ou o catálogo
     Então o ícone da Geladeira aparece sem contador
 
   Cenário: Chegar à conta sem uma aba de Perfil
@@ -68,10 +68,10 @@ Funcionalidade: Cabeçalho e barra inferior da loja
 
 ## Regras de negócio
 
-- **Quatro abas, nesta ordem** (design do Diego): Geladeira, Início, Produto, Finalizar pedido. **Substitui** Início / Catálogo / Geladeira / Perfil. Ícones do design: geladeira, casa, quatro quadrados (Produto) e carrinho (Finalizar pedido; na Geladeira o ícone do desenho é um cartão, no resto é o carrinho: vale o **carrinho** nas quatro telas, a diferença é do desenho).
+- **Quatro abas, nesta ordem** (design do Diego): Geladeira, Início, Produto, Finalizar pedido. **Substitui** Início / Catálogo / Geladeira / Perfil. Ícones do design: geladeira, casa, **garrafa quando a aba Produto está ativa e quatro quadrados quando inativa** (decisão do Orchestrator, vetável; é o que o design mostra) e carrinho (Finalizar pedido; na Geladeira o ícone do desenho é um cartão, no resto é o carrinho: vale o **carrinho** nas quatro telas, a diferença é do desenho).
 - **Rótulo "Produto" leva ao catálogo** (decisão do Orchestrator na ordem, vetável): não existe "o" produto sem escolher uma cerveja; a aba abre a lista ([[catalogo]]) e a página de uma cerveja ([[produto]]) mantém a aba destacada. O nome do catálogo continua "Catálogo" nos textos (botão "Ver catálogo").
 - **Perfil/Conta** (decisão do Orchestrator, vetável): como a barra não tem mais aba de Perfil, a conta fica num **ícone de pessoa no canto esquerdo do cabeçalho**, nas páginas sem botão de voltar (Início, Geladeira, catálogo). Nas páginas com voltar (produto, Finalizar pedido) o botão de voltar ocupa esse lugar e a conta se alcança pela Início. O design não mostra o ícone; ele só existe para a conta não ficar sem entrada. Se o Diego preferir outro lugar, é ajuste só do cabeçalho.
-- **Cabeçalho:** logo centralizado (o de `apps/web/public/acesso/logo-nome.webp`, já usado), ícone da Geladeira à direita com contador (soma das unidades, ver [[geladeira]]; sem contador com a Geladeira vazia), folhagens de lúpulo decorativas nos cantos superiores (`aria-hidden`, sem interferir no toque). Sem lupa (LB-37, MVP+).
+- **Cabeçalho:** logo centralizado (o de `apps/web/public/acesso/logo-nome.webp`, já usado). **O ícone da Geladeira com contador (soma das unidades, ver [[geladeira]]; sem contador com a Geladeira vazia) aparece só na Início, na Geladeira e no catálogo** (decisão do Orchestrator, vetável: é o que o design mostra); **no Produto e em Finalizar pedido o cabeçalho tem só o botão de voltar e o logo**, folhagens de lúpulo decorativas nos cantos superiores (`aria-hidden`, sem interferir no toque). Sem lupa (LB-37, MVP+).
 - **Fundo verde-escuro** com vinheta nas quatro telas, com os tokens do `globals.css`; folhagem nova ou cor nova passa pela vitrine `/dev/tokens` ([[identidade-visual]]).
 - **Sem rodapé na loja** continua valendo ([[termos-privacidade]]).
 - **"Finalizar pedido" com a Geladeira vazia:** a aba abre a página com o estado vazio e "Voltar à Geladeira" ([[checkout]]), sem erro.
@@ -88,6 +88,8 @@ Funcionalidade: Cabeçalho e barra inferior da loja
 > - Aba **Produto = catálogo**, com a aba ativa na página da cerveja.
 > - **Conta no canto esquerdo do cabeçalho** (ícone de pessoa) em vez de aba.
 > - **Carrinho** como ícone único de Finalizar pedido.
+> - **Contador só em Início, Geladeira e catálogo**; Produto e Finalizar pedido = voltar + logo.
+> - **Ícone de Produto:** garrafa ativa, quatro quadrados inativa.
 
 ## Fatias
 

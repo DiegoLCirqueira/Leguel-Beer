@@ -259,7 +259,7 @@ Ordem dos cards do grupo B do [[roteiro-mvp]], em fatias verticais:
 Depois do contrato (fatia 1), as fatias 2 a 4 (Back) e 5 a 7 (Front) andam em paralelo; o LB-4 (fatia 2) fica pronto antes de o card (fatia 7) usar dado real. As fatias 8 e 9 dependem da API.
 
 > [!info] LB-15 sem spec própria (recomendação aplicada, vetável, 08/11)
-> O LB-15 não tem spec. Escopo mínimo: cabeçalho com o logo e o contador da Geladeira, e barra inferior com Início, Catálogo, Geladeira e Perfil, nos alvos de 44 px. Sem lupa (busca é MVP+) e sem "Mix & Match". O contador mostra 0 até a Geladeira persistida (LB-47, item 3 da ordem) existir.
+> **Substituído em 28/11 pelo design exato do Diego: ver [[layout-loja]] (barra de 4 abas Geladeira, Início, Produto, Finalizar pedido; conta no cabeçalho).** O LB-15 não tem spec. Escopo original (já não vale a barra com Perfil): cabeçalho com o logo e o contador da Geladeira, e barra inferior com Início, Catálogo, Geladeira e Perfil, nos alvos de 44 px. Sem lupa (busca é MVP+) e sem "Mix & Match". O contador mostra 0 até a Geladeira persistida (LB-47, item 3 da ordem) existir.
 
 ### Ajustes do Front (revisão de 08/11, recomendações aplicadas, vetáveis)
 
