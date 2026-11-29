@@ -47,6 +47,12 @@ Funcionalidade: Termos, privacidade e entregas
     Quando abro /termos ou /privacidade
     Então vejo a página pedida, sem a pergunta de maioridade
 
+  Cenário: Entregas mostra os cartões e a fórmula do frete
+    Dado que abro /entregas
+    Então vejo os cartões "Área de entrega", "Raio" e "Frete grátis"
+    E vejo a fórmula do frete com a taxa base, o valor por km e o frete grátis a partir do valor configurado
+    E não vejo "Prazo médio" nem valores de frete por região
+
   Cenário: Páginas mostram a data da última atualização
     Dado que abro /termos, /privacidade ou /entregas
     Quando a página carrega
@@ -78,6 +84,17 @@ Funcionalidade: Termos, privacidade e entregas
 > - **Leitura completa e acessibilidade** (nada some): (1) **todo o texto está no HTML** da página, também sem JavaScript (cada cartão é um `<details>`/`<summary>` ou botão com `aria-expanded` e `aria-controls`, e o texto fica no documento); (2) o texto de uma seção fechada **continua achável** pela busca da página e **abre sozinho** quando a busca o encontra; (3) um link com âncora (`/privacidade#secao-5`) **abre a seção alvo** e leva a ela; cada seção tem um `id` estável (`secao-1`, `secao-2`...) na ordem do texto; (4) ao **imprimir**, todas as seções saem abertas; (5) o foco do teclado passa de cartão em cartão com Tab, Enter e Espaço abrem e fecham, e o leitor de tela lê "Seção N, <título>, botão, recolhido/expandido"; (6) o alvo de toque do cartão tem 44 px; (7) `prefers-reduced-motion`: abrir e fechar sem animação. Os links que já existem no texto (e-mail do responsável, outras páginas) **continuam funcionando**.
 > - **Sem a pergunta de maioridade** em `/termos` e `/privacidade`, como já era. **Os avisos do rodapé** seguem só onde a regra diz.
 > - **Para o Front:** refazer `/termos` e `/privacidade` com este layout, **sem mudar os textos de `legal.ts`** nem as datas; os testes que conferem os textos das seções continuam valendo e ganha um teste de que o texto de todas as seções está no HTML. **Para o Back:** nada.
+
+## Página Entregas (design exato do Diego, 29/11)
+
+> [!info] `Imagens/design correto/entregas_correto.png`, prevalece sobre as specs antigas e sobre o GPT; rota `/entregas`
+> **Regra do texto:** o texto da página Entregas (as quatro seções "Como funciona.", "Área de entrega.", "Frete." e "Retirada.", em "Textos") **fica íntegro e na mesma ordem**; o design só dá a moldura visual e organiza **dados reais** que já existem nas specs. **Cidades, prazos e valores do mockup são exemplo e não valem** (ver abaixo).
+> - **Cabeçalho e barra** ([[layout-loja]]): ícone de pessoa à esquerda, logo central, Geladeira com contador à direita, folhagens; barra de 4 abas **sem aba ativa**. Título **"Entregas"** em script com o ícone de caminhão e o texto "Saiba onde entregamos, prazos, valores e como funciona a entrega da sua cerveja." e o fio com o lúpulo. Sem rodapé (decisão de 2026-11-08, mantida).
+> - **Três cartões-resumo**, com **dados reais** de [[enderecos-entrega]]: **"Área de entrega — Maceió e região"** (o texto da seção "Área de entrega."); **"Raio — até 25 km"** da cervejaria (no lugar de "Prazo médio"); **"Frete grátis — a partir de R$ 150,00"**. **Não há prazo de entrega no MVP** (LB-65 fora do escopo): o cartão "Prazo médio 30 a 60 min", a seção "Prazos de entrega" e o texto "Entrega expressa" do mockup **não entram** (decisão do Orchestrator: não inventar prazo).
+> - **"Cidades atendidas":** cartão com a ilustração do litoral e a lista com ✓. A lista é **Maceió e as cidades vizinhas da tabela do adaptador local** ([[enderecos-entrega]]: Rio Largo, Satuba, Marechal Deodoro e Paripueira), que entram na área quando a linha reta dá até 25 km. O mockup lista Barra de São Miguel, Santa Luzia do Norte e Coqueiro Seco, que **não estão na tabela**: não valem. O texto da lista é conteúdo estático do site, **mantido igual à tabela** (**para o Back:** conferir quais cidades da tabela ficam dentro de 25 km e avisar o Front; a que ficar de fora sai da lista).
+> - **"Valores de frete":** o mockup mostra três regiões com preços fixos (9,90, 12,90, 14,90), que **não existem** (o frete é por distância). A seção mostra a **fórmula real** em três cartões: **"Taxa base — R$ 5,00"**, **"Por km — R$ 1,50"** e **"Frete grátis — a partir de R$ 150,00"**, mais o texto "O valor é arredondado para cima de R$ 0,50 em R$ 0,50 e calculado pela distância até a cervejaria" (**valores atuais**: as configurações de entrega mudam no banco sem deploy ([[enderecos-entrega]], "Frete (LB-63 e LB-66)"), então a página **lê taxa base, valor por km, raio e frete grátis da API de configurações**, e usa os valores iniciais de `@leguele/shared` só se a leitura falhar; **o valor do frete grátis tem um só lugar** (a configuração) e vale para o cartão "Frete grátis" e para a fórmula. **O texto legal da seção "Frete." ("R$ 150") continua fixo e intocado** (item 7, do Diego): se a configuração do frete grátis mudar, o texto legal diverge dos cartões, e isso vira **pendência do Diego**, não mudança automática. **Para o Back:** uma leitura pública, só das quatro configurações, sem dados internos).
+> - **"Como funciona?":** quatro passos com ícone e setas: **1. Escolha suas cervejas**, **2. Finalize o pedido**, **3. Acompanhe a entrega**, **4. Receba e aproveite!**. Abaixo, o texto real da seção "Como funciona." ("Os pedidos feitos neste site não são entregues; esta página descreve como a entrega funcionaria."), que **não sai**. A seção "Retirada." ("Não há retirada no local.") também fica, no fim.
+> - **Mantido:** "Última atualização:" com a data da versão do texto; `/entregas` segue a regra normal de maioridade (a pergunta aparece). **Para o Front:** refazer `/entregas` com este layout; os testes que conferem os textos das seções continuam valendo. **Para o Back:** só a conferência da tabela de cidades.
 
 ## Textos
 
