@@ -22,22 +22,22 @@ test.describe("convidado", () => {
     }) => {
       await page.goto(rota);
       await aguardarRevelacao(page);
-      await expect(page.getByRole("link", { name: "Geladeira, 0 unidades" })).toBeVisible();
+      await expect(page.getByRole("link", { name: "Geladeira, vazia" })).toBeVisible();
 
       await page.getByRole("button", { name: "Adicionar", exact: true }).first().click();
       await expect(
         page.getByRole("status").filter({ hasText: /foi para a geladeira/ }),
       ).toBeVisible();
-      await expect(page.getByRole("link", { name: "Geladeira, 1 unidade" })).toBeVisible();
+      await expect(page.getByRole("link", { name: "1 cerveja na Geladeira" })).toBeVisible();
 
       await page.reload();
       await aguardarRevelacao(page);
-      await expect(page.getByRole("link", { name: "Geladeira, 1 unidade" })).toBeVisible();
+      await expect(page.getByRole("link", { name: "1 cerveja na Geladeira" })).toBeVisible();
 
       await page.getByRole("button", { name: "Adicionar", exact: true }).first().click();
-      await expect(page.getByRole("link", { name: "Geladeira, 2 unidades" })).toBeVisible();
+      await expect(page.getByRole("link", { name: "2 cervejas na Geladeira" })).toBeVisible();
       await page.getByRole("button", { name: "Desfazer" }).click();
-      await expect(page.getByRole("link", { name: "Geladeira, 1 unidade" })).toBeVisible();
+      await expect(page.getByRole("link", { name: "1 cerveja na Geladeira" })).toBeVisible();
     });
   }
 
@@ -69,7 +69,7 @@ test.describe("convidado", () => {
         .filter({ hasText: `Só temos ${cerveja.quantidadeDisponivel} unidades` }),
     ).toBeVisible();
     await expect(
-      page.getByRole("link", { name: `Geladeira, ${cerveja.quantidadeDisponivel} unidades` }),
+      page.getByRole("link", { name: `${cerveja.quantidadeDisponivel} cervejas na Geladeira` }),
     ).toBeVisible();
     await expect(page.getByRole("button", { name: "Desfazer" })).toHaveCount(0);
   });
@@ -88,7 +88,12 @@ test.describe("convidado", () => {
     await expect(
       page.getByRole("status").filter({ hasText: "Maré Alta foi para a geladeira" }),
     ).toBeVisible();
-    await expect(page.getByRole("link", { name: "Geladeira, 3 unidades" })).toBeVisible();
+    // A página da cerveja não tem o ícone da Geladeira: o contador se vê na aba Geladeira.
+    await page
+      .getByRole("navigation", { name: "Principal" })
+      .getByRole("link", { name: "Geladeira" })
+      .click();
+    await expect(page.getByRole("link", { name: "3 cervejas na Geladeira" })).toBeVisible();
   });
 });
 
@@ -114,7 +119,7 @@ test.describe("cliente logado", () => {
     await aguardarRevelacao(page);
 
     await page.getByRole("button", { name: "Adicionar", exact: true }).first().click();
-    await expect(page.getByRole("link", { name: "Geladeira, 1 unidade" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "1 cerveja na Geladeira" })).toBeVisible();
 
     await expect
       .poll(async () => {
@@ -127,6 +132,6 @@ test.describe("cliente logado", () => {
       })
       .toBe(1);
     await page.reload();
-    await expect(page.getByRole("link", { name: "Geladeira, 1 unidade" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "1 cerveja na Geladeira" })).toBeVisible();
   });
 });

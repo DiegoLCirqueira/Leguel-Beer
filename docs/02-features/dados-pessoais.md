@@ -29,6 +29,12 @@ tags:
 # language: pt
 Funcionalidade: Dados pessoais
 
+  Cenário: Salvar os dados pessoais com o telefone vazio
+    Dado que entrei na conta e abri "Dados pessoais" com a data de nascimento "15/03/1992" e o telefone preenchido
+    Quando apago o telefone e toco em "Salvar alterações"
+    Então vejo "Perfil atualizado"
+    E, ao recarregar a página, a linha "Telefone (opcional)" fica sem valor e a data "15/03/1992" continua
+
   Cenário: Salvar os dados pessoais
     Dado que entrei na conta e abri "Dados pessoais"
     Quando altero o telefone para "(82) 99876-5432", informo a data de nascimento "15/03/1992" e toco em "Salvar alterações"
