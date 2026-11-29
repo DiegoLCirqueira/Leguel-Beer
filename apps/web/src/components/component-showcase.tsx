@@ -189,7 +189,7 @@ export function ComponentShowcase() {
       </Section>
       <Section title="Página de produto: preço, cabeçalho, barra fixa e não encontrada">
         <BlocoDePreco precoCentavos={3200} precoAnteriorCentavos={3690} descontoPercentual={13} />
-        <ProdutoHeader count={3} />
+        <ProdutoHeader />
         <div className="relative h-24 overflow-hidden rounded-2xl border border-borda">
           <BarraFixa className="absolute">
             <Button disabled>Adicionar à geladeira</Button>

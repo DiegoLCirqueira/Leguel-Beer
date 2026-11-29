@@ -1,11 +1,11 @@
 import type { CSSProperties, ReactNode } from "react";
 import { LojaHeaderComContador } from "@/components/geladeira/cabecalhos-com-contador";
-import { LojaTabBar } from "@/components/ui";
+import { ALTURA_ABAS_PX, LojaTabBar } from "@/components/ui";
 
 // Alturas da barra e do header, publicadas em variável CSS: o que flutua acima da barra (toast) e a
 // Geladeira (que ocupa o espaço entre os dois) leem daqui; fora da loja a barra é 0.
 const ESTILO = {
-  "--altura-barra-loja": "57px",
+  "--altura-barra-loja": `${ALTURA_ABAS_PX}px`,
   "--altura-header-loja": "70px",
 } as CSSProperties;
 

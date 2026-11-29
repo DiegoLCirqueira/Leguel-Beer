@@ -21,6 +21,7 @@ export { ImagemDaGarrafa } from "./imagem-da-garrafa";
 export { LinhaDoResumo } from "./linha-do-resumo";
 export { LinkGeladeira } from "./link-geladeira";
 export { LojaHeader } from "./loja-header";
+export { ALTURA_ABAS_PX } from "./altura-das-abas";
 export { LojaTabBar } from "./loja-tab-bar";
 export { MolduraDaGeladeira, PRATELEIRAS } from "./moldura-da-geladeira";
 export { OlhoDaSenha } from "./olho-da-senha";

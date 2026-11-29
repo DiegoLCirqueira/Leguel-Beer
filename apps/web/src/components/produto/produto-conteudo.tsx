@@ -104,7 +104,7 @@ export function ProdutoConteudo({ cerveja }: { cerveja: CervejaDetalhe }) {
           </section>
         ) : null}
       </main>
-      <BarraFixa>
+      <BarraFixa className="bottom-[calc(var(--altura-abas)+env(safe-area-inset-bottom,0px))] pb-0">
         <Button
           disabled={esgotada}
           onClick={() => adicionarComToast(cerveja, quantidade)}

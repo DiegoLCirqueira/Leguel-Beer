@@ -1,15 +1,22 @@
 "use client";
 
-import { House, LayoutGrid, Refrigerator, UserRound, type LucideIcon } from "lucide-react";
+import {
+  BottleWine,
+  House,
+  LayoutGrid,
+  Refrigerator,
+  ShoppingCart,
+  type LucideIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
-const ABAS: { href: string; rotulo: string; Icone: LucideIcon }[] = [
-  { href: "/", rotulo: "Início", Icone: House },
-  { href: "/catalogo", rotulo: "Catálogo", Icone: LayoutGrid },
+const ABAS: { href: string; rotulo: string; Icone: LucideIcon; IconeAtivo?: LucideIcon }[] = [
   { href: "/geladeira", rotulo: "Geladeira", Icone: Refrigerator },
-  { href: "/conta", rotulo: "Perfil", Icone: UserRound },
+  { href: "/", rotulo: "Início", Icone: House },
+  { href: "/catalogo", rotulo: "Produto", Icone: LayoutGrid, IconeAtivo: BottleWine },
+  { href: "/checkout", rotulo: "Finalizar pedido", Icone: ShoppingCart },
 ];
 
 const estaNaAba = (caminho: string, href: string) =>
@@ -20,15 +27,16 @@ export function LojaTabBar({ className }: { className?: string }) {
   const caminho = usePathname();
   return (
     <nav
-      aria-label="Menu da loja"
+      aria-label="Principal"
       className={cn(
         "fixed inset-x-0 bottom-0 z-20 border-t border-borda bg-fundo/95 pb-[env(safe-area-inset-bottom,0px)] backdrop-blur-sm",
         className,
       )}
     >
       <ul className="mx-auto flex max-w-md">
-        {ABAS.map(({ href, rotulo, Icone }) => {
+        {ABAS.map(({ href, rotulo, Icone, IconeAtivo }) => {
           const atual = estaNaAba(caminho, href);
+          const IconeDaAba = atual && IconeAtivo ? IconeAtivo : Icone;
           return (
             <li key={href} className="min-w-0 flex-1">
               <Link
@@ -39,8 +47,8 @@ export function LojaTabBar({ className }: { className?: string }) {
                   atual ? "text-primaria" : "text-texto-suave",
                 )}
               >
-                <Icone aria-hidden="true" className="size-6 shrink-0" />
-                <span className="whitespace-nowrap">{rotulo}</span>
+                <IconeDaAba aria-hidden="true" className="size-6 shrink-0" />
+                <span className="text-center">{rotulo}</span>
               </Link>
             </li>
           );

@@ -82,10 +82,12 @@ test("o seletor sobe de 1 até a quantidade e o botão fixo fica no pé da tela,
   for (let i = 0; i < 3; i++)
     await page.getByRole("button", { name: "Aumentar quantidade" }).click();
   await expect(grupo).toContainText("4");
-  await expect(page.getByRole("navigation", { name: "Menu da loja" })).toHaveCount(0);
+  await expect(
+    page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Produto" }),
+  ).toHaveAttribute("aria-current", "page");
   const botao = await page.getByRole("button", { name: "Adicionar à geladeira" }).boundingBox();
   expect((botao?.y ?? 0) + (botao?.height ?? 0)).toBeLessThanOrEqual(844);
-  expect(botao?.y ?? 0).toBeGreaterThan(844 - 100);
+  expect(botao?.y ?? 0).toBeGreaterThan(844 - 100 - 57);
 
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   const frete = await page.getByText("Frete grátis em compras a partir de R$ 150,00").boundingBox();
