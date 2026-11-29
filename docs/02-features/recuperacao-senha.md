@@ -31,8 +31,8 @@ Funcionalidade: Recuperação de senha
   Cenário: Pedir o link de recuperação
     Dado uma conta confirmada com o e-mail "ana@exemplo.com"
     E que estou em "Recuperar senha"
-    Quando informo "ana@exemplo.com" e toco em "Enviar link"
-    Então vejo o aviso genérico de envio
+    Quando informo "ana@exemplo.com" e toco em "Enviar link de recuperação"
+    Então vejo o cartão "E-mail enviado!" com o aviso genérico de envio
     E chega um e-mail em português com o link para redefinir a senha
 
   Cenário: E-mail sem conta recebe o mesmo aviso
@@ -85,7 +85,9 @@ Funcionalidade: Recuperação de senha
 - **Depois de trocar:** a pessoa entra na conta e vai para a home; as outras sessões abertas da conta são encerradas.
 - **Token já emitido (risco aceito):** encerrar as outras sessões impede que elas sejam renovadas, mas o token de acesso que elas já têm continua aceito pela API até vencer, no máximo 1 hora (validade padrão do Supabase Auth). O mesmo vale para "Sair" ([[cadastro-login]]). Revogar na hora exigiria a API consultar o Supabase a cada requisição.
 - **Pedidos repetidos:** um novo pedido para o mesmo e-mail só é aceito 60 segundos depois do anterior; antes disso, o aviso genérico aparece igual e nenhum e-mail novo sai.
-- **Textos do Figma** (decisão do Diego já tomada): "Recuperar senha", "Digite seu e-mail e enviaremos um link para você redefinir sua senha.", "E-mail", "Digite seu e-mail cadastrado", "Verifique sua caixa de entrada", "Enviaremos um link seguro para redefinir sua senha. Não se esqueça de checar a pasta de spam, se necessário.", "O link tem validade", "O link expira em 1 hora por questões de segurança.", "Precisa de ajuda?", "Se não receber o e-mail, entre em contato com nosso suporte.", "Enviar link" e "Voltar para o login".
+- **Tela "Recuperar Senha"** (design exato do Diego, 29/11, `recuperar_senha_correto.png`, prevalece sobre o texto anterior e sobre o GPT; `/recuperar-senha`): botão de voltar (círculo com seta, à esquerda) que leva a `/entrar`; logo central; título **"Recuperar Senha"** em script ("Senha" em verde-limão, faíscas dos lados); o texto "Informe seu e-mail para receber um link de redefinição de senha."; o fio com o lúpulo; o campo **E-mail** (ícone, asterisco, placeholder "Ex.: seuemail@email.com"); o botão primário **"Enviar link de recuperação"** (com o ícone de envio); e, no fim, **"Lembrou sua senha? Entrar"** (o link leva a `/entrar`). Folhagens de lúpulo nos cantos. **Sem barra inferior de abas e sem contador** (decisão do Orchestrator, vetável: telas de acesso). Substitui o desenho do Figma, que tinha os cartões "Verifique sua caixa de entrada", "O link tem validade" e "Precisa de ajuda?" e o link "Voltar para o login": **esses cartões saem da tela** (a validade de 1 hora fica no e-mail; "Nosso suporte" sai).
+- **Estado "E-mail enviado!"** (design exato): depois de enviar, aparece abaixo do botão um cartão com o ícone de envelope confirmado, o título **"E-mail enviado!"** e o texto. **A regra de neutralidade continua:** o texto é o aviso genérico, igual para e-mail com ou sem conta: **"Se houver uma conta com esse e-mail, você vai receber o link em instantes. Verifique sua caixa de entrada e também o spam."** O desenho diz "Enviamos um link para redefinir sua senha": **desvio vetável**, porque isso afirmaria que o e-mail existe. O título "E-mail enviado!" é o mesmo nos dois casos.
+- **Nova senha** (`/nova-senha`) segue como está até a sua tela (a próxima da lista).
 
 - **"Nosso suporte":** texto sem link (decisão do Diego, 2026-10-29).
 
@@ -95,7 +97,7 @@ Aprovados pelo Diego em 2026-10-29 (pergunta 4), que autorizou acrescentar os te
 
 | Lugar | Texto proposto |
 | --- | --- |
-| Aviso genérico de envio | "Se houver uma conta com esse e-mail, você vai receber o link em instantes." |
+| Aviso genérico de envio | "Se houver uma conta com esse e-mail, você vai receber o link em instantes. Verifique sua caixa de entrada e também o spam." (título do cartão: "E-mail enviado!") |
 | Título da tela de nova senha | "Nova senha" (mesmo estilo de "Recuperar senha") |
 | Campos da nova senha | "Nova senha" / "Digite a nova senha" e "Confirmar senha" / "Confirme a nova senha" |
 | Botão | "Salvar nova senha" |
