@@ -37,7 +37,7 @@ Funcionalidade: Termos, privacidade e entregas
     E em /, /catalogo, /entregas, /entrar e /criar-conta não vejo o rodapé
 
   Cenário: Termos abertos do cadastro não apagam o formulário
-    Dado que preenchi parte de "Criar sua conta"
+    Dado que preenchi parte de "Criar conta"
     Quando toco em "Termos de Uso"
     Então os Termos de Uso abrem numa nova aba
     E na aba do cadastro os campos continuam preenchidos

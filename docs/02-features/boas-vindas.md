@@ -59,7 +59,7 @@ Funcionalidade: Tela de boas-vindas
   Cenário: Criar conta
     Dado que estou na tela de boas-vindas
     Quando toco em "Criar conta"
-    Então vou para a tela "Criar sua conta"
+    Então vou para a tela "Criar conta"
 
   Cenário: Cliente com sessão ativa não vê a boas-vindas
     Dado que entrei na minha conta e a sessão está ativa
