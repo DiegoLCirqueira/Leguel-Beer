@@ -151,7 +151,7 @@ Candidatos a ADR: nenhum.
 
 ## Decisões relacionadas
 
-- [[cadastro-login]]: nome e telefone do cadastro, perfil e retorno depois de entrar.
+- [[cadastro-login]]: nome e data de nascimento do cadastro (o telefone saiu do cadastro em 29/11 e é informado aqui), perfil e retorno depois de entrar.
 - [[enderecos-entrega]], [[geladeira]], [[checkout]], [[termos-privacidade]], [[maioridade-entrada]]
 - [[mvp-corte]], [[sequencia-telas]], [[ADR-010-validacao-com-zod]], [[ADR-012-sessao-em-cookies-httponly]]
 

@@ -29,9 +29,9 @@ tags:
 Funcionalidade: Cadastro e login com e-mail e senha
 
   Esquema do Cenário: Cadastro válido com confirmação por e-mail
-    Dado que estou em "Criar sua conta"
-    Quando preencho nome completo, e-mail, telefone, senha e a confirmação da senha válidos
-    E aceito os Termos de Uso e a Política de Privacidade
+    Dado que estou em "Criar conta"
+    Quando preencho nome completo, e-mail, senha, a confirmação da senha e a data de nascimento de um maior de 18 anos
+    E marco "Li e concordo com os Termos de Uso e Política de Privacidade da Leguelé Beer."
     E toco em "Criar conta"
     Então vejo o aviso de que enviamos um link de confirmação para o meu e-mail
     E o e-mail de confirmação chega em português
@@ -40,7 +40,7 @@ Funcionalidade: Cadastro e login com e-mail e senha
 
     Exemplos:
       | link     | resultado                                                                                                                                         |
-      | válido   | entro na conta e meu perfil existe com o nome e o telefone informados                                                                            |
+      | válido   | entro na conta e meu perfil existe com o nome e a data de nascimento informados                                                                            |
       | vencido  | vou para /entrar com o aviso "Este link de confirmação é inválido ou já venceu. Entre com seu e-mail e senha para receber um novo link." |
       | inválido | vou para /entrar com o aviso "Este link de confirmação é inválido ou já venceu. Entre com seu e-mail e senha para receber um novo link." |
 
@@ -51,7 +51,7 @@ Funcionalidade: Cadastro e login com e-mail e senha
     E "Entrar" me leva à tela de entrar com o e-mail preenchido
 
   Esquema do Cenário: Formulário de cadastro inválido
-    Dado que estou em "Criar sua conta" com todos os campos válidos
+    Dado que estou em "Criar conta" com todos os campos válidos
     Quando <alteração>
     E toco em "Criar conta"
     Então vejo a mensagem <mensagem> junto do campo <campo>
@@ -61,8 +61,8 @@ Funcionalidade: Cadastro e login com e-mail e senha
       | alteração                                 | campo              | mensagem                                      |
       | deixo o nome completo vazio               | Nome completo      | "Informe seu nome completo."                  |
       | escrevo o e-mail "ana@"                   | E-mail             | "Informe um e-mail válido."                   |
-      | escrevo o telefone "(82) 1234"            | Telefone           | "Informe um telefone com DDD."                |
-      | escrevo a senha "abc123"                  | Senha              | "A senha precisa ter pelo menos 8 caracteres." |
+      | escrevo uma data de nascimento de quem tem 17 anos | Data de nascimento | "Você precisa ter 18 anos ou mais para criar a conta." |
+      | escrevo a senha "abc12"                  | Senha              | "A senha precisa ter pelo menos 6 caracteres." |
       | escrevo uma confirmação diferente da senha | Confirmar senha    | "As senhas não conferem."                     |
       | desmarco o aceite dos termos              | aceite dos termos  | "Aceite os termos para criar sua conta."      |
 
@@ -101,21 +101,25 @@ Funcionalidade: Cadastro e login com e-mail e senha
 
 ### Criar conta (`/criar-conta`)
 
-- **Campos do Figma**, todos obrigatórios: Nome completo, E-mail, Telefone, Senha, Confirmar senha e o aceite "Eu aceito os Termos de Uso e a Política de Privacidade".
-- **Nome completo:** não pode ficar vazio; até 120 caracteres.
-- **E-mail:** formato válido; comparado sem diferenciar maiúsculas e minúsculas.
-- **Telefone:** brasileiro, com DDD, 10 ou 11 dígitos, com a máscara "(00) 00000-0000" do Figma.
-- **Senha:** de 8 a 72 caracteres, sem exigência de tipos de caractere. O olho mostra e esconde a senha.
+> [!info] Design exato do Diego (29/11), prevalece sobre o texto abaixo e sobre o GPT
+> Origem: `Imagens/design correto/criar_conta_correto.png`. **O que muda:** sem telefone (vai para "Dados pessoais"); senha de 6 a 72; **data de nascimento** e o aviso "18+" (Lei nº 13.106/2015) no cadastro, e menor de 18 não cria conta; aceite "Li e concordo...". **Para o Front:** novo formulário, máscara e validação de data. **Para o Back:** o `primeiro-acesso`/`POST /me/profile` passa a receber `dataNascimento` (e não `telefone`), o telefone fica opcional no perfil até "Dados pessoais" ([[dados-pessoais]], que o exige ao salvar), e o pedido copia o telefone só se houver ([[checkout]]); o mínimo de senha vira 6 no schema compartilhado e no `config.toml` do Supabase.
+
+- **Campos do design** (design exato do Diego, 29/11, `criar_conta_correto.png`), todos obrigatórios: Nome completo, E-mail, Senha, Confirmar senha, Data de nascimento e o aceite "Li e concordo com os Termos de Uso e Política de Privacidade da Leguelé Beer." (com os dois links). **Telefone saiu do cadastro** (o design não o tem); ele passa a ser informado em "Dados pessoais" ([[dados-pessoais]]).
+- **Nome completo:** não pode ficar vazio; até 120 caracteres. Placeholder "Ex.: João da Silva".
+- **E-mail:** formato válido; comparado sem diferenciar maiúsculas e minúsculas. Placeholder "Ex.: seuemail@email.com".
+- **Senha:** de **6** a 72 caracteres (design: "No mínimo 6 caracteres"; era 8: **conflito resolvido a favor do design**, vetável pelo Diego; o Back ajusta o schema compartilhado e o mínimo do Supabase Auth), sem exigência de tipos de caractere. O olho mostra e esconde a senha. **Confirmar senha:** igual à senha, placeholder "Repita sua senha", com o mesmo olho.
+- **Data de nascimento:** "dd/mm/aaaa" com o ícone de calendário, mesma regra de data de [[dados-pessoais]] (existe, não é futura). **Menor de 18 anos não cria conta:** a mensagem "Você precisa ter 18 anos ou mais para criar a conta." aparece no campo e nada é criado. Logo abaixo do campo, **o aviso fixo** com o selo "18+": "É necessário ser maior de 18 anos." e "A venda de bebidas alcoólicas é proibida para menores de 18 anos (Lei nº 13.106/2015)." Quem passa fica com a data no perfil (sem pedir de novo no checkout, [[checkout]]).
+- **Título e cabeçalho:** o título é **"Criar conta"** em script ("conta" em verde-limão, com faíscas dos lados), o subtítulo "Faça parte da Leguelé Beer", um fio com o lúpulo e o texto "Crie sua conta para montar sua geladeira, acompanhar pedidos e muito mais." (substitui "Criar sua conta" e "Faça parte do nosso clube e viva experiências exclusivas!"). Cada campo tem ícone, rótulo e asterisco de obrigatório. O cabeçalho é o logo centralizado com folhagens nos cantos, **sem barra inferior de abas e sem contador da Geladeira** (decisão do Orchestrator, vetável: as telas de acesso seguem o login, que o Diego aprovou; o desenho mostra a barra e o contador, mas não valem aqui). **A tela de entrar não muda.**
 - **Confirmação por e-mail:** obrigatória. Sem confirmar, a conta não entra.
   - **Página de confirmação (`/auth/confirmar`):** o link do e-mail abre uma página com o botão "Confirmar minha conta". Abrir o link não confirma nada: só o toque no botão envia um POST ao próprio site, e só então o site chama o `/verify` do Supabase Auth, entra na conta e cria o perfil. Motivo: scanners de e-mail que abrem links gastariam o link de uso único, e um link de outra conta aberto sem querer entraria na conta errada (login CSRF). Decisão técnica de segurança do Orchestrator (2026-10-31), apontada pelo Reviewer no #162.
   - **Link inválido ou vencido:** ao tocar em "Confirmar minha conta", a pessoa vai para `/entrar` com o aviso de link inválido ou vencido (ver "Textos"). Ao entrar com e-mail e senha, a conta ainda não confirmada mostra "Reenviar link" (decisão do Diego, 2026-10-31). Link sem token ou com `type` diferente de `signup` vai direto para `/entrar` com o mesmo aviso, sem mostrar o botão.
-- **Perfil:** no primeiro acesso autenticado (depois de confirmar o e-mail), o site envia à API o nome, o telefone e o aceite dos termos guardados no cadastro, e a API cria o perfil do cliente. Criar o perfil é idempotente: repetir o pedido não cria outro nem muda o que existe.
-  - **A API não confia nesses dados:** valida nome, telefone e aceite com o mesmo schema compartilhado do formulário ([[contratos-compartilhados]]) e responde 400 `VALIDATION_ERROR` se forem inválidos. O e-mail e o id da conta vêm do token, nunca do corpo.
+- **Perfil:** no primeiro acesso autenticado (depois de confirmar o e-mail), o site envia à API o nome, a data de nascimento e o aceite dos termos guardados no cadastro, e a API cria o perfil do cliente. Criar o perfil é idempotente: repetir o pedido não cria outro nem muda o que existe.
+  - **A API não confia nesses dados:** valida nome, data de nascimento (maior de 18) e aceite com o mesmo schema compartilhado do formulário ([[contratos-compartilhados]]) e responde 400 `VALIDATION_ERROR` se forem inválidos. O e-mail e o id da conta vêm do token, nunca do corpo.
   - **Aceite registrado no servidor:** o perfil grava a data e a hora do aceite (pelo relógio da API) e as versões dos Termos de Uso e da Política de Privacidade em vigor, que são as datas de "Última atualização" de [[termos-privacidade]]. A versão vem da API, não do site.
   - **Admin:** se o e-mail confirmado da conta for o de `ADMIN_EMAIL`, a criação do perfil também grava o papel admin ([[guards-api]]).
 - **API do perfil (decisões do Back, 2026-10-30):** `POST /me/profile` responde 201 na criação e 200 com o perfil existente (também em chamadas simultâneas); `GET /me/profile` responde 404 enquanto não há perfil. As versões dos Termos e da Política ficam em `LEGAL_VERSIONS` (`apps/api/src/modules/account/domain/legal-versions.ts`), hoje 2026-10-30; quem muda um texto legal atualiza a data lá junto. O perfil que o seed do admin cria só com o papel não conta como perfil: o primeiro `POST` o completa e mantém o papel admin. O papel admin vem do e-mail do token comparado com `ADMIN_EMAIL` (sem diferenciar maiúsculas), porque o Supabase só emite token para e-mail confirmado.
 - **Prova do e-mail confirmado:** o Supabase local passa a exigir confirmação (`enable_confirmations = true` em `supabase/config.toml`; sem confirmar, não há token). Além disso, a API só concede admin se `auth.users.email_confirmed_at` da conta (lida pelo id do token, somente leitura, query parametrizada, no mesmo Postgres) estiver preenchido; senão o perfil nasce como cliente. A API não usa a chave de serviço e não confia em `user_metadata`, que o usuário edita. O papel do `DATABASE_URL` precisa de SELECT em `auth.users` (o `postgres` do Supabase local tem; conferido). Token sem a claim `email` é recusado com 401 em todas as rotas, porque o produto só tem conta de e-mail e senha.
-- **Textos do Figma** (decisão do Diego já tomada): "Criar sua conta", "Faça parte do nosso clube e viva experiências exclusivas!", os rótulos e placeholders dos campos ("Digite seu nome completo", "Digite seu e-mail", "(00) 00000-0000", "Digite sua senha", "Confirme sua senha"), "Eu aceito os Termos de Uso e a Política de Privacidade", "Criar conta", "Já tem uma conta?" e "Entrar".
+- **Textos** (design do Diego, 29/11): "Criar conta", "Faça parte da Leguelé Beer", o texto de apoio acima, os rótulos "Nome completo", "E-mail", "Senha", "Confirmar senha" e "Data de nascimento", os placeholders do desenho, "Li e concordo com os Termos de Uso e Política de Privacidade da Leguelé Beer.", "Criar conta", "Já tem uma conta?" e "Entrar".
 - **"Já tem uma conta? Entrar" no fim, na mesma linha:** a pergunta "Já tem uma conta?" e o link "Entrar" ficam lado a lado, na mesma linha (decisão do Diego, 2026-11-02), abaixo do botão "Criar conta", no fim do formulário. Na 3ª rodada o Diego disse: "a pergunta se já tem conta deve vir ao final e não no início". Isso substitui a posição no topo da 2ª rodada. Critério verificável: em 390x844, "Já tem uma conta? Entrar" está abaixo do botão "Criar conta" e a tela mantém o logo e rola em 390x844, sem barra de rolagem visível: `/criar-conta` é a única tela de acesso com rolagem vertical nessa medida (decisão do Diego, 2026-11-03, "1- c", que substitui a condição pendente). O Front pode compactar o formulário, sem encolher o logo e sem texto novo (são os textos do Figma).
 - **Aceite dos Termos visível:** o Diego disse: "no fim da página (a caixinha marcável) está com visibilidade ruim". A caixa do aceite ("Eu aceito os Termos de Uso e a Política de Privacidade") precisa ficar bem visível. Critério verificável: o contorno da caixa tem contraste mínimo de 9:1 sobre o fundo (regra de [[identidade-visual]], 2026-11-03; acima dos 3:1 do WCAG 1.4.11 e dos campos de digitar) e a linha toda (caixa e texto) tem alvo de toque de 44 px. Usa os tokens existentes; se exigir cor nova, o Front propõe ao Diego (decisão do Orchestrator de 2026-11-02, reversível, sujeita a veto do Diego).
 - **Texto do card:** "Este e-mail já tem conta. Entrar?". Isso revela que o e-mail tem conta; o card aceita esse risco no cadastro, e o login continua sem revelar.
@@ -188,10 +192,10 @@ Aprovados pelo Diego em 2026-10-29 (pergunta 4), que autorizou acrescentar os te
 > [!info] Proposta, ainda não combinada com o Diego
 > Tirada do plano de testes do card.
 
-- **Schemas de cadastro e de entrar:** testes unitários em `packages/shared` (senha, e-mail, telefone, confirmação, aceite).
+- **Schemas de cadastro e de entrar:** testes unitários em `packages/shared` (senha, e-mail, data de nascimento, confirmação, aceite).
 - **Criar perfil idempotente:** caso de uso testado com repositório em memória; rota testada com Supertest e banco real (primeira chamada cria, a segunda não duplica).
 - **Formulários:** testes de componente com as mensagens de erro.
-- **Perfil com dados adulterados:** Supertest com nome ou telefone inválidos no corpo (400) e conferência de que a data e as versões do aceite vêm da API.
+- **Perfil com dados adulterados:** Supertest com nome ou data de nascimento inválidos no corpo (400) e conferência de que a data e as versões do aceite vêm da API.
 - **Cookies:** teste unitário da função que monta as opções de cookie (com e sem "Manter-me conectado") e E2E conferindo `HttpOnly`, `SameSite` e a validade.
 - **Cenários desta spec:** E2E com o Supabase local, lendo o e-mail de confirmação no visualizador de e-mails.
 
