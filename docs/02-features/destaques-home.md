@@ -30,7 +30,7 @@ Funcionalidade: Cervejas em destaque na home
   Cenário: Mostrar no máximo 6 destaques
     Dado 7 cervejas ativas marcadas como destaque, todas com quantidade disponível
     Quando abro a home
-    Então vejo a seção "Destaques da Leguelé" com 6 cards, 2 por vez, num carrossel com 3 pontos
+    Então vejo a seção "Destaques da Leguelé" com 6 cards, 2 por vez, num carrossel com 3 pontos (um por página de 2 cards)
     E vejo o link "Ver catálogo"
 
   Cenário: Destaques na ordem de relevância
@@ -43,9 +43,9 @@ Funcionalidade: Cervejas em destaque na home
     Quando abro a home
     Então a esgotada aparece por último, com o selo "Esgotado"
 
-  Cenário: "Ver todas" abre o catálogo
+  Cenário: "Ver catálogo" abre o catálogo
     Dado que estou na home
-    Quando toco em "Ver todas"
+    Quando toco em "Ver catálogo" na seção de destaques
     Então abro o catálogo sem filtros, ordenado por relevância
 
   Cenário: Sem destaques
@@ -109,7 +109,7 @@ Decisões pequenas e fáceis de reverter, tomadas pela política de autonomia do
 - **Ordem dos destaques:** a relevância do [[catalogo]] aplicada aos destaques; o card pedia uma ordem sem defini-la.
 - **Corte em 6:** com mais de 6, entram os 6 primeiros da ordem, então uma esgotada pode ficar de fora.
 - **Sem destaques:** a seção não aparece (o card não tratava o caso).
-- **"Ver todas":** abre o catálogo sem filtros.
+- **"Ver catálogo":** abre o catálogo sem filtros.
 
 ## Tickets propostos
 
