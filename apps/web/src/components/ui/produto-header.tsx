@@ -6,6 +6,7 @@ import { useSyncExternalStore } from "react";
 import { cliqueSimples, destinoNoNavegador } from "@/lib/destino-no-navegador";
 import { ESTILO_BOTAO_VOLTAR } from "./estilo-botao-voltar";
 import { LinkGeladeira } from "./link-geladeira";
+import { FolhagensDoTopo, LogoCentral } from "./marca-do-cabecalho";
 
 type Props = { count?: number; voltarHref?: string };
 
@@ -20,7 +21,8 @@ export function ProdutoHeader({ count, voltarHref = "/catalogo" }: Props) {
     () => voltarHref,
   );
   return (
-    <header className="flex items-center justify-between px-4 pt-3">
+    <header className="relative grid min-h-[70px] grid-cols-[2.75rem_1fr_2.75rem] items-center px-4 pt-2">
+      <FolhagensDoTopo />
       <Link
         href={destino === "voltar" ? voltarHref : destino}
         aria-label="Voltar"
@@ -34,6 +36,9 @@ export function ProdutoHeader({ count, voltarHref = "/catalogo" }: Props) {
       >
         <ChevronLeft aria-hidden="true" className="size-6" />
       </Link>
+      <div className="relative flex justify-center">
+        <LogoCentral />
+      </div>
       <LinkGeladeira count={count} />
     </header>
   );

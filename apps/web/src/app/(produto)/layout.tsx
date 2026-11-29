@@ -1,11 +1,16 @@
 import type { CSSProperties, ReactNode } from "react";
 import { ProdutoHeaderComContador } from "@/components/geladeira/cabecalhos-com-contador";
-import { ALTURA_BARRA_FIXA_PX } from "@/components/ui";
+import { ALTURA_BARRA_FIXA_PX, LojaTabBar } from "@/components/ui";
 
-// A barra fixa do botão publica a própria altura: o toast flutua acima dela e a página reserva o espaço.
-const ESTILO = { "--altura-barra-loja": `${ALTURA_BARRA_FIXA_PX}px` } as CSSProperties;
+// Altura da barra inferior de abas (a mesma do layout da loja).
+const ALTURA_ABAS_PX = 57;
 
-/** Layout da página de produto: sem a barra inferior da loja (o botão fixo ocupa o lugar dela). */
+// A barra fixa do botão, acima das abas, publica a altura das duas: o toast flutua acima dela e a página reserva o espaço.
+const ESTILO = {
+  "--altura-barra-loja": `${ALTURA_BARRA_FIXA_PX + ALTURA_ABAS_PX}px`,
+} as CSSProperties;
+
+/** Layout da página de produto: a barra de abas fica no pé e o botão fixo, logo acima dela. */
 export default function ProdutoLayout({ children }: { children: ReactNode }) {
   return (
     <div
@@ -14,6 +19,7 @@ export default function ProdutoLayout({ children }: { children: ReactNode }) {
     >
       <ProdutoHeaderComContador />
       <div className="flex flex-1 flex-col">{children}</div>
+      <LojaTabBar />
     </div>
   );
 }

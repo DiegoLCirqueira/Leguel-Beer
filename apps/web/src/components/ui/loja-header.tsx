@@ -1,34 +1,31 @@
-import Image from "next/image";
+import { UserRound } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { LinkGeladeira } from "./link-geladeira";
+import { FolhagensDoTopo, LogoCentral } from "./marca-do-cabecalho";
 
-type Props = {
-  count?: number;
-  className?: string;
-  /** Logo maior, como no design da home; as outras telas da loja mantêm o tamanho padrão. */
-  grande?: boolean;
-};
+type Props = { count?: number; className?: string };
 
-/** Cabeçalho da loja: logo à esquerda e a Geladeira com o contador de itens à direita (alvos de 44 px). */
-export function LojaHeader({ count, className, grande = false }: Props) {
+/** Cabeçalho da loja: conta à esquerda, logo no centro e a Geladeira com o contador à direita (alvos de 44 px). */
+export function LojaHeader({ count, className }: Props) {
   return (
-    <header className={cn("flex items-center justify-between px-4 pt-2", className)}>
+    <header
+      className={cn(
+        "relative grid min-h-[70px] grid-cols-[2.75rem_1fr_2.75rem] items-center px-4 pt-2",
+        className,
+      )}
+    >
+      <FolhagensDoTopo />
       <Link
-        href="/"
-        aria-label="Leguelé Beer, início"
-        className="flex min-h-11 items-center rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
+        href="/conta"
+        aria-label="Minha conta"
+        className="relative flex size-11 items-center justify-center rounded-full text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
       >
-        <Image
-          src="/acesso/logo-nome.webp"
-          alt=""
-          width={507}
-          height={492}
-          sizes={grande ? "112px" : "64px"}
-          priority
-          className={grande ? "w-28" : "w-16"}
-        />
+        <UserRound aria-hidden="true" className="size-7" />
       </Link>
+      <div className="relative flex justify-center">
+        <LogoCentral />
+      </div>
       <LinkGeladeira count={count} />
     </header>
   );

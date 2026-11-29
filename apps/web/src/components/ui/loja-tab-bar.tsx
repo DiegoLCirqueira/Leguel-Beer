@@ -1,15 +1,15 @@
 "use client";
 
-import { House, LayoutGrid, Refrigerator, UserRound, type LucideIcon } from "lucide-react";
+import { House, LayoutGrid, Refrigerator, ShoppingCart, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
 const ABAS: { href: string; rotulo: string; Icone: LucideIcon }[] = [
-  { href: "/", rotulo: "Início", Icone: House },
-  { href: "/catalogo", rotulo: "Catálogo", Icone: LayoutGrid },
   { href: "/geladeira", rotulo: "Geladeira", Icone: Refrigerator },
-  { href: "/conta", rotulo: "Perfil", Icone: UserRound },
+  { href: "/", rotulo: "Início", Icone: House },
+  { href: "/catalogo", rotulo: "Produto", Icone: LayoutGrid },
+  { href: "/checkout", rotulo: "Finalizar pedido", Icone: ShoppingCart },
 ];
 
 const estaNaAba = (caminho: string, href: string) =>
@@ -20,7 +20,7 @@ export function LojaTabBar({ className }: { className?: string }) {
   const caminho = usePathname();
   return (
     <nav
-      aria-label="Menu da loja"
+      aria-label="Principal"
       className={cn(
         "fixed inset-x-0 bottom-0 z-20 border-t border-borda bg-fundo/95 pb-[env(safe-area-inset-bottom,0px)] backdrop-blur-sm",
         className,
@@ -40,7 +40,7 @@ export function LojaTabBar({ className }: { className?: string }) {
                 )}
               >
                 <Icone aria-hidden="true" className="size-6 shrink-0" />
-                <span className="whitespace-nowrap">{rotulo}</span>
+                <span className="text-center">{rotulo}</span>
               </Link>
             </li>
           );
