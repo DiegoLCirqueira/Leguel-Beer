@@ -403,20 +403,6 @@ describe("GeladeiraTela", () => {
       const area = await screen.findByRole("region", { name: "Prateleiras da Geladeira" });
       expect(area).not.toHaveAttribute("tabindex");
     });
-
-    it("com rolagem, a região é focável para rolar com o teclado", async () => {
-      const alturas = vi.spyOn(HTMLElement.prototype, "scrollHeight", "get").mockReturnValue(900);
-      const visivel = vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(400);
-      try {
-        tela();
-
-        const area = await screen.findByRole("region", { name: "Prateleiras da Geladeira" });
-        await waitFor(() => expect(area).toHaveAttribute("tabindex", "0"));
-      } finally {
-        alturas.mockRestore();
-        visivel.mockRestore();
-      }
-    });
   });
 
   describe("acabamento visual", () => {
@@ -442,10 +428,11 @@ describe("GeladeiraTela", () => {
       );
 
       const area = await screen.findByRole("region", { name: "Prateleiras da Geladeira" });
-      expect(area.className).toMatch(/pt-4/);
+      expect(area.className).toMatch(/pt-2/);
       expect(area.className).toMatch(/pb-2.5/);
-      // A spec proíbe rolagem lateral: só a vertical existe.
-      expect(area.className).toMatch(/overflow-x-hidden/);
+      // A Geladeira cabe inteira (ordem do Diego, 29/11): a área não rola nem recebe foco de rolagem.
+      expect(area.className).toMatch(/overflow-hidden/);
+      expect(area).not.toHaveAttribute("tabindex");
     });
   });
 
