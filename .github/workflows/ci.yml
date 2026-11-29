@@ -89,6 +89,21 @@ jobs:
       - name: Testes de unidade da API com cobertura de domain e application (mínimo 80% de linhas)
         run: pnpm test:coverage
 
+      # O Supabase CLI sobe o Auth (gotrue, kong e mailpit) e o armazenamento (storage-api) com o Postgres dele; a API do E2E
+      # continua no Postgres do service container, que o db:check acima já deixou migrado.
+      - name: Subir o Supabase local para os E2E de acesso
+        run: |
+          pnpm db:signing-key
+          pnpm db:start -x realtime,imgproxy,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+
+      # O teste das políticas das fotos roda no Postgres do Supabase (esquema `storage` e papéis), que
+      # precisa das tabelas da API (`profiles`); o resto da suíte segue no service container.
+      - name: Migrar o Postgres do Supabase para o teste das políticas do armazenamento
+        run: pnpm --filter @leguele/api exec prisma migrate deploy
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+          DIRECT_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+
       - name: Testes de integração (banco leguele_test)
         run: pnpm test:integration
 
@@ -97,13 +112,6 @@ jobs:
 
       - name: Instalar o Chromium do Playwright
         run: pnpm --filter @leguele/web exec playwright install --with-deps chromium
-
-      # O Supabase CLI sobe só o Auth (gotrue, kong e mailpit) com o Postgres dele; a API do E2E
-      # continua no Postgres do service container, que o db:check acima já deixou migrado.
-      - name: Subir o Supabase local para os E2E de acesso
-        run: |
-          pnpm db:signing-key
-          pnpm db:start -x realtime,storage-api,imgproxy,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
 
       # As chaves são as de desenvolvimento do Supabase CLI, não são segredos.
       - name: Exportar as chaves do Supabase local
