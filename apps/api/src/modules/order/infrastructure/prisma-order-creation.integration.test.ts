@@ -61,13 +61,14 @@ describe("PrismaOrderCreation (banco real)", () => {
     customerIds: string[],
     lines: { beerId: string; name: string; priceCents: number; quantity: number }[],
     now: () => Date = () => AGORA,
+    telefone: string | null = "82912345678",
   ) {
     const customers = new FakeCustomers();
     customers.customers.clear();
     for (const id of customerIds) {
       customers.customers.set(id, {
         nome: "Ana Souza",
-        telefone: "82912345678",
+        telefone,
         dataNascimento: "1990-01-01",
       });
     }
@@ -92,6 +93,28 @@ describe("PrismaOrderCreation (banco real)", () => {
   });
 
   const key = (suffix: string) => `chave-de-idempotencia-${suffix}`;
+
+  it("copia o telefone só se houver: cliente sem telefone grava o pedido com customer_phone nulo", async () => {
+    const beer = await addBeer("Mare Alta", 10);
+    const owner = await addCustomer();
+    const useCase = build(
+      [owner],
+      [{ beerId: beer.id, name: "Mare Alta", priceCents: 4_500, quantity: 1 }],
+      () => AGORA,
+      null,
+    );
+
+    const { body } = await useCase.execute({
+      ownerId: owner,
+      key: key("sem-telefone"),
+      request: request(5_800),
+    });
+
+    expect(await prisma.order.findUniqueOrThrow({ where: { id: body.id } })).toMatchObject({
+      customerName: "Ana Souza",
+      customerPhone: null,
+    });
+  });
 
   it("grava o pedido, os itens, as cópias, as reservas, as baixas pendentes, o histórico e a chave", async () => {
     const beer = await addBeer("Mare Alta", 10);
