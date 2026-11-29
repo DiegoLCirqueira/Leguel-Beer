@@ -81,6 +81,12 @@ Funcionalidade: Endereços e entrega
     Então "Trabalho" passa a ter o selo "Principal" e "Casa" deixa de ter
     E o frete do resumo da Geladeira passa a usar "Trabalho"
 
+  Cenário: Escolher o endereço vindo do checkout
+    Dado que tenho "Casa" (principal) e "Trabalho" e abri "Meus Endereços" pela página Finalizar pedido
+    Quando toco no cartão "Trabalho"
+    Então volto a Finalizar pedido com "Trabalho" escolhido só para esse pedido
+    E "Casa" continua com o selo "Principal"
+
   Cenário: Endereços de outro cliente
     Dado que o cliente B tem um endereço salvo
     Quando eu, cliente A, peço à API para ler, alterar ou excluir esse endereço
@@ -94,6 +100,8 @@ Funcionalidade: Endereços e entrega
 
 - **Tela** `/conta/enderecos` ("Meus endereços", tela 20), aberta por "Meus endereços" em `/conta`. Exige conta.
 - **Lista** (design exato do Diego, 29/11, `enderecos_correto.png`, prevalece sobre o texto anterior e sobre o GPT): título **"Meus Endereços"** em script ("Endereços" em verde-limão, faíscas dos lados), o texto "Gerencie os endereços de entrega dos seus pedidos." e um fio com o lúpulo. Cada endereço é um cartão com o ícone de pino, o **apelido** em destaque (sem apelido, "Endereço"), o selo **"Principal"** (pílula verde-limão com estrela) no endereço principal, "rua, número", "bairro, cidade – UF" e "CEP: 00000-000"; à direita, separados por um fio, dois botões quadrados: **editar** (lápis, contorno verde-limão) e **excluir** (lixeira, contorno vermelho). O selo "Fora da área" (regra de área) continua aparecendo junto ao selo, quando for o caso. Abaixo da lista, o botão primário **"+ Adicionar endereço"** (largura toda). O desenho mostra **"Principal"** onde esta spec dizia "Padrão": **vale "Principal" na tela**; o termo "endereço padrão" segue nas regras e na API.
+- **Lista e vazio são estados da mesma tela:** o desenho mostra a lista com dois endereços e, mais abaixo, o estado vazio no mesmo quadro; na tela real **aparece um ou o outro**, conforme o cliente tenha ou não endereço.
+- **Escolher o endereço vindo do checkout:** quando a pessoa chega por "Entrega ou retirada" em [[checkout]] (`/conta/enderecos?escolher=1`), **tocar num cartão devolve esse endereço ao checkout só para aquele pedido** (o principal não muda) e volta à página Finalizar pedido; editar e excluir continuam nos botões do cartão. Aberta por "Meus endereços" em [[conta]], tocar no cartão não faz nada: só os botões agem.
 - **Trocar o principal:** pelo formulário de editar, com a caixa **"Definir como endereço principal"** (design da tela 10); o desenho da lista não tem botão "Tornar padrão", que sai da lista.
 - **Lista vazia** (design exato): ilustração de mapa com pino, o título **"Nenhum endereço cadastrado"**, o texto "Adicione um endereço para agilizar seus próximos pedidos." e o botão de contorno **"+ Adicionar endereço"**, que abre o formulário (substitui "Você ainda não tem endereço salvo." com o formulário aberto). Com a lista vazia o botão cheio da lista não aparece (só o do estado vazio).
 - **Cabeçalho e barra** ([[layout-loja]]): ícone de pessoa à esquerda (a Conta), logo central, Geladeira com contador à direita e folhagens; a barra de 4 abas **sem aba ativa**. O formulário "Adicionar novo endereço" tem design próprio (tela 10), descrito na seção "Formulário".
@@ -110,7 +118,7 @@ Funcionalidade: Endereços e entrega
 - **Limite de salvar e editar:** criar e editar endereço têm limite próprio por conta (não por IP), para proteger a cota do serviço de mapas ([[qualidade-compra]], limite de requisições). Acima do limite, a API responde 429 sem chamar o serviço de mapas e nada é salvo.
 - **Sem rota até a cervejaria** (o serviço acha o endereço, mas não há caminho de carro): o endereço é salvo com o selo "Fora da área".
 - **Linha reta só por decisão do spike:** se o spike LB-62 concluir que não há rota gratuita, a distância passa a ser em linha reta para todos os endereços, por configuração. Nunca há troca silenciosa para linha reta numa requisição em que o serviço de rota falhou.
-- **Padrão:** cada cliente tem exatamente um endereço padrão quando tem algum. O primeiro endereço vira padrão; "Tornar padrão" troca; excluir o padrão torna padrão o endereço salvo mais recentemente; excluir o último deixa a lista vazia.
+- **Padrão:** cada cliente tem exatamente um endereço padrão quando tem algum. O primeiro endereço vira padrão (na tela, o selo "Principal"); a troca é pela caixa "Definir como endereço principal" do formulário de editar; excluir o padrão torna padrão o endereço salvo mais recentemente; excluir o último deixa a lista vazia.
 - **Limite:** até 5 endereços por cliente. Com 5, "Adicionar endereço" fica desabilitado com a dica "Você pode guardar até 5 endereços.".
 - **Posse:** a API só lê, altera e exclui endereços do cliente da sessão; endereço de outro cliente responde 404, como se não existisse.
 - **"Usar minha localização"** (tela 20) fica fora do MVP. Ver "Decisões do Diego", pergunta 7.
@@ -165,7 +173,7 @@ Funcionalidade: Endereços e entrega
 
 ## Referência visual
 
-- **Tela 20 (Meus endereços):** título com ícone, subtítulo "Gerencie seus endereços de entrega", cards com ícone, selo "Padrão" e editar, botão "Adicionar novo endereço" e o formulário "Novo endereço". Sem o par "Buscar por CEP" / "Usar minha localização" (a busca fica no campo CEP), sem busca e sem a lista de cidades em select (cidade e UF vêm do CEP). Exemplos do design em São Paulo trocados por Maceió.
+- **Tela 20 (Meus endereços):** título com ícone, subtítulo "Gerencie seus endereços de entrega", cards com ícone, selo "Padrão" e editar, botão "Adicionar novo endereço" e o formulário "Novo endereço" (**substituída em 29/11** por `enderecos_correto.png` e `novo_endereco_correto.png`: selo "Principal", botões de editar e excluir, "Adicionar endereço" e o formulário "Novo Endereço"). Sem o par "Buscar por CEP" / "Usar minha localização" (a busca fica no campo CEP), sem busca e sem a lista de cidades em select (cidade e UF vêm do CEP). Exemplos do design em São Paulo trocados por Maceió.
 - **Tela 29 (Endereço fora da área):** decisão já registrada em [[sequencia-telas]]: texto "Ainda não entregamos neste endereço" e botão primário verde. O exemplo do design (Farol, Maceió) estaria dentro da área; o E2E usa um endereço fora do raio.
 - Normalizado ao padrão aprovado (regra da revisão em [[sequencia-telas]]).
 
@@ -252,7 +260,7 @@ Recomendações aplicadas pelo Spec em 12/11; qualquer uma pode ser vetada.
 - **Frete no resumo da Geladeira pelo endereço padrão**, como a [[geladeira]] já previa para o item 4; sem endereço, "Cadastre um endereço para calcular o frete".
 - **Busca de CEP com tempo máximo de 5 s** antes de liberar o preenchimento à mão.
 - **Limites de tamanho dos campos** (apelido 30, rua 120, número 10, bairro 80, complemento 60).
-- **Textos novos:** "CEP não encontrado." (do card), "Por enquanto só entregamos em Alagoas.", "Não foi possível buscar o CEP agora.", "Não encontramos este endereço. Confira a rua, o número e o CEP.", "Você ainda não tem endereço salvo.", "Você pode guardar até 5 endereços.", "Cadastre um endereço para calcular o frete", "Tornar padrão" e as mensagens por campo.
+- **Textos novos:** "CEP não encontrado." (do card), "Por enquanto só entregamos em Alagoas.", "Não foi possível buscar o CEP agora.", "Não encontramos este endereço. Confira a rua, o número e o CEP.", "Você ainda não tem endereço salvo.", "Você pode guardar até 5 endereços.", "Cadastre um endereço para calcular o frete" e as mensagens por campo; **no design de 29/11:** "Meus Endereços", "Nenhum endereço cadastrado", "Adicione um endereço para agilizar seus próximos pedidos.", "Adicionar endereço" e o selo "Principal" ("Tornar padrão" saiu).
 
 ## Tickets propostos
 
