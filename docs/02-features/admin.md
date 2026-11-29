@@ -39,6 +39,14 @@ Funcionalidade: Admin
     Então vejo a página "não encontrada" no site
     E a API responde "proibido" sem alterar nada
 
+  Cenário: Painel de resumo do admin
+    Dado que sou admin, com 24 pedidos criados hoje, 3 cervejas com estoque baixo e 5 pedidos pagos aguardando preparo
+    Quando abro "/admin"
+    Então vejo "Painel" com as abas "Resumo", "Produtos", "Estoque" e "Pedidos"
+    E vejo os cartões "Pedidos de hoje 24", "Estoque baixo 3 produtos" e "Pedidos pendentes 5"
+    E vejo "Produtos" e "Pedidos recentes" com o link "Ver todos" de cada um
+    E não vejo variação percentual nem a barra inferior da loja
+
   Cenário: Cadastrar uma cerveja com foto
     Dado que sou admin e a categoria "Lager" tem 3 cervejas ativas
     Quando cadastro a "Sururu Lager" na categoria "Lager", com preço R$ 24,90, 5,0 %, 18 IBU, 600 ml, estoque inicial 24 e uma foto JPG de 3 MB, e salvo
@@ -92,8 +100,17 @@ Funcionalidade: Admin
 - **Site:** toda rota `/admin/*` mostra a página "não encontrada" para quem não é admin, como o `/admin` já faz; sem sessão, também "não encontrada" (não convida a entrar). As páginas do admin não são indexadas.
 - **API:** toda rota de admin (cervejas, caminho de envio da foto, estoque, fila e detalhe de pedidos, ações de status, configurações e simulador de entrega) responde 401 sem token e 403 para cliente comum, sem alterar nada e sem dados no corpo do erro nem no log ([[guards-api]]). O papel é lido do banco, nunca de um campo do token: um token com papel admin forjado nos metadados não dá acesso ([[ADR-014-admin-so-com-email-confirmado]]).
 - **Pedidos de qualquer cliente:** as rotas de admin leem os pedidos de todos os clientes; a regra de posse das rotas do cliente ([[pedidos-cliente]]) não se aplica a elas.
+> [!info] Design exato do Diego (29/11), prevalece sobre o texto abaixo e sobre o GPT
+> Origem: `Imagens/design correto/admin_correto.png` (tela 15, "Painel"). **Os números do desenho são exemplo** (24 pedidos, R$ 1.284,90, "+20%", "+18%", "#1287", nomes de cerveja): **não valem e nenhuma métrica nova é inventada**. Área admin: **sem a barra de 4 abas da loja**.
+> - **Cabeçalho:** folhagens nos cantos, logo central; à esquerda a pílula **"Admin"** com o ícone de pessoa (só identifica, não é link); à direita o botão **"Sair"** (encerra a sessão como [[cadastro-login]]). Título **"Painel"** com o ícone de barras e o texto "Gestão da sua cervejaria".
+> - **Abas** (pílulas com ícone, uma ativa em verde-limão): **Resumo** (`/admin`), **Produtos** (`/admin/cervejas`; o rótulo "Produtos" do design substitui "Cervejas" na tela), **Estoque** (`/admin/estoque`) e **Pedidos** (`/admin/pedidos`). O desenho não tem "Entrega": a página `/admin/entrega` **continua existindo** e se chega a ela por um link **"Configurações de entrega"** no fim do Resumo (decisão do Orchestrator, vetável).
+> - **Resumo** (`/admin`), quatro cartões: **"Pedidos de hoje"** (quantidade de pedidos criados hoje, no fuso `America/Maceio`); **"Faturamento hoje"** (**decisão vetável: a decisão de 13/11, "sem faturamento", cai a favor do design**; é a **soma dos totais** dos pedidos de hoje que **não** estão "Aguardando pagamento" nem "Cancelado", valor simulado como todo o pagamento, [[pagamento]]); **"Estoque baixo"** ("N produtos", em âmbar com o ícone de alerta; toque leva a Estoque, como o alerta de antes); **"Pedidos pendentes"** (N pedidos **pagos aguardando preparo**, a mesma definição do alerta de antes, com "Ver pedidos →" para Pedidos filtrado por "Pago"). **Fora, por não existirem na API nem na spec: as variações "+20%" e "+18%" ("vs. ontem"), gráficos e períodos.** **Para o Back:** uma leitura de resumo do admin com as quatro contagens/somas (a API de admin ainda não existe; entra na fatia 2).
+> - **"Produtos" no Resumo:** título com ícone, "Ver todos →" (leva a `/admin/cervejas`) e **3 linhas** (as cervejas com estoque baixo primeiro, depois por nome, como na tela de Estoque), cada uma com a foto, o nome, "estilo • volume", o preço, "Estoque: N un" (a **quantidade disponível**) e o selo **"Baixo"** quando for o caso. À direita, **− N +** e o menu **⋮**: **− e + não mudam o estoque sozinhos** (a regra de Ajuste com tipo e motivo continua): tocar abre o ajuste já preenchido com **Entrada** (+) ou **Perda** (−) de 1 unidade, a confirmar (motivo obrigatório na Perda); o **⋮** abre **Editar**, **Histórico de estoque** e **Desativar/Ativar** (ações que já existem). O botão primário **"+ Novo produto"** (largura toda) abre o formulário de cadastro (o texto "Nova cerveja" vira "Novo produto").
+> - **"Pedidos recentes":** título com ícone, "Ver todos →" (leva a `/admin/pedidos`) e **os 4 pedidos mais recentes**, cada um com o **número "#LB…"** (o do pedido real), a data ("Hoje, 18:42" se for hoje; senão "dd/mm, hh:mm"), o total e o **selo do status real** ([[pedidos-cliente]]: Aguardando pagamento, Pago, Em preparo, Saiu para entrega, Entregue, Cancelado, com os tons já definidos); o desenho mostra "Em entrega" e "Pendente", que **não são nomes de status**: valem os seis reais. A linha leva ao detalhe do pedido.
+> - **Para o Front:** refazer o layout do admin e o Resumo com este desenho (o resto das páginas do admin segue as suas seções, só com o cabeçalho e as abas novas). **Não há design novo** para o formulário de cerveja, o Estoque, a fila e o detalhe de pedidos: seguem como estão.
+
 - **Layout próprio**, mobile-first como o resto do site, sem a barra inferior da loja: cabeçalho com "Admin" e o menu **Início, Cervejas, Estoque, Pedidos e Entrega**. Itens fora do MVP (Categorias, Clube, Banners, Cupons, Dashboard) não aparecem.
-- **Início** (`/admin`): os atalhos do menu e dois alertas tocáveis: "N cervejas com estoque baixo" (leva a Estoque) e "N pedidos pagos aguardando preparo" (leva a Pedidos filtrado por "Pago"). Sem faturamento, comparativos nem gráficos (pergunta 1; LB-78 fora).
+- **Início** (`/admin`; **substituído pelo Resumo do design acima**): os atalhos do menu e dois alertas tocáveis: "N cervejas com estoque baixo" (leva a Estoque) e "N pedidos pagos aguardando preparo" (leva a Pedidos filtrado por "Pago"). Sem comparativos nem gráficos (pergunta 1; LB-78 fora); o faturamento do dia entrou em 29/11 pelo design.
 
 ### Cervejas (LB-73, tela 22)
 
