@@ -36,9 +36,9 @@ Funcionalidade: Contratos compartilhados e cliente tipado
 
   Cenário: A mesma regra vale no formulário e na API
     Dado o schema do perfil em packages/shared
-    Quando escrevo o telefone "(82) 1234" no formulário de "Criar sua conta"
-    Então o formulário mostra "Informe um telefone com DDD." sem chamar a API
-    E o mesmo telefone enviado direto à API na criação do perfil recebe 400 com code "VALIDATION_ERROR" e o campo "telefone" em details
+    Quando escrevo uma data de nascimento de quem tem 17 anos no formulário de "Criar conta"
+    Então o formulário mostra "Você precisa ter 18 anos ou mais para criar a conta." sem chamar a API
+    E a mesma data enviada direto à API na criação do perfil recebe 400 com code "VALIDATION_ERROR" e o campo "dataNascimento" em details
 
   Cenário: Erro da API vira um erro tipado no site
     Dado que a API responde 400 no formato { code, message, details }

@@ -30,14 +30,14 @@ Funcionalidade: Confirmação de maioridade na entrada
 
   Cenário: Maior de idade confirma e a resposta é lembrada
     Dado que abro o site pela primeira vez neste navegador
-    E vejo a pergunta "Você tem 18 anos ou mais?", sem os avisos "Aprecie com moderação" nem "Venda proibida para menores de 18 anos"
-    Quando confirmo que tenho 18 anos ou mais
+    E vejo a pergunta "Você tem 18 anos ou mais?" com o aviso "A venda de bebidas alcoólicas é proibida para menores de 18 anos (Lei nº 13.106/2015)."
+    Quando toco em "Sim, tenho 18+"
     Então vejo a tela de boas-vindas
     E ao voltar ao site 29 dias depois a pergunta não aparece
 
   Cenário: Menor de idade não acessa o site
     Dado que abro o site pela primeira vez neste navegador
-    Quando respondo que não tenho 18 anos
+    Quando toco em "Não"
     Então vejo "Acesso não permitido" e o botão "Voltar para a página inicial"
     E não vejo os avisos "Aprecie com moderação" nem "Venda proibida para menores de 18 anos"
     E ao tocar em "Voltar para a página inicial" vejo a pergunta "Você tem 18 anos ou mais?" de novo
@@ -77,18 +77,24 @@ Funcionalidade: Confirmação de maioridade na entrada
 - **Sem documento:** não há validação de documento nem de data de nascimento na entrada.
 - **Textos do card:** "Você tem 18 anos ou mais?" e "Acesso não permitido".
 
+> [!info] Design exato do Diego (29/11), prevalece sobre o texto anterior e sobre o GPT
+> Origem: `Imagens/design correto/maioridade_correto.png`. **Layout da pergunta:** fundo verde-escuro com folhagens de lúpulo nos quatro cantos (decorativas, `aria-hidden`); logo grande centralizado no alto; título **"Você tem 18 anos ou mais?"** em script, com **"18 anos"** em verde-limão e faíscas dos lados; texto "Para acessar o site e conhecer nossas cervejas artesanais, confirme sua idade."; fio com o lúpulo no meio; botão primário verde-limão **"Sim, tenho 18+"** (ícone "18+" à esquerda e seta à direita), com **nome acessível completo** (`aria-label` "Sim, tenho 18 anos ou mais"); botão de contorno **"Não"** com seta; e o **aviso** em cartão com o selo "18+": "A venda de bebidas alcoólicas é proibida para menores de 18 anos (Lei nº 13.106/2015)." **Sem barra inferior de abas e sem contador da Geladeira** (decisão do Orchestrator, vetável; é tela de acesso, como o login).
+> - **Conflito resolvido a favor do design:** a decisão do Diego de 02/11 (2ª rodada) tirava todo aviso desta tela; o design de 29/11 traz o aviso da Lei nº 13.106/2015, que **entra só na pergunta**. Os avisos do rodapé "Aprecie com moderação" e "Venda proibida para menores de 18 anos" **continuam fora**.
+> - **O que não muda (ADR-011):** o comportamento do "Não" ("Acesso não permitido", "Voltar para a página inicial", resposta não lembrada), o retorno à página pedida, a validade de 30 dias, os robôs de busca e o cookie. A tela "Acesso não permitido" **não tem design novo**: segue como está, no mesmo fundo e folhagens. O texto legal não muda.
+> - **Para o Front:** novo visual e os textos dos botões e do apoio; E2E que procuram "Sim, tenho 18 anos ou mais" e a ausência de aviso. **Para o Back:** nada.
+
 ## Textos
 
 Aprovados pelo Diego em 2026-10-29 (pergunta 4), que autorizou acrescentar os textos necessários; os acrescentados pelo Spec estão marcados com *. A tela segue o visual da [[boas-vindas]]: logo, folhagem e botões de [[identidade-visual]].
 
 | Lugar | Texto proposto |
 | --- | --- |
-| Botão "sim" (primário) | "Sim, tenho 18 anos ou mais" |
+| Botão "sim" (primário) | "Sim, tenho 18+" (design do Diego, 29/11; era "Sim, tenho 18 anos ou mais") |
 | Botão "não" (contorno) | "Não" |
-| Aviso abaixo dos botões | Nenhum. Sem os avisos do rodapé, nem na pergunta nem em "Acesso não permitido" (decisão do Diego, 2026-11-02, 2ª rodada) |
+| Aviso abaixo dos botões | Na pergunta: "A venda de bebidas alcoólicas é proibida para menores de 18 anos (Lei nº 13.106/2015)." (design do Diego, 29/11). Em "Acesso não permitido" e sem os avisos do rodapé: nenhum (decisão de 2026-11-02) |
 | Texto de apoio em "Acesso não permitido" | "Este site é só para maiores de 18 anos." |
 | Botão em "Acesso não permitido" (primário) | "Voltar para a página inicial" |
-| Texto de apoio da pergunta * | "Para entrar, confirme sua idade." |
+| Texto de apoio da pergunta | "Para acessar o site e conhecer nossas cervejas artesanais, confirme sua idade." (design do Diego, 29/11) |
 
 ## Seams de teste
 
@@ -118,8 +124,8 @@ Aprovados pelo Diego em 2026-10-29 (pergunta 4), que autorizou acrescentar os te
 
 ### Decisões do Diego (2026-11-02)
 
-- **Pergunta também sem os avisos (2ª rodada):** "tire esse texto 'Aprecie com moderação. Venda proibida para menores de 18 anos' (da parte que é a pergunta), a parte de 'acesso não permitido' está boa". Muda a decisão anterior, que mantinha os avisos na pergunta. Sem cenário novo: a frase entra no cenário do caminho feliz, e a spec continua com 6 cenários.
-- **Acesso negado sem os avisos de consumo:** "retire o Aprecie com moderação e venda proibida para menores de 18 anos, fica desnecessário nessa situação". A tela "Acesso não permitido" fica só com o texto de apoio e o botão (a pergunta também ficou sem os avisos, na 2ª rodada). Entra como mais uma linha no cenário do menor de idade, que continua dentro do limite de 6.
+- **(Superada em 29/11 para a pergunta: o design traz o aviso da Lei nº 13.106/2015 nela; vale para "Acesso não permitido" e para os avisos do rodapé.)** **Pergunta também sem os avisos (2ª rodada):** "tire esse texto 'Aprecie com moderação. Venda proibida para menores de 18 anos' (da parte que é a pergunta), a parte de 'acesso não permitido' está boa". Muda a decisão anterior, que mantinha os avisos na pergunta. Sem cenário novo: a frase entra no cenário do caminho feliz, e a spec continua com 6 cenários.
+- **(Vale para "Acesso não permitido"; superada em 29/11 só para a pergunta.)** **Acesso negado sem os avisos de consumo:** "retire o Aprecie com moderação e venda proibida para menores de 18 anos, fica desnecessário nessa situação". A tela "Acesso não permitido" fica só com o texto de apoio e o botão (a pergunta também ficou sem os avisos, na 2ª rodada). Entra como mais uma linha no cenário do menor de idade, que continua dentro do limite de 6.
 
 ### Decisões do Diego (2026-10-30)
 
