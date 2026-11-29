@@ -45,7 +45,7 @@ Funcionalidade: Dados pessoais
     Exemplos:
       | acao                                         | campo              | mensagem                              |
       | deixo o nome completo vazio                  | Nome completo      | Informe seu nome completo.            |
-      | escrevo o telefone "(82) 1234"               | Telefone           | Informe um telefone com DDD.          |
+      | escrevo o telefone "(82) 1234" (preenchido)  | Telefone           | Informe um telefone com DDD.          |
       | escrevo a data de nascimento "31/02/1990"    | Data de nascimento | Informe uma data válida.              |
       | escrevo a data de nascimento de amanhã       | Data de nascimento | Informe uma data válida.              |
 
@@ -88,7 +88,7 @@ Funcionalidade: Dados pessoais
 - **Campos:**
   - **Nome completo**, obrigatório, até 120 caracteres (mesma regra do cadastro).
   - **E-mail**, só leitura: mostra o e-mail da conta; trocar o e-mail fica fora (card LB-29).
-  - **Telefone**, obrigatório, brasileiro, com DDD, 10 ou 11 dígitos, máscara "(00) 00000-0000" (mesma regra do cadastro). Ajuda: "Informe um número com DDD." (tela 19).
+  - **Telefone**, **opcional** (decisão do Orchestrator, 29/11, como no desenho "Telefone (opcional)"; vazio é salvo como sem telefone), brasileiro, com DDD, 10 ou 11 dígitos quando preenchido, máscara "(00) 00000-0000" (mesma regra do cadastro). Ajuda: "Informe um número com DDD." (tela 19).
   - **Data de nascimento**, no formato DD/MM/AAAA, com máscara. Opcional para salvar o perfil, obrigatória para criar pedido. Precisa ser uma data real, não futura e a partir de 01/01/1900. Ajuda: "Você precisa ter 18 anos ou mais para comprar." Uma data que dá menos de 18 anos é aceita no perfil: o bloqueio é no pedido.
 - **CPF:** não entra no perfil nem no pagamento: o pagamento é só visual desde 15/11 ([[ADR-018-pagamento-simulado]]). Ver "Decisões do Diego", pergunta 2.
 - **Salvar:** "Salvar alterações" grava e mostra "Perfil atualizado" (toast). "Cancelar" volta a `/conta` sem salvar. Enquanto salva, o botão fica desabilitado e com indicador de carregamento.
