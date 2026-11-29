@@ -46,7 +46,14 @@ Funcionalidade: Checkout
     Dado que meu endereço padrão está a 26 km de rota da cervejaria
     Quando abro "Finalizar pedido" com esse endereço selecionado
     Então vejo "Ainda não entregamos neste endereço", com "Alterar endereço" e "Voltar ao catálogo"
-    E "Continuar para pagamento" fica desabilitado
+    E "Finalizar pedido" fica desabilitado enquanto o modo é "Entrega"
+
+  Cenário: Retirada não depende de endereço, área nem mapas
+    Dado que meu endereço padrão está fora da área ou os mapas estão fora do ar
+    Quando escolho "Retirada" em "Entrega ou retirada"
+    Então "Finalizar pedido" fica habilitado e o frete é R$ 0,00
+    E o pedido é criado com o modo "retirada", sem endereço, mesmo que o corpo traga um frete ou um "enderecoId"
+    E se o total do corpo for diferente do calculado, a API responde 409 "TOTAL_CHANGED" e nada é criado
 
   Esquema do Cenário: Entrar no checkout
     Dado <situacao>
@@ -110,16 +117,16 @@ Funcionalidade: Checkout
 
 ### Criar o pedido (LB-56)
 
-- **Rota** de criar pedido do cliente, com o cabeçalho `Idempotency-Key`. O corpo traz só o id do endereço, a forma de pagamento (`{ tipo: "pix" }` ou `{ tipo: "cartao", parcelas }`, com 1 a 12 parcelas; sem token, sem bandeira e nunca dados do cartão, pois não há gateway, [[ADR-018-pagamento-simulado]]) e o **total que o cliente viu** (sem juros). Itens e preços vêm da Geladeira da conta, revalidada pela API; preço, frete ou itens mandados pelo site são ignorados.
+- **Rota** de criar pedido do cliente, com o cabeçalho `Idempotency-Key`. O corpo traz o **`modo`** (`entrega` ou `retirada`; ausente = entrega), o id do endereço (**`enderecoId`, só na entrega**: obrigatório nela, ignorado na retirada), a forma de pagamento (`{ tipo: "pix" }`, `{ tipo: "boleto" }` ou `{ tipo: "cartao", parcelas }`, com 1 a 12 parcelas e só no crédito; `boleto` é só rótulo, sem código; sem token, sem bandeira e nunca dados do cartão, pois não há gateway, [[ADR-018-pagamento-simulado]]) e o **total que o cliente viu** (sem juros). Itens e preços vêm da Geladeira da conta, revalidada pela API; preço, frete ou itens mandados pelo site são ignorados.
 - **Numa transação**, nesta ordem (a reserva de pedido vencido já não conta no disponível, então a criação não expira pedidos: isso fica com a leitura e o cron, [[pagamento]]):
   1. confere a maioridade (422 `UNDERAGE` ou `BIRTH_DATE_REQUIRED`, [[dados-pessoais]]);
   2. já dentro da mesma serialização por cliente do passo 3 (a trava ou a restrição vale desde este passo, para que dois toques com a mesma chave recebam a resposta repetida e não 409 `PENDING_ORDER`), busca a chave de idempotência do cliente: se a mesma chave já criou um pedido com o mesmo corpo, repete a resposta guardada (status e corpo) e para aqui, sem conferir o pendente (o pedido dessa chave não vira `PENDING_ORDER` para ela mesma); com outro corpo, responde 422 `IDEMPOTENCY_KEY_REUSED` ("Idempotência");
   3. confere que o cliente não tem outro pedido "Aguardando pagamento" dentro da validade; se tiver, responde 409 `PENDING_ORDER` com o id dele, e o site leva à tela de pagamento desse pedido. Esta conferência e a criação são serializadas por cliente (trava por cliente ou restrição única no banco, a escolha é do Back): duas criações simultâneas do mesmo cliente, mesmo com chaves de idempotência diferentes (duas abas), criam exatamente um pedido; a outra recebe 409 `PENDING_ORDER` com o id desse pedido, sem segunda reserva;
-  4. confere que o endereço é do cliente (404) e está na área (422 `OUT_OF_DELIVERY_AREA`, [[enderecos-entrega]]);
+  4. **só na entrega:** confere que o `enderecoId` veio (422 se faltar), é do cliente (404) e está na área (422 `OUT_OF_DELIVERY_AREA`, [[enderecos-entrega]]); **na retirada pula este passo** (sem endereço, sem área, sem mapas);
   5. revalida a Geladeira; vazia, responde 422 `EMPTY_FRIDGE`;
-  6. calcula subtotal, frete e total com a regra compartilhada; total diferente do total visto responde 409 `TOTAL_CHANGED` com os avisos da revalidação e o total novo, e nada é criado;
+  6. calcula subtotal, frete e total com a regra compartilhada (**frete R$ 0,00 só quando o modo é `retirada`**; na entrega, o frete do endereço; nunca o valor do corpo); total diferente do total visto responde 409 `TOTAL_CHANGED` com os avisos da revalidação e o total novo, e nada é criado;
   7. trava as cervejas do pedido em ordem fixa (pelo id da cerveja) e confere a quantidade disponível de cada uma; faltando alguma, responde 409 `OUT_OF_STOCK` com as cervejas que faltam, e nada é criado;
-  8. cria o pedido "Aguardando pagamento" com o número "#LB" ([[pedidos-cliente]]), a validade de 30 minutos ([[pagamento]]), a forma de pagamento, a cópia dos itens (nome, preço e quantidade), a cópia do endereço (os campos naquele momento; editar ou excluir o endereço depois não muda o pedido), a cópia do nome e do telefone do perfil (para a entrega e o histórico; a cópia de dados pessoais está pendente, ver "Dados pessoais no pedido"), subtotal, frete e total;
+  8. cria o pedido "Aguardando pagamento" com o número "#LB" ([[pedidos-cliente]]), a validade de 30 minutos ([[pagamento]]), a forma de pagamento, a cópia dos itens (nome, preço e quantidade), o modo e, na entrega, a cópia do endereço (os campos naquele momento; editar ou excluir o endereço depois não muda o pedido), a cópia do nome e do telefone do perfil (para a entrega e o histórico; a cópia de dados pessoais está pendente, ver "Dados pessoais no pedido"), subtotal, frete e total;
   9. cria as reservas (uma por cerveja) e as baixas pendentes da Geladeira ([[pedidos-cliente]]).
 - **Depois de criado,** não há cobrança ([[ADR-018-pagamento-simulado]]): o pedido fica "Aguardando pagamento" até o admin confirmar o pagamento, expirar ou ser cancelado ([[pagamento]], [[admin]]).
 - **Ajuste gravado mesmo sem pedido:** em `TOTAL_CHANGED` e `OUT_OF_STOCK`, os ajustes da revalidação (preço novo, cerveja que saiu, quantidade reduzida) são gravados na Geladeira da conta, como a revalidação já faz ([[geladeira]]), mesmo com o pedido não criado.
