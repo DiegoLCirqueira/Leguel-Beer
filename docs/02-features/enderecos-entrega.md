@@ -48,8 +48,10 @@ Funcionalidade: Endereços e entrega
 
   Cenário: Salvar o primeiro endereço
     Dado que não tenho endereço salvo
+    Quando abro "Meus Endereços"
+    Então vejo "Nenhum endereço cadastrado", o texto "Adicione um endereço para agilizar seus próximos pedidos." e o botão "Adicionar endereço"
     Quando preencho CEP, rua, número, bairro e cidade de um endereço em Maceió e toco em "Salvar endereço"
-    Então o endereço aparece na lista com o selo "Padrão"
+    Então o endereço aparece na lista com o selo "Principal"
     E a latitude e a longitude dele ficam gravadas
 
   Esquema do Cenário: Frete pelo endereço padrão
@@ -74,9 +76,9 @@ Funcionalidade: Endereços e entrega
     E o checkout não avança com esse endereço
 
   Cenário: Trocar o endereço padrão
-    Dado que tenho os endereços "Casa" (padrão) e "Trabalho"
-    Quando marco "Trabalho" como padrão
-    Então "Trabalho" passa a ter o selo "Padrão" e "Casa" deixa de ter
+    Dado que tenho os endereços "Casa" (principal) e "Trabalho"
+    Quando edito "Trabalho" e ligo "Definir como endereço principal"
+    Então "Trabalho" passa a ter o selo "Principal" e "Casa" deixa de ter
     E o frete do resumo da Geladeira passa a usar "Trabalho"
 
   Cenário: Endereços de outro cliente
@@ -91,7 +93,10 @@ Funcionalidade: Endereços e entrega
 ### Endereços (LB-30)
 
 - **Tela** `/conta/enderecos` ("Meus endereços", tela 20), aberta por "Meus endereços" em `/conta`. Exige conta.
-- **Lista:** cada endereço com apelido, "rua, número", "bairro — cidade/UF", "CEP 00000-000", selo "Padrão" no padrão e selo "Fora da área" quando estiver fora da área de entrega. Ações: editar, excluir e "Tornar padrão". Lista vazia: "Você ainda não tem endereço salvo." e o formulário aberto.
+- **Lista** (design exato do Diego, 29/11, `enderecos_correto.png`, prevalece sobre o texto anterior e sobre o GPT): título **"Meus Endereços"** em script ("Endereços" em verde-limão, faíscas dos lados), o texto "Gerencie os endereços de entrega dos seus pedidos." e um fio com o lúpulo. Cada endereço é um cartão com o ícone de pino, o **apelido** em destaque (sem apelido, "Endereço"), o selo **"Principal"** (pílula verde-limão com estrela) no endereço principal, "rua, número", "bairro, cidade – UF" e "CEP: 00000-000"; à direita, separados por um fio, dois botões quadrados: **editar** (lápis, contorno verde-limão) e **excluir** (lixeira, contorno vermelho). O selo "Fora da área" (regra de área) continua aparecendo junto ao selo, quando for o caso. Abaixo da lista, o botão primário **"+ Adicionar endereço"** (largura toda). O desenho mostra **"Principal"** onde esta spec dizia "Padrão": **vale "Principal" na tela**; o termo "endereço padrão" segue nas regras e na API.
+- **Trocar o principal:** pelo formulário de editar, com o interruptor **"Definir como endereço principal"** (design da tela 10); o desenho da lista não tem botão "Tornar padrão", que sai da lista.
+- **Lista vazia** (design exato): ilustração de mapa com pino, o título **"Nenhum endereço cadastrado"**, o texto "Adicione um endereço para agilizar seus próximos pedidos." e o botão de contorno **"+ Adicionar endereço"**, que abre o formulário (substitui "Você ainda não tem endereço salvo." com o formulário aberto). Com a lista vazia o botão cheio da lista não aparece (só o do estado vazio).
+- **Cabeçalho e barra** ([[layout-loja]]): ícone de pessoa à esquerda (a Conta), logo central, Geladeira com contador à direita e folhagens; a barra de 4 abas **sem aba ativa**. O formulário "Adicionar novo endereço" tem design próprio (tela 10), descrito na seção "Formulário".
 - **Formulário** ("Adicionar novo endereço"):
   - **Apelido**, opcional, até 30 caracteres (ex.: Casa, Trabalho). Sem apelido, a lista mostra "Endereço".
   - **CEP**, obrigatório, 8 dígitos, máscara "00000-000"; a busca roda ao completar os 8 dígitos e pelo botão de busca.
@@ -106,7 +111,7 @@ Funcionalidade: Endereços e entrega
 - **Sem rota até a cervejaria** (o serviço acha o endereço, mas não há caminho de carro): o endereço é salvo com o selo "Fora da área".
 - **Linha reta só por decisão do spike:** se o spike LB-62 concluir que não há rota gratuita, a distância passa a ser em linha reta para todos os endereços, por configuração. Nunca há troca silenciosa para linha reta numa requisição em que o serviço de rota falhou.
 - **Padrão:** cada cliente tem exatamente um endereço padrão quando tem algum. O primeiro endereço vira padrão; "Tornar padrão" troca; excluir o padrão torna padrão o endereço salvo mais recentemente; excluir o último deixa a lista vazia.
-- **Limite:** até 5 endereços por cliente. Com 5, "Adicionar novo endereço" fica desabilitado com a dica "Você pode guardar até 5 endereços.".
+- **Limite:** até 5 endereços por cliente. Com 5, "Adicionar endereço" fica desabilitado com a dica "Você pode guardar até 5 endereços.".
 - **Posse:** a API só lê, altera e exclui endereços do cliente da sessão; endereço de outro cliente responde 404, como se não existisse.
 - **"Usar minha localização"** (tela 20) fica fora do MVP. Ver "Decisões do Diego", pergunta 7.
 
