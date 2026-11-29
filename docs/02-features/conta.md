@@ -73,9 +73,6 @@ Funcionalidade: Minha Conta
 - **Fundo e folhagens:** verde-escuro com folhagens de lúpulo nos cantos e no rodapé da página, decorativas (`aria-hidden`, sem cobrir nenhum botão).
 - **Acessibilidade:** o título é o `h1`; os atalhos e botões têm alvo de 44 px; o ícone e o emoji são decorativos; a idade é lida com a data ("14/03/2004, 22 anos").
 
-> [!todo] Preencher: "Telefone (opcional)" contra "Dados pessoais"
-> O desenho chama o telefone de "(opcional)", mas a spec de [[dados-pessoais]] o exige ao salvar (decisão do Orchestrator no [[cadastro-login]], 29/11: o cadastro não pede mais o telefone e `editarPerfil` o exige). Falta decidir se o telefone é opcional também em "Dados pessoais". Até lá, a Conta mostra o rótulo do design e a edição segue como está.
-
 ## Mudanças para o Front e o Back
 
 - **Front:** refaz `/conta` com este layout e acrescenta o contador no cabeçalho dela; troca o texto do botão para "Sair da conta"; E2E que procuram o menu antigo ou "Sair".
