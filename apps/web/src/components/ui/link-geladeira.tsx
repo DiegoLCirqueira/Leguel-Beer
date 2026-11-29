@@ -6,11 +6,16 @@ import Link from "next/link";
  * Sem `count` (ainda não leu a cópia local) ou com a Geladeira vazia não mostra o número.
  */
 export function LinkGeladeira({ count }: { count?: number }) {
-  const itens = count === undefined ? "" : `, ${count} ${count === 1 ? "unidade" : "unidades"}`;
+  const nome =
+    count === undefined
+      ? "Geladeira"
+      : count === 0
+        ? "Geladeira, vazia"
+        : `${count} ${count === 1 ? "cerveja" : "cervejas"} na Geladeira`;
   return (
     <Link
       href="/geladeira"
-      aria-label={`Geladeira${itens}`}
+      aria-label={nome}
       className="relative flex size-11 items-center justify-center rounded-full text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
     >
       <Refrigerator aria-hidden="true" className="size-7" />

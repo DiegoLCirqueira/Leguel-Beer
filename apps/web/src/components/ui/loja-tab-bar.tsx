@@ -1,14 +1,21 @@
 "use client";
 
-import { House, LayoutGrid, Refrigerator, ShoppingCart, type LucideIcon } from "lucide-react";
+import {
+  BottleWine,
+  House,
+  LayoutGrid,
+  Refrigerator,
+  ShoppingCart,
+  type LucideIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
-const ABAS: { href: string; rotulo: string; Icone: LucideIcon }[] = [
+const ABAS: { href: string; rotulo: string; Icone: LucideIcon; IconeAtivo?: LucideIcon }[] = [
   { href: "/geladeira", rotulo: "Geladeira", Icone: Refrigerator },
   { href: "/", rotulo: "Início", Icone: House },
-  { href: "/catalogo", rotulo: "Produto", Icone: LayoutGrid },
+  { href: "/catalogo", rotulo: "Produto", Icone: LayoutGrid, IconeAtivo: BottleWine },
   { href: "/checkout", rotulo: "Finalizar pedido", Icone: ShoppingCart },
 ];
 
@@ -27,8 +34,9 @@ export function LojaTabBar({ className }: { className?: string }) {
       )}
     >
       <ul className="mx-auto flex max-w-md">
-        {ABAS.map(({ href, rotulo, Icone }) => {
+        {ABAS.map(({ href, rotulo, Icone, IconeAtivo }) => {
           const atual = estaNaAba(caminho, href);
+          const IconeDaAba = atual && IconeAtivo ? IconeAtivo : Icone;
           return (
             <li key={href} className="min-w-0 flex-1">
               <Link
@@ -39,7 +47,7 @@ export function LojaTabBar({ className }: { className?: string }) {
                   atual ? "text-primaria" : "text-texto-suave",
                 )}
               >
-                <Icone aria-hidden="true" className="size-6 shrink-0" />
+                <IconeDaAba aria-hidden="true" className="size-6 shrink-0" />
                 <span className="text-center">{rotulo}</span>
               </Link>
             </li>

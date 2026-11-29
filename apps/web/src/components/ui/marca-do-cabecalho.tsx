@@ -38,9 +38,9 @@ export function LogoCentral() {
         alt=""
         width={507}
         height={492}
-        sizes="72px"
+        sizes="64px"
         priority
-        className="w-[72px]"
+        className="w-16"
       />
     </Link>
   );

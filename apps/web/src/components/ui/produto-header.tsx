@@ -5,15 +5,14 @@ import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { cliqueSimples, destinoNoNavegador } from "@/lib/destino-no-navegador";
 import { ESTILO_BOTAO_VOLTAR } from "./estilo-botao-voltar";
-import { LinkGeladeira } from "./link-geladeira";
 import { FolhagensDoTopo, LogoCentral } from "./marca-do-cabecalho";
 
-type Props = { count?: number; voltarHref?: string };
+type Props = { voltarHref?: string };
 
 const semAssinatura = () => () => {};
 
-/** Cabeçalho da página de produto: Voltar à esquerda e a Geladeira com o contador à direita (44 px). */
-export function ProdutoHeader({ count, voltarHref = "/catalogo" }: Props) {
+/** Cabeçalho da página de produto: Voltar à esquerda e o logo no centro (44 px); a Geladeira fica na barra de abas. */
+export function ProdutoHeader({ voltarHref = "/catalogo" }: Props) {
   // O destino depende do navegador (referrer, história e entrada de navegação): no servidor vale a reserva.
   const destino = useSyncExternalStore(
     semAssinatura,
@@ -21,7 +20,7 @@ export function ProdutoHeader({ count, voltarHref = "/catalogo" }: Props) {
     () => voltarHref,
   );
   return (
-    <header className="relative grid min-h-[70px] grid-cols-[2.75rem_1fr_2.75rem] items-center px-4 pt-2">
+    <header className="relative grid h-[70px] grid-cols-[2.75rem_1fr_2.75rem] items-center px-4 pt-2">
       <FolhagensDoTopo />
       <Link
         href={destino === "voltar" ? voltarHref : destino}
@@ -39,7 +38,7 @@ export function ProdutoHeader({ count, voltarHref = "/catalogo" }: Props) {
       <div className="relative flex justify-center">
         <LogoCentral />
       </div>
-      <LinkGeladeira count={count} />
+      <div aria-hidden="true" />
     </header>
   );
 }

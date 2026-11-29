@@ -11,7 +11,7 @@ export function LojaHeader({ count, className }: Props) {
   return (
     <header
       className={cn(
-        "relative grid min-h-[70px] grid-cols-[2.75rem_1fr_2.75rem] items-center px-4 pt-2",
+        "relative grid h-[70px] grid-cols-[2.75rem_1fr_2.75rem] items-center px-4 pt-2",
         className,
       )}
     >
