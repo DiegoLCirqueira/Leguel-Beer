@@ -21,7 +21,7 @@ const sessaoGoTrue = {
   user: {
     id: "u1",
     email: "ana@exemplo.com",
-    user_metadata: { nome: "Ana Souza", telefone: "82999990000", aceite: true },
+    user_metadata: { nome: "Ana Souza", dataNascimento: "1992-03-15", aceite: true },
   },
 };
 
