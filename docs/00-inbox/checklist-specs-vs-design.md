@@ -13,9 +13,9 @@ Legenda: **Alta** = a spec manda fazer o contrário do design; **Média** = fras
 | `admin.md` | l.95 e l.231 | Menu "Início, Cervejas, Estoque, Pedidos e Entrega" e "sem a barra inferior" sem citar as abas do Painel | `admin_correto.png` (o #431 trata; conferir depois do merge) |
 | `admin.md` | l.100 e l.239 | Botão "Nova cerveja" e texto novo "Nova cerveja" | "Novo produto" |
 | ~~`identidade-visual.md`~~ | ~~l.68 (cenário) e l.177~~ | ~~Chips "Todas (16)", "IPAs (4)" e chip com ícone em cima e **contador**; o design não tem contador (catálogo) e tem ícone só na home~~ | ~~`catalogo_correto.png`, `inico_correto.png`~~  **Feito (PR dos chips).** |
-| `identidade-visual.md` | l.153 | Exemplo de título "Criar sua conta" | "Criar conta" |
-| `termos-privacidade.md` | l.40 (cenário) | "Criar sua conta" | "Criar conta" |
-| `boas-vindas.md` | l.62 | Botão leva à tela "Criar sua conta" | "Criar conta" (a tela de boas-vindas em si **não muda**) |
+| ~~`identidade-visual.md`~~ | ~~l.153~~ | ~~Exemplo de título "Criar sua conta"~~ | ~~"Criar conta"~~  **Feito (PR de "Criar conta").** |
+| ~~`termos-privacidade.md`~~ | ~~l.40 (cenário)~~ | ~~"Criar sua conta"~~ | ~~"Criar conta"~~  **Feito (PR de "Criar conta").** |
+| ~~`boas-vindas.md`~~ | ~~l.62~~ | ~~Botão leva à tela "Criar sua conta"~~ | ~~"Criar conta" (a tela de boas-vindas em si **não muda**)~~  **Feito (PR de "Criar conta").** |
 
 ## Média
 
