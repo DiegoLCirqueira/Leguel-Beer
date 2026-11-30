@@ -198,6 +198,16 @@ describe("PrismaAdminBeerRepository (banco real)", () => {
   });
 
   describe("update", () => {
+    it("o PUT substitui as notas de sabor: com o campo elas mudam, sem o campo viram nulas", async () => {
+      const created = await repository.create(input({ notasDeSabor: "Cítrico e resinoso." }));
+
+      const trocada = await repository.update(created.id, edit({ notasDeSabor: "Frutado." }));
+      const semCampo = await repository.update(created.id, edit());
+
+      expect(trocada).toMatchObject({ tastingNotes: "Frutado." });
+      expect(semCampo).toMatchObject({ tastingNotes: null });
+    });
+
     it("edita sem mexer no slug nem no estoque físico", async () => {
       const created = await repository.create(input());
 

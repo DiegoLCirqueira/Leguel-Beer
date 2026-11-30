@@ -155,7 +155,7 @@ export class AdminBeerController {
   @ApiOperation({
     summary: "Edita uma cerveja",
     description:
-      "Não muda o slug nem o estoque físico (o estoque muda só pela tela de Estoque); o corpo não leva estoque inicial.",
+      "Não muda o slug nem o estoque físico (o estoque muda só pela tela de Estoque); o corpo não leva estoque inicial. O PUT substitui os dados editáveis: o formulário deve sempre enviar `descricao` e `notasDeSabor`, porque um corpo sem o campo apaga o texto.",
   })
   @ApiOkResponse({ description: "Formato `cervejaDoAdminSchema`." })
   @ApiBadRequestResponse({ description: "Corpo fora do contrato." })
