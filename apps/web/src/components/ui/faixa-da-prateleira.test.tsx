@@ -252,4 +252,18 @@ describe("FaixaDaPrateleira", () => {
     expect(selo.className).toMatch(/bg-primaria/);
     expect(container.querySelector("[data-placa]")?.className).toMatch(/justify-self-center/);
   });
+
+  it("a placa tem o nome completo no title e a fonte nunca desce de 9 px", () => {
+    const { container } = render(
+      <FaixaDaPrateleira
+        categoriaNome="IPA"
+        rotulos={[
+          { cervejaId: "a", nome: "Maré Alta IPA", quantidade: 2, totalCentavos: 6400, coluna: 0 },
+        ]}
+      />,
+    );
+
+    expect(container.querySelector("[data-placa]")).toHaveAttribute("title", "Maré Alta IPA");
+    expect(container.firstElementChild?.className).toMatch(/text-\[clamp\(9px,/);
+  });
 });

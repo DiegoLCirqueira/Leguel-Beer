@@ -40,7 +40,7 @@ for (const tamanho of TAMANHOS) {
       const moldura = page.getByRole("region", { name: "IPA" }).locator("xpath=..");
       await expect(moldura).toBeVisible();
       const caixa = (await moldura.boundingBox())!;
-      expect(caixa.width / caixa.height).toBeCloseTo(0.57, 2);
+      expect(caixa.width / caixa.height).toBeCloseTo(710 / 1573, 2);
 
       const rolagem = await page.evaluate(() => ({
         lateral: document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -89,6 +89,21 @@ test("em 360x640, com a moldura encolhida, cada garrafa fantasma da Geladeira te
   }
 });
 
+test("em 320x568 cada garrafa fantasma tem alvo de toque de pelo menos 24 px", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("/geladeira");
+
+  for (const categoria of ["IPA", "Frutas", "Malt", "Lager"]) {
+    const fantasmas = page.getByRole("button", { name: `Adicionar ${categoria}` });
+    await expect(fantasmas).toHaveCount(4);
+    for (const fantasma of await fantasmas.all()) {
+      const caixa = (await fantasma.boundingBox())!;
+      expect(caixa.width).toBeGreaterThanOrEqual(24);
+      expect(caixa.height).toBeGreaterThanOrEqual(24);
+    }
+  }
+});
+
 test("a fonte da faixa acompanha a largura da moldura, não a da janela", async ({ page }) => {
   const medir = async (tamanho: { width: number; height: number }) => {
     await page.setViewportSize(tamanho);
@@ -103,7 +118,7 @@ test("a fonte da faixa acompanha a largura da moldura, não a da janela", async 
     return { largura: moldura.width, fonte };
   };
 
-  const pequena = await medir({ width: 360, height: 640 });
+  const pequena = await medir({ width: 390, height: 844 });
   const grande = await medir({ width: 430, height: 932 });
 
   expect(grande.fonte / pequena.fonte).toBeCloseTo(grande.largura / pequena.largura, 1);
@@ -188,7 +203,7 @@ test.describe("esqueleto de carregamento (HTML do servidor, sem JavaScript)", ()
       const caixa = (await esqueleto.boundingBox())!;
       expect(caixa.x).toBeGreaterThanOrEqual(0);
       expect(caixa.x + caixa.width).toBeLessThanOrEqual(tamanho.width);
-      expect(caixa.width / caixa.height).toBeCloseTo(0.57, 2);
+      expect(caixa.width / caixa.height).toBeCloseTo(710 / 1573, 2);
       const lateral = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       );

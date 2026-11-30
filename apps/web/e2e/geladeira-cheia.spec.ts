@@ -9,6 +9,7 @@ test.use({
 });
 
 const TAMANHOS = [
+  { width: 320, height: 568 },
   { width: 360, height: 640 },
   { width: 390, height: 844 },
   { width: 430, height: 932 },
@@ -84,8 +85,12 @@ for (const tamanho of TAMANHOS) {
     expect(nomes.length).toBeGreaterThan(0);
     // Em celular muito pequeno a moldura encolhe para caber sem rolagem (ordem do Diego, 29/11) e a
     // placa corta o nome com reticências (o nome completo segue no texto para leitor de tela).
-    const larguraDaMoldura = (await page.locator("[data-moldura]").boundingBox())!.width;
-    if (larguraDaMoldura >= 200) expect(nomes.filter((n) => n.truncado)).toEqual([]);
+    if (tamanho.width >= 390) expect(nomes.filter((n) => n.truncado)).toEqual([]);
+    // Leitura mínima da placa: 9 px, em qualquer tamanho.
+    const fontes = await page
+      .locator("[data-placa]")
+      .evaluateAll((els) => els.map((el) => parseFloat(getComputedStyle(el).fontSize)));
+    for (const fonte of fontes) expect(fonte).toBeGreaterThanOrEqual(9);
 
     // Sem rolagem: o letreiro aparece inteiro dentro da moldura e da área.
     const letreiro = (await page.getByText("Leguelé Beer", { exact: true }).boundingBox())!;
