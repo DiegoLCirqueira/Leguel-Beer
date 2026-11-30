@@ -23,8 +23,8 @@ Legenda: **Alta** = a spec manda fazer o contrário do design; **Média** = fras
 | --- | --- | --- |
 | ~~`destaques-home.md`~~ | ~~l.21, l.28, l.37~~ | ~~Título do cenário e texto de "Cervejas em destaque" (a seção virou "Destaques da Leguelé")~~  **Sem mudança: o texto genérico "cervejas em destaque" (o conceito) fica; o nome da seção já é "Destaques da Leguelé" na regra.** |
 | ~~`catalogo.md`~~ | ~~l.227 e l.269~~ | ~~Reconciliação #23 e fatia 9 ainda citam "Cervejas em destaque"~~  **Feito: l.269 trocada; l.227 é o título da issue #23 e fica como está.** |
-| `cadastro-login.md` | l.276 | "Tela de entrar no visual de 'Criar sua conta'" (histórico; título agora é "Criar conta") |
-| `enderecos-entrega.md` | l.178 | "Tela 20" antiga, com selo "Padrão" (já marcada como substituída; confirmar a frase) |
+| ~~`cadastro-login.md`~~ | ~~l.276~~ | ~~"Tela de entrar no visual de 'Criar sua conta'" (histórico; título agora é "Criar conta")~~  **Feito (PR dos históricos).** |
+| ~~`enderecos-entrega.md`~~ | ~~l.178~~ | ~~"Tela 20" antiga, com selo "Padrão" (já marcada como substituída; confirmar a frase)~~  **Feito: a frase já estava marcada como substituída em 29/11; nada a mudar.** |
 | ~~`GLOSSARY.md`~~ | ~~l.63~~ | ~~Destaque aparece em "Cervejas em destaque" da home~~  **Feito (PR dos Destaques).** |
 | ~~`mapa-do-projeto.md`~~ | ~~l.36~~ | ~~"seção 'Cervejas em destaque' da home"~~  **Feito (PR dos Destaques).** |
 | `dados-pessoais.md` | formulário | Falta o rótulo **"Telefone (opcional)"** (minor aberto do Reviewer, #426) |
