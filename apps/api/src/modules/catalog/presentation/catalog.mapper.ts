@@ -23,15 +23,15 @@ export function toCervejaCard(beer: Beer): CervejaCard {
     quantidadeDisponivel: availableQuantity(beer),
     esgotada: isSoldOut(beer),
     imagemUrl: beer.imageUrl,
+    descricao: beer.description,
     cadastradaEm: beer.createdAt.toISOString(),
   };
 }
 
-/** O detalhe é o card mais a descrição, o preço anterior e o desconto calculado a partir dos dois preços. */
+/** O detalhe é o card mais o preço anterior e o desconto calculado a partir dos dois preços. */
 export function toCervejaDetalhe(beer: Beer): CervejaDetalhe {
   return {
     ...toCervejaCard(beer),
-    descricao: beer.description,
     precoAnteriorCentavos: beer.previousPriceCents,
     descontoPercentual: calcularDesconto(beer.previousPriceCents, beer.priceCents),
   };

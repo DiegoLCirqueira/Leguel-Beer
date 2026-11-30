@@ -20,7 +20,7 @@ const cervejaValida = {
 
 describe("cervejaCardSchema", () => {
   it("aceita o card completo, com a categoria aninhada e a imagem nula", () => {
-    expect(cervejaCardSchema.parse(cervejaValida)).toEqual(cervejaValida);
+    expect(cervejaCardSchema.parse(cervejaValida)).toEqual({ ...cervejaValida, descricao: null });
   });
 
   it("traz a descrição do cadastro, ou null quando a cerveja não tem; texto vazio é recusado", () => {

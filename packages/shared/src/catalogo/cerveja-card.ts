@@ -15,6 +15,8 @@ export const cervejaCardSchema = z
     quantidadeDisponivel: z.int().nonnegative(),
     esgotada: z.boolean(),
     imagemUrl: z.string().nullable(),
+    /** Texto de cadastro que o cartão mostra; nulo some a linha. */
+    descricao: z.string().min(1).nullable().default(null),
     cadastradaEm: z.iso.datetime(),
   })
   .refine((card) => card.esgotada === (card.quantidadeDisponivel === 0), {
