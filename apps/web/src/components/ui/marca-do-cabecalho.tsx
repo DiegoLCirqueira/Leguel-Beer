@@ -34,13 +34,13 @@ export function LogoCentral() {
       className="flex min-h-11 items-center justify-center rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
     >
       <Image
-        src="/loja/logo-horizontal.webp"
+        src="/loja/logo-cabecalho.webp"
         alt=""
-        width={279}
-        height={128}
-        sizes="140px"
+        width={288}
+        height={300}
+        sizes="96px"
         priority
-        className="w-full max-w-[140px]"
+        className="h-24 w-auto"
       />
     </Link>
   );

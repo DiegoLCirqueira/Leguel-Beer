@@ -27,7 +27,7 @@ export function FaixaDeConfianca() {
         sizes="80px"
         className="pointer-events-none absolute -bottom-6 -right-4 -z-10 w-20"
       />
-      <ul className="grid grid-cols-3 divide-x divide-borda rounded-3xl border border-primaria/30 bg-superficie/80 py-3">
+      <ul className="grid grid-cols-3 divide-x divide-borda rounded-3xl border border-primaria/30 bg-superficie/80 py-2">
         {ITENS.map(({ Icone, texto }) => (
           <li key={texto} className="flex flex-col items-center gap-1 px-1 text-center text-xs">
             <Icone aria-hidden="true" className="size-6 text-primaria" />

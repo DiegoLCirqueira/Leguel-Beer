@@ -25,7 +25,7 @@ export function CardDestaque({ cerveja, aoAdicionar, className }: CardDestaquePr
       )}
     >
       <div
-        className="relative flex h-28 items-end justify-center overflow-hidden"
+        className="relative flex h-[7.25rem] items-end justify-center overflow-hidden"
         style={{
           background:
             "radial-gradient(ellipse at 50% 45%, color-mix(in oklab, var(--color-aviso) 40%, transparent), transparent 70%)",
@@ -33,7 +33,7 @@ export function CardDestaque({ cerveja, aoAdicionar, className }: CardDestaquePr
       >
         <span
           aria-hidden="true"
-          className="absolute inset-x-0 bottom-0 h-4 bg-gradient-to-t from-[#5a3a1c] to-transparent"
+          className="absolute inset-x-0 bottom-0 h-4 bg-gradient-to-t from-badge-malt/70 to-transparent"
         />
         <Image
           src="/loja/folhagem-base-esquerda.webp"
@@ -50,10 +50,10 @@ export function CardDestaque({ cerveja, aoAdicionar, className }: CardDestaquePr
           width={160}
           height={160}
           sizes="160px"
-          className="relative h-24 w-auto object-contain"
+          className="relative -ml-6 h-28 w-auto origin-bottom scale-110 object-contain"
         />
       </div>
-      <div className="relative flex flex-col gap-0 px-3 py-2">
+      <div className="relative flex flex-col gap-0 px-3 pb-1.5 pt-2">
         <h3 className="truncate text-base font-semibold leading-tight">
           <Link
             href={`/catalogo/${cerveja.slug}`}
@@ -62,19 +62,21 @@ export function CardDestaque({ cerveja, aoAdicionar, className }: CardDestaquePr
             {nome}
           </Link>
         </h3>
-        <p className="truncate text-sm text-texto-suave">{`${estilo} · ${volumeMl} ml`}</p>
-        <p className="pr-12 text-xl font-bold leading-tight text-primaria">
-          {formatPriceBRL(precoCentavos)}
-        </p>
-        <button
-          type="button"
-          aria-label={`Adicionar ${nome}`}
-          disabled={!aoAdicionar || esgotada}
-          onClick={aoAdicionar}
-          className="absolute bottom-3 right-3 z-10 flex size-11 items-center justify-center rounded-full bg-primaria text-texto-na-primaria focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:opacity-50"
-        >
-          <Plus aria-hidden="true" className="size-6" />
-        </button>
+        <p className="truncate text-[13px] text-texto-suave">{`${estilo} · ${volumeMl} ml`}</p>
+        <div className="mt-0.5 flex items-center justify-between gap-2">
+          <p className="text-xl font-bold leading-tight text-primaria">
+            {formatPriceBRL(precoCentavos)}
+          </p>
+          <button
+            type="button"
+            aria-label={`Adicionar ${nome}`}
+            disabled={!aoAdicionar || esgotada}
+            onClick={aoAdicionar}
+            className="relative z-10 flex size-11 shrink-0 items-center justify-center rounded-full bg-primaria text-texto-na-primaria focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria disabled:opacity-50"
+          >
+            <Plus aria-hidden="true" className="size-6" />
+          </button>
+        </div>
       </div>
     </article>
   );

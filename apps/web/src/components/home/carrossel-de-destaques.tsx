@@ -14,7 +14,7 @@ export function CarrosselDeDestaques({ itens }: { itens: CervejaCard[] }) {
   return (
     <>
       <ul
-        className="flex w-full snap-x snap-mandatory gap-3 overflow-x-auto pb-1 [scrollbar-width:none]"
+        className="flex w-full snap-x snap-mandatory gap-3 overflow-x-auto [scrollbar-width:none]"
         onScroll={(evento) => {
           const lista = evento.currentTarget;
           setPagina(Math.round(lista.scrollLeft / lista.clientWidth));

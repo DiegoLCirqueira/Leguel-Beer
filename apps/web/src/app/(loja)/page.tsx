@@ -23,7 +23,7 @@ export default async function Home({ searchParams }: Props = {}) {
 
   return (
     <>
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center gap-4 px-4 py-3">
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center gap-2 px-4 pb-1 pt-0">
         {aviso === "senha-alterada" ? (
           <p
             role="status"

@@ -7,7 +7,7 @@ import { CarrosselDeDestaques } from "./carrossel-de-destaques";
 export function DestaquesDaHome({ itens }: { itens: CervejaCard[] }) {
   if (itens.length === 0) return null;
   return (
-    <section aria-labelledby="destaques-titulo" className="flex w-full flex-col gap-3">
+    <section aria-labelledby="destaques-titulo" className="flex w-full flex-col gap-2">
       <div className="flex flex-wrap items-center justify-between gap-x-3">
         <h2 id="destaques-titulo" className="font-titulo text-2xl text-texto">
           Destaques da Leguelé
