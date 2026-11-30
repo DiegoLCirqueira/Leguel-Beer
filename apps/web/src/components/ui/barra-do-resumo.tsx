@@ -23,7 +23,7 @@ export function BarraDoResumo({
     <div className="flex w-full shrink-0 flex-col gap-1 border-t border-primaria/30 bg-fundo px-4 py-1 text-texto shadow-[0_-4px_8px_var(--color-fundo)]">
       <div className="flex items-center gap-3">
         <ShoppingCart aria-hidden="true" className="size-6 shrink-0 text-primaria" />
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 border-r border-borda pr-3">
           <p className="text-sm leading-tight text-texto-suave">{`Subtotal (${textoDosItens(quantidadeTotal)})`}</p>
           <p className="text-lg font-bold leading-tight text-primaria">
             {formatPriceBRL(subtotalCentavos)}

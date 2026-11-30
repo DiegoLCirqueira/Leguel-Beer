@@ -1,4 +1,5 @@
 import { formatPriceBRL } from "@leguele/shared";
+import { Hop } from "lucide-react";
 
 export type RotuloDaFaixa = {
   cervejaId: string;
@@ -33,15 +34,22 @@ const palavrasDoNome = (nome: string) => {
  */
 export function apelidosDaPrateleira(nomes: string[]): string[] {
   const palavras = nomes.map(palavrasDoNome);
+  // Poucas placas cabem com o nome em até duas palavras ("Maré Alta"); com muitas, só a 1ª.
+  const limite = nomes.length <= 3 ? 2 : 1;
   const primeira = (i: number) => palavras[i]![0]!;
+  const curto = (i: number) => {
+    const duas = palavras[i]!.slice(0, limite).join(" ");
+    // Duas palavras só quando cabem na placa (até 11 letras); senão, a 1ª palavra.
+    return duas.length <= 11 ? duas : palavras[i]![0]!;
+  };
   const apelidos = nomes.map((_, i) => {
-    if (nomes.length === 1) return palavras[i]!.slice(0, 2).join(" ");
-    const iguais = nomes.map((_, j) => j).filter((j) => primeira(j) === primeira(i));
-    if (iguais.length === 1) return primeira(i);
+    const iguais = nomes.map((_, j) => j).filter((j) => curto(j) === curto(i));
+    if (iguais.length === 1) return curto(i);
+    const mesmaPrimeira = nomes.map((_, j) => j).filter((j) => primeira(j) === primeira(i));
     let comum = 0;
     while (
       comum < palavras[i]!.length &&
-      iguais.every((j) => palavras[j]![comum] === palavras[i]![comum])
+      mesmaPrimeira.every((j) => palavras[j]![comum] === palavras[i]![comum])
     )
       comum += 1;
     return palavras[i]![comum] ?? palavras[i]!.join(" ");
@@ -60,14 +68,19 @@ export function FaixaDaPrateleira({ categoriaNome, rotulos }: FaixaDaPrateleiraP
       {rotulos.length === 0 ? (
         <span
           data-placa=""
-          className="col-span-4 justify-self-center whitespace-nowrap rounded-full border border-primaria/60 bg-superficie px-2 text-texto"
-        >{`Toque no + para escolher uma ${categoriaNome}`}</span>
+          className="col-span-4 flex items-center justify-self-center gap-1.5 whitespace-nowrap rounded-full border border-primaria/60 bg-superficie px-2.5 py-0.5 text-texto"
+        >
+          <Hop aria-hidden="true" className="size-[1.3em] shrink-0 text-primaria" />
+          <span>
+            Toque no + para escolher uma <strong className="font-bold">{categoriaNome}</strong>
+          </span>
+        </span>
       ) : (
         rotulos.map((rotulo, i) => (
           <span
             key={rotulo.cervejaId}
             data-placa=""
-            className={`relative flex min-w-0 max-w-full items-center justify-center gap-1 whitespace-nowrap rounded-full border border-primaria/40 bg-superficie ${unico ? "px-1.5" : "px-1"} ${
+            className={`relative flex min-w-0 w-max max-w-[190%] items-center justify-center gap-1 whitespace-nowrap rounded-full border border-primaria/60 bg-superficie py-0.5 ${unico ? "px-2.5" : "px-1.5"} ${
               unico ? "col-span-4 justify-self-center" : "justify-self-center"
             }`}
             style={unico ? undefined : { gridColumn: rotulo.coluna + 1 }}
@@ -77,7 +90,7 @@ export function FaixaDaPrateleira({ categoriaNome, rotulos }: FaixaDaPrateleiraP
             </span>
             <em
               aria-hidden="true"
-              className="absolute -right-1 -top-[0.9em] rounded-full bg-primaria px-1 text-[max(8px,0.85em)] font-bold not-italic leading-tight text-texto-na-primaria"
+              className="absolute -right-[0.7em] -top-[1em] flex size-[1.9em] items-center justify-center rounded-full bg-primaria text-[max(8px,0.8em)] font-bold not-italic leading-none text-texto-na-primaria"
             >
               {`×${rotulo.quantidade}`}
             </em>

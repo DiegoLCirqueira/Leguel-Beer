@@ -57,6 +57,10 @@ type Props = {
 };
 
 /** A Geladeira em prateleiras, uma por categoria, com o resumo: barra e sheet no celular, coluna no desktop. */
+/** Palco da moldura: mede o espaço livre (cqw/cqh) para a geladeira caber inteira na proporção dela. */
+const PALCO =
+  "flex min-h-0 w-full flex-1 items-center justify-center [container-type:size] lg:contents lg:[container-type:normal]";
+
 export function GeladeiraTela({ cotarFrete, catalogo = [] }: Props) {
   const {
     pronta,
@@ -148,7 +152,7 @@ export function GeladeiraTela({ cotarFrete, catalogo = [] }: Props) {
       <div
         role="region"
         aria-label="Prateleiras da Geladeira"
-        className="flex min-h-0 flex-1 flex-col items-center overflow-hidden px-[5.5%] pb-2.5 pt-2 lg:aspect-[710/1573] lg:flex-none lg:overflow-visible lg:px-0"
+        className="flex min-h-0 flex-1 flex-col items-center overflow-hidden px-[3%] pb-2.5 pt-2 lg:aspect-[0.57] lg:flex-none lg:overflow-visible lg:px-0"
       >
         <h1 className="sr-only">Geladeira</h1>
         <AvisosDaGeladeira ajustes={ajustes} />
@@ -174,11 +178,11 @@ export function GeladeiraTela({ cotarFrete, catalogo = [] }: Props) {
           </div>
         ) : null}
         {pronta ? (
-          <div className="flex min-h-0 w-full flex-1 items-center justify-center lg:contents">
+          <div className={PALCO}>
             <MolduraDaGeladeira
               itens={estado.itens}
               desatualizada={falhouAoBuscar}
-              className="h-full max-w-full flex-none lg:min-h-0 lg:w-auto lg:max-w-none lg:flex-1"
+              className="w-[min(100cqw,calc(100cqh*0.57))] flex-none lg:min-h-0 lg:w-auto lg:max-w-none lg:flex-1"
               aoAdicionar={(categoria) => setCategoriaAberta(categoria)}
             />
           </div>
@@ -187,10 +191,12 @@ export function GeladeiraTela({ cotarFrete, catalogo = [] }: Props) {
             <p role="status" className="sr-only">
               Carregando a Geladeira
             </p>
-            <Skeleton
-              data-testid="esqueleto-da-geladeira"
-              className="min-h-0 flex-1 aspect-[710/1573] max-w-full rounded-2xl lg:w-auto lg:max-w-none"
-            />
+            <div className={PALCO}>
+              <Skeleton
+                data-testid="esqueleto-da-geladeira"
+                className="w-[min(100cqw,calc(100cqh*0.57))] flex-none aspect-[0.57] rounded-2xl lg:min-h-0 lg:w-auto lg:max-w-none lg:flex-1"
+              />
+            </div>
           </>
         )}
       </div>
