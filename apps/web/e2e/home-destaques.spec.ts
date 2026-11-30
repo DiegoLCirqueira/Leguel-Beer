@@ -18,7 +18,7 @@ async function destaquesDaApi(): Promise<Destaque[]> {
   return ((await resposta.json()) as { itens: Destaque[] }).itens;
 }
 
-test("a home mostra até 6 destaques na ordem da API, com o selo nas esgotadas e Ver todas", async ({
+test("a home mostra até 6 destaques na ordem da API, com o selo nas esgotadas e Ver catálogo", async ({
   page,
 }) => {
   const esperados = await destaquesDaApi();
@@ -28,14 +28,17 @@ test("a home mostra até 6 destaques na ordem da API, com o selo nas esgotadas e
   await page.goto("/");
   await aguardarRevelacao(page);
 
-  await expect(page.getByRole("heading", { level: 2, name: "Cervejas em destaque" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Destaques da Leguelé" })).toBeVisible();
   const cards = page.getByRole("article");
   await expect(cards).toHaveCount(esperados.length);
   expect(await cards.getByRole("heading", { level: 3 }).allTextContents()).toEqual(
     esperados.map((d) => d.nome),
   );
   await expect(page.getByText("Esgotado")).toHaveCount(esperados.filter((d) => d.esgotada).length);
-  await expect(page.getByRole("link", { name: "Ver todas" })).toHaveAttribute("href", "/catalogo");
+  await expect(page.getByRole("link", { name: "Ver catálogo" })).toHaveAttribute(
+    "href",
+    "/catalogo",
+  );
 });
 
 test("a hierarquia de títulos da home é h1, h2 (herói e destaques) e h3 (cards)", async ({
@@ -43,7 +46,7 @@ test("a hierarquia de títulos da home é h1, h2 (herói e destaques) e h3 (card
 }) => {
   await page.goto("/");
   await aguardarRevelacao(page);
-  await expect(page.getByRole("heading", { level: 2, name: "Cervejas em destaque" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Destaques da Leguelé" })).toBeVisible();
 
   const niveis = await page
     .locator("h1, h2, h3")
@@ -51,16 +54,16 @@ test("a hierarquia de títulos da home é h1, h2 (herói e destaques) e h3 (card
 
   expect(niveis[0]).toBe(1);
   expect(niveis.filter((n) => n === 1)).toHaveLength(1);
-  // Herói e "Cervejas em destaque" são seções (h2); os cards dos destaques vêm abaixo (h3).
+  // Herói e "Destaques da Leguelé" são seções (h2); os cards dos destaques vêm abaixo (h3).
   expect(niveis.slice(1, 3)).toEqual([2, 2]);
   expect(niveis.slice(3).every((n) => n === 3)).toBe(true);
 });
 
-test("Ver todas abre o catálogo sem filtros", async ({ page }) => {
+test("Ver catálogo abre o catálogo sem filtros", async ({ page }) => {
   await page.goto("/");
   await aguardarRevelacao(page);
 
-  await page.getByRole("link", { name: "Ver todas" }).click();
+  await page.getByRole("link", { name: "Ver catálogo" }).click();
 
   // O conteúdo do catálogo é coberto em catalogo.spec.ts; aqui só o destino do link.
   await expect(page).toHaveURL(/\/catalogo$/);

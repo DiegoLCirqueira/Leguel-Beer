@@ -10,7 +10,7 @@ test.describe("home: herói (360x640)", () => {
     ]);
   });
 
-  test("o herói e o botão Ver catálogo cabem na primeira tela, sem rolagem lateral, e o botão abre o catálogo", async ({
+  test("o herói e o botão Montar minha Geladeira cabem na primeira tela, sem rolagem lateral, e o botão abre a Geladeira", async ({
     page,
   }) => {
     await page.goto("/");
@@ -20,7 +20,7 @@ test.describe("home: herói (360x640)", () => {
     await expect(
       page.getByRole("heading", { level: 2, name: "Sabor de verdade em cada gole!" }),
     ).toBeInViewport();
-    const botao = page.getByRole("link", { name: "Ver catálogo" });
+    const botao = page.getByRole("link", { name: "Montar minha Geladeira" });
     await expect(botao).toBeInViewport({ ratio: 1 });
     const sobra = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -30,6 +30,6 @@ test.describe("home: herói (360x640)", () => {
 
     await botao.click();
 
-    await expect(page).toHaveURL(/\/catalogo$/);
+    await expect(page).toHaveURL(/\/geladeira$/);
   });
 });

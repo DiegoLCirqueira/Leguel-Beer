@@ -20,7 +20,7 @@ export function HeroiDaHome() {
         priority
         className="absolute inset-y-0 right-0 -z-10 h-full w-1/2 object-cover object-center [mask-image:linear-gradient(to_right,transparent,black_35%)]"
       />
-      <div className="flex w-[58%] flex-col items-start gap-3 p-4">
+      <div className="flex w-[62%] flex-col items-start gap-3 p-4">
         <span className="whitespace-nowrap rounded-full border border-primaria px-2.5 py-1 text-xs font-semibold uppercase text-primaria">
           Cervejas artesanais
         </span>
@@ -32,7 +32,10 @@ export function HeroiDaHome() {
         </p>
         <Link
           href="/geladeira"
-          className={cn(buttonVariants({ variant: "primary" }), "whitespace-nowrap")}
+          className={cn(
+            buttonVariants({ variant: "primary" }),
+            "h-auto min-h-11 w-auto px-4 py-2 text-center text-sm leading-tight",
+          )}
         >
           Montar minha Geladeira
           <ArrowRight aria-hidden="true" className="size-5" />
