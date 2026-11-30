@@ -12,15 +12,18 @@ export function FaixaDeCategorias({ categorias }: Props) {
   const router = useRouter();
   const comCerveja = categorias.filter((c) => c.quantidade > 0);
   if (comCerveja.length === 0) return null;
-  const total = comCerveja.reduce((soma, c) => soma + c.quantidade, 0);
+  // Ordem do design: IPA, Malt, Frutas, Lager; o rótulo da API ("IPAs") vira "IPA".
+  const ordem = ["ipa", "malt", "frutas", "lager"];
+  const posicao = (slug: string) => (ordem.includes(slug) ? ordem.indexOf(slug) : ordem.length);
   const chips = [
-    { id: TODAS, label: "Todas", count: total, icon: <IconeDaCategoria slug={TODAS} /> },
-    ...comCerveja.map((c) => ({
-      id: c.slug,
-      label: c.nome,
-      count: c.quantidade,
-      icon: <IconeDaCategoria slug={c.slug} />,
-    })),
+    { id: TODAS, label: "Todas", icon: <IconeDaCategoria slug={TODAS} /> },
+    ...[...comCerveja]
+      .sort((x, y) => posicao(x.slug) - posicao(y.slug))
+      .map((c) => ({
+        id: c.slug,
+        label: c.slug === "ipa" ? "IPA" : c.nome,
+        icon: <IconeDaCategoria slug={c.slug} />,
+      })),
   ];
 
   return (

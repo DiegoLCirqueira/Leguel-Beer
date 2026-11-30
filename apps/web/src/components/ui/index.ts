@@ -6,6 +6,7 @@ export { BarraFixa, ALTURA_BARRA_FIXA_PX } from "./barra-fixa";
 export { BlocoDePreco } from "./bloco-de-preco";
 export { BottomSheet } from "./bottom-sheet";
 export { Button, buttonVariants } from "./button";
+export { CardDestaque } from "./card-destaque";
 export { CardCerveja } from "./card-cerveja";
 export { CartaoDeEndereco } from "./cartao-de-endereco";
 export { OpcaoDeEndereco } from "./opcao-de-endereco";

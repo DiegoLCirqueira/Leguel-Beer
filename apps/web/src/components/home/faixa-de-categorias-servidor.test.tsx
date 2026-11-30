@@ -9,7 +9,7 @@ import { FaixaDeCategoriasServidor } from "./faixa-de-categorias-servidor";
 describe("FaixaDeCategoriasServidor", () => {
   beforeEach(() => buscar.mockReset());
 
-  it("mostra as categorias com as contagens da API", async () => {
+  it("mostra as categorias vindas da API", async () => {
     buscar.mockResolvedValue({
       ok: true,
       dados: { itens: [], categorias: [{ slug: "ipa", nome: "IPAs", quantidade: 6 }] },
@@ -19,8 +19,8 @@ describe("FaixaDeCategoriasServidor", () => {
 
     // A mesma consulta padrão do catálogo: as contagens são de todas as cervejas, sem filtro.
     expect(buscar).toHaveBeenCalledWith({ disponiveis: false, ordem: "relevancia" });
-    expect(screen.getByRole("button", { name: "Todas (6)" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "IPAs (6)" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Todas" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "IPA" })).toBeInTheDocument();
   });
 
   it("com a API fora do ar, a faixa some em silêncio", async () => {

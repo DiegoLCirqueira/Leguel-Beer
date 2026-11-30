@@ -31,10 +31,10 @@ export function HeroiDaHome() {
           Cervejas artesanais feitas com os melhores ingredientes e muito mais sabor.
         </p>
         <Link
-          href="/catalogo"
+          href="/geladeira"
           className={cn(buttonVariants({ variant: "primary" }), "whitespace-nowrap")}
         >
-          Ver catálogo
+          Montar minha Geladeira
           <ArrowRight aria-hidden="true" className="size-5" />
         </Link>
       </div>

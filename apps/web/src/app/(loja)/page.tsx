@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { FaixaDeCategoriasServidor } from "@/components/home/faixa-de-categorias-servidor";
+import { FaixaDeConfianca } from "@/components/home/faixa-de-confianca";
 import { DestaquesServidor } from "@/components/home/destaques-servidor";
 import { DestaquesSkeleton } from "@/components/home/destaques-skeleton";
 import { HeroiDaHome, Skeleton } from "@/components/ui";
@@ -39,6 +40,7 @@ export default async function Home({ searchParams }: Props = {}) {
         <Suspense fallback={<DestaquesSkeleton />}>
           <DestaquesServidor />
         </Suspense>
+        <FaixaDeConfianca />
       </main>
     </>
   );
