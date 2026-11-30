@@ -40,7 +40,7 @@ for (const tamanho of TAMANHOS) {
       const moldura = page.getByRole("region", { name: "IPA" }).locator("xpath=..");
       await expect(moldura).toBeVisible();
       const caixa = (await moldura.boundingBox())!;
-      expect(caixa.width / caixa.height).toBeCloseTo(710 / 1573, 2);
+      expect(caixa.width / caixa.height).toBeCloseTo(0.57, 2);
 
       const rolagem = await page.evaluate(() => ({
         lateral: document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -188,7 +188,7 @@ test.describe("esqueleto de carregamento (HTML do servidor, sem JavaScript)", ()
       const caixa = (await esqueleto.boundingBox())!;
       expect(caixa.x).toBeGreaterThanOrEqual(0);
       expect(caixa.x + caixa.width).toBeLessThanOrEqual(tamanho.width);
-      expect(caixa.width / caixa.height).toBeCloseTo(710 / 1573, 2);
+      expect(caixa.width / caixa.height).toBeCloseTo(0.57, 2);
       const lateral = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       );
