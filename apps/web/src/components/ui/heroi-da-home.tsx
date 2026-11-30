@@ -20,11 +20,11 @@ export function HeroiDaHome() {
         priority
         className="absolute inset-y-0 right-0 -z-10 h-full w-1/2 object-cover object-center [mask-image:linear-gradient(to_right,transparent,black_35%)]"
       />
-      <div className="flex w-[62%] flex-col items-start gap-3 p-4">
+      <div className="flex w-[66%] flex-col items-start gap-2 p-3">
         <span className="whitespace-nowrap rounded-full border border-primaria px-2.5 py-1 text-xs font-semibold uppercase text-primaria">
           Cervejas artesanais
         </span>
-        <h2 id="heroi-titulo" className="font-titulo text-3xl leading-tight text-texto">
+        <h2 id="heroi-titulo" className="font-titulo text-[26px] leading-[1.05] text-texto">
           Sabor de verdade em <span className="text-primaria">cada gole!</span>
         </h2>
         <p className="text-sm text-texto-suave">
@@ -34,7 +34,7 @@ export function HeroiDaHome() {
           href="/geladeira"
           className={cn(
             buttonVariants({ variant: "primary" }),
-            "h-auto min-h-11 w-auto px-4 py-2 text-center text-sm leading-tight",
+            "h-auto min-h-11 w-auto whitespace-nowrap px-3 py-2 text-center text-[13px] leading-tight max-[359px]:whitespace-normal",
           )}
         >
           Montar minha Geladeira
