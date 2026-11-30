@@ -121,12 +121,12 @@ Funcionalidade: Admin
 > - **"Pedidos recentes":** título com ícone, "Ver todos →" (leva a `/admin/pedidos`) e **os 4 pedidos mais recentes**, cada um com o **número "#LB…"** (o do pedido real), a data ("Hoje, 18:42" se for hoje; senão "dd/mm, hh:mm"), o total e o **selo do status real** ([[pedidos-cliente]]: Aguardando pagamento, Pago, Em preparo, Saiu para entrega, Entregue, Cancelado, com os tons já definidos); o desenho mostra "Em entrega" e "Pendente", que **não são nomes de status**: valem os seis reais. A linha leva ao detalhe do pedido.
 > - **Para o Front:** refazer o layout do admin e o Resumo com este desenho (o resto das páginas do admin segue as suas seções, só com o cabeçalho e as abas novas). **Não há design novo** para o formulário de cerveja, o Estoque, a fila e o detalhe de pedidos: seguem como estão.
 
-- **Layout próprio**, mobile-first como o resto do site, sem a barra inferior da loja: cabeçalho com "Admin" e o menu **Início, Cervejas, Estoque, Pedidos e Entrega**. Itens fora do MVP (Categorias, Clube, Banners, Cupons, Dashboard) não aparecem.
+- **Layout próprio**, mobile-first como o resto do site, sem a barra inferior da loja: cabeçalho com "Admin" e "Sair" e as **abas do Painel** (design exato do Diego, 29/11, ver o aviso no início das regras): **Resumo, Produtos, Estoque e Pedidos**, mais "Configurações de entrega" no fim do Resumo (substitui o menu "Início, Cervejas, Estoque, Pedidos e Entrega"). Itens fora do MVP (Categorias, Clube, Banners, Cupons, Dashboard) não aparecem.
 - **Início** (`/admin`; **substituído pelo Resumo do design acima**): os atalhos do menu e dois alertas tocáveis: "N cervejas com estoque baixo" (leva a Estoque) e "N pedidos pagos aguardando preparo" (leva a Pedidos filtrado por "Pago"). Sem comparativos nem gráficos (pergunta 1; LB-78 fora); o faturamento do dia entrou em 29/11 pelo design.
 
 ### Cervejas (LB-73, tela 22)
 
-- **Lista** `/admin/cervejas`: todas as cervejas, ativas e inativas, com foto, nome, categoria, preço, disponível e o selo "Inativa"; busca por nome e filtro Todas / Ativas / Inativas; botão "Nova cerveja".
+- **Lista** `/admin/cervejas`: todas as cervejas, ativas e inativas, com foto, nome, categoria, preço, disponível e o selo "Inativa"; busca por nome e filtro Todas / Ativas / Inativas; botão **"Novo produto"** (design exato do Diego, 29/11; era "Nova cerveja").
 - **Formulário** (novo e editar), com o mesmo schema na API e no site ([[ADR-010-validacao-com-zod]]):
   - **Nome**, obrigatório, até 80 caracteres, único (sem diferenciar maiúsculas).
   - **Categoria**, obrigatória, uma das categorias do cadastro (vêm do seed; LB-74 fora).
@@ -257,7 +257,7 @@ Recomendações aplicadas pelo Spec em 13/11; qualquer uma pode ser vetada.
 - **Envio da foto pelo servidor do site com a sessão do admin** e política do armazenamento pelo papel admin, sem chave de serviço ([[ADR-017-fotos-com-sessao-do-admin]]); original até 5 MB e WebP final otimizado até 40 KB, foto recortada com fundo transparente, caminho gerado pela API e válido por 10 min, sem sobrescrever.
 - **Motivo do cancelamento interno**; "Abrir no mapa" só com o endereço.
 - **"Baixo" com o disponível igual ou abaixo do mínimo.**
-- **Menu só com o que está no MVP** (Início, Cervejas, Estoque, Pedidos, Entrega).
+- **Menu só com o que está no MVP** (Resumo, Produtos, Estoque, Pedidos e, no fim do Resumo, Configurações de entrega; antes: Início, Cervejas, Estoque, Pedidos, Entrega).
 - **Fila sem tempo real**, com "Atualizar".
 - **Transições só para a frente**; cancelar até "Em preparo".
 - **Slug fixo depois de criado**, com "-2" para repetido.
@@ -265,7 +265,7 @@ Recomendações aplicadas pelo Spec em 13/11; qualquer uma pode ser vetada.
 - **Origem editada por endereço**, com as coordenadas calculadas pela API.
 - **Faixas dos campos** (nome 80, estilo 40, volume 100 a 2000 ml, teor 0 a 20 %, IBU 0 a 150, frete e raio nas faixas acima).
 - **Sem sessão em `/admin/*`, "não encontrada"** (não leva a `/entrar`).
-- **Textos novos:** "Nova cerveja", "Inativa", "Baixo", "Entrada inicial", "Envie uma imagem PNG, JPG ou WebP de até 5 MB.", "O estoque físico não pode ficar negativo.", "O estoque físico não pode ficar abaixo das N unidades reservadas.", "Iniciar preparo", "Saiu para entrega", "Marcar como entregue", "Cancelar pedido", "Confirmar pagamento" (15/11), "Atualizar" e os alertas do início.
+- **Textos novos:** "Novo produto" (antes "Nova cerveja"), "Inativa", "Baixo", "Entrada inicial", "Envie uma imagem PNG, JPG ou WebP de até 5 MB.", "O estoque físico não pode ficar negativo.", "O estoque físico não pode ficar abaixo das N unidades reservadas.", "Iniciar preparo", "Saiu para entrega", "Marcar como entregue", "Cancelar pedido", "Confirmar pagamento" (15/11), "Atualizar" e os alertas do início.
 
 ## Tickets propostos
 
