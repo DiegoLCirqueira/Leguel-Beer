@@ -57,4 +57,13 @@ describe("MolduraDaGeladeira", () => {
     expect(estilo).toMatch(/text-shadow/);
     expect(estilo).toMatch(/--color-primaria/);
   });
+
+  it("o letreiro segue a perspectiva do painel inferior (inclinação e rotação 3D), no mesmo plano da moldura", () => {
+    render(<MolduraDaGeladeira itens={[]} />);
+
+    const estilo = screen.getByText("Leguelé Beer").getAttribute("style") ?? "";
+    expect(estilo).toMatch(/perspective\(/);
+    expect(estilo).toMatch(/rotateY\(/);
+    expect(estilo).toMatch(/skewY\(-/);
+  });
 });
