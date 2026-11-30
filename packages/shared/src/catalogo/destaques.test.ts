@@ -15,6 +15,7 @@ const card = {
   quantidadeDisponivel: 12,
   esgotada: false,
   imagemUrl: null,
+  descricao: null,
   cadastradaEm: "2026-10-02T12:00:00.000Z",
 };
 

@@ -18,6 +18,13 @@ const campos = {
     .max(200)
     .transform((texto) => (texto === "" ? undefined : texto))
     .optional(),
+  // Notas de sabor do cartão da página de produto; vazio ou só espaços vira ausente.
+  notasDeSabor: z
+    .string()
+    .trim()
+    .max(160)
+    .transform((texto) => (texto === "" ? undefined : texto))
+    .optional(),
   precoCentavos: z.int().positive().max(PRECO_MAXIMO_CENTAVOS),
   precoAnteriorCentavos: z.int().positive().max(PRECO_MAXIMO_CENTAVOS).optional(),
   volumeMl: z.int().min(100).max(2000),

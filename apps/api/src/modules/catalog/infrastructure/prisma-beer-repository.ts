@@ -30,6 +30,7 @@ function toBeer(row: BeerRow, reserved: number): Beer {
     stock: row.stock,
     reserved,
     description: row.description,
+    tastingNotes: row.tastingNotes,
     previousPriceCents: row.previousPriceCents,
     imageUrl: row.imageUrl,
     createdAt: row.createdAt,

@@ -26,6 +26,7 @@ export function makeBeer(overrides: Partial<Beer> = {}): Beer {
     stock: 10,
     reserved: 0,
     description: null,
+    tastingNotes: null,
     previousPriceCents: null,
     imageUrl: null,
     createdAt: new Date("2026-10-01T12:00:00Z"),

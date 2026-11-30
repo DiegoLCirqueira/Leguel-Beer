@@ -55,6 +55,7 @@ function toResponse(beer: AdminBeer): CervejaDoAdmin {
     categoria: { slug: beer.categorySlug, nome: beer.categoryName },
     estilo: beer.style,
     descricao: beer.description,
+    notasDeSabor: beer.tastingNotes,
     precoCentavos: beer.priceCents,
     precoAnteriorCentavos: beer.previousPriceCents,
     volumeMl: beer.volumeMl,

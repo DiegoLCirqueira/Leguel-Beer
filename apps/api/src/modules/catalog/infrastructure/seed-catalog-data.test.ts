@@ -12,6 +12,13 @@ describe("dados do seed do catálogo", () => {
     expect(new Set(beers.map((beer) => beer.createdAt.getTime())).size).toBe(16);
   });
 
+  it("toda cerveja do seed tem um texto provisório de notas de sabor, de 1 a 160 caracteres", () => {
+    for (const beer of beers) {
+      expect(beer.tastingNotes.length, beer.slug).toBeGreaterThan(0);
+      expect(beer.tastingNotes.length, beer.slug).toBeLessThanOrEqual(160);
+    }
+  });
+
   it("cada faixa de teor, IBU e preço tem pelo menos uma cerveja", () => {
     const valores = {
       teor: beers.map((beer) => beer.abv),

@@ -139,6 +139,7 @@ describe("GET /catalogo (banco real)", () => {
       quantidadeDisponivel: 12,
       esgotada: false,
       imagemUrl: null,
+      descricao: null,
       cadastradaEm: "2026-10-02T12:00:00.000Z",
     });
     expect(body.itens[1]).toMatchObject({
@@ -150,6 +151,19 @@ describe("GET /catalogo (banco real)", () => {
       { slug: "ipa", nome: "IPAs", ordem: 1, quantidade: 1 },
       { slug: "lager", nome: "Lager", ordem: 4, quantidade: 1 },
     ]);
+  });
+
+  it("o card da lista e dos destaques traz a descrição do cadastro, ou null quando não há", async () => {
+    await addBeer("ipa", "com-texto", { description: "Cítrica e resinosa.", featured: true });
+    await addBeer("ipa", "sem-texto", { featured: true });
+
+    const porSlug = (itens: { slug: string; descricao: string | null }[]) =>
+      Object.fromEntries(itens.map((item) => [item.slug, item.descricao]));
+    const lista = porSlug((await get()).body.itens);
+    const destaques = porSlug((await getDestaques()).body.itens);
+
+    expect(lista).toEqual({ "com-texto": "Cítrica e resinosa.", "sem-texto": null });
+    expect(destaques).toEqual(lista);
   });
 
   it("combina categoria, faixa de IBU e menor preço pela URL e conta o resultado", async () => {
@@ -310,6 +324,7 @@ describe("GET /catalogo (banco real)", () => {
       priceCents: 3200,
       previousPriceCents: 3690,
       description: "Uma IPA cítrica e resinosa.",
+      tastingNotes: "Cítrico, herbal e levemente resinoso.",
       stock: 12,
     });
 
@@ -325,6 +340,7 @@ describe("GET /catalogo (banco real)", () => {
       volumeMl: 500,
       precoCentavos: 3200,
       descricao: "Uma IPA cítrica e resinosa.",
+      notasDeSabor: "Cítrico, herbal e levemente resinoso.",
       precoAnteriorCentavos: 3690,
       descontoPercentual: 13,
       quantidadeDisponivel: 12,
@@ -341,6 +357,7 @@ describe("GET /catalogo (banco real)", () => {
 
     expect(sem).toMatchObject({
       descricao: null,
+      notasDeSabor: null,
       precoAnteriorCentavos: null,
       descontoPercentual: null,
     });

@@ -42,6 +42,21 @@ describe("criarCervejaSchema", () => {
     );
   });
 
+  it("as notas de sabor são opcionais, até 160 caracteres, e vazio ou só espaços vira ausente", () => {
+    const notas = (notasDeSabor: string) =>
+      criarCervejaSchema.safeParse({ ...VALIDA, notasDeSabor });
+
+    expect(notas("a".repeat(160)).success).toBe(true);
+    expect(notas("a".repeat(161)).success).toBe(false);
+    expect(
+      criarCervejaSchema.parse({ ...VALIDA, notasDeSabor: "  " }).notasDeSabor,
+    ).toBeUndefined();
+    expect(criarCervejaSchema.parse({ ...VALIDA, notasDeSabor: " Cítrica " }).notasDeSabor).toBe(
+      "Cítrica",
+    );
+    expect(criarCervejaSchema.parse(VALIDA).notasDeSabor).toBeUndefined();
+  });
+
   it("o preço deve ser maior que zero e o anterior, maior que o atual", () => {
     expect(criarCervejaSchema.safeParse({ ...VALIDA, precoCentavos: 0 }).success).toBe(false);
     const igual = criarCervejaSchema.safeParse({ ...VALIDA, precoAnteriorCentavos: 3_900 });

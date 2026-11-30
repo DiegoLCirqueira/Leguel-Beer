@@ -26,6 +26,13 @@ describe("cervejaDoAdminSchema", () => {
     expect(cervejaDoAdminSchema.parse(CERVEJA).estoqueMinimo).toBe(6);
   });
 
+  it("traz as notas de sabor, ou null quando a cerveja não tem", () => {
+    expect(cervejaDoAdminSchema.parse({ ...CERVEJA, notasDeSabor: null }).notasDeSabor).toBeNull();
+    expect(
+      cervejaDoAdminSchema.parse({ ...CERVEJA, notasDeSabor: "Cítrico e resinoso." }).notasDeSabor,
+    ).toBe("Cítrico e resinoso.");
+  });
+
   it("recusa a cerveja sem o estado ativa", () => {
     const { ativa: _ativa, ...semAtiva } = CERVEJA;
     void _ativa;

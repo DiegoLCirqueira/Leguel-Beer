@@ -52,7 +52,11 @@ describe("PrismaAdminBeerRepository (banco real)", () => {
   describe("create", () => {
     it("cadastra com slug gerado do nome, estoque inicial e mínimo", async () => {
       const beer = await repository.create(
-        input({ descricao: "Cítrica", precoAnteriorCentavos: 4_500 }),
+        input({
+          descricao: "Cítrica",
+          notasDeSabor: "Cítrico e resinoso.",
+          precoAnteriorCentavos: 4_500,
+        }),
       );
 
       expect(beer).toMatchObject({
@@ -61,6 +65,7 @@ describe("PrismaAdminBeerRepository (banco real)", () => {
         categorySlug: "ipa",
         categoryName: "IPA",
         description: "Cítrica",
+        tastingNotes: "Cítrico e resinoso.",
         priceCents: 3_900,
         previousPriceCents: 4_500,
         abv: 6.5,
