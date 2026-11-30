@@ -90,4 +90,5 @@ Nota de entrada do vault da Leguelé Beer: por onde começar e onde está cada c
 - [[maestri-banda]]: a banda de agentes do Maestri e o modelo de cada um.
 - [[handoff]]: estado e próximos passos para a próxima conversa (sobrescrito a cada ordem).
 - [[plano-fim-mvp]]: plano de execução do fim do MVP (telas e APIs que faltam, ordem, donos e paralelismo).
+- [[2026-11-29]]: daily de 29 e 30/11 (design exato do Diego em 18 telas, checklist e pendências).
 - [[licoes-aprendidas]]: erros da banda e a regra que cada um gerou (todo agente lê no início de cada ordem).
