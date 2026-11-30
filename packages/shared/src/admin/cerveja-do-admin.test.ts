@@ -27,7 +27,7 @@ describe("cervejaDoAdminSchema", () => {
   });
 
   it("traz as notas de sabor, ou null quando a cerveja não tem", () => {
-    expect(cervejaDoAdminSchema.parse(CERVEJA).notasDeSabor).toBeNull();
+    expect(cervejaDoAdminSchema.parse({ ...CERVEJA, notasDeSabor: null }).notasDeSabor).toBeNull();
     expect(
       cervejaDoAdminSchema.parse({ ...CERVEJA, notasDeSabor: "Cítrico e resinoso." }).notasDeSabor,
     ).toBe("Cítrico e resinoso.");

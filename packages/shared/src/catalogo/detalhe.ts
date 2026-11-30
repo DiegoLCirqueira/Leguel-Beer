@@ -6,7 +6,7 @@ import { calcularDesconto } from "./desconto.js";
 export const cervejaDetalheSchema = cervejaCardSchema
   .safeExtend({
     /** Texto do cartão "Notas de Sabor"; nulo some o cartão. */
-    notasDeSabor: z.string().min(1).max(160).nullable().default(null),
+    notasDeSabor: z.string().min(1).max(160).nullable().optional(),
     precoAnteriorCentavos: z.int().nonnegative().nullable(),
     descontoPercentual: z.int().min(1).max(100).nullable(),
   })

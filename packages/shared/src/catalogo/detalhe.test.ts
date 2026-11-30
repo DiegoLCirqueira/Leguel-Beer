@@ -30,7 +30,7 @@ describe("cervejaDetalheSchema", () => {
     expect(parse({ notasDeSabor: "Cítrico e resinoso." }).data?.notasDeSabor).toBe(
       "Cítrico e resinoso.",
     );
-    expect(parse({}).data?.notasDeSabor).toBeNull();
+    expect(parse({ notasDeSabor: null }).data?.notasDeSabor).toBeNull();
     expect(parse({ notasDeSabor: "" }).success).toBe(false);
     expect(parse({ notasDeSabor: "a".repeat(161) }).success).toBe(false);
   });
