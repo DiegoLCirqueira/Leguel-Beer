@@ -19,7 +19,7 @@ const renderizar = (
 async function preencherValido() {
   await userEvent.type(screen.getByLabelText("Nome completo"), "Ana Souza");
   await userEvent.type(screen.getByLabelText("E-mail"), "ana@exemplo.com");
-  await userEvent.type(screen.getByLabelText("Telefone"), "82999990000");
+  await userEvent.type(screen.getByLabelText("Data de nascimento"), "15031992");
   await userEvent.type(screen.getByLabelText("Senha", { exact: true }), "senha-segura");
   await userEvent.type(screen.getByLabelText("Confirmar senha"), "senha-segura");
   await userEvent.click(screen.getByRole("checkbox", { name: /Eu aceito os Termos de Uso/ }));
@@ -31,7 +31,7 @@ describe("CriarContaForm", () => {
 
     expect(screen.getByPlaceholderText("Digite seu nome completo")).toBeInTheDocument();
     expect(screen.getByPlaceholderText("Digite seu e-mail")).toBeInTheDocument();
-    expect(screen.getByPlaceholderText("(00) 00000-0000")).toBeInTheDocument();
+    expect(screen.getByPlaceholderText("dd/mm/aaaa")).toBeInTheDocument();
     expect(screen.getByPlaceholderText("Digite sua senha")).toBeInTheDocument();
     expect(screen.getByPlaceholderText("Confirme sua senha")).toBeInTheDocument();
     expect(screen.getByRole("checkbox", { name: /Eu aceito os Termos de Uso/ })).not.toBeChecked();
@@ -47,12 +47,12 @@ describe("CriarContaForm", () => {
     expect(screen.getByRole("button", { name: "Criar conta" })).toBeInTheDocument();
   });
 
-  it("aplica a máscara no telefone enquanto digita", async () => {
+  it("aplica a máscara dd/mm/aaaa na data de nascimento enquanto digita", async () => {
     renderizar();
 
-    await userEvent.type(screen.getByLabelText("Telefone"), "82999990000");
+    await userEvent.type(screen.getByLabelText("Data de nascimento"), "15031992");
 
-    expect(screen.getByLabelText("Telefone")).toHaveValue("(82) 99999-0000");
+    expect(screen.getByLabelText("Data de nascimento")).toHaveValue("15/03/1992");
   });
 
   it("o olho mostra e esconde cada senha", async () => {
@@ -71,7 +71,7 @@ describe("CriarContaForm", () => {
     const criar = renderizar();
 
     await userEvent.type(screen.getByLabelText("E-mail"), "ana@");
-    await userEvent.type(screen.getByLabelText("Telefone"), "821234");
+    await userEvent.type(screen.getByLabelText("Data de nascimento"), "01012020");
     await userEvent.type(screen.getByLabelText("Senha", { exact: true }), "abc123");
     await userEvent.click(screen.getByRole("button", { name: "Criar conta" }));
 
@@ -81,8 +81,8 @@ describe("CriarContaForm", () => {
     expect(screen.getByLabelText("E-mail")).toHaveAccessibleDescription(
       "Informe um e-mail válido.",
     );
-    expect(screen.getByLabelText("Telefone")).toHaveAccessibleDescription(
-      "Informe um telefone com DDD.",
+    expect(screen.getByLabelText("Data de nascimento")).toHaveAccessibleDescription(
+      "Você precisa ter 18 anos ou mais para criar a conta.",
     );
     expect(screen.getByLabelText("Senha", { exact: true })).toHaveAccessibleDescription(
       "A senha precisa ter pelo menos 8 caracteres.",
@@ -114,7 +114,7 @@ describe("CriarContaForm", () => {
     expect(criar).toHaveBeenCalledWith({
       nome: "Ana Souza",
       email: "ana@exemplo.com",
-      telefone: "(82) 99999-0000",
+      dataNascimento: "15/03/1992",
       senha: "senha-segura",
       confirmacao: "senha-segura",
       aceite: true,
@@ -180,7 +180,7 @@ describe("CriarContaForm", () => {
 
     expect(screen.getByLabelText("Nome completo")).toHaveAttribute("name", "nome");
     expect(screen.getByLabelText("E-mail")).toHaveAttribute("name", "email");
-    expect(screen.getByLabelText("Telefone")).toHaveAttribute("name", "telefone");
+    expect(screen.getByLabelText("Data de nascimento")).toHaveAttribute("name", "dataNascimento");
     expect(screen.getByLabelText("Senha", { exact: true })).toHaveAttribute("name", "senha");
     expect(screen.getByLabelText("Confirmar senha")).toHaveAttribute("name", "confirmacao");
   });

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Check, Lock, Mail, Phone, UserRound } from "lucide-react";
+import { ArrowRight, CalendarDays, Check, Lock, Mail, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { Button, Campo, OlhoDaSenha } from "@/components/ui";
@@ -10,7 +10,7 @@ import {
   type EntradaCadastro,
   type ResultadoCriarConta,
 } from "@/lib/auth/criar-conta";
-import { mascararTelefone } from "@/lib/mascara-telefone";
+import { mascararData } from "@/lib/mascara-data";
 
 type Props = { criar: (entrada: EntradaCadastro) => Promise<ResultadoCriarConta> };
 
@@ -22,7 +22,7 @@ type Aviso =
 const ORDEM_DOS_CAMPOS: CampoCadastro[] = [
   "nome",
   "email",
-  "telefone",
+  "dataNascimento",
   "senha",
   "confirmacao",
   "aceite",
@@ -31,7 +31,7 @@ const ORDEM_DOS_CAMPOS: CampoCadastro[] = [
 const VAZIO: EntradaCadastro = {
   nome: "",
   email: "",
-  telefone: "",
+  dataNascimento: "",
   senha: "",
   confirmacao: "",
   aceite: false,
@@ -110,17 +110,16 @@ export function CriarContaForm({ criar }: Props) {
         erro={erros.email}
       />
       <Campo
-        id="telefone"
-        name="telefone"
-        rotulo="Telefone"
-        icone={Phone}
-        type="tel"
+        id="dataNascimento"
+        name="dataNascimento"
+        rotulo="Data de nascimento"
+        icone={CalendarDays}
         inputMode="numeric"
-        placeholder="(00) 00000-0000"
-        autoComplete="tel-national"
-        value={valores.telefone}
-        onChange={(e) => alterar("telefone", mascararTelefone(e.target.value))}
-        erro={erros.telefone}
+        placeholder="dd/mm/aaaa"
+        autoComplete="bday"
+        value={valores.dataNascimento}
+        onChange={(e) => alterar("dataNascimento", mascararData(e.target.value))}
+        erro={erros.dataNascimento}
       />
       <Campo
         id="senha"

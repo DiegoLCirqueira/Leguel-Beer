@@ -35,21 +35,21 @@ test.describe("criar conta em 360x780", () => {
 
     await expect(page.getByText("Informe seu nome completo.")).toBeVisible();
     await expect(page.getByText("Informe um e-mail válido.")).toBeVisible();
-    await expect(page.getByText("Informe um telefone com DDD.")).toBeVisible();
+    await expect(page.getByText("Informe uma data de nascimento válida.")).toBeVisible();
     await expect(page.getByText("A senha precisa ter pelo menos 8 caracteres.")).toBeVisible();
     await expect(page.getByText("Aceite os termos para criar sua conta.")).toBeVisible();
   });
 
-  test("telefone ganha a máscara e a confirmação diferente é recusada", async ({ page }) => {
+  test("a data ganha a máscara e a confirmação diferente é recusada", async ({ page }) => {
     await page.goto("/criar-conta");
     await page.getByLabel("Nome completo").fill("Ana Souza");
     await page.getByLabel("E-mail").fill("ana@exemplo.com");
-    await page.getByLabel("Telefone").fill("82999990000");
+    await page.getByLabel("Data de nascimento").fill("15031992");
     await page.getByLabel("Senha", { exact: true }).fill("senha-segura");
     await page.getByLabel("Confirmar senha").fill("outra-senha");
     await page.getByRole("checkbox", { name: /Eu aceito os Termos de Uso/ }).check();
 
-    await expect(page.getByLabel("Telefone")).toHaveValue("(82) 99999-0000");
+    await expect(page.getByLabel("Data de nascimento")).toHaveValue("15/03/1992");
     await page.getByRole("button", { name: "Criar conta" }).click();
 
     await expect(page.getByText("As senhas não conferem.")).toBeVisible();

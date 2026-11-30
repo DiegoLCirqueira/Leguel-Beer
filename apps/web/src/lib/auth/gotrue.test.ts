@@ -6,7 +6,7 @@ const config = { url: "http://auth.local", anonKey: "chave-anonima" };
 const dados = {
   email: "ana@exemplo.com",
   senha: "senha-segura",
-  metadata: { nome: "Ana Souza", telefone: "82999990000", aceite: true as const },
+  metadata: { nome: "Ana Souza", dataNascimento: "1992-03-15", aceite: true as const },
   redirectTo: "http://localhost:3000/auth/confirmar",
 };
 
@@ -34,7 +34,7 @@ describe("GoTrue signUp", () => {
     expect(JSON.parse(init.body as string)).toEqual({
       email: "ana@exemplo.com",
       password: "senha-segura",
-      data: { nome: "Ana Souza", telefone: "82999990000", aceite: true },
+      data: { nome: "Ana Souza", dataNascimento: "1992-03-15", aceite: true },
     });
   });
 

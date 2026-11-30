@@ -1,12 +1,14 @@
 import { cadastroFormSchema } from "@leguele/shared";
 import type { DadosCadastro, ResultadoCadastro } from "./gotrue";
 
-export type CampoCadastro = "nome" | "email" | "telefone" | "senha" | "confirmacao" | "aceite";
+export type CampoCadastro =
+  "nome" | "email" | "dataNascimento" | "senha" | "confirmacao" | "aceite";
 
 export type EntradaCadastro = {
   nome: string;
   email: string;
-  telefone: string;
+  /** "dd/mm/aaaa" (a máscara do formulário) ou "aaaa-mm-dd". */
+  dataNascimento: string;
   senha: string;
   confirmacao: string;
   aceite: boolean;
@@ -47,11 +49,11 @@ export async function criarConta(
   const validacao = validarCadastro(entrada);
   if (!validacao.ok) return { tipo: "invalido", erros: validacao.erros };
 
-  const { email, senha, nome, telefone, aceite } = validacao.dados;
+  const { email, senha, nome, dataNascimento, aceite } = validacao.dados;
   const resultado = await auth.signUp({
     email,
     senha,
-    metadata: { nome, telefone, aceite },
+    metadata: { nome, dataNascimento, aceite },
     redirectTo,
   });
   return resultado.tipo === "erro" ? resultado : { tipo: resultado.tipo, email };

@@ -92,7 +92,7 @@ export async function criarContaConfirmada(email: string, senha: string) {
     body: JSON.stringify({
       email,
       password: senha,
-      data: { nome: "Ana Souza", telefone: "82999990000", aceite: true },
+      data: { nome: "Ana Souza", dataNascimento: "1992-03-15", aceite: true },
     }),
   });
   const { html } = await esperarEmail(email, antes);

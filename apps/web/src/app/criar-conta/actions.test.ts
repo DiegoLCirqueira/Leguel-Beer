@@ -5,7 +5,7 @@ const { criarContaAction } = await import("./actions");
 const entrada = {
   nome: "Ana Souza",
   email: "ana@exemplo.com",
-  telefone: "(82) 99999-0000",
+  dataNascimento: "15/03/1992",
   senha: "senha-segura",
   confirmacao: "senha-segura",
   aceite: true,
