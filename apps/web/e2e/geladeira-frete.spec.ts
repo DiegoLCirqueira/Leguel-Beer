@@ -44,7 +44,7 @@ test.describe("Frete no resumo da Geladeira", () => {
     expect(envio.ok()).toBe(true);
     inserirEndereco(email, { distanciaMetros });
     await page.goto("/geladeira");
-    await page.getByRole("button", { name: "Ver resumo" }).click();
+    await page.getByRole("button", { name: "Resumo" }).click();
     return page.getByRole("dialog", { name: "Resumo da Geladeira" });
   }
 

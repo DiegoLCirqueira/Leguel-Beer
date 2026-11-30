@@ -35,7 +35,9 @@ describe("PrateleiraDaGeladeira", () => {
 
     const regiao = screen.getByRole("region", { name: "IPA" });
     expect(within(regiao).getAllByRole("button", { name: "Adicionar IPA" })).toHaveLength(4);
-    expect(within(regiao).getByText("Toque no + para escolher uma IPA")).toBeInTheDocument();
+    expect(within(regiao).getByText(/Toque no \+ para escolher uma/)).toHaveTextContent(
+      "Toque no + para escolher uma IPA",
+    );
   });
 
   it("2 unidades de um rótulo ocupam 2 posições e deixam 2 fantasmas, com a leitura do rótulo", () => {
