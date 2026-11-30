@@ -8,7 +8,7 @@ Legenda: **Alta** = a spec manda fazer o contrário do design; **Média** = fras
 
 | Spec | Onde | O que contradiz | Design |
 | --- | --- | --- | --- |
-| `pagamento.md` | l.63, l.119 (e as regras de "etapa Pagamento") | Fala em seguir até "Confirmar pedido" na Revisão e em etapa Pagamento do checkout; o checkout agora é uma página só com "Finalizar pedido" | `finalizar_pedido_correto.png` |
+| `pagamento.md` | l.63, l.119 (e as regras de "etapa Pagamento") | Fala em seguir até "Confirmar pedido" na Revisão e em etapa Pagamento do checkout; o checkout agora é uma página só com "Finalizar pedido" | `finalizar_pedido_correto.png`  **Parcial (PR do checkout): l.38, l.119 e l.120 trocados e aviso de revisão no topo; o resto (cenários de cartão e Voltar, tela 17) fica para a Fase 2.** |
 | `pedidos-cliente.md` | l.160 (tela 08) e a confirmação | Tela 08 antiga, antes do `pedido_confirmado` da Fase 2 | **Fase 2** (espera a verificação do Diego) |
 | `admin.md` | l.95 e l.231 | Menu "Início, Cervejas, Estoque, Pedidos e Entrega" e "sem a barra inferior" sem citar as abas do Painel | `admin_correto.png` (o #431 trata; conferir depois do merge) |
 | `admin.md` | l.100 e l.239 | Botão "Nova cerveja" e texto novo "Nova cerveja" | "Novo produto" |

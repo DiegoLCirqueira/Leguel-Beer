@@ -28,6 +28,9 @@ tags:
 - **Quero** ver as telas de pagamento com Pix e cartão de teste, a contagem da validade e o resultado do meu pedido
 - **Para** ver a compra completa sem gastar dinheiro
 
+> [!warning] Revisão da Fase 2 pendente (29/11)
+> O checkout agora é **uma página só** ([[checkout]]): onde esta spec ainda fala em "etapa Pagamento", "etapa Entrega", "Revisão" ou "Continuar para revisão" (cenários de cartão e de "Voltar", tela 17), vale a página única "Finalizar pedido" e a **seção "Pagamento (apenas visual)"** com Cartão, Pix e Boleto. As **telas de pagamento** (campos do cartão, aviso, "Voltar", "Confirmar pedido") têm design aprovado (`pagamento_correto.png`) e **serão reespecificadas na Fase 2**, quando o Diego liberar. Regra que já vale: **nenhum dado de cartão sai do navegador nem é guardado, e não se mostra "final" de cartão.**
+
 ## Cenários
 
 ```gherkin
@@ -35,7 +38,7 @@ tags:
 Funcionalidade: Pagamento só visual com Pix e cartão
 
   Cenário: Tela do Pix
-    Dado que confirmei na Revisão um pedido de R$ 162,00 com Pix
+    Dado que finalizei em "Finalizar pedido" um pedido de R$ 162,00 com Pix
     Quando a tela de pagamento do pedido abre
     Então vejo a imagem decorativa do QR, o código de demonstração com "Copiar código" e "Expira em 30:00" contando para trás
     E nada é cobrado e o pedido continua "Aguardando pagamento"
@@ -116,8 +119,8 @@ Funcionalidade: Pagamento só visual com Pix e cartão
 ### Fluxo das telas
 
 - **Escolha na seção "Pagamento (apenas visual)"** da página Finalizar pedido ([[checkout]]): Cartão (Débito ou Crédito), Pix ou Boleto, tudo só visual; o cartão vem pré-selecionado e as **parcelas existem só no crédito**. O boleto abre uma tela visual própria, sem código válido, com o mesmo aviso e "Voltar".
-- **Pix:** a etapa Pagamento só registra a escolha. Depois de "Confirmar pedido" na Revisão, o site abre a tela de pagamento do pedido. O QR nunca aparece antes de confirmar ([[sequencia-telas]], divergência 18 e 30).
-- **Cartão:** os campos do cartão de teste ficam na etapa Pagamento e são conferidos só no site. A criação do pedido recebe só a forma "cartão" e as parcelas; depois, o site abre a tela de pagamento do pedido em "Pagamento em análise".
+- **Pix:** a seção "Pagamento (apenas visual)" da página Finalizar pedido só registra a escolha. Depois de "Finalizar pedido", o site abre a tela de pagamento do pedido. O QR nunca aparece antes de confirmar ([[sequencia-telas]], divergência 18 e 30).
+- **Cartão:** os campos do cartão de teste ficam na **tela de pagamento do cartão** (não mais numa etapa do checkout) e são conferidos só no site. A criação do pedido recebe só a forma "cartão" e as parcelas; depois, o site abre a tela de pagamento do pedido em "Pagamento em análise".
 - **Tela de pagamento do pedido** `/pedido/[id]/pagamento`: exige conta; posse antes de qualquer desvio (pedido de outro cliente ou inexistente dá "não encontrada", como em [[pedidos-cliente]]). Pedido "Pago" ou depois leva à confirmação; "Cancelado" mostra "Pix expirado" (expirado) ou "Pedido cancelado" (pelo admin), com "Refazer pedido". Sem troca de forma de pagamento.
 - **Consulta do status:** sem WebSocket ([[ADR-002-hospedagem-api]]), a tela lê o status do pedido a cada 5 s enquanto está aberta e visível, e no botão "Já paguei" (que só lê de novo). Pago: vai à confirmação. Ler o pedido já aplica a expiração no uso (LB-60).
 - **Validade:** 30 minutos desde a criação; vencido a partir de 30:00 ([[checkout]]). A contagem usa o horário de vencimento dado pela API, não o relógio do aparelho.
