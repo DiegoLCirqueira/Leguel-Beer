@@ -4,7 +4,7 @@ import { cadastroFormSchema } from "./cadastro.js";
 const valido = {
   nome: "Ana Souza",
   email: "Ana@Exemplo.com",
-  telefone: "(82) 91234-5678",
+  dataNascimento: "15/03/1992",
   senha: "senha-forte-1",
   confirmacao: "senha-forte-1",
   aceite: true,
@@ -21,17 +21,26 @@ function primeiroErro(alteracao: Partial<Record<keyof typeof valido, unknown>>) 
 }
 
 describe("cadastroFormSchema", () => {
-  it("aceita o cadastro válido e entrega e-mail e telefone normalizados", () => {
+  it("aceita o cadastro válido e entrega o e-mail em minúsculas e a data em AAAA-MM-DD", () => {
     expect(cadastroFormSchema.parse(valido)).toMatchObject({
       email: "ana@exemplo.com",
-      telefone: "82912345678",
+      dataNascimento: "1992-03-15",
     });
+  });
+
+  it("o cadastro não pede telefone", () => {
+    expect(cadastroFormSchema.parse(valido)).not.toHaveProperty("telefone");
   });
 
   it.each([
     [{ nome: "" }, "nome", "Informe seu nome completo."],
     [{ email: "ana@" }, "email", "Informe um e-mail válido."],
-    [{ telefone: "(82) 1234" }, "telefone", "Informe um telefone com DDD."],
+    [{ dataNascimento: "" }, "dataNascimento", "Informe uma data de nascimento válida."],
+    [
+      { dataNascimento: "01/01/2020" },
+      "dataNascimento",
+      "Você precisa ter 18 anos ou mais para criar a conta.",
+    ],
     [
       { senha: "abc123", confirmacao: "abc123" },
       "senha",
