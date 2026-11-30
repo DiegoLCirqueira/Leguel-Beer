@@ -324,6 +324,7 @@ describe("GET /catalogo (banco real)", () => {
       priceCents: 3200,
       previousPriceCents: 3690,
       description: "Uma IPA cítrica e resinosa.",
+      tastingNotes: "Cítrico, herbal e levemente resinoso.",
       stock: 12,
     });
 
@@ -339,6 +340,7 @@ describe("GET /catalogo (banco real)", () => {
       volumeMl: 500,
       precoCentavos: 3200,
       descricao: "Uma IPA cítrica e resinosa.",
+      notasDeSabor: "Cítrico, herbal e levemente resinoso.",
       precoAnteriorCentavos: 3690,
       descontoPercentual: 13,
       quantidadeDisponivel: 12,
@@ -355,6 +357,7 @@ describe("GET /catalogo (banco real)", () => {
 
     expect(sem).toMatchObject({
       descricao: null,
+      notasDeSabor: null,
       precoAnteriorCentavos: null,
       descontoPercentual: null,
     });

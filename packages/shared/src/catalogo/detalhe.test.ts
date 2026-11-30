@@ -22,6 +22,18 @@ const detalheValido = {
 };
 
 describe("cervejaDetalheSchema", () => {
+  it("traz as notas de sabor, ou null; vazio ou acima de 160 caracteres é recusado", () => {
+    const parse = (campos: object) =>
+      cervejaDetalheSchema.safeParse({ ...detalheValido, ...campos });
+
+    expect(parse({ notasDeSabor: "Cítrico e resinoso." }).data?.notasDeSabor).toBe(
+      "Cítrico e resinoso.",
+    );
+    expect(parse({}).data?.notasDeSabor).toBeNull();
+    expect(parse({ notasDeSabor: "" }).success).toBe(false);
+    expect(parse({ notasDeSabor: "a".repeat(161) }).success).toBe(false);
+  });
+
   it("aceita o card completo mais descrição, preço anterior e desconto", () => {
     expect(cervejaDetalheSchema.parse(detalheValido)).toEqual(detalheValido);
   });
