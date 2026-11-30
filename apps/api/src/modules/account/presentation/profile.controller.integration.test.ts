@@ -128,7 +128,6 @@ describe("POST e GET /me/profile (banco real)", () => {
   });
 
   it.each([
-    ["telefone no corpo", { ...valido, telefone: "(82) 91234-5678" }, "telefone"],
     ["sem data de nascimento", { nome: valido.nome, aceite: true }, "dataNascimento"],
     ["menor de 18 anos", { ...valido, dataNascimento: "01/01/2020" }, "dataNascimento"],
     ["aceite falso", { ...valido, aceite: false }, "aceite"],
@@ -139,6 +138,14 @@ describe("POST e GET /me/profile (banco real)", () => {
     expect(response.status).toBe(400);
     expect(response.body.code).toBe("VALIDATION_ERROR");
     expect(response.body.details).toContainEqual(expect.objectContaining({ field: campo }));
+    expect(await prisma.profile.count()).toBe(0);
+  });
+
+  it("recusa o telefone no corpo: ele entra depois, em Dados pessoais", async () => {
+    const response = await post(tokens.customer(), { ...valido, telefone: "(82) 91234-5678" });
+
+    expect(response.status).toBe(400);
+    expect(response.body.code).toBe("VALIDATION_ERROR");
     expect(await prisma.profile.count()).toBe(0);
   });
 
