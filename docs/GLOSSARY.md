@@ -60,7 +60,7 @@ Cerveja ativa com quantidade disponível igual a zero. Continua no catálogo, ma
 _Evite_: indisponível, sem estoque, inativa
 
 **Destaque**:
-Cerveja marcada para aparecer na seção "Cervejas em destaque" da home.
+Cerveja marcada para aparecer na seção "Destaques da Leguelé" da home.
 _Evite_: featured, vitrine
 
 **Relevância**:
