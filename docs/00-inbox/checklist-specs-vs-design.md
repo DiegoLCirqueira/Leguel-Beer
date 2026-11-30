@@ -23,8 +23,8 @@ Legenda: **Alta** = a spec manda fazer o contrário do design; **Média** = fras
 | --- | --- | --- |
 | `destaques-home.md` | l.21, l.28, l.37 | Título do cenário e texto de "Cervejas em destaque" (a seção virou "Destaques da Leguelé") |
 | `catalogo.md` | l.227 e l.269 | Reconciliação #23 e fatia 9 ainda citam "Cervejas em destaque" |
-| `cadastro-login.md` | l.276 | "Tela de entrar no visual de 'Criar sua conta'" (histórico; título agora é "Criar conta") |
-| `enderecos-entrega.md` | l.178 | "Tela 20" antiga, com selo "Padrão" (já marcada como substituída; confirmar a frase) |
+| ~~`cadastro-login.md`~~ | ~~l.276~~ | ~~"Tela de entrar no visual de 'Criar sua conta'" (histórico; título agora é "Criar conta")~~  **Feito (PR dos históricos).** |
+| ~~`enderecos-entrega.md`~~ | ~~l.178~~ | ~~"Tela 20" antiga, com selo "Padrão" (já marcada como substituída; confirmar a frase)~~  **Feito: a frase já estava marcada como substituída em 29/11; nada a mudar.** |
 | `GLOSSARY.md` | l.63 | Destaque aparece em "Cervejas em destaque" da home |
 | `mapa-do-projeto.md` | l.36 | "seção 'Cervejas em destaque' da home" |
 | `dados-pessoais.md` | formulário | Falta o rótulo **"Telefone (opcional)"** (minor aberto do Reviewer, #426) |
