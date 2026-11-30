@@ -32,6 +32,7 @@ export function toCervejaCard(beer: Beer): CervejaCard {
 export function toCervejaDetalhe(beer: Beer): CervejaDetalhe {
   return {
     ...toCervejaCard(beer),
+    notasDeSabor: beer.tastingNotes,
     precoAnteriorCentavos: beer.previousPriceCents,
     descontoPercentual: calcularDesconto(beer.previousPriceCents, beer.priceCents),
   };

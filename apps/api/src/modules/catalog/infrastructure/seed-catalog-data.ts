@@ -14,6 +14,8 @@ export interface SeedBeer {
   featured: boolean;
   stock: number;
   description: string;
+  /** Texto provisório (trocável pelo admin); o texto de cada cerveja é conteúdo do Diego. */
+  tastingNotes: string;
   previousPriceCents: number | null;
   createdAt: Date;
   /** Foto recortada em `apps/web/public/cervejas`; nulo usa a imagem padrão. */
@@ -72,6 +74,7 @@ const beer = (
   featured,
   stock,
   description,
+  tastingNotes: `Uma ${style} de corpo equilibrado e final suave.`,
   createdAt: new Date(createdAt),
   imageUrl: SLUGS_COM_FOTO.has(slug) ? `/cervejas/${slug}.webp` : null,
 });

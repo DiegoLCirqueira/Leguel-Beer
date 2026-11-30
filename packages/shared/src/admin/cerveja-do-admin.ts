@@ -7,6 +7,7 @@ export const cervejaDoAdminSchema = z.object({
   categoria: z.object({ slug: z.string().min(1), nome: z.string().min(1) }),
   estilo: z.string().min(1),
   descricao: z.string().nullable(),
+  notasDeSabor: z.string().nullable().default(null),
   precoCentavos: z.int().positive(),
   precoAnteriorCentavos: z.int().positive().nullable(),
   volumeMl: z.int().positive(),

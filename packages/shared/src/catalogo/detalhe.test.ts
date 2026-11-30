@@ -17,6 +17,7 @@ const detalheValido = {
   imagemUrl: null,
   cadastradaEm: "2026-10-02T12:00:00.000Z",
   descricao: "Uma IPA cítrica e resinosa.",
+  notasDeSabor: null,
   precoAnteriorCentavos: 3690,
   descontoPercentual: 13,
 };

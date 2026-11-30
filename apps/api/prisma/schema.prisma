@@ -70,6 +70,8 @@ model Beer {
   minStock           Int                      @default(6) @map("min_stock")
   /// Texto curto da página de produto; nulo some a seção.
   description        String?
+  /// Notas de sabor (até 160 caracteres) do cartão da página de produto; nulo some o cartão.
+  tastingNotes       String?                  @map("tasting_notes")
   /// Preço anterior em centavos, opcional: só vale como desconto se for maior que o atual.
   previousPriceCents Int?                     @map("previous_price_cents")
   /// Nulo usa a imagem padrão da categoria.
