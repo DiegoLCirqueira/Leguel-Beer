@@ -152,6 +152,19 @@ describe("GET /catalogo (banco real)", () => {
     ]);
   });
 
+  it("o card da lista e dos destaques traz a descrição do cadastro, ou null quando não há", async () => {
+    await addBeer("ipa", "com-texto", { description: "Cítrica e resinosa.", featured: true });
+    await addBeer("ipa", "sem-texto", { featured: true });
+
+    const porSlug = (itens: { slug: string; descricao: string | null }[]) =>
+      Object.fromEntries(itens.map((item) => [item.slug, item.descricao]));
+    const lista = porSlug((await get()).body.itens);
+    const destaques = porSlug((await getDestaques()).body.itens);
+
+    expect(lista).toEqual({ "com-texto": "Cítrica e resinosa.", "sem-texto": null });
+    expect(destaques).toEqual(lista);
+  });
+
   it("combina categoria, faixa de IBU e menor preço pela URL e conta o resultado", async () => {
     await addBeer("ipa", "a-ipa-cara", { ibu: 35, priceCents: 3300 });
     await addBeer("ipa", "ipa-barata", { ibu: 25, priceCents: 2700 });
