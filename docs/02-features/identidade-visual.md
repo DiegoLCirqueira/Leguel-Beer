@@ -65,9 +65,9 @@ Funcionalidade: Tokens e componentes base da marca
     E tocar nele não dispara a ação
 
   Cenário: Só um chip de categoria selecionado por vez
-    Dado a faixa de categorias com os chips "Todas (16)", "IPAs (4)" e "Frutas (4)", com "Todas" selecionado
-    Quando toco em "IPAs"
-    Então "IPAs" fica com aria-pressed="true" e o destaque de selecionado
+    Dado a faixa de categorias com os chips "Todas", "IPA" e "Frutas", com "Todas" selecionado
+    Quando toco em "IPA"
+    Então "IPA" fica com aria-pressed="true" e o destaque de selecionado
     E "Todas" e "Frutas" ficam com aria-pressed="false"
 
   Esquema do Cenário: Badge de estilo usa a cor da categoria
@@ -150,7 +150,7 @@ Só tema escuro. O verde da marca, o texto sobre ele e o texto principal são os
 ### Tipografia
 
 - **Texto:** Figtree (Google Fonts, carregada pelo `next/font`), pesos 400, 500, 600 e 700, no site inteiro: textos, botões, campos e formulários. É a fonte medida no Figma pelo Front na [[boas-vindas]] (decisão do Diego, 2026-10-30). Substitui a Outfit, que sai do site.
-- **Títulos de destaque** ("Criar sua conta", "Recuperar senha", "Sabor de verdade em cada gole!"): fonte manuscrita em pincel, com a última linha no verde da marca (em "Sabor de verdade em cada gole!", o verde é só "cada gole!").
+- **Títulos de destaque** ("Criar conta", "Recuperar Senha", "Sabor de verdade em cada gole!"): fonte manuscrita em pincel, com a última linha no verde da marca (em "Sabor de verdade em cada gole!", o verde é só "cada gole!").
 
 - **Fonte dos títulos:** **Kaushan Script** (Google Fonts, pelo `next/font`), escolhida pelo Front como a mais próxima do print; o Diego confere nos portais (decisão do Diego, 2026-10-29: "use a que preferir").
 
@@ -174,7 +174,7 @@ Só tema escuro. O verde da marca, o texto sobre ele e o texto principal são os
 - **Botão de voltar das telas de acesso** (`/entrar` e `/criar-conta`): fica sobre a folhagem, então tem destaque para não perder visibilidade, com fundo `arte-vidro` quase opaco e borda de 2 px no verde da marca (decisão do Diego, 2026-10-31). Área de toque de 44 × 44 px, como os botões. Exceção: os links do rodapé têm 24 px, de propósito ([[termos-privacidade]]).
 - **Campo de digitar:** contorno `borda-campo`. No foco, borda `primaria` mais um anel de foco; inválido, borda `erro` (decisão do Diego, 2026-11-01).
 - **Badge de estilo:** pílula com o nome da categoria em maiúsculas, cor do token da categoria.
-- **Chip de categoria:** ícone em cima, rótulo e contador entre parênteses abaixo ("IPAs (4)"); selecionável, um por vez, com `aria-pressed`. Selecionado: borda e texto no verde da marca. O comportamento na página está em [[catalogo]].
+- **Chip de categoria** (design exato do Diego, 29/11): **sem contador**; na **home** tem o ícone em cima e o rótulo abaixo ("IPA"), no **catálogo** é só texto em pílula; selecionável, um por vez, com `aria-pressed`. Selecionado: borda e texto no verde da marca. O comportamento na página está em [[catalogo]].
 
 ### Componentes reutilizáveis
 
