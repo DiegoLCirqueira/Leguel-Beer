@@ -24,7 +24,9 @@ test.describe("convidado", () => {
       await aguardarRevelacao(page);
       await expect(page.getByRole("link", { name: "Geladeira, vazia" })).toBeVisible();
 
-      await page.getByRole("button", { name: "Adicionar", exact: true }).first().click();
+      // Home: "Adicionar <cerveja>" (o "+" do destaque); catálogo: "Adicionar".
+      const adicionar = page.getByRole("button", { name: /^Adicionar( |$)/ });
+      await adicionar.first().click();
       await expect(
         page.getByRole("status").filter({ hasText: /foi para a geladeira/ }),
       ).toBeVisible();
@@ -34,7 +36,7 @@ test.describe("convidado", () => {
       await aguardarRevelacao(page);
       await expect(page.getByRole("link", { name: "1 cerveja na Geladeira" })).toBeVisible();
 
-      await page.getByRole("button", { name: "Adicionar", exact: true }).first().click();
+      await adicionar.first().click();
       await expect(page.getByRole("link", { name: "2 cervejas na Geladeira" })).toBeVisible();
       await page.getByRole("button", { name: "Desfazer" }).click();
       await expect(page.getByRole("link", { name: "1 cerveja na Geladeira" })).toBeVisible();

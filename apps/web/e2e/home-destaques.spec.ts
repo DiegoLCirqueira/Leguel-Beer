@@ -101,3 +101,14 @@ test("em 390x844 os 2 cards, os pontos e a faixa de confiança cabem na primeira
     .boundingBox())!;
   expect(mais.y + mais.height).toBeLessThanOrEqual(abas.y);
 });
+
+test("em 412x915 a faixa de confiança chega perto das abas, sem espaço morto", async ({ page }) => {
+  await page.setViewportSize({ width: 412, height: 915 });
+  await page.goto("/");
+  await aguardarRevelacao(page);
+
+  const faixa = (await page.getByText("Direto de Maceió/AL").boundingBox())!;
+  const abas = (await page.getByRole("navigation", { name: "Principal" }).boundingBox())!;
+  expect(faixa.y + faixa.height).toBeLessThanOrEqual(abas.y);
+  expect(abas.y - (faixa.y + faixa.height)).toBeLessThanOrEqual(60);
+});
