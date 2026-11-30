@@ -25,7 +25,7 @@ export function CardDestaque({ cerveja, aoAdicionar, className }: CardDestaquePr
       )}
     >
       <div
-        className="relative flex h-[7.25rem] items-end justify-center overflow-hidden"
+        className="relative min-h-[6.5rem] flex-1 overflow-hidden"
         style={{
           background:
             "radial-gradient(ellipse at 50% 45%, color-mix(in oklab, var(--color-aviso) 40%, transparent), transparent 70%)",
@@ -50,7 +50,7 @@ export function CardDestaque({ cerveja, aoAdicionar, className }: CardDestaquePr
           width={160}
           height={160}
           sizes="160px"
-          className="relative -ml-6 h-28 w-auto origin-bottom scale-110 object-contain"
+          className="absolute bottom-0 left-[38%] h-[92%] w-auto -translate-x-1/2 object-contain"
         />
       </div>
       <div className="relative flex flex-col gap-0 px-3 pb-1.5 pt-2">

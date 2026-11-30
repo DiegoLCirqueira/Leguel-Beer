@@ -14,15 +14,23 @@ export function CarrosselDeDestaques({ itens }: { itens: CervejaCard[] }) {
   return (
     <>
       <ul
-        className="flex w-full snap-x snap-mandatory gap-3 overflow-x-auto [scrollbar-width:none]"
+        className="flex min-h-[12rem] w-full flex-1 snap-x snap-mandatory gap-3 overflow-x-auto [scrollbar-width:none]"
         onScroll={(evento) => {
           const lista = evento.currentTarget;
           setPagina(Math.round(lista.scrollLeft / lista.clientWidth));
         }}
       >
-        {itens.map((cerveja) => (
-          <li key={cerveja.id} className="w-[calc(50%-6px)] shrink-0 snap-start">
-            <CardDestaque cerveja={cerveja} aoAdicionar={() => adicionarComToast(cerveja)} />
+        {itens.map((cerveja, indice) => (
+          // Só o 1º card de cada par encaixa: a rolagem para de par em par, como os pontos.
+          <li
+            key={cerveja.id}
+            className={`w-[calc(50%-6px)] shrink-0 ${indice % 2 === 0 ? "snap-start" : ""}`}
+          >
+            <CardDestaque
+              className="h-full"
+              cerveja={cerveja}
+              aoAdicionar={() => adicionarComToast(cerveja)}
+            />
           </li>
         ))}
       </ul>

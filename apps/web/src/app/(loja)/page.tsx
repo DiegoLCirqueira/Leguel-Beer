@@ -33,7 +33,7 @@ export default async function Home({ searchParams }: Props = {}) {
           </p>
         ) : null}
         <h1 className="sr-only">Leguelé Beer</h1>
-        <HeroiDaHome />
+        <HeroiDaHome className="flex-[1.2]" />
         <Suspense fallback={<Skeleton className="h-16 w-full rounded-campo" />}>
           <FaixaDeCategoriasServidor />
         </Suspense>

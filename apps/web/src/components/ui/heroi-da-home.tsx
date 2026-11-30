@@ -5,11 +5,14 @@ import { cn } from "@/lib/utils";
 import { buttonVariants } from "./button";
 
 /** Herói da home (spec home-topo): chamada fixa, sem rotação, com a arte decorativa à direita. */
-export function HeroiDaHome() {
+export function HeroiDaHome({ className }: { className?: string }) {
   return (
     <section
       aria-labelledby="heroi-titulo"
-      className="relative isolate w-full overflow-hidden rounded-3xl border border-borda bg-superficie"
+      className={cn(
+        "relative isolate flex min-h-[15rem] w-full items-center overflow-hidden rounded-3xl border border-borda bg-superficie",
+        className,
+      )}
     >
       <Image
         src="/home/heroi.webp"
