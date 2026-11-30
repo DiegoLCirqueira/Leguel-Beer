@@ -27,12 +27,12 @@ Legenda: **Alta** = a spec manda fazer o contrário do design; **Média** = fras
 | ~~`enderecos-entrega.md`~~ | ~~l.178~~ | ~~"Tela 20" antiga, com selo "Padrão" (já marcada como substituída; confirmar a frase)~~  **Feito: a frase já estava marcada como substituída em 29/11; nada a mudar.** |
 | ~~`GLOSSARY.md`~~ | ~~l.63~~ | ~~Destaque aparece em "Cervejas em destaque" da home~~  **Feito (PR dos Destaques).** |
 | ~~`mapa-do-projeto.md`~~ | ~~l.36~~ | ~~"seção 'Cervejas em destaque' da home"~~  **Feito (PR dos Destaques).** |
-| `dados-pessoais.md` | formulário | Falta o rótulo **"Telefone (opcional)"** (minor aberto do Reviewer, #426) |
+| ~~`dados-pessoais.md`~~ | ~~formulário~~ | ~~Falta o rótulo **"Telefone (opcional)"** (minor aberto do Reviewer, #426)~~  **Feito (PR do telefone).** |
 
 ## Baixa
 
-- `mvp-corte.md` l.62 e `adicionar-do-card.md` l.68: "adicionar à Geladeira" como conceito (vale; só o botão da página de produto virou "Adicionar ao pedido").
-- `layout-loja.md`: conferir a lista de páginas com o contador (Início, Geladeira, catálogo, Conta e Entregas; falta Termos e Privacidade, que o design mostra com contador).
+- ~~`mvp-corte.md` l.62 e `adicionar-do-card.md` l.68: "adicionar à Geladeira" como conceito (vale; só o botão da página de produto virou "Adicionar ao pedido").~~ **Sem mudança: o conceito "adicionar à Geladeira" vale.**
+- ~~`layout-loja.md`: conferir a lista de páginas com o contador (Início, Geladeira, catálogo, Conta e Entregas; falta Termos e Privacidade, que o design mostra com contador).~~ **Feito (PR do telefone).**
 
 ## Texto legal: pendências do Diego (não alterar)
 
