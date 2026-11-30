@@ -81,3 +81,23 @@ test("em 195x422 (zoom de 200%) a home não tem rolagem horizontal", async ({ pa
 
   expect(excesso).toBeLessThanOrEqual(0);
 });
+
+test("em 390x844 os 2 cards, os pontos e a faixa de confiança cabem na primeira tela, sem rolar", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await aguardarRevelacao(page);
+
+  const faixa = page.getByText("Direto de Maceió/AL");
+  await expect(faixa).toBeVisible();
+  const abas = (await page.getByRole("navigation", { name: "Principal" }).boundingBox())!;
+  const caixa = (await faixa.boundingBox())!;
+  expect(caixa.y + caixa.height).toBeLessThanOrEqual(abas.y);
+  // O "+" e o preço do primeiro card também ficam acima das abas.
+  const mais = (await page
+    .getByRole("button", { name: /^Adicionar / })
+    .first()
+    .boundingBox())!;
+  expect(mais.y + mais.height).toBeLessThanOrEqual(abas.y);
+});
