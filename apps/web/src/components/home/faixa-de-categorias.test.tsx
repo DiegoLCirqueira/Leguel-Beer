@@ -16,11 +16,12 @@ const categorias = [
 ];
 
 describe("FaixaDeCategorias (home)", () => {
-  it("mostra Todas primeiro, com o total, e cada categoria com a sua contagem", () => {
+  it("mostra Todas, IPA, Malt, Frutas e Lager nessa ordem, sem contador, com Todas selecionada", () => {
     render(<FaixaDeCategorias categorias={categorias} />);
 
-    const botoes = screen.getAllByRole("button").map((b) => b.textContent);
-    expect(botoes).toEqual(["Todas (16)", "IPAs (4)", "Frutas (4)", "Malt (4)", "Lager (4)"]);
+    const botoes = screen.getAllByRole("button");
+    expect(botoes.map((b) => b.textContent)).toEqual(["Todas", "IPA", "Malt", "Frutas", "Lager"]);
+    expect(botoes.filter((b) => b.getAttribute("aria-pressed") === "true")).toEqual([botoes[0]]);
   });
 
   it("cada chip tem um ícone decorativo, que o leitor de tela ignora", () => {
@@ -36,7 +37,7 @@ describe("FaixaDeCategorias (home)", () => {
   it("tocar numa categoria abre o catálogo filtrado nela", async () => {
     render(<FaixaDeCategorias categorias={categorias} />);
 
-    await userEvent.click(screen.getByRole("button", { name: "IPAs (4)" }));
+    await userEvent.click(screen.getByRole("button", { name: "IPA" }));
 
     expect(empurrar).toHaveBeenCalledWith("/catalogo?categoria=ipa");
   });
@@ -44,7 +45,7 @@ describe("FaixaDeCategorias (home)", () => {
   it("tocar em Todas abre o catálogo sem filtro", async () => {
     render(<FaixaDeCategorias categorias={categorias} />);
 
-    await userEvent.click(screen.getByRole("button", { name: "Todas (16)" }));
+    await userEvent.click(screen.getByRole("button", { name: "Todas" }));
 
     expect(empurrar).toHaveBeenCalledWith("/catalogo");
   });
