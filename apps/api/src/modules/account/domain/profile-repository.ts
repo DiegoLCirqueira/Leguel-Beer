@@ -10,7 +10,7 @@ export interface ProfileRecord {
 /** Os dados que o cliente edita no perfil. */
 export interface ProfileEdit {
   nome: string;
-  telefone: string;
+  telefone: string | null;
   /** "AAAA-MM-DD", ou null para apagar. */
   dataNascimento: string | null;
 }

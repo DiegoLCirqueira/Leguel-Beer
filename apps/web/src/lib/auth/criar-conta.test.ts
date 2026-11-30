@@ -4,7 +4,7 @@ import { criarConta } from "./criar-conta";
 const valido = {
   nome: "Ana Souza",
   email: "Ana@Exemplo.com",
-  telefone: "(82) 99999-0000",
+  dataNascimento: "15/03/1992",
   senha: "senha-segura",
   confirmacao: "senha-segura",
   aceite: true,
@@ -13,7 +13,7 @@ const valido = {
 const redirectTo = "http://localhost:3000/auth/confirmar";
 
 describe("criarConta", () => {
-  it("cadastra com e-mail em minúsculas e telefone só com dígitos e avisa que o link foi enviado", async () => {
+  it("cadastra com e-mail em minúsculas e a data em AAAA-MM-DD e avisa que o link foi enviado", async () => {
     const auth = { signUp: vi.fn().mockResolvedValue({ tipo: "enviado" }) };
 
     const resultado = await criarConta(valido, { auth, redirectTo });
@@ -22,7 +22,7 @@ describe("criarConta", () => {
     expect(auth.signUp).toHaveBeenCalledWith({
       email: "ana@exemplo.com",
       senha: "senha-segura",
-      metadata: { nome: "Ana Souza", telefone: "82999990000", aceite: true },
+      metadata: { nome: "Ana Souza", dataNascimento: "1992-03-15", aceite: true },
       redirectTo,
     });
   });
@@ -34,7 +34,7 @@ describe("criarConta", () => {
       {
         nome: "",
         email: "ana@",
-        telefone: "(82) 1234",
+        dataNascimento: "01/01/2020",
         senha: "abc123",
         confirmacao: "outra",
         aceite: false,
@@ -47,7 +47,7 @@ describe("criarConta", () => {
       erros: {
         nome: "Informe seu nome completo.",
         email: "Informe um e-mail válido.",
-        telefone: "Informe um telefone com DDD.",
+        dataNascimento: "Você precisa ter 18 anos ou mais para criar a conta.",
         senha: "A senha precisa ter pelo menos 8 caracteres.",
         aceite: "Aceite os termos para criar sua conta.",
       },

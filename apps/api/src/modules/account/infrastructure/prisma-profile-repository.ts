@@ -47,6 +47,9 @@ export class PrismaProfileRepository implements ProfileRepository {
     const registration = {
       nome: profile.nome,
       telefone: profile.telefone,
+      birthDate: profile.dataNascimento
+        ? new Date(`${profile.dataNascimento}T00:00:00.000Z`)
+        : null,
       termsVersion: profile.aceite.termosVersao,
       privacyVersion: profile.aceite.privacidadeVersao,
       termsAcceptedAt: profile.aceite.aceitoEm,
@@ -111,7 +114,6 @@ function toProfile(row: {
 }): Profile | null {
   if (
     row.nome === null ||
-    row.telefone === null ||
     row.termsVersion === null ||
     row.privacyVersion === null ||
     row.termsAcceptedAt === null

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { nomeCompletoSchema } from "./nome.js";
-import { dataDeNascimentoSchema } from "./nascimento.js";
+import { dataDeNascimentoMaiorSchema, dataDeNascimentoSchema } from "./nascimento.js";
 import { telefoneSchema } from "./telefone.js";
 
 /**
@@ -9,20 +9,24 @@ import { telefoneSchema } from "./telefone.js";
  */
 export const criarPerfilRequestSchema = z.strictObject({
   nome: nomeCompletoSchema,
-  telefone: telefoneSchema,
+  dataNascimento: dataDeNascimentoMaiorSchema,
   aceite: z.literal(true, "Aceite os termos para criar sua conta."),
 });
 
 export type CriarPerfilRequest = z.infer<typeof criarPerfilRequestSchema>;
 
 /**
- * Corpo de "editar perfil" (substitui os dados editáveis). A data de nascimento é opcional: ausente,
- * nula ou em branco guarda `null`. E-mail, id, papel e aceite dos termos não mudam por aqui, então
+ * Corpo de "editar perfil" (substitui os dados editáveis). Telefone e data de nascimento são
+ * opcionais: ausente, nulo ou em branco guarda `null`. E-mail, id, papel e aceite dos termos não mudam por aqui, então
  * o objeto é estrito e recusa esses campos.
  */
 export const editarPerfilRequestSchema = z.strictObject({
   nome: nomeCompletoSchema,
-  telefone: telefoneSchema,
+  telefone: z.preprocess(
+    (valor) =>
+      valor === undefined || (typeof valor === "string" && valor.trim() === "") ? null : valor,
+    telefoneSchema.nullable(),
+  ),
   dataNascimento: z.preprocess(
     (valor) => (valor === undefined || valor === "" ? null : valor),
     dataDeNascimentoSchema.nullable(),
@@ -44,7 +48,8 @@ export const perfilResponseSchema = z.object({
   id: z.uuid(),
   email: z.email(),
   nome: z.string(),
-  telefone: z.string(),
+  /** Só os dígitos, ou null: o cadastro não pede telefone, ele entra em Dados pessoais. */
+  telefone: z.string().nullable(),
   /** "AAAA-MM-DD", ou null enquanto o cliente não informou. */
   dataNascimento: z.iso.date().nullable().default(null),
   papel: papelSchema,

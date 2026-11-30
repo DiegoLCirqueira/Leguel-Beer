@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { hojeEmMaceio } from "./maioridade.js";
+import { hojeEmMaceio, temMaioridade } from "./maioridade.js";
 
 const MENSAGEM = "Informe uma data de nascimento válida.";
 const PRIMEIRO_DIA = "1900-01-01";
@@ -31,3 +31,13 @@ export const dataDeNascimentoSchema = z.string(MENSAGEM).transform((valor, ctx) 
   }
   return iso;
 });
+
+/**
+ * Data de nascimento de quem cria a conta: a mesma data de {@link dataDeNascimentoSchema}, mas menor
+ * de 18 anos (hoje, no fuso de Maceió) é recusado (Lei nº 13.106/2015). É o schema do formulário e
+ * o da API, então a regra vale também fora do navegador.
+ */
+export const dataDeNascimentoMaiorSchema = dataDeNascimentoSchema.refine(
+  (iso) => temMaioridade(iso),
+  "Você precisa ter 18 anos ou mais para criar a conta.",
+);

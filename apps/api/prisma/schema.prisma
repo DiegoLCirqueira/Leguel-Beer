@@ -159,7 +159,7 @@ model Order {
   /// Quando o provedor confirmou o envio do e-mail de "pedido pago"; nulo se não saiu (falha ou adaptador de desenvolvimento).
   confirmationEmailSentAt DateTime? @map("confirmation_email_sent_at") @db.Timestamptz(3)
   customerName       String        @map("customer_name")
-  customerPhone      String        @map("customer_phone")
+  customerPhone      String?       @map("customer_phone")
   shipZip            String        @map("ship_zip")
   shipStreet         String        @map("ship_street")
   shipNumber         String        @map("ship_number")

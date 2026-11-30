@@ -7,28 +7,55 @@ import {
 } from "./perfil.js";
 
 describe("criarPerfilRequestSchema", () => {
-  const valido = { nome: "Ana Souza", telefone: "(82) 91234-5678", aceite: true };
+  const valido = { nome: "Ana Souza", dataNascimento: "15/03/1992", aceite: true };
 
-  it("aceita nome, telefone e aceite, e entrega o telefone só com dígitos", () => {
+  it("aceita nome, data de nascimento e aceite, e entrega a data como AAAA-MM-DD", () => {
     expect(criarPerfilRequestSchema.parse(valido)).toEqual({
       nome: "Ana Souza",
-      telefone: "82912345678",
+      dataNascimento: "1992-03-15",
       aceite: true,
     });
   });
 
-  it("aponta o campo telefone quando o telefone é inválido", () => {
-    const issue = criarPerfilRequestSchema.safeParse({ ...valido, telefone: "(82) 1234" }).error
-      ?.issues[0];
+  it("a data de nascimento é obrigatória", () => {
+    for (const dataNascimento of [undefined, null, ""]) {
+      const issue = criarPerfilRequestSchema.safeParse({ ...valido, dataNascimento }).error
+        ?.issues[0];
+      expect(issue?.path).toEqual(["dataNascimento"]);
+    }
+  });
 
-    expect(issue?.path).toEqual(["telefone"]);
-    expect(issue?.message).toBe("Informe um telefone com DDD.");
+  it("recusa menor de 18 anos, no dia anterior ao aniversário de 18", () => {
+    const hoje = new Date();
+    const dia = (anos: number, dias: number) => {
+      const d = new Date(
+        Date.UTC(hoje.getUTCFullYear() - anos, hoje.getUTCMonth(), hoje.getUTCDate() + dias),
+      );
+      return d.toISOString().slice(0, 10);
+    };
+    const issue = criarPerfilRequestSchema.safeParse({ ...valido, dataNascimento: dia(18, 2) })
+      .error?.issues[0];
+
+    expect(issue?.path).toEqual(["dataNascimento"]);
+    expect(issue?.message).toBe("Você precisa ter 18 anos ou mais para criar a conta.");
+    expect(
+      criarPerfilRequestSchema.safeParse({ ...valido, dataNascimento: dia(18, -2) }).success,
+    ).toBe(true);
+  });
+
+  it("recusa o telefone no corpo: ele é informado depois, em Dados pessoais", () => {
+    expect(criarPerfilRequestSchema.safeParse({ ...valido, telefone: "82912345678" }).success).toBe(
+      false,
+    );
   });
 
   it("recusa o aceite ausente ou falso", () => {
     expect(criarPerfilRequestSchema.safeParse({ ...valido, aceite: false }).success).toBe(false);
     expect(
-      criarPerfilRequestSchema.safeParse({ nome: valido.nome, telefone: valido.telefone }).success,
+      criarPerfilRequestSchema.safeParse({
+        nome: valido.nome,
+        dataNascimento: valido.dataNascimento,
+      }).success,
     ).toBe(false);
   });
 
@@ -56,6 +83,10 @@ describe("perfilResponseSchema", () => {
   it("aceita o perfil do cliente e do admin", () => {
     expect(perfilResponseSchema.parse(perfil)).toEqual({ ...perfil, dataNascimento: null });
     expect(perfilResponseSchema.parse({ ...perfil, papel: "admin" }).papel).toBe("admin");
+  });
+
+  it("o telefone pode ser null: o cadastro não pede e ele entra em Dados pessoais", () => {
+    expect(perfilResponseSchema.parse({ ...perfil, telefone: null }).telefone).toBeNull();
   });
 
   it("traz a data de nascimento ou null quando o cliente ainda não informou", () => {
@@ -105,6 +136,21 @@ describe("editarPerfilRequestSchema", () => {
     ]) {
       expect(editarPerfilRequestSchema.parse(corpo).dataNascimento).toBeNull();
     }
+  });
+
+  it("o telefone é opcional: ausente, nulo ou em branco guarda null; preenchido segue valendo 10 ou 11 dígitos", () => {
+    const semTelefone = { nome: valido.nome, dataNascimento: valido.dataNascimento };
+    for (const corpo of [
+      semTelefone,
+      { ...semTelefone, telefone: null },
+      { ...semTelefone, telefone: "" },
+      { ...semTelefone, telefone: "  " },
+    ]) {
+      expect(editarPerfilRequestSchema.parse(corpo).telefone).toBeNull();
+    }
+    expect(editarPerfilRequestSchema.safeParse({ ...valido, telefone: "(82) 1234" }).success).toBe(
+      false,
+    );
   });
 
   it("aponta o campo de cada dado inválido", () => {

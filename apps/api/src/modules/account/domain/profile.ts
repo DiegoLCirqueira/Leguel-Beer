@@ -12,7 +12,8 @@ export interface Profile {
   id: string;
   email: string;
   nome: string;
-  telefone: string;
+  /** Só os dígitos, ou null: o cadastro não pede, ele entra em Dados pessoais. */
+  telefone: string | null;
   /** "AAAA-MM-DD", ou null enquanto o cliente não informou. */
   dataNascimento: string | null;
   role: Role;

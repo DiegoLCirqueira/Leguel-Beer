@@ -8,7 +8,8 @@ export interface CreateProfileInput {
   /** Conta autenticada: id e e-mail vêm do token, nunca do corpo. */
   user: AuthenticatedUser;
   nome: string;
-  telefone: string;
+  /** "AAAA-MM-DD", de maior de 18 anos (a API recusa antes). */
+  dataNascimento: string;
   aceite: true;
 }
 
@@ -38,8 +39,8 @@ export class CreateProfile {
       id: input.user.id,
       email,
       nome: input.nome,
-      telefone: input.telefone,
-      dataNascimento: null,
+      telefone: null,
+      dataNascimento: input.dataNascimento,
       role: isAdmin ? "admin" : "customer",
       aceite: { ...this.options.legal, aceitoEm: this.options.now() },
     });

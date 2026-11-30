@@ -23,7 +23,7 @@ export type {
   PapelResponse,
   PerfilResponse,
 } from "./conta/perfil.js";
-export { dataDeNascimentoSchema } from "./conta/nascimento.js";
+export { dataDeNascimentoMaiorSchema, dataDeNascimentoSchema } from "./conta/nascimento.js";
 export { hojeEmMaceio, temMaioridade } from "./conta/maioridade.js";
 export { senhaSchema } from "./conta/senha.js";
 export { telefoneSchema } from "./conta/telefone.js";

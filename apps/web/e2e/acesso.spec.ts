@@ -24,7 +24,7 @@ async function preencherCadastro(page: Page, email: string) {
   await page.goto("/criar-conta");
   await page.getByLabel("Nome completo").fill("Ana Souza");
   await page.getByLabel("E-mail").fill(email);
-  await page.getByLabel("Telefone").fill("82999990000");
+  await page.getByLabel("Data de nascimento").fill("15031992");
   await page.getByLabel("Senha", { exact: true }).fill(SENHA);
   await page.getByLabel("Confirmar senha").fill(SENHA);
   await page.getByRole("checkbox", { name: /Eu aceito os Termos de Uso/ }).check();
@@ -73,7 +73,8 @@ test("cadastro válido: aviso, e-mail em português, link entra na conta e o per
   expect(await perfil.json()).toMatchObject({
     email,
     nome: "Ana Souza",
-    telefone: "82999990000",
+    telefone: null,
+    dataNascimento: "1992-03-15",
     papel: "cliente",
   });
 });

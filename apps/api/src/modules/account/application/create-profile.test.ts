@@ -4,7 +4,7 @@ import { CreateProfile } from "./create-profile.js";
 
 const AGORA = new Date("2026-10-30T12:00:00.000Z");
 const ana = { id: "ana-id", email: "ana@exemplo.com" };
-const dados = { nome: "Ana Souza", telefone: "82912345678", aceite: true as const };
+const dados = { nome: "Ana Souza", dataNascimento: "1992-03-15", aceite: true as const };
 
 function setup(adminEmail?: string, confirmedIds: string[] = ["ana-id"]) {
   const profiles = new InMemoryProfileRepository();
@@ -35,8 +35,8 @@ describe("CreateProfile", () => {
         id: "ana-id",
         email: "ana@exemplo.com",
         nome: "Ana Souza",
-        telefone: "82912345678",
-        dataNascimento: null,
+        telefone: null,
+        dataNascimento: "1992-03-15",
         role: "customer",
         aceite: { termosVersao: "2026-10-30", privacidadeVersao: "2026-10-29", aceitoEm: AGORA },
       },
@@ -70,7 +70,7 @@ describe("CreateProfile", () => {
     const second = await useCase.execute({
       user: ana,
       nome: "Outro Nome",
-      telefone: "11987654321",
+      dataNascimento: "1990-01-01",
       aceite: true,
     });
 

@@ -15,7 +15,7 @@ import { AccountModule } from "../account.module.js";
 import { TOKEN_VERIFIER } from "../account.tokens.js";
 import { JwksTokenVerifier } from "../infrastructure/jwks-token-verifier.js";
 
-const valido = { nome: "Ana Souza", telefone: "(82) 91234-5678", aceite: true };
+const valido = { nome: "Ana Souza", dataNascimento: "15/03/1992", aceite: true };
 
 describe("POST e GET /me/profile (banco real)", () => {
   const tokens = createTestTokens();
@@ -66,7 +66,8 @@ describe("POST e GET /me/profile (banco real)", () => {
       id: tokens.customerId,
       email: "cliente@leguele.test",
       nome: "Ana Souza",
-      telefone: "82912345678",
+      telefone: null,
+      dataNascimento: "1992-03-15",
       papel: "cliente",
       aceite: { termosVersao: "2026-10-31", privacidadeVersao: "2026-11-11" },
     });
@@ -127,7 +128,8 @@ describe("POST e GET /me/profile (banco real)", () => {
   });
 
   it.each([
-    ["telefone inválido", { ...valido, telefone: "(82) 1234" }, "telefone"],
+    ["sem data de nascimento", { nome: valido.nome, aceite: true }, "dataNascimento"],
+    ["menor de 18 anos", { ...valido, dataNascimento: "01/01/2020" }, "dataNascimento"],
     ["aceite falso", { ...valido, aceite: false }, "aceite"],
     ["nome vazio", { ...valido, nome: "" }, "nome"],
   ])("responde 400 VALIDATION_ERROR com o campo em details: %s", async (_caso, corpo, campo) => {
@@ -136,6 +138,14 @@ describe("POST e GET /me/profile (banco real)", () => {
     expect(response.status).toBe(400);
     expect(response.body.code).toBe("VALIDATION_ERROR");
     expect(response.body.details).toContainEqual(expect.objectContaining({ field: campo }));
+    expect(await prisma.profile.count()).toBe(0);
+  });
+
+  it("recusa o telefone no corpo: ele entra depois, em Dados pessoais", async () => {
+    const response = await post(tokens.customer(), { ...valido, telefone: "(82) 91234-5678" });
+
+    expect(response.status).toBe(400);
+    expect(response.body.code).toBe("VALIDATION_ERROR");
     expect(await prisma.profile.count()).toBe(0);
   });
 

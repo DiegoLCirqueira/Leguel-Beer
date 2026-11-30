@@ -8,7 +8,7 @@ export interface DadosCadastro {
   email: string;
   senha: string;
   /** Guardados no cadastro; o perfil é criado no primeiro acesso, depois da confirmação do e-mail. */
-  metadata: { nome: string; telefone: string; aceite: true };
+  metadata: { nome: string; dataNascimento: string; aceite: true };
   redirectTo: string;
 }
 

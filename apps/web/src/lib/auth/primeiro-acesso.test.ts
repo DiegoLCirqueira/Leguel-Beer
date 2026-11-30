@@ -10,18 +10,18 @@ const sessao = (metadata: Record<string, unknown>): Sessao => ({
 });
 
 describe("criarPerfilNoPrimeiroAcesso", () => {
-  it("envia à API o nome, o telefone e o aceite guardados no cadastro", async () => {
+  it("envia à API o nome, a data de nascimento e o aceite guardados no cadastro", async () => {
     const api = { request: vi.fn().mockResolvedValue({}) };
 
     const resultado = await criarPerfilNoPrimeiroAcesso(
-      sessao({ nome: "Ana Souza", telefone: "82999990000", aceite: true }),
+      sessao({ nome: "Ana Souza", dataNascimento: "1992-03-15", aceite: true }),
       { api },
     );
 
     expect(resultado).toBe("ok");
     expect(api.request).toHaveBeenCalledWith("/me/profile", {
       method: "POST",
-      body: { nome: "Ana Souza", telefone: "82999990000", aceite: true },
+      body: { nome: "Ana Souza", dataNascimento: "1992-03-15", aceite: true },
       schema: perfilResponseSchema,
     });
   });
@@ -32,7 +32,7 @@ describe("criarPerfilNoPrimeiroAcesso", () => {
     await criarPerfilNoPrimeiroAcesso(
       sessao({
         nome: "Ana",
-        telefone: "82999990000",
+        dataNascimento: "1992-03-15",
         aceite: true,
         papel: "admin",
         email: "x@y.com",
@@ -42,7 +42,7 @@ describe("criarPerfilNoPrimeiroAcesso", () => {
 
     expect(Object.keys(api.request.mock.calls[0]?.[1].body)).toEqual([
       "nome",
-      "telefone",
+      "dataNascimento",
       "aceite",
     ]);
   });
@@ -59,7 +59,7 @@ describe("criarPerfilNoPrimeiroAcesso", () => {
 
     expect(
       await criarPerfilNoPrimeiroAcesso(
-        sessao({ nome: "Ana", telefone: "82999990000", aceite: true }),
+        sessao({ nome: "Ana", dataNascimento: "1992-03-15", aceite: true }),
         { api },
       ),
     ).toBe("erro");

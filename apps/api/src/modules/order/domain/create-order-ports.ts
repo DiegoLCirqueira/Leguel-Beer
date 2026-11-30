@@ -3,7 +3,7 @@ import type { AjusteDaGeladeira, CotacaoDeFrete, PedidoCriado } from "@leguele/s
 /** Dados do cliente que o pedido usa: maioridade e a cópia de nome e telefone. */
 export interface OrderCustomer {
   nome: string;
-  telefone: string;
+  telefone: string | null;
   /** "AAAA-MM-DD", ou null enquanto o cliente não informou. */
   dataNascimento: string | null;
 }
@@ -58,7 +58,7 @@ export interface NewOrder {
   createdAt: Date;
   expiresAt: Date;
   payment: PaymentRecord;
-  customer: { nome: string; telefone: string };
+  customer: { nome: string; telefone: string | null };
   shipTo: ShipTo;
   lines: FridgeLine[];
   subtotalCents: number;

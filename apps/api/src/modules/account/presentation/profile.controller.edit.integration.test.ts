@@ -90,6 +90,22 @@ describe("PUT /me/profile (banco real)", () => {
     expect(read.body).toEqual(saved.body);
   });
 
+  it("editar sem telefone responde 200 e guarda o telefone nulo", async () => {
+    const response = await put(
+      { nome: "Ana Maria Souza", dataNascimento: "15/03/1992" },
+      tokens.customer(),
+    );
+
+    expect(response.status).toBe(200);
+    expect(perfilResponseSchema.parse(response.body)).toMatchObject({
+      nome: "Ana Maria Souza",
+      telefone: null,
+    });
+    expect(
+      await prisma.profile.findUniqueOrThrow({ where: { id: tokens.customerId } }),
+    ).toMatchObject({ telefone: null });
+  });
+
   it("dado inválido responde 400 VALIDATION_ERROR com o campo e não grava nada", async () => {
     const response = await put({ ...edicao, dataNascimento: "31/04/1990" }, tokens.customer());
 
