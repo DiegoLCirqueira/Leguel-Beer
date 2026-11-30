@@ -58,8 +58,11 @@ export function MolduraDaGeladeira({
       ))}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-[88.5%] z-45 -translate-y-1/2 text-center font-titulo text-[9cqw] leading-none text-primaria"
+        className="pointer-events-none absolute left-[53.3%] top-[89.2%] z-45 w-[70%] text-center font-titulo text-[10cqw] leading-none text-primaria"
         style={{
+          // Mesmo plano do painel inferior da arte (vista em perspectiva): sobe ~2° para a direita e
+          // encurta um pouco o lado mais longe, como o painel.
+          transform: "translate(-50%, -50%) perspective(80cqw) rotateY(4deg) skewY(-2.1deg)",
           textShadow:
             "0 0 0.15em color-mix(in oklab, var(--color-primaria) 80%, transparent), 0 0 0.5em color-mix(in oklab, var(--color-primaria) 45%, transparent)",
         }}
