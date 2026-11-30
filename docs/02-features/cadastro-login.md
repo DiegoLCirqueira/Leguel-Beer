@@ -131,7 +131,7 @@ Funcionalidade: Cadastro e login com e-mail e senha
 
 ### Entrar (`/entrar`)
 
-- Campos E-mail e Senha, "Manter-me conectado", "Esqueci minha senha" (leva à [[recuperacao-senha]]), botão "Entrar" e o link "Criar conta". Mesmo visual de "Criar sua conta" ([[identidade-visual]]).
+- Campos E-mail e Senha, "Manter-me conectado", "Esqueci minha senha" (leva à [[recuperacao-senha]]), botão "Entrar" e o link "Criar conta". Mesmo visual de "Criar conta" ([[identidade-visual]]).
 - **Distribuição na altura:** em 390x844, o conteúdo de `/entrar` (título, campos, ações e o rodapé "Ainda não tem conta? Criar conta") fica agrupado, sem vão grande entre os blocos nem embaixo. O Diego pediu mais espaço na 1ª rodada ("da pra espalhar mais...") e, na 2ª, achou que o limite de 48 px embaixo ficou "espaçado demais" (2026-11-02). Critério (decisão do Orchestrator de 2026-11-02, técnica e reversível, sujeita à inspeção do Diego): vão de 24 a 48 px entre dois blocos vizinhos; o grupo de conteúdo fica centralizado na altura disponível, e o espaço livre se reparte em cima e embaixo, sem esticar os blocos; nenhum bloco se sobrepõe nem sai da tela; sem limite de vão embaixo. Sem texto novo.
 - **Botão "Entrar" com seta:** o botão "Entrar" tem a mesma seta do botão da [[boas-vindas]]: mesmo ícone e mesmo traço, presa à borda direita do botão (decisão do Diego, 2026-11-03). Sem texto novo.
 - **Divisor "ou":** entre o botão "Entrar" e o convite para criar conta há um divisor: linha, o texto "ou" e outra linha (decisão do Diego, 2026-11-03).
@@ -273,7 +273,7 @@ Decisões pequenas e fáceis de reverter, pela política de autonomia. Qualquer 
 - **Cookies `HttpOnly`** e chamadas autenticadas pelo lado servidor do site. A documentação do Supabase diz que `HttpOnly` não é necessário porque o cliente do navegador precisa ler o token; aqui o cliente do navegador não é usado, e o token fica fora do alcance de scripts injetados na página.
 - **Limites de tentativa:** os valores da tabela, próximos dos padrões do Supabase Auth.
 - **"Sair" na fase 1,** pedido pelo Reviewer, com o token de acesso valendo até 1 hora depois.
-- **Tela de entrar no visual de "Criar sua conta",** já que o Figma não tem essa tela.
+- **Tela de entrar no visual de "Criar conta",** já que o Figma não tem essa tela.
 - **Conta sem confirmação não entra** (o card pede confirmação por e-mail).
 
 ## Tickets propostos

@@ -1,4 +1,6 @@
+import Image from "next/image";
 import type { ItemLocal } from "@/lib/geladeira/estado";
+import { PROPORCAO_DA_MOLDURA } from "@/lib/geladeira/geometria";
 import { cn } from "@/lib/utils";
 import {
   IMAGEM_DA_MOLDURA,
@@ -23,7 +25,7 @@ export const PRATELEIRAS = [
   { slug: "lager", nome: "Lager" },
 ] as const;
 
-/** A geladeira de 4 prateleiras, uma por categoria, com a proporção 710 x 1573 da imagem. */
+/** A geladeira de 4 prateleiras, uma por categoria, com a proporção `PROPORCAO_DA_MOLDURA`. */
 export function MolduraDaGeladeira({
   itens,
   className,
@@ -40,7 +42,7 @@ export function MolduraDaGeladeira({
         className,
       )}
       style={{
-        aspectRatio: "710 / 1573",
+        aspectRatio: String(PROPORCAO_DA_MOLDURA),
         backgroundImage: `url(${IMAGEM_DA_MOLDURA})`,
         backgroundSize: "100% 100%",
       }}
@@ -56,7 +58,7 @@ export function MolduraDaGeladeira({
       ))}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-[88.5%] z-45 -translate-y-1/2 text-center font-titulo text-[8cqw] leading-none text-primaria"
+        className="pointer-events-none absolute inset-x-0 top-[88.5%] z-45 -translate-y-1/2 text-center font-titulo text-[9cqw] leading-none text-primaria"
         style={{
           textShadow:
             "0 0 0.15em color-mix(in oklab, var(--color-primaria) 80%, transparent), 0 0 0.5em color-mix(in oklab, var(--color-primaria) 45%, transparent)",
@@ -64,6 +66,24 @@ export function MolduraDaGeladeira({
       >
         Leguelé Beer
       </span>
+      <Image
+        src="/loja/folhagem-topo-esquerda.webp"
+        alt=""
+        aria-hidden="true"
+        width={360}
+        height={301}
+        sizes="60px"
+        className="pointer-events-none absolute left-[11%] top-[84.5%] z-45 w-[13%] -rotate-12"
+      />
+      <Image
+        src="/loja/folhagem-topo-direita.webp"
+        alt=""
+        aria-hidden="true"
+        width={360}
+        height={352}
+        sizes="60px"
+        className="pointer-events-none absolute right-[11%] top-[84.5%] z-45 w-[13%] rotate-12"
+      />
     </div>
   );
 }
