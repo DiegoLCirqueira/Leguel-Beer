@@ -64,7 +64,7 @@ export function FaixaDaPrateleira({ categoriaNome, rotulos }: FaixaDaPrateleiraP
   const unico = rotulos.length === 1;
   const apelidos = apelidosDaPrateleira(rotulos.map((r) => r.nome));
   return (
-    <div className="grid grid-cols-4 items-center px-1.5 text-[clamp(7px,3.2cqw,13px)] text-texto">
+    <div className="grid grid-cols-4 items-center px-1.5 text-[clamp(9px,3.2cqw,13px)] text-texto">
       {rotulos.length === 0 ? (
         <span
           data-placa=""
@@ -80,6 +80,7 @@ export function FaixaDaPrateleira({ categoriaNome, rotulos }: FaixaDaPrateleiraP
           <span
             key={rotulo.cervejaId}
             data-placa=""
+            title={rotulo.nome}
             className={`relative flex min-w-0 w-max max-w-[190%] items-center justify-center gap-1 whitespace-nowrap rounded-full border border-primaria/60 bg-superficie py-0.5 ${unico ? "px-2.5" : "px-1.5"} ${
               unico ? "col-span-4 justify-self-center" : "justify-self-center"
             }`}
