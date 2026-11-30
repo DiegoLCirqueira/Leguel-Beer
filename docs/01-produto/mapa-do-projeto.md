@@ -33,7 +33,7 @@ Nota de entrada do vault da Leguelé Beer: por onde começar e onde está cada c
 - [[catalogo]]: listagem, filtros, ordenação, faixa de categorias e esgotadas.
 - [[layout-loja]]: cabeçalho e barra inferior de 4 abas (Geladeira, Início, Produto, Finalizar pedido), design exato do Diego (28/11).
 - [[conta]]: página Minha Conta (`/conta`), design exato do Diego (29/11).
-- [[destaques-home]]: seção "Cervejas em destaque" da home.
+- [[destaques-home]]: seção "Destaques da Leguelé" da home.
 - [[home-topo]]: topo da home (herói, cabeçalho com logo e faixa de categorias).
 - [[acompanhar-pedido]]: tela 09, linha do tempo do pedido (sem tempo real).
 - [[erros-e-vazios]]: páginas 404 e de erro, falhas de carregamento e estados vazios.

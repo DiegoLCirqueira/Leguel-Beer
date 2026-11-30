@@ -266,7 +266,7 @@ Ordem dos cards do grupo B do [[roteiro-mvp]], em fatias verticais:
 | 6 | LB-14 (#66) | Front | Bottom sheet, toast com "Desfazer" e skeleton (o sheet dos filtros depende dele) |
 | 7 | LB-13 (#65) | Front | Card de produto (nome, estilo, teor, volume, preço, `StyleBadge`, Adicionar) com a variante esgotada, e o stepper de quantidade, que o produto e a Geladeira reusam |
 | 8 | LB-33 (#22) e LB-36 (#25), telas | Front | Faixa de categorias, `/catalogo` com filtros e ordem na URL, contagem e estado vazio |
-| 9 | LB-34 (#23), tela | Front | Home com a seção "Cervejas em destaque" ([[destaques-home]]) |
+| 9 | LB-34 (#23), tela | Front | Home com a seção "Destaques da Leguelé" ([[destaques-home]]) |
 
 Depois do contrato (fatia 1), as fatias 2 a 4 (Back) e 5 a 7 (Front) andam em paralelo; o LB-4 (fatia 2) fica pronto antes de o card (fatia 7) usar dado real. As fatias 8 e 9 dependem da API.
 
