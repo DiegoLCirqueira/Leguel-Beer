@@ -59,7 +59,7 @@ export function PrateleiraDaGeladeira({
           bottom: `${base.bottom}%`,
           height: `${base.height * 0.9}%`,
           background:
-            "radial-gradient(ellipse at 50% 100%, color-mix(in oklab, var(--color-aviso) 38%, transparent), transparent 70%)",
+            "radial-gradient(ellipse at 50% 100%, color-mix(in oklab, var(--color-aviso) 62%, transparent), transparent 70%)",
         }}
       />
       {garrafas.map((garrafa) => {

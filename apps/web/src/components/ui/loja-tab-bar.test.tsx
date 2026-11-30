@@ -48,4 +48,20 @@ describe("LojaTabBar", () => {
     expect(atuais.map((a) => a.textContent)).toEqual(nome ? [nome] : []);
     if (nome) expect(atuais[0]).toHaveAttribute("aria-current", "page");
   });
+
+  it("a aba Produto mostra a garrafa quando ativa e os quatro quadrados quando inativa", () => {
+    caminho.atual = "/catalogo/mare-alta";
+    const { unmount } = render(<LojaTabBar />);
+    expect(screen.getByRole("link", { name: "Produto" }).querySelector("svg")).toHaveClass(
+      "lucide-bottle-wine",
+    );
+    unmount();
+
+    caminho.atual = "/";
+    render(<LojaTabBar />);
+
+    expect(screen.getByRole("link", { name: "Produto" }).querySelector("svg")).toHaveClass(
+      "lucide-layout-grid",
+    );
+  });
 });

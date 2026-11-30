@@ -1,7 +1,7 @@
 "use client";
 
 import { resumirGeladeira, type CervejaCard } from "@leguele/shared";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { ResultadoDoFrete } from "@/app/geladeira/frete";
 import {
   AvisosDaGeladeira,
@@ -16,7 +16,7 @@ import {
 import type { FreteEstimado } from "@/components/ui";
 import type { Desfazer } from "@/lib/geladeira/estado";
 import { mensagemDoLimite } from "@/lib/geladeira/estado";
-import { useRolavel } from "@/lib/use-rolavel";
+import { PROPORCAO_DA_MOLDURA } from "@/lib/geladeira/geometria";
 import { useTelaLarga } from "@/lib/use-tela-larga";
 import { useGeladeira } from "./geladeira-provider";
 import { ListaDeAdicionar } from "./lista-de-adicionar";
@@ -58,6 +58,10 @@ type Props = {
 };
 
 /** A Geladeira em prateleiras, uma por categoria, com o resumo: barra e sheet no celular, coluna no desktop. */
+/** Palco da moldura: mede o espaço livre (cqw/cqh) para a geladeira caber inteira na proporção dela. */
+const PALCO =
+  "flex min-h-0 w-full flex-1 items-center justify-center [container-type:size] lg:contents lg:[container-type:normal]";
+
 export function GeladeiraTela({ cotarFrete, catalogo = [] }: Props) {
   const {
     pronta,
@@ -73,7 +77,6 @@ export function GeladeiraTela({ cotarFrete, catalogo = [] }: Props) {
     desfazer,
   } = useGeladeira();
   const larga = useTelaLarga();
-  const [areaRef, areaRolavel] = useRolavel<HTMLDivElement>(`${pronta}-${falhouAoBuscar}`);
   // Os avisos valem para esta visita: ao sair da Geladeira, somem.
   useEffect(() => limparAjustes, [limparAjustes]);
   const [sheetAberto, setSheetAberto] = useState(false);
@@ -146,14 +149,14 @@ export function GeladeiraTela({ cotarFrete, catalogo = [] }: Props) {
     />
   );
   return (
-    <main className="flex bg-gradient-to-b from-fundo via-superficie to-fundo h-[calc(100dvh-var(--altura-header-loja)-var(--altura-barra-loja)-env(safe-area-inset-bottom,0px))] flex-col lg:flex-row lg:justify-center lg:gap-8">
+    <main
+      style={{ "--proporcao-moldura": PROPORCAO_DA_MOLDURA } as CSSProperties}
+      className="flex bg-gradient-to-b from-fundo via-superficie to-fundo h-[calc(100dvh-var(--altura-header-loja)-var(--altura-barra-loja)-env(safe-area-inset-bottom,0px))] flex-col lg:flex-row lg:justify-center lg:gap-8"
+    >
       <div
         role="region"
         aria-label="Prateleiras da Geladeira"
-        ref={areaRef}
-        data-area-rolavel=""
-        tabIndex={areaRolavel ? 0 : undefined}
-        className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto overflow-x-hidden px-[5.5%] pb-2.5 pt-4 outline-offset-[-2px] focus-visible:outline-2 focus-visible:outline-primaria lg:aspect-[710/1573] lg:flex-none lg:overflow-visible lg:px-0"
+        className="flex min-h-0 flex-1 flex-col items-center overflow-hidden px-[3%] pb-2.5 pt-2 lg:aspect-(--proporcao-moldura) lg:flex-none lg:overflow-visible lg:px-0"
       >
         <h1 className="sr-only">Geladeira</h1>
         <AvisosDaGeladeira ajustes={ajustes} />
@@ -179,21 +182,25 @@ export function GeladeiraTela({ cotarFrete, catalogo = [] }: Props) {
           </div>
         ) : null}
         {pronta ? (
-          <MolduraDaGeladeira
-            itens={estado.itens}
-            desatualizada={falhouAoBuscar}
-            className="w-full max-w-[26rem] flex-none lg:min-h-0 lg:w-auto lg:max-w-none lg:flex-1"
-            aoAdicionar={(categoria) => setCategoriaAberta(categoria)}
-          />
+          <div className={PALCO}>
+            <MolduraDaGeladeira
+              itens={estado.itens}
+              desatualizada={falhouAoBuscar}
+              className="w-[min(100cqw,calc(100cqh*var(--proporcao-moldura)))] flex-none lg:min-h-0 lg:w-auto lg:max-w-none lg:flex-1"
+              aoAdicionar={(categoria) => setCategoriaAberta(categoria)}
+            />
+          </div>
         ) : (
           <>
             <p role="status" className="sr-only">
               Carregando a Geladeira
             </p>
-            <Skeleton
-              data-testid="esqueleto-da-geladeira"
-              className="aspect-[710/1573] w-full max-w-[26rem] flex-none rounded-2xl lg:min-h-0 lg:w-auto lg:max-w-none lg:flex-1"
-            />
+            <div className={PALCO}>
+              <Skeleton
+                data-testid="esqueleto-da-geladeira"
+                className="w-[min(100cqw,calc(100cqh*var(--proporcao-moldura)))] flex-none aspect-(--proporcao-moldura) rounded-2xl lg:min-h-0 lg:w-auto lg:max-w-none lg:flex-1"
+              />
+            </div>
           </>
         )}
       </div>

@@ -87,7 +87,10 @@ test("o seletor sobe de 1 até a quantidade e o botão fixo fica no pé da tela,
   ).toHaveAttribute("aria-current", "page");
   const botao = await page.getByRole("button", { name: "Adicionar à geladeira" }).boundingBox();
   expect((botao?.y ?? 0) + (botao?.height ?? 0)).toBeLessThanOrEqual(844);
-  expect(botao?.y ?? 0).toBeGreaterThan(844 - 100 - 57);
+  const abas = await page.getByRole("navigation", { name: "Principal" }).boundingBox();
+  // O botão fixo fica logo acima das abas (a altura delas é medida, não repetida aqui).
+  expect((botao?.y ?? 0) + (botao?.height ?? 0)).toBeLessThanOrEqual((abas?.y ?? 0) + 1);
+  expect(botao?.y ?? 0).toBeGreaterThan((abas?.y ?? 0) - 100);
 
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   const frete = await page.getByText("Frete grátis em compras a partir de R$ 150,00").boundingBox();

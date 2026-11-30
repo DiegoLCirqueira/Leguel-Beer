@@ -39,7 +39,7 @@ test("em 360x640 a barra do resumo fica entre a área da Geladeira e a barra inf
   await page.setViewportSize({ width: 360, height: 640 });
   await page.goto("/geladeira");
 
-  const verResumo = page.getByRole("button", { name: "Ver resumo" });
+  const verResumo = page.getByRole("button", { name: "Resumo" });
   await expect(verResumo).toBeVisible();
   const barra = (await verResumo.locator("xpath=..").boundingBox())!;
   // A moldura rola dentro da área da Geladeira (o pai dela): é a área que termina na barra do resumo.
@@ -58,7 +58,7 @@ test("em 360x640 o sheet lista as cervejas e o 'Desfazer' devolve a que saiu", a
   await page.setViewportSize({ width: 360, height: 640 });
   await page.goto("/geladeira");
 
-  await page.getByRole("button", { name: "Ver resumo" }).click();
+  await page.getByRole("button", { name: "Resumo" }).click();
   const sheet = page.getByRole("dialog", { name: "Resumo da Geladeira" });
   await expect(sheet.getByRole("listitem")).toHaveCount(3);
   await expect(sheet.getByText("Subtotal (6 itens)")).toBeVisible();
@@ -80,7 +80,7 @@ test("em 1280x800 o resumo é a coluna da direita, ao lado da Geladeira e sem ro
 
   const resumo = page.getByRole("complementary", { name: "Resumo da Geladeira" });
   await expect(resumo).toBeVisible();
-  await expect(page.getByRole("button", { name: "Ver resumo" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Resumo" })).toHaveCount(0);
   await expect(resumo.getByRole("listitem")).toHaveCount(3);
   const caixaDoResumo = (await resumo.boundingBox())!;
   const moldura = (await page

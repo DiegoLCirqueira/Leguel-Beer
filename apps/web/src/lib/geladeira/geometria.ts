@@ -1,6 +1,9 @@
 /** Medidas da moldura do estúdio (710 x 1573) e posição de cada garrafa dela, em percentual. */
 export const MOLDURA = { largura: 710, altura: 1573 } as const;
 
+/** Largura sobre altura da moldura, sem distorcer a arte: a única fonte da proporção (telas e estilos leem daqui). */
+export const PROPORCAO_DA_MOLDURA = MOLDURA.largura / MOLDURA.altura;
+
 /** Linha de apoio de cada prateleira: [altura na esquerda, altura na direita], em px da moldura. */
 const LINHAS: readonly (readonly [number, number])[] = [
   [408, 442],
@@ -13,7 +16,7 @@ const SUBIDA_POR_FILEIRA = [0, 0, 6, 17] as const;
 const INICIO_X = 134;
 const LARGURA_DA_POSICAO = 121;
 const COLUNAS = 4;
-const ALTURA_DA_GARRAFA = 200;
+const ALTURA_DA_GARRAFA = 230;
 const PROPORCAO_DA_GARRAFA = 0.36;
 const ESCALA_POR_FILEIRA = 0.1;
 const RECUO_POR_FILEIRA = 30;

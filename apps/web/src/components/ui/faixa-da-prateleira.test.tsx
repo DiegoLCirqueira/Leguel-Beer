@@ -6,7 +6,10 @@ describe("FaixaDaPrateleira", () => {
   it("prateleira vazia convida a escolher uma cerveja da categoria", () => {
     render(<FaixaDaPrateleira categoriaNome="Frutas" rotulos={[]} />);
 
-    expect(screen.getByText("Toque no + para escolher uma Frutas")).toBeInTheDocument();
+    expect(screen.getByText(/Toque no \+ para escolher uma/)).toHaveTextContent(
+      "Toque no + para escolher uma Frutas",
+    );
+    expect(screen.getByText("Frutas").tagName).toBe("STRONG");
   });
 
   it("cada rótulo mostra o nome e ×N, e o leitor de tela lê nome, unidades e total", () => {
@@ -94,14 +97,14 @@ describe("FaixaDaPrateleira", () => {
 
     container.querySelectorAll("[data-placa]").forEach((placa) => {
       expect(placa.className).toMatch(/min-w-0/);
-      expect(placa.className).toMatch(/max-w-full/);
+      expect(placa.className).toMatch(/max-w-\[190%\]/);
       expect(placa.querySelector("em")?.className).not.toMatch(/truncate/);
     });
-    expect(screen.getByText("Ponta").className).toMatch(/truncate/);
+    expect(screen.getByText("Ponta Verde").className).toMatch(/truncate/);
     expect(screen.getByText("Superlongonomesemespaco").className).toMatch(/truncate/);
   });
 
-  it("com várias cervejas na prateleira, a placa mostra o apelido (1ª palavra), reconhecível sem truncar", () => {
+  it("com várias cervejas na prateleira, a placa mostra o nome curto de até duas palavras, inteiro", () => {
     render(
       <FaixaDaPrateleira
         categoriaNome="IPA"
@@ -125,7 +128,7 @@ describe("FaixaDaPrateleira", () => {
       />,
     );
 
-    expect(screen.getByText("Maré")).toBeInTheDocument();
+    expect(screen.getByText("Maré Alta")).toBeInTheDocument();
     expect(screen.getByText("Jaraguá")).toBeInTheDocument();
     expect(screen.getByText("Carnaval")).toBeInTheDocument();
     expect(screen.getByText(/^Maré Alta IPA, 2 unidades/)).toBeInTheDocument();
@@ -158,6 +161,7 @@ describe("FaixaDaPrateleira", () => {
           },
           { cervejaId: "b", nome: "Jaraguá Extra", quantidade: 1, totalCentavos: 3200, coluna: 1 },
           { cervejaId: "c", nome: "Carnaval", quantidade: 1, totalCentavos: 3200, coluna: 2 },
+          { cervejaId: "d", nome: "Cajupá Sour", quantidade: 1, totalCentavos: 3200, coluna: 3 },
         ]}
       />,
     );
@@ -230,7 +234,7 @@ describe("FaixaDaPrateleira", () => {
     expect(selo.className).toMatch(/rounded-full/);
     expect(selo.className).toMatch(/bg-primaria/);
     // Tamanho mínimo legível mesmo com a fonte da faixa no piso (7 px): o selo não passa de 8 px para baixo.
-    expect(selo.className).toMatch(/text-\[max\(8px,0\.85em\)\]/);
+    expect(selo.className).toMatch(/text-\[max\(8px,0\.8em\)\]/);
   });
 
   it("com uma cerveja só, o ×N também é o selo do canto e a placa fica centralizada (mesmo padrão das outras)", () => {
@@ -247,5 +251,19 @@ describe("FaixaDaPrateleira", () => {
     expect(selo.className).toMatch(/absolute/);
     expect(selo.className).toMatch(/bg-primaria/);
     expect(container.querySelector("[data-placa]")?.className).toMatch(/justify-self-center/);
+  });
+
+  it("a placa tem o nome completo no title e a fonte nunca desce de 9 px", () => {
+    const { container } = render(
+      <FaixaDaPrateleira
+        categoriaNome="IPA"
+        rotulos={[
+          { cervejaId: "a", nome: "Maré Alta IPA", quantidade: 2, totalCentavos: 6400, coluna: 0 },
+        ]}
+      />,
+    );
+
+    expect(container.querySelector("[data-placa]")).toHaveAttribute("title", "Maré Alta IPA");
+    expect(container.firstElementChild?.className).toMatch(/text-\[clamp\(9px,/);
   });
 });
