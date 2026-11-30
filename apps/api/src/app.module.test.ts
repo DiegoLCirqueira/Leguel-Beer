@@ -57,9 +57,9 @@ describe("AppModule: rotas protegidas por padrão", () => {
       expect.arrayContaining(["200", "201", "400", "401"]),
     );
     expect(Object.keys(rota.get.responses)).toEqual(expect.arrayContaining(["200", "401", "404"]));
-    expect(rota.post.requestBody.content["application/json"].schema.properties).toHaveProperty(
-      "telefone",
-    );
+    const propriedades = rota.post.requestBody.content["application/json"].schema.properties;
+    expect(propriedades).toHaveProperty("dataNascimento");
+    expect(propriedades).not.toHaveProperty("telefone");
   });
 
   it("o Swagger documenta GET /me/role com Bearer e o papel na resposta", async () => {

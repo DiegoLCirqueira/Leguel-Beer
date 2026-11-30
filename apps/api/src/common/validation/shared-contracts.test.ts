@@ -10,23 +10,26 @@ describe("contratos compartilhados na API", () => {
   const pipe = new ZodValidationPipe();
   const metadata = { type: "body" as const, metatype: CriarPerfilDto };
 
-  it("recusa o telefone inválido apontando o campo telefone, com a mensagem do formulário", () => {
+  it("recusa o menor de 18 anos apontando o campo dataNascimento, com a mensagem do formulário", () => {
     let error: unknown;
     try {
-      pipe.transform({ nome: "Ana", telefone: "(82) 1234", aceite: true }, metadata);
+      pipe.transform({ nome: "Ana", dataNascimento: "01/01/2020", aceite: true }, metadata);
     } catch (e) {
       error = e;
     }
 
     expect(error).toBeInstanceOf(ValidationError);
     expect((error as ValidationError).issues).toEqual([
-      { field: "telefone", message: "Informe um telefone com DDD." },
+      {
+        field: "dataNascimento",
+        message: "Você precisa ter 18 anos ou mais para criar a conta.",
+      },
     ]);
   });
 
-  it("entrega o corpo válido com o telefone só em dígitos", () => {
+  it("entrega o corpo válido com a data em AAAA-MM-DD", () => {
     expect(
-      pipe.transform({ nome: "Ana", telefone: "(82) 91234-5678", aceite: true }, metadata),
-    ).toEqual({ nome: "Ana", telefone: "82912345678", aceite: true });
+      pipe.transform({ nome: "Ana", dataNascimento: "15/03/1992", aceite: true }, metadata),
+    ).toEqual({ nome: "Ana", dataNascimento: "1992-03-15", aceite: true });
   });
 });
