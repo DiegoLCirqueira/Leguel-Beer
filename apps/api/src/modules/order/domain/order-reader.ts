@@ -49,7 +49,7 @@ export interface OrderReader {
   /** Até `limit` pedidos do cliente, do mais recente ao mais antigo, depois do cursor. */
   listOwned(
     ownerId: string,
-    page: { after: OrderCursor | null; limit: number },
+    page: { after: OrderCursor | null; limit: number; status?: StatusDoPedido },
   ): Promise<OrderListRow[]>;
 
   /** Um pedido do cliente; `null` se não existe ou é de outro. */

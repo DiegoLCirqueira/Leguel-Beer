@@ -29,9 +29,11 @@ export const PEDIDOS_POR_PAGINA = 20;
 
 const CURSOR_MAXIMO = 200;
 
-/** Consulta da lista: `cursor` da página anterior (opcional) e `limite` (padrão e máximo de 20). */
+/** Consulta da lista: `cursor` da página anterior e `status` opcionais, e `limite` (padrão e máximo de 20). */
 export const consultaDaListaDePedidosSchema = z.object({
   cursor: z.string().min(1).max(CURSOR_MAXIMO).optional(),
+  /** Só os pedidos neste status; sem o campo, todos. */
+  status: statusDoPedidoSchema.optional(),
   limite: z.coerce.number().int().min(1).max(PEDIDOS_POR_PAGINA).default(PEDIDOS_POR_PAGINA),
 });
 

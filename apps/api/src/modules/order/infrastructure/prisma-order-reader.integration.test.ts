@@ -116,6 +116,25 @@ describe("PrismaOrderReader (banco real)", () => {
     });
   });
 
+  it("filtra por status só entre os pedidos do próprio cliente e pagina com o filtro", async () => {
+    const pago = await createOrder(ana, T0);
+    await createOrder(ana, new Date(T0.getTime() + 1000), { status: "CANCELLED" });
+    const pagoDeBruno = await createOrder(bruno, new Date(T0.getTime() + 2000));
+    const pagoRecente = await createOrder(ana, new Date(T0.getTime() + 3000));
+
+    const rows = await reader.listOwned(ana, { after: null, limit: 20, status: "pago" });
+    const segunda = await reader.listOwned(ana, {
+      after: { createdAt: pagoRecente.createdAt, id: pagoRecente.id },
+      limit: 20,
+      status: "pago",
+    });
+
+    expect(rows.map((r) => r.id)).toEqual([pagoRecente.id, pago.id]);
+    expect(rows.map((r) => r.id)).not.toContain(pagoDeBruno.id);
+    expect(segunda.map((r) => r.id)).toEqual([pago.id]);
+    expect(await reader.listOwned(ana, { after: null, limit: 20, status: "entregue" })).toEqual([]);
+  });
+
   it("pagina com pedidos de dois clientes intercalados e criados no mesmo instante, sem buraco nem repetição", async () => {
     const mine: string[] = [];
     for (let i = 0; i < 5; i += 1) {

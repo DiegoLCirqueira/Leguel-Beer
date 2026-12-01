@@ -1,3 +1,4 @@
+import type { StatusDoPedido } from "@leguele/shared";
 import type {
   OrderCursor,
   OrderDetailRow,
@@ -8,17 +9,22 @@ import type { PrismaService } from "../../../common/prisma/prisma.service.js";
 import { paymentOf } from "./payment-of.js";
 import { STATUS_BY_ROW } from "./prisma-order-repository.js";
 
+const ROW_BY_STATUS = Object.fromEntries(
+  Object.entries(STATUS_BY_ROW).map(([row, status]) => [status, row]),
+) as Record<StatusDoPedido, keyof typeof STATUS_BY_ROW>;
+
 export class PrismaOrderReader implements OrderReader {
   constructor(private readonly prisma: PrismaService) {}
 
   async listOwned(
     ownerId: string,
-    page: { after: OrderCursor | null; limit: number },
+    page: { after: OrderCursor | null; limit: number; status?: StatusDoPedido },
   ): Promise<OrderListRow[]> {
     const after = page.after;
     const rows = await this.prisma.order.findMany({
       where: {
         profileId: ownerId,
+        ...(page.status ? { status: ROW_BY_STATUS[page.status] } : {}),
         ...(after
           ? {
               OR: [
