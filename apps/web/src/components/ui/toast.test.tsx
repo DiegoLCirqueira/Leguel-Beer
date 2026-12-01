@@ -159,3 +159,25 @@ describe("Toast", () => {
     expect(aoFechar).toHaveBeenCalledTimes(2);
   });
 });
+
+describe("Toast substituído", () => {
+  beforeEach(() => vi.useFakeTimers({ shouldAdvanceTime: true }));
+  afterEach(() => vi.useRealTimers());
+
+  it("o fechamento em andamento do aviso antigo não chama o fechamento depois que ele sai da tela", async () => {
+    const aoFechar = vi.fn();
+    const usuario = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const { unmount } = render(
+      <>
+        <p>fora</p>
+        <Toast mensagem="Antigo" aoFechar={aoFechar} />
+      </>,
+    );
+
+    await usuario.click(screen.getByText("fora"));
+    unmount();
+    act(() => vi.advanceTimersByTime(DURACAO_DA_SAIDA_MS + 500));
+
+    expect(aoFechar).not.toHaveBeenCalled();
+  });
+});

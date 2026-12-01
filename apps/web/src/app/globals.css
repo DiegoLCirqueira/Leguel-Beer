@@ -148,6 +148,29 @@
 [data-animacao="saida"] > div {
   animation: garrafa-saida 300ms ease-in forwards;
 }
+/* Aviso rápido (Toast): entra deslizando de baixo e some em fade; só transform e opacity. */
+@keyframes toast-entrar {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes toast-sair {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   [data-animacao] > div {
     animation: none;
