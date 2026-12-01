@@ -64,7 +64,7 @@ export function FaixaDaPrateleira({ categoriaNome, rotulos }: FaixaDaPrateleiraP
   const unico = rotulos.length === 1;
   const apelidos = apelidosDaPrateleira(rotulos.map((r) => r.nome));
   return (
-    <div className="grid grid-cols-4 items-center px-1.5 text-[clamp(9px,3.2cqw,13px)] text-texto">
+    <div className="grid grid-cols-4 items-center px-1.5 text-[clamp(9px,3.2cqw,13px)] @max-[240px]:text-[length:4.4cqw] text-texto">
       {rotulos.length === 0 ? (
         <span
           data-placa=""
