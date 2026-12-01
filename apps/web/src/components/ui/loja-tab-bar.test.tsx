@@ -28,14 +28,14 @@ describe("LojaTabBar", () => {
 
   it("mostra o contador de itens no selo da aba Geladeira, e some com a Geladeira vazia", () => {
     const { rerender } = render(<LojaTabBar count={3} />);
-    const geladeira = screen.getByRole("link", { name: "Geladeira, 3 cervejas" });
+    const geladeira = screen.getByRole("link", { name: "3 cervejas na Geladeira" });
     expect(geladeira).toHaveTextContent("3");
 
     rerender(<LojaTabBar count={1} />);
-    expect(screen.getByRole("link", { name: "Geladeira, 1 cerveja" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "1 cerveja na Geladeira" })).toBeInTheDocument();
 
     rerender(<LojaTabBar count={0} />);
-    expect(screen.getByRole("link", { name: "Geladeira" })).not.toHaveTextContent("0");
+    expect(screen.getByRole("link", { name: "Geladeira, vazia" })).not.toHaveTextContent("0");
   });
 
   it("a aba ativa tem o fundo lima e as outras não", () => {

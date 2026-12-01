@@ -182,9 +182,9 @@ export function ComponentShowcase() {
         <DivisorOu />
       </Section>
       <Section title="Cabeçalho e barra inferior da loja">
-        <LojaHeader count={2} className="px-0" />
-        <div className="relative h-16 overflow-hidden rounded-2xl border border-borda">
-          <LojaTabBar className="absolute" />
+        <LojaHeader className="px-0" />
+        <div className="relative h-20 overflow-hidden rounded-2xl border border-borda">
+          <LojaTabBar count={2} className="absolute" />
         </div>
       </Section>
       <Section title="Página de produto: preço, cabeçalho, barra fixa e não encontrada">

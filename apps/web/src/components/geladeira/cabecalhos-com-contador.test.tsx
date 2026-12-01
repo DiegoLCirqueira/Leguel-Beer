@@ -45,9 +45,9 @@ describe("barra de abas com o contador real da Geladeira", () => {
       </GeladeiraProvider>,
     );
 
-    expect(await screen.findByRole("link", { name: "Geladeira" })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Geladeira, vazia" })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "adicionar duas" }));
 
-    expect(screen.getByRole("link", { name: "Geladeira, 2 cervejas" })).toHaveTextContent("2");
+    expect(screen.getByRole("link", { name: "2 cervejas na Geladeira" })).toHaveTextContent("2");
   });
 });

@@ -83,7 +83,7 @@ test("o seletor sobe de 1 até a quantidade e o botão fixo fica no pé da tela,
     await page.getByRole("button", { name: "Aumentar quantidade" }).click();
   await expect(grupo).toContainText("4");
   await expect(
-    page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Produto" }),
+    page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Produtos" }),
   ).toHaveAttribute("aria-current", "page");
   const botao = await page.getByRole("button", { name: "Adicionar à geladeira" }).boundingBox();
   expect((botao?.y ?? 0) + (botao?.height ?? 0)).toBeLessThanOrEqual(844);
