@@ -52,15 +52,22 @@ Funcionalidade: Detalhe do pedido
     Então vejo o selo "Cancelado" em vermelho, as etapas até ali e a etapa final "Cancelado", sem o motivo do cancelamento
     E não vejo o botão "Confirmar pagamento"
 
-  Cenário: Voltar aos pedidos
-    Dado que estou no detalhe de um pedido
-    Quando toco em "Voltar aos pedidos"
-    Então abro "Meus pedidos"
+  Esquema do Cenário: "Confirmar pagamento" fora das regras
+    Dado <situacao>
+    Quando toco em "Confirmar pagamento" ou repito a chamada à rota do cliente ([[pagamento]])
+    Então <resultado>
 
-  Cenário: Pedido de outro cliente
-    Dado um pedido de outro cliente
-    Quando abro o endereço dele
-    Então vejo "Página não encontrada" e nenhum dado do pedido aparece
+    Exemplos:
+      | situacao                                              | resultado                                                              |
+      | um pedido de outro cliente                            | "Página não encontrada" (404) e nenhum dado do pedido                   |
+      | um pedido que já está "Pago" ou em outro status       | 409, o pedido não muda e o botão não aparece                            |
+      | um pedido "Aguardando pagamento" com a validade vencida | o pedido é cancelado, 409 e vejo "Cancelado"                          |
+      | um duplo toque no botão                               | o pedido fica "Pago" uma só vez, sem baixa dupla de estoque nem da Geladeira |
+
+  Cenário: Pedido de retirada
+    Dado um pedido meu com o modo "retirada"
+    Quando abro o pedido
+    Então o cartão de entrega mostra só "Retirada", sem endereço
 ```
 
 ## Regras de negócio
@@ -74,9 +81,9 @@ Funcionalidade: Detalhe do pedido
 - **Cancelado:** as etapas até onde chegou e, no fim, "Cancelado" em vermelho; o motivo é interno e **nunca** aparece ao cliente ([[admin]]).
 - **"Itens do pedido":** por item, miniatura da garrafa (a imagem padrão se faltar), nome, "volume • N un" e o preço da linha, **como gravados na compra** (snapshot de [[pedidos-cliente]]).
 - **Valores:** "Subtotal", "Frete" ("R$ 0,00" ou "Grátis", como em [[pedidos-cliente]]) e "Total do pedido" em destaque; sem cupom.
-- **"Endereço de entrega"**: a **cópia guardada no pedido** (rua, número, bairro, cidade/UF, CEP; apelido se houver).
+- **"Endereço de entrega"**: a **cópia guardada no pedido** (rua, número, bairro, cidade/UF, CEP; apelido se houver). **Pedido de retirada** ([[checkout]], #450): o cartão mostra **só "Retirada"**, sem endereço.
 - **"Forma de pagamento"** (cartão ao lado do endereço): mostra só a forma escolhida no checkout ("Cartão de crédito", "Pix" ou "Boleto"), **nunca** "final 1234", número, nome ou validade do cartão. Se o pedido não guardar a forma, o cartão some e o endereço ocupa a largura toda. **Para o Back:** a forma escolhida é um dado do pedido (só o nome do método, sem dado de cartão); conferir se já existe.
-- **Botões** lado a lado: **"Voltar aos pedidos"** (contorno, leva a `/conta/pedidos`) e **"Confirmar pagamento"** (primário verde, com ícone de cartão), **este só com o pedido "Aguardando pagamento"**. "Confirmar pagamento" chama a **operação de confirmar pagamento que já existe**, **simulado: nenhum valor é cobrado** e nenhum dado de cartão existe ([[pagamento]], [[ADR-020-aviso-de-portfolio-no-pagamento]]); o pedido vira "Pago", o e-mail usa o adaptador de desenvolvimento ([[email-pedido]]), e a tela se atualiza. **Para o Back:** a operação hoje é do admin; precisa de uma rota do cliente dono do pedido (posse conferida) ou da reutilização da lógica; decisão do Back, registrada na descrição do PR.
+- **Botões** lado a lado: **"Voltar aos pedidos"** (contorno, leva a `/conta/pedidos`) e **"Confirmar pagamento"** (primário verde, com ícone de cartão), **este só com o pedido "Aguardando pagamento"**. "Confirmar pagamento" chama a **operação de confirmar pagamento que já existe**, **simulado: nenhum valor é cobrado** e nenhum dado de cartão existe ([[pagamento]], [[ADR-020-aviso-de-portfolio-no-pagamento]]); o pedido vira "Pago", o e-mail usa o adaptador de desenvolvimento ([[email-pedido]]), e a tela se atualiza. A rota do cliente, com posse (alheio = 404), só "Aguardando pagamento" (outro status = 409), dentro da validade (vencido não paga), idempotência e sem dado de cartão, está definida em [[pagamento]] e nos cenários acima; **o Back a implementa** (a rota existe só para o cliente dono; a do admin segue como está).
 - **Nota de rodapé do design** ("Caso tenha algum problema, entre em contato conosco."): **texto de exemplo, não entra** (não há canal de contato definido).
 - **Sem previsão de entrega, sem cupom e sem rastreio**; o bloco "Tá chegando!" de 27/11 sai (o design de 1/12 não o traz).
 - **Sem tempo real:** a tela lê o pedido ao abrir e tem o botão "Atualizar" (link discreto abaixo do cartão); sem WebSocket nem som ([[ADR-002-hospedagem-api]]).
