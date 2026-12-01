@@ -69,6 +69,7 @@ Funcionalidade: Cabeçalho e barra inferior da loja
 
 ## Regras de negócio
 
+- **A nota do Diego vale sobre o PNG** (1/12): `header_variacao_a.png` mostra o ícone da Geladeira no cabeçalho, mas o Diego achou **redundante** o ícone no topo somado à aba; por isso o cabeçalho **não** tem o ícone, e **só a navegação do mockup** (barra em pílula, 3 abas, perfil com contorno lima) foi aproveitada.
 - **Decisão do Diego (1/12, vetável), referência `header_variacao_a.png` (só a navegação).** Substitui as quatro abas e o ícone da Geladeira no cabeçalho de 28/11.
 - **Três abas, nesta ordem:** Início, Produtos, Geladeira. **Sem a aba "Finalizar pedido":** o pagamento só se alcança pelo Resumo da Geladeira ([[geladeira]], [[checkout]]). Barra **flutuante em pílula** (solta das bordas, com sombra), fixa na base; **aba ativa em lima**, as outras em cinza claro; ícones: casa, garrafa/quatro quadrados (Produtos, ativa/inativa como antes) e geladeira.
 - **Rótulo "Produtos" leva ao catálogo** ([[catalogo]]), e a página de uma cerveja ([[produto]]) mantém a aba destacada. O nome do catálogo continua "Catálogo" nos textos (botão "Ver catálogo").
