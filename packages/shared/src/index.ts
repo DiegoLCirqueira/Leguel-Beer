@@ -73,6 +73,8 @@ export { calcularTotais } from "./pedido/totais.js";
 export type { TotaisDoPedido } from "./pedido/totais.js";
 export { chaveDeIdempotenciaSchema, criarPedidoRequestSchema } from "./pedido/criar.js";
 export type { CriarPedidoRequest } from "./pedido/criar.js";
+export { modoDeEntregaSchema } from "./pedido/modo.js";
+export type { ModoDeEntrega } from "./pedido/modo.js";
 export { CODIGOS_DE_ERRO_DO_PEDIDO, erroDoPedidoSchema } from "./pedido/erros.js";
 export {
   CODIGOS_DE_ERRO_DA_CONFIRMACAO,

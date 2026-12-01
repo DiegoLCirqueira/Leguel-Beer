@@ -1,13 +1,31 @@
 import { z } from "zod";
 import { formaDePagamentoSchema } from "../pagamento/forma.js";
+import { modoDeEntregaSchema } from "./modo.js";
 
-/** Só o que o cliente decide. Itens, preços e frete vêm da Geladeira da conta, na API; campos extras são descartados. */
-export const criarPedidoRequestSchema = z.object({
-  enderecoId: z.string().min(1).max(64),
-  pagamento: formaDePagamentoSchema,
-  /** Total que o cliente viu, sem os juros do cartão. */
-  totalVistoCentavos: z.int().positive(),
-});
+const enderecoIdSchema = z.string().min(1).max(64);
+
+/**
+ * Só o que o cliente decide. Itens, preços e frete vêm da Geladeira da conta, na API; campos extras são
+ * descartados. `modo` ausente vale entrega. O endereço só vale na entrega: na retirada o campo é
+ * ignorado (nem validado nem guardado); na entrega sem endereço a API responde 422.
+ */
+export const criarPedidoRequestSchema = z
+  .object({
+    modo: modoDeEntregaSchema.default("entrega"),
+    enderecoId: z.unknown().optional(),
+    pagamento: formaDePagamentoSchema,
+    /** Total que o cliente viu, sem os juros do cartão. */
+    totalVistoCentavos: z.int().positive(),
+  })
+  .transform(({ enderecoId, ...resto }, ctx) => {
+    if (resto.modo === "retirada" || enderecoId === undefined) return resto;
+    const valido = enderecoIdSchema.safeParse(enderecoId);
+    if (!valido.success) {
+      ctx.addIssue({ code: "custom", path: ["enderecoId"], message: "Endereço inválido." });
+      return z.NEVER;
+    }
+    return { ...resto, enderecoId: valido.data };
+  });
 
 export type CriarPedidoRequest = z.infer<typeof criarPedidoRequestSchema>;
 

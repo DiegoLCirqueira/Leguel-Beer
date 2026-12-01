@@ -1,11 +1,15 @@
 import { z } from "zod";
-import { cartaoSchema, pixSchema } from "../pagamento/forma.js";
+import { boletoSchema, cartaoSchema, pixSchema } from "../pagamento/forma.js";
 import { numeroDoPedidoSchema } from "./numero.js";
 import { statusDoPedidoSchema } from "./status.js";
 import { VALIDADE_DO_PEDIDO_MINUTOS } from "./validade.js";
 
 /** Forma de pagamento registrada no pedido: o tipo e, no cartão, as parcelas. */
-const pagamentoRegistradoSchema = z.discriminatedUnion("tipo", [pixSchema, cartaoSchema]);
+const pagamentoRegistradoSchema = z.discriminatedUnion("tipo", [
+  pixSchema,
+  cartaoSchema,
+  boletoSchema,
+]);
 
 const itemDoPedidoSchema = z.object({
   cervejaId: z.string(),
