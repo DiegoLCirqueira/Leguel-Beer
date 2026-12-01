@@ -103,7 +103,10 @@ export function Toast({ mensagem, acao, aoFechar, duracaoMs = 2000, className }:
           type="button"
           onClick={() => {
             acao.aoAcionar();
-            encerrar();
+            // A ação fecha na hora (sem animação): a tela pode re-montar o aviso ao reagir a ela.
+            if (fechado.current) return;
+            fechado.current = true;
+            fechar.current();
           }}
           className="inline-flex min-h-11 items-center px-2 font-semibold text-primaria underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
         >

@@ -33,7 +33,6 @@ describe("Toast", () => {
     await usuario.click(screen.getByRole("button", { name: "Desfazer" }));
 
     expect(aoAcionar).toHaveBeenCalledOnce();
-    act(() => vi.advanceTimersByTime(SAIDA));
     expect(aoFechar).toHaveBeenCalledOnce();
   });
 
