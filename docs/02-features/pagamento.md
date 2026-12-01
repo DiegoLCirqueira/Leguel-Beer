@@ -34,7 +34,7 @@ tags:
 > [!important] Fase 2 liberada só para "Pagamento confirmado" e o Resumo (Diego, 1/12)
 > Fluxo: **adicionar produto → Geladeira → Resumo → Finalizar compra → pagar** ([[geladeira]], [[checkout]]). Em "Finalizar pedido", o botão verde de confirmar leva a uma **tela simples "Pagamento confirmado"**, **sem nenhum dado de cartão** (nem "final 1234") e com o aviso de projeto de portfólio ([[ADR-020-aviso-de-portfolio-no-pagamento]]). Esta é a **única** tela de pagamento liberada: as telas de cartão com "Voltar" e as demais da Fase 2 (Meus pedidos, Detalhe do pedido) **continuam sem reespecificação**, esperando o Diego. Onde esta spec descreve o fim do fluxo (Pix, "Já paguei", cartão de teste), vale o que está acima até a Fase 2 ser liberada. Regra de [[pedidos-cliente]], seção "Pagamento confirmado".
 >
-> > [!todo] Preencher: o pedido passa a "Pago" ao confirmar (simulado, sem cobrança) ou fica "Aguardando pagamento" até o admin confirmar ([[admin]])? O Spec não definiu; decisão do Diego ou do Orchestrator.
+> **Estado do pedido (decisão vetável do Orchestrator, 1/12):** ao confirmar o pagamento simulado, o pedido vira **"Pago"**, pela operação de confirmar pagamento que já existe; o e-mail do pedido usa o adaptador de desenvolvimento ([[email-pedido]]).
 
 ## Cenários
 
