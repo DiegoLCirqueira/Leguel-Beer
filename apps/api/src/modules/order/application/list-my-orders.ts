@@ -1,4 +1,4 @@
-import type { ListaDePedidos } from "@leguele/shared";
+import type { ListaDePedidos, StatusDoPedido } from "@leguele/shared";
 import { ValidationError } from "../../../common/errors/validation-error.js";
 import { decodeOrderCursor, encodeOrderCursor } from "../domain/order-cursor.js";
 import type { OrderReader } from "../domain/order-reader.js";
@@ -10,6 +10,8 @@ const DUE_ORDERS_PER_LIST = 20;
 export interface ListMyOrdersInput {
   ownerId: string;
   cursor?: string;
+  /** Só os pedidos neste status; sem ele, todos. */
+  status?: StatusDoPedido;
   limit: number;
 }
 
@@ -42,7 +44,11 @@ export class ListMyOrders {
       }
     }
     // Uma a mais que a página: se ela vier, existe próxima página.
-    const rows = await this.reader.listOwned(input.ownerId, { after, limit: input.limit + 1 });
+    const rows = await this.reader.listOwned(input.ownerId, {
+      after,
+      limit: input.limit + 1,
+      ...(input.status ? { status: input.status } : {}),
+    });
     const page = rows.slice(0, input.limit);
     const last = page[page.length - 1];
     return {

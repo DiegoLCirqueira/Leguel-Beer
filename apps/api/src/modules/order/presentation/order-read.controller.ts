@@ -35,7 +35,7 @@ export class OrderReadController {
   @ApiOperation({
     summary: "Lista os pedidos da conta",
     description:
-      "Do mais recente ao mais antigo, 20 por página, com `cursor` opaco (`proximoCursor` da página anterior). O pedido aguardando pagamento com a validade vencida volta como cancelado.",
+      "Do mais recente ao mais antigo, 20 por página, com `status` opcional (um dos seis; fora disso 400) e `cursor` opaco (`proximoCursor` da página anterior). O pedido aguardando pagamento com a validade vencida volta como cancelado.",
   })
   @ApiOkResponse({ description: "Página da lista (formato `listaDePedidosSchema`)." })
   async list(
@@ -45,6 +45,7 @@ export class OrderReadController {
     const page = await this.listMyOrders.execute({
       ownerId: user.id,
       cursor: query.cursor,
+      ...(query.status ? { status: query.status } : {}),
       limit: query.limite,
     });
     return listaDePedidosSchema.parse(page);

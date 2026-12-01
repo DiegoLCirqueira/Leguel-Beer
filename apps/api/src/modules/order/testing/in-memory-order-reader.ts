@@ -1,3 +1,4 @@
+import type { StatusDoPedido } from "@leguele/shared";
 import type {
   OrderCursor,
   OrderDetailRow,
@@ -31,11 +32,12 @@ export class InMemoryOrderReader implements OrderReader {
 
   async listOwned(
     ownerId: string,
-    page: { after: OrderCursor | null; limit: number },
+    page: { after: OrderCursor | null; limit: number; status?: StatusDoPedido },
   ): Promise<OrderListRow[]> {
     return this.orders
       .filter((order) => order.ownerId === ownerId)
       .map((order) => order.list)
+      .filter((row) => page.status === undefined || row.status === page.status)
       .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime() || (a.id < b.id ? 1 : -1))
       .filter((row) => page.after === null || isBefore(row, page.after))
       .slice(0, page.limit);
