@@ -290,7 +290,7 @@ Recomendações aplicadas pelo Spec em 10/11, em modo autônomo; qualquer uma po
 - **Entre aparelhos vale a última gravação**, sem fusão.
 - **Contador do header soma as unidades** (a tela 24 mostra "2" com 3 unidades; o subtotal da própria tela diz "3 itens").
 - **Ajuste e remoção ficam no resumo**, não na prateleira (o card LB-50 citava stepper na prateleira; o estúdio e a tela 24 põem o ajuste fora dela).
-- **Textos novos:** "<nome> saiu da geladeira" (toast de remoção), "A quantidade de <nome> foi ajustada para <N>" (ajuste), "Toque no + para escolher uma <categoria>" (do estúdio) e "Resumo" (barra), "Pagamento (visual)" e o letreiro "Leguelé Beer".
+- **Textos novos:** "<nome> saiu da geladeira" (toast de remoção), "A quantidade de <nome> foi ajustada para <N>" (ajuste), "Toque no + para escolher uma <categoria>" (do estúdio) e "Resumo" (barra) e o letreiro "Leguelé Beer". ("Pagamento (visual)" saiu da Geladeira em 1/12, nota do Diego.)
 - **Esgotada na revalidação** é tratada como indisponível: sai da Geladeira com o mesmo aviso.
 - **Frete até o item 4:** só "Informe seu endereço para calcular o frete", com o Total sem frete.
 - **"Finalizar compra"** no lugar de "Ir para pagamento" (design), ativo desde o checkout (item 5): leva à etapa Entrega e, com a Geladeira vazia, o cliente volta à Geladeira ([[checkout]]).
@@ -302,7 +302,7 @@ Recomendações aplicadas pelo Spec em 10/11, em modo autônomo; qualquer uma po
 - **Avisos da revalidação** numa lista no topo da Geladeira, que some ao sair da página.
 
 > [!info] Design exato do Diego (28/11), prevalece sobre o texto anterior e sobre o GPT
-> Origem: `Imagens/design correto/geladeira_correto.png`. Muda: placas em pílula com selo "×N", pílula "Toque no + para escolher uma <Categoria>" com lúpulo, letreiro neon na base, barra "Subtotal (N itens)" com "Resumo >" e linha "Pagamento (visual) >", cabeçalho e abas de [[layout-loja]]. **Conflito resolvido a favor do design:** a barra "Ver resumo" vira "Resumo", e a linha "Pagamento (visual)" é nova (leva ao checkout; o pagamento segue só visual, [[ADR-020-aviso-de-portfolio-no-pagamento]]). **Para o Front:** trocar os textos e E2E que buscam "Ver resumo"; nada para o Back.
+> Origem: `Imagens/design correto/geladeira_correto.png`. Muda: placas em pílula com selo "×N", pílula "Toque no + para escolher uma <Categoria>" com lúpulo, letreiro neon na base, barra "Subtotal (N itens)" com "Resumo >" (a linha "Pagamento (visual) >" do desenho **saiu em 1/12**, nota do Diego), cabeçalho e abas de [[layout-loja]]. **Conflito resolvido a favor do design:** a barra "Ver resumo" vira "Resumo", e a linha "Pagamento (visual)" era nova (levava ao checkout; **removida em 1/12**, ver "Resumo"; o pagamento segue só visual, [[ADR-020-aviso-de-portfolio-no-pagamento]]). **Para o Front:** trocar os textos e E2E que buscam "Ver resumo"; nada para o Back.
 
 ## Pendências para o Diego
 
