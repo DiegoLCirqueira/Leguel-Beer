@@ -27,7 +27,7 @@ async function preencherCadastro(page: Page, email: string) {
   await page.getByLabel("Data de nascimento").fill("15031992");
   await page.getByLabel("Senha", { exact: true }).fill(SENHA);
   await page.getByLabel("Confirmar senha").fill(SENHA);
-  await page.getByRole("checkbox", { name: /Eu aceito os Termos de Uso/ }).check();
+  await page.getByRole("checkbox", { name: /Li e concordo com os Termos de Uso/ }).check();
   await page.getByRole("button", { name: "Criar conta" }).click();
 }
 

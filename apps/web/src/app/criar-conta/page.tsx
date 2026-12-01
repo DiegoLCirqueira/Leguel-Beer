@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { BotaoVoltar } from "@/components/auth/botao-voltar";
 import { CriarContaForm } from "@/components/auth/criar-conta-form";
+import { FioComLupulo, TituloComFaiscas } from "@/components/ui";
 import { criarContaAction } from "./actions";
 
 export const metadata: Metadata = {
-  title: "Criar sua conta | Leguelé Beer",
+  title: "Criar conta | Leguelé Beer",
 };
 
 export default function CriarConta() {
@@ -63,11 +64,15 @@ export default function CriarConta() {
             priority
             className="mx-auto w-36"
           />
-          <header className="flex flex-col gap-3">
-            <h1 className="font-titulo text-balance text-4xl leading-tight text-texto">
-              Criar sua <span className="text-primaria">conta</span>
-            </h1>
-            <p className="text-texto">Faça parte do nosso clube e viva experiências exclusivas!</p>
+          <header className="flex flex-col items-center gap-3 text-center">
+            <TituloComFaiscas>
+              Criar <span className="text-primaria">conta</span>
+            </TituloComFaiscas>
+            <p className="text-lg text-texto">Faça parte da Leguelé Beer</p>
+            <FioComLupulo />
+            <p className="text-texto">
+              Crie sua conta para montar sua geladeira, acompanhar pedidos e muito mais.
+            </p>
           </header>
           <CriarContaForm criar={criarContaAction} />
         </div>

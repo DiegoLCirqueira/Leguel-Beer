@@ -36,3 +36,6 @@ export { TotaisDoResumo } from "./totais-do-resumo";
 export type { FreteEstimado } from "./totais-do-resumo";
 export { Toast } from "./toast";
 export { IconeDaCategoria } from "./icone-da-categoria";
+export { AvisoMaioridade } from "./aviso-maioridade";
+export { TituloComFaiscas } from "./titulo-com-faiscas";
+export { FioComLupulo } from "./fio-com-lupulo";

@@ -16,7 +16,10 @@ import {
   CardCerveja,
   CartaoDeEndereco,
   OpcaoDeEndereco,
+  AvisoMaioridade,
   Campo,
+  FioComLupulo,
+  TituloComFaiscas,
   CervejaNaoEncontrada,
   CategoryChips,
   IconeDaCategoria,
@@ -177,6 +180,14 @@ export function ComponentShowcase() {
           icone={Lock}
           erro="Mensagem de erro de exemplo"
         />
+      </Section>
+      <Section title="Campo com rótulo acima, aviso 18+ e título com faíscas">
+        <TituloComFaiscas>
+          Criar <span className="text-primaria">conta</span>
+        </TituloComFaiscas>
+        <FioComLupulo />
+        <Campo id="campo-acima" rotulo="Nome completo" icone={UserRound} rotuloAcima obrigatorio />
+        <AvisoMaioridade />
       </Section>
       <Section title="Divisor ou">
         <DivisorOu />
