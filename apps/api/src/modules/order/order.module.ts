@@ -20,6 +20,7 @@ import { ListMyOrders } from "./application/list-my-orders.js";
 import { AccountFridgeSource } from "./infrastructure/account-fridge-source.js";
 import { DeliveryShippingQuoter } from "./infrastructure/delivery-shipping-quoter.js";
 import { DevOrderEmailSender } from "./infrastructure/dev-order-email-sender.js";
+import { PrismaOrderOwnerLookup } from "./infrastructure/prisma-order-owner-lookup.js";
 import { PrismaConfirmationEmailSource } from "./infrastructure/prisma-confirmation-email-source.js";
 import { PrismaOrderReader } from "./infrastructure/prisma-order-reader.js";
 import { PrismaOrderCreation } from "./infrastructure/prisma-order-creation.js";
@@ -28,6 +29,7 @@ import { ProfileCustomerSource } from "./infrastructure/profile-customer-source.
 import { AdminOrderController } from "./presentation/admin-order.controller.js";
 import { CronController } from "./presentation/cron.controller.js";
 import { OrderController } from "./presentation/order.controller.js";
+import { CustomerPaymentController } from "./presentation/customer-payment.controller.js";
 import { OrderReadController } from "./presentation/order-read.controller.js";
 
 /** Só o id do pedido e o tipo do erro: a mensagem pode carregar dado do cliente. */
@@ -61,7 +63,13 @@ function newOrderNumber(): string {
 
 @Module({
   imports: [AccountModule, DeliveryModule, FridgeModule],
-  controllers: [OrderController, OrderReadController, AdminOrderController, CronController],
+  controllers: [
+    OrderController,
+    OrderReadController,
+    CustomerPaymentController,
+    AdminOrderController,
+    CronController,
+  ],
   providers: [
     { provide: CRON_SECRET, useFactory: () => process.env.CRON_SECRET ?? "" },
     {
@@ -117,7 +125,13 @@ function newOrderNumber(): string {
           now,
           onFailure: (failure) => logEmailFailure(logger, failure),
         });
-        return new ConfirmPayment(orders, new ExpireOrder(orders, now), now, confirmationEmail);
+        return new ConfirmPayment(
+          orders,
+          new ExpireOrder(orders, now),
+          now,
+          confirmationEmail,
+          new PrismaOrderOwnerLookup(prisma),
+        );
       },
       inject: [PrismaService, AppLogger],
     },

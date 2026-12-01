@@ -129,6 +129,17 @@ describe("ConfirmPayment", () => {
       expect(emailsFor).toEqual([]);
     });
 
+    it("pedido pago há mais de 30 minutos (validade já passada) também responde sem erro, sem expirar nada", async () => {
+      const orders = new InMemoryOrderRepository([awaitingOrder({ status: "pago" })]);
+      const confirm = confirmPayment(orders, () => minutesAfter(CREATED_AT, 90));
+
+      await expect(
+        confirm.execute({ orderId: "order-1", actorId: "ana-id", ownerId: "ana-id" }),
+      ).resolves.toEqual({ emailEnviado: false });
+
+      expect(orders.cancellations).toEqual([]);
+    });
+
     it.each(["em-preparo", "saiu-para-entrega", "entregue", "cancelado"] as const)(
       "o dono em pedido %s recebe conflito",
       async (status) => {
