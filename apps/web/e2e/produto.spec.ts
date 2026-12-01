@@ -179,7 +179,7 @@ test("Voltar volta à home para quem abriu a cerveja pelos destaques", async ({
   await page.goto("/");
   await aguardarRevelacao(page);
   await page
-    .getByRole("region", { name: "Cervejas em destaque" })
+    .getByRole("region", { name: "Destaques da Leguelé" })
     .getByRole("link", { name: "Maré Alta" })
     .click();
   await expect(page).toHaveURL(/\/catalogo\/mare-alta$/);

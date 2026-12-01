@@ -111,3 +111,23 @@ for (const medida of [
     }
   });
 }
+
+test("a altura do cabeçalho é a que a Geladeira desconta (--altura-header-loja)", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await aguardarRevelacao(page);
+
+  const medidas = await page.evaluate(() => {
+    const variavel = getComputedStyle(document.querySelector("header")!.parentElement!)
+      .getPropertyValue("--altura-header-loja")
+      .trim();
+    return {
+      cabecalho: document.querySelector("header")!.getBoundingClientRect().height,
+      variavel: parseFloat(variavel),
+    };
+  });
+
+  expect(medidas.variavel).toBeGreaterThan(0);
+  expect(medidas.cabecalho).toBeCloseTo(medidas.variavel, 0);
+});

@@ -38,7 +38,7 @@ describe("DestaquesServidor", () => {
     render(await DestaquesServidor());
 
     expect(
-      screen.getByRole("heading", { level: 2, name: "Cervejas em destaque" }),
+      screen.getByRole("heading", { level: 2, name: "Destaques da Leguelé" }),
     ).toBeInTheDocument();
   });
 

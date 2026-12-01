@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-type Chip = { id: string; label: string; count: number; icon?: ReactNode };
+type Chip = { id: string; label: string; count?: number; icon?: ReactNode };
 
 type CategoryChipsProps = {
   items: Chip[];
@@ -13,7 +13,15 @@ type CategoryChipsProps = {
 
 export function CategoryChips({ items, value, onChange }: CategoryChipsProps) {
   return (
-    <div className="flex flex-wrap gap-2 min-[360px]:flex-nowrap min-[360px]:overflow-x-auto">
+    <div
+      className={cn(
+        "gap-2",
+        // Sem contador (home): cinco chips iguais na largura, sem rolagem.
+        items.every((item) => item.count === undefined)
+          ? "grid grid-cols-5"
+          : "flex flex-wrap min-[360px]:flex-nowrap min-[360px]:overflow-x-auto",
+      )}
+    >
       {items.map((item) => {
         const selected = item.id === value;
         return (
@@ -23,14 +31,14 @@ export function CategoryChips({ items, value, onChange }: CategoryChipsProps) {
             aria-pressed={selected}
             onClick={() => onChange(item.id)}
             className={cn(
-              "flex min-h-11 min-w-11 flex-col items-center justify-center gap-1 rounded-campo border px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria",
+              "flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 rounded-campo border px-1 py-1.5 text-sm min-[360px]:px-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria",
               selected
-                ? "border-primaria bg-superficie-elevada text-primaria"
+                ? "border-primaria bg-superficie-elevada text-primaria shadow-[0_0_12px_color-mix(in_oklab,var(--color-primaria)_45%,transparent)]"
                 : "border-borda bg-superficie-elevada text-texto",
             )}
           >
-            {item.icon}
-            <span>{`${item.label} (${item.count})`}</span>
+            <span className="[&_svg]:size-5">{item.icon}</span>
+            <span>{item.count === undefined ? item.label : `${item.label} (${item.count})`}</span>
           </button>
         );
       })}

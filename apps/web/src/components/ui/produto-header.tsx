@@ -20,7 +20,7 @@ export function ProdutoHeader({ voltarHref = "/catalogo" }: Props) {
     () => voltarHref,
   );
   return (
-    <header className="relative grid h-[70px] grid-cols-[2.75rem_1fr_2.75rem] items-center px-4 pt-2">
+    <header className="relative grid grid-cols-[2.75rem_1fr_2.75rem] items-center px-4 pt-2">
       <FolhagensDoTopo />
       <Link
         href={destino === "voltar" ? voltarHref : destino}
