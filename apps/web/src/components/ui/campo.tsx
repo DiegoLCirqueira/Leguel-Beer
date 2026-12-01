@@ -40,10 +40,12 @@ export function Campo({
       {rotuloAcima ? (
         <div className="flex items-center gap-2 px-1">
           <Icone aria-hidden="true" className="size-5 shrink-0 text-primaria" />
-          <label htmlFor={id} className="text-base font-semibold text-texto">
-            {rotulo}
+          <span>
+            <label htmlFor={id} className="text-base font-semibold text-texto">
+              {rotulo}
+            </label>
             {asterisco}
-          </label>
+          </span>
         </div>
       ) : null}
       <div
@@ -60,7 +62,6 @@ export function Campo({
           {rotuloAcima ? null : (
             <label htmlFor={id} className="block text-sm font-semibold text-texto">
               {rotulo}
-              {asterisco}
             </label>
           )}
           <input

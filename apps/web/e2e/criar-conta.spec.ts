@@ -55,6 +55,28 @@ test.describe("criar conta em 360x780", () => {
     await expect(page.getByText("As senhas não conferem.")).toBeVisible();
   });
 
+  test("menor de 18 anos não cria conta: a mensagem aparece no campo da data e o link não é enviado", async ({
+    page,
+  }) => {
+    const hoje = new Date();
+    const menor = `${String(hoje.getDate()).padStart(2, "0")}${String(hoje.getMonth() + 1).padStart(2, "0")}${hoje.getFullYear() - 17}`;
+    await page.goto("/criar-conta");
+    await page.getByLabel("Nome completo").fill("Bia Menor");
+    await page.getByLabel("E-mail").fill("bia@exemplo.com");
+    await page.getByLabel("Senha", { exact: true }).fill("senha-segura");
+    await page.getByLabel("Confirmar senha").fill("senha-segura");
+    await page.getByLabel("Data de nascimento").fill(menor);
+    await page.getByRole("checkbox", { name: /Li e concordo com os Termos de Uso/ }).check();
+
+    await page.getByRole("button", { name: "Criar conta" }).click();
+
+    await expect(
+      page.getByText("Você precisa ter 18 anos ou mais para criar a conta."),
+    ).toBeVisible();
+    await expect(page.getByLabel("Data de nascimento")).toBeFocused();
+    await expect(page.getByText(/Enviamos um link de confirmação/)).toHaveCount(0);
+  });
+
   test("os termos abrem em nova aba e o formulário continua preenchido", async ({ page }) => {
     await page.goto("/criar-conta");
     await page.getByLabel("Nome completo").fill("Ana Souza");
