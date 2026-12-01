@@ -25,7 +25,7 @@ export class CustomerPaymentController {
   @ApiOperation({
     summary: "Confirma o pagamento simulado do próprio pedido",
     description:
-      "Pagamento só visual (nada é cobrado, não há dado de cartão): o dono confirma o pedido aguardando pagamento, dentro da validade. O pedido fica pago, a reserva vira baixa no estoque físico e sai a baixa da Geladeira, numa transação. Só a primeira confirmação vale: repetir responde 409 e não baixa de novo. Vencido, o pedido expira e responde 409.",
+      "Pagamento só visual (nada é cobrado, não há dado de cartão): o dono confirma o pedido aguardando pagamento, dentro da validade. O pedido fica pago, a reserva vira baixa no estoque físico e sai a baixa da Geladeira, numa transação. Repetir em pedido já pago responde 200 sem novo efeito (sem baixa, histórico nem e-mail). Em preparo, Saiu para entrega, Entregue e Cancelado respondem 409; vencido, o pedido expira e responde 409. A rota existe só enquanto o pagamento é fictício (ADR-020): com um gateway real, ela deve ser removida.",
   })
   @ApiOkResponse({
     description:
@@ -35,7 +35,7 @@ export class CustomerPaymentController {
   @ApiNotFoundResponse({ description: "Pedido inexistente ou de outro cliente." })
   @ApiConflictResponse({
     description:
-      "O pedido não aguarda pagamento (já pago, cancelado, vencido ou perdido numa corrida).",
+      "O pedido não aguarda pagamento nem está pago: em preparo, saiu para entrega, entregue, cancelado ou vencido.",
   })
   async confirm(
     @CurrentUser() user: AuthorizedUser,
