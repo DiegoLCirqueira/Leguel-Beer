@@ -9,7 +9,7 @@ const corpo = {
 
 describe("criarPedidoRequestSchema", () => {
   it("aceita o id do endereço, a forma de pagamento e o total visto", () => {
-    expect(criarPedidoRequestSchema.parse(corpo)).toEqual(corpo);
+    expect(criarPedidoRequestSchema.parse(corpo)).toEqual({ ...corpo, modo: "entrega" });
   });
 
   it("aceita cartão só com as parcelas", () => {
@@ -28,7 +28,34 @@ describe("criarPedidoRequestSchema", () => {
       subtotalCentavos: 1,
     });
 
-    expect(resultado).toEqual(corpo);
+    expect(resultado).toEqual({ ...corpo, modo: "entrega" });
+  });
+
+  it("modo ausente vale entrega; a entrega sem endereço passa (a API responde 422)", () => {
+    const { enderecoId: _enderecoId, ...semEndereco } = corpo;
+
+    expect(criarPedidoRequestSchema.parse(corpo).modo).toBe("entrega");
+    expect(criarPedidoRequestSchema.parse(semEndereco)).toEqual({
+      ...semEndereco,
+      modo: "entrega",
+    });
+  });
+
+  it("a retirada ignora o endereço, mesmo inválido, e não o guarda", () => {
+    for (const enderecoId of [corpo.enderecoId, "", "a".repeat(200), 42, null]) {
+      expect(criarPedidoRequestSchema.parse({ ...corpo, modo: "retirada", enderecoId })).toEqual({
+        modo: "retirada",
+        pagamento: corpo.pagamento,
+        totalVistoCentavos: corpo.totalVistoCentavos,
+      });
+    }
+  });
+
+  it("recusa um modo desconhecido e aceita o boleto como forma de pagamento", () => {
+    expect(criarPedidoRequestSchema.safeParse({ ...corpo, modo: "correio" }).success).toBe(false);
+    expect(
+      criarPedidoRequestSchema.parse({ ...corpo, pagamento: { tipo: "boleto" } }).pagamento,
+    ).toEqual({ tipo: "boleto" });
   });
 
   it.each([
