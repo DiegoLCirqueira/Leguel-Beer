@@ -73,7 +73,7 @@ describe("PrismaOrderReader (banco real)", () => {
         customerName: "Ana Souza",
         customerPhone: "82999990000",
         ...(extra.pickup
-          ? { deliveryMode: "PICKUP" as const, shippingCents: 0 }
+          ? { deliveryMode: "PICKUP" as const, shippingCents: 0, totalCents: 6000 }
           : {
               shipZip: "57035000",
               shipStreet: "Rua do Sol",

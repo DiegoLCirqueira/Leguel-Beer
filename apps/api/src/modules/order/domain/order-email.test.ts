@@ -13,7 +13,6 @@ const DATA: ConfirmationEmailData = {
   subtotalCents: 20_900,
   shippingCents: 1_300,
   totalCents: 22_200,
-  mode: "entrega",
   payment: { tipo: "cartao", parcelas: 3 },
   shipTo: {
     zip: "57035000",
@@ -64,7 +63,7 @@ describe("buildConfirmationEmail", () => {
 
   it("a retirada não tem endereço: o e-mail diz só Retirada, sem local", () => {
     const retirada = buildConfirmationEmail(
-      { ...DATA, mode: "retirada", shipTo: null, shippingCents: 0 },
+      { ...DATA, shipTo: null, shippingCents: 0 },
       "https://x.test",
     );
 

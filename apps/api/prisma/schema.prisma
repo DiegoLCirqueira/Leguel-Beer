@@ -134,6 +134,14 @@ enum OrderStatus {
 enum PaymentMethod {
   PIX
   CARD
+  /// Só o rótulo do design: sem código de boleto, sem cobrança.
+  BOLETO
+}
+
+/// Como o cliente recebe o pedido. Retirada é só o rótulo do design: sem local nem endereço.
+enum DeliveryMode {
+  DELIVERY
+  PICKUP
 }
 
 /// Pedido. Dinheiro em centavos; o total é sempre subtotal + frete (os juros do cartão ficam com o gateway). O pedido é histórico: apagar perfil ou cerveja com pedido é recusado, e os dados do cliente e do endereço são cópias do momento da compra.
@@ -160,13 +168,15 @@ model Order {
   confirmationEmailSentAt DateTime? @map("confirmation_email_sent_at") @db.Timestamptz(3)
   customerName       String        @map("customer_name")
   customerPhone      String?       @map("customer_phone")
-  shipZip            String        @map("ship_zip")
-  shipStreet         String        @map("ship_street")
-  shipNumber         String        @map("ship_number")
+  deliveryMode       DeliveryMode  @default(DELIVERY) @map("delivery_mode")
+  /// Cópia do endereço; nula na retirada.
+  shipZip            String?        @map("ship_zip")
+  shipStreet         String?        @map("ship_street")
+  shipNumber         String?        @map("ship_number")
   shipComplement     String?       @map("ship_complement")
-  shipDistrict       String        @map("ship_district")
-  shipCity           String        @map("ship_city")
-  shipState          String        @map("ship_state")
+  shipDistrict       String?        @map("ship_district")
+  shipCity           String?        @map("ship_city")
+  shipState          String?        @map("ship_state")
   createdAt          DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt          DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
 
