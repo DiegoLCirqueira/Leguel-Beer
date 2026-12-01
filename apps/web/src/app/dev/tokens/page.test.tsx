@@ -36,7 +36,7 @@ describe("/dev/tokens", () => {
 
     expect(screen.getByRole("link", { name: "2 cervejas na Geladeira" })).toBeInTheDocument();
     const barra = screen.getByRole("navigation", { name: "Principal" });
-    expect(within(barra).getByRole("link", { name: "Produto" })).toHaveAttribute(
+    expect(within(barra).getByRole("link", { name: "Produtos" })).toHaveAttribute(
       "aria-current",
       "page",
     );

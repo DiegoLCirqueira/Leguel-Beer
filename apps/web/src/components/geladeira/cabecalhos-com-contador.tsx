@@ -1,15 +1,10 @@
 "use client";
 
-import { LojaHeader } from "@/components/ui";
+import { LojaTabBar } from "@/components/ui";
 import { useGeladeira } from "./geladeira-provider";
 
-/** Contador real: a soma das unidades, só depois de ler a cópia local (antes, sem número). */
-function useContador(): number | undefined {
+/** Barra de abas da loja com o contador real: a soma das unidades, só depois de ler a cópia local. */
+export function LojaTabBarComContador({ className }: { className?: string }) {
   const { pronta, quantidadeTotal } = useGeladeira();
-  return pronta ? quantidadeTotal : undefined;
-}
-
-export function LojaHeaderComContador() {
-  const contador = useContador();
-  return <LojaHeader count={contador} />;
+  return <LojaTabBar count={pronta ? quantidadeTotal : undefined} className={className} />;
 }

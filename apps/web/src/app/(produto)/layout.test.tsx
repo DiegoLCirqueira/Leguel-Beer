@@ -19,7 +19,7 @@ describe("layout do produto", () => {
     expect(screen.getByRole("link", { name: "Voltar" })).toBeInTheDocument();
     expect(screen.getByRole("main")).toHaveTextContent("Conteúdo");
     const barra = screen.getByRole("navigation", { name: "Principal" });
-    expect(within(barra).getByRole("link", { name: "Produto" })).toHaveAttribute(
+    expect(within(barra).getByRole("link", { name: "Produtos" })).toHaveAttribute(
       "aria-current",
       "page",
     );
@@ -34,6 +34,6 @@ describe("layout do produto", () => {
       </GeladeiraProvider>,
     );
 
-    expect(container.firstElementChild).toHaveStyle("--altura-barra-loja: 137px");
+    expect(container.firstElementChild).toHaveStyle("--altura-barra-loja: 152px");
   });
 });

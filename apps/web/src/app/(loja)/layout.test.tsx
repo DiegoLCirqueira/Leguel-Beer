@@ -16,7 +16,7 @@ describe("layout da loja", () => {
       </GeladeiraProvider>,
     );
 
-    expect(screen.getByRole("link", { name: "Geladeira, vazia" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Minha conta" })).toBeInTheDocument();
     expect(screen.getByRole("main")).toHaveTextContent("Conteúdo da página");
     expect(screen.queryByRole("contentinfo")).not.toBeInTheDocument();
     expect(screen.getByRole("navigation", { name: "Principal" })).toBeInTheDocument();
@@ -31,6 +31,6 @@ describe("layout da loja", () => {
       </GeladeiraProvider>,
     );
 
-    expect(container.firstElementChild).toHaveStyle("--altura-barra-loja: 57px");
+    expect(container.firstElementChild).toHaveStyle("--altura-barra-loja: 72px");
   });
 });

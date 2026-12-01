@@ -20,7 +20,6 @@ export { GarrafaFantasma } from "./garrafa-fantasma";
 export { HeroiDaHome } from "./heroi-da-home";
 export { ImagemDaGarrafa } from "./imagem-da-garrafa";
 export { LinhaDoResumo } from "./linha-do-resumo";
-export { LinkGeladeira } from "./link-geladeira";
 export { LojaHeader } from "./loja-header";
 export { ALTURA_ABAS_PX, ALTURA_CABECALHO_PX } from "./altura-das-abas";
 export { LojaTabBar } from "./loja-tab-bar";
