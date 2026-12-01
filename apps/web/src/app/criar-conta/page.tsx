@@ -6,7 +6,7 @@ import { FioComLupulo, TituloComFaiscas } from "@/components/ui";
 import { criarContaAction } from "./actions";
 
 export const metadata: Metadata = {
-  title: "Criar sua conta | Leguelé Beer",
+  title: "Criar conta | Leguelé Beer",
 };
 
 export default function CriarConta() {
