@@ -47,6 +47,17 @@ describe("consulta da lista de pedidos", () => {
     }
   });
 
+  it("filtra por um dos seis status; sem o filtro vale todos, e um status desconhecido é recusado", () => {
+    expect(consultaDaListaDePedidosSchema.parse({ status: "em-preparo" })).toEqual({
+      status: "em-preparo",
+      limite: 20,
+    });
+    expect(consultaDaListaDePedidosSchema.parse({}).status).toBeUndefined();
+    for (const status of ["", "PAID", "pagos", "em preparo"]) {
+      expect(consultaDaListaDePedidosSchema.safeParse({ status }).success).toBe(false);
+    }
+  });
+
   it("aceita um cursor de até 200 caracteres e recusa vazio ou maior", () => {
     expect(consultaDaListaDePedidosSchema.parse({ cursor: "abc" })).toEqual({
       cursor: "abc",
