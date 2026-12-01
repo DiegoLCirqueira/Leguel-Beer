@@ -174,33 +174,35 @@ describe("POST /me/pedidos/:id/confirmar-pagamento (HTTP, banco real)", () => {
     expect(await status(orderId)).toBe("AWAITING_PAYMENT");
   });
 
-  it("o segundo toque responde 409 e não baixa o estoque nem grava o histórico de novo", async () => {
+  it("o segundo toque no pedido já pago responde 200 sem novo efeito: sem baixa, sem histórico novo", async () => {
     await confirm(orderId);
 
     const second = await confirm(orderId);
 
-    expect(second.status).toBe(409);
-    expect(second.body).toMatchObject({ code: "PAYMENT_NOT_CONFIRMABLE" });
+    expect(second.status).toBe(200);
+    expect(confirmacaoDoPagamentoSchema.parse(second.body)).toEqual({ emailEnviado: false });
+    expect(await status(orderId)).toBe("PAID");
     expect((await prisma.beer.findUniqueOrThrow({ where: { id: beerId } })).stock).toBe(8);
     expect(await prisma.orderStatusHistory.count({ where: { orderId } })).toBe(1);
   });
 
-  it("dois toques ao mesmo tempo confirmam uma vez só", async () => {
+  it("dois toques ao mesmo tempo confirmam uma vez só: os dois respondem 200", async () => {
     const [a, b] = await Promise.all([confirm(orderId), confirm(orderId)]);
 
-    expect([a.status, b.status].sort()).toEqual([200, 409]);
+    expect([a.status, b.status]).toEqual([200, 200]);
     expect((await prisma.beer.findUniqueOrThrow({ where: { id: beerId } })).stock).toBe(8);
     expect(await prisma.orderStatusHistory.count({ where: { orderId } })).toBe(1);
   });
 
-  it.each(["PAID", "CANCELLED", "DELIVERED"] as const)(
-    "pedido em %s responde 409 e não muda",
+  it.each(["PREPARING", "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED"] as const)(
+    "pedido em %s responde 409 PAYMENT_NOT_CONFIRMABLE e não muda",
     async (outro) => {
       await prisma.order.update({ where: { id: orderId }, data: { status: outro } });
 
       const response = await confirm(orderId);
 
       expect(response.status).toBe(409);
+      expect(response.body).toMatchObject({ code: "PAYMENT_NOT_CONFIRMABLE" });
       expect(await status(orderId)).toBe(outro);
       expect((await prisma.beer.findUniqueOrThrow({ where: { id: beerId } })).stock).toBe(10);
     },

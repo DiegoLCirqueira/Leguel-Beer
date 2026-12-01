@@ -117,6 +117,39 @@ describe("ConfirmPayment", () => {
       expect(emailsFor).toEqual([]);
     });
 
+    it("o dono repetir em pedido já pago responde sem erro e sem confirmar nem mandar e-mail de novo", async () => {
+      const orders = new InMemoryOrderRepository([awaitingOrder({ status: "pago" })]);
+      const confirm = confirmPayment(orders, () => minutesAfter(CREATED_AT, 10));
+
+      await expect(
+        confirm.execute({ orderId: "order-1", actorId: "ana-id", ownerId: "ana-id" }),
+      ).resolves.toEqual({ emailEnviado: false });
+
+      expect(orders.confirmations).toEqual([]);
+      expect(emailsFor).toEqual([]);
+    });
+
+    it.each(["em-preparo", "saiu-para-entrega", "entregue", "cancelado"] as const)(
+      "o dono em pedido %s recebe conflito",
+      async (status) => {
+        const orders = new InMemoryOrderRepository([awaitingOrder({ status })]);
+        const confirm = confirmPayment(orders, () => minutesAfter(CREATED_AT, 10));
+
+        await expect(
+          confirm.execute({ orderId: "order-1", actorId: "ana-id", ownerId: "ana-id" }),
+        ).rejects.toBeInstanceOf(PaymentNotConfirmableError);
+      },
+    );
+
+    it("o admin repetir em pedido já pago segue recebendo conflito", async () => {
+      const orders = new InMemoryOrderRepository([awaitingOrder({ status: "pago" })]);
+      const confirm = confirmPayment(orders, () => minutesAfter(CREATED_AT, 10));
+
+      await expect(
+        confirm.execute({ orderId: "order-1", actorId: "admin-1" }),
+      ).rejects.toBeInstanceOf(PaymentNotConfirmableError);
+    });
+
     it("sem ownerId (rota do admin) o pedido de qualquer cliente é confirmado", async () => {
       const orders = new InMemoryOrderRepository([awaitingOrder()]);
       const confirm = confirmPayment(orders, () => minutesAfter(CREATED_AT, 10));
