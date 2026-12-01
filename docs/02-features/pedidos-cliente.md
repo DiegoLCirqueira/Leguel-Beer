@@ -102,8 +102,8 @@ Funcionalidade: Pedido confirmado e Meus pedidos
 - **Título "Pagamento confirmado"**, ícone de sucesso e o número do pedido ("#LB482731").
 - Resumo curto: quantidade de itens, subtotal, frete e total, como gravados no pedido.
 - **Nenhum dado de cartão** (número, nome, validade, CVV, "final 1234"): nem na tela, nem na URL, nem em log.
-- O aviso de projeto de portfólio ([[ADR-020-aviso-de-portfolio-no-pagamento]]) e os botões **"Meus pedidos"** e **"Voltar ao catálogo"**.
-- Sem previsão de entrega e sem "Acompanhar pedido" (a Fase 2 do detalhe segue pendente).
+- O aviso de projeto de portfólio ([[ADR-020-aviso-de-portfolio-no-pagamento]]) e os botões **"Meus pedidos"** (abre a **lista de pedidos**, `/conta/pedidos`) e **"Voltar ao catálogo"** (`/catalogo`).
+- Sem previsão de entrega. O detalhe do pedido ([[acompanhar-pedido]]) foi liberado em 1/12, mas esta tela não o liga: o caminho até ele é "Meus pedidos".
 
 Cenário (a regra acima, ainda sem Gherkin no bloco principal pelo limite de 6):
 
