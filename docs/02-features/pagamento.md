@@ -39,9 +39,9 @@ tags:
 > **Rota do cliente para confirmar o pagamento simulado** (nome sugerido `POST /pedidos/{id}/confirmar-pagamento`; o Back ajusta o caminho). Regras, todas com teste:
 >
 > - **Posse:** só o cliente dono do pedido; pedido alheio ou inexistente responde **404**, sem dado do pedido.
-> - **Só "Aguardando pagamento":** qualquer outro status (Pago, Em preparo, Cancelado etc.) responde **409** e não muda nada.
+> - **Só "Aguardando pagamento" paga:** pedido **já "Pago"** responde **200** idempotente (sem novo efeito; ver "Idempotente"); **Em preparo, Saiu para entrega, Entregue e Cancelado** respondem **409** e não mudam nada.
 > - **Dentro da validade:** pedido vencido não paga: a API o expira (mesmo caso de uso do LB-60), responde **409** e o pedido fica "Cancelado".
-> - **Idempotente:** repetir a chamada (duplo toque, reenvio) **não tem efeito duplicado**: uma só baixa de estoque, uma só baixa da Geladeira e um só histórico; a repetição responde com o pedido já "Pago" (200) e sem novo efeito.
+> - **Idempotente:** repetir a chamada (duplo toque, reenvio) **não tem efeito duplicado**: uma só baixa de estoque, uma só baixa da Geladeira e um só histórico; a repetição (pedido já "Pago") responde **200** com o pedido e sem novo efeito.
 > - **Só simulado:** o corpo da chamada não leva dado de cartão, valor nem forma de pagamento; nenhum valor é cobrado. Na mesma transação: o pedido fica "Pago", a reserva vira baixa no estoque físico, sai a baixa pendente da Geladeira ([[pedidos-cliente]]) e o status anterior vai ao histórico, com quem e quando.
 > - A ação do admin ([[admin]]) continua existindo e usa a mesma lógica.
 ## Cenários
