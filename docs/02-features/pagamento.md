@@ -31,6 +31,11 @@ tags:
 > [!warning] Revisão da Fase 2 pendente (29/11)
 > O checkout agora é **uma página só** ([[checkout]]): onde esta spec ainda fala em "etapa Pagamento", "etapa Entrega", "Revisão" ou "Continuar para revisão" (cenários de cartão e de "Voltar", tela 17), vale a página única "Finalizar pedido" e a **seção "Pagamento (apenas visual)"** com Cartão, Pix e Boleto. As **telas de pagamento** (campos do cartão, aviso, "Voltar", "Confirmar pedido") têm design aprovado (`pagamento_correto.png`) e **serão reespecificadas na Fase 2**, quando o Diego liberar. Regra que já vale: **nenhum dado de cartão sai do navegador nem é guardado, e não se mostra "final" de cartão.**
 
+> [!important] Fase 2 liberada só para "Pagamento confirmado" e o Resumo (Diego, 1/12)
+> Fluxo: **adicionar produto → Geladeira → Resumo → Finalizar compra → pagar** ([[geladeira]], [[checkout]]). Em "Finalizar pedido", o botão verde de confirmar leva a uma **tela simples "Pagamento confirmado"**, **sem nenhum dado de cartão** (nem "final 1234") e com o aviso de projeto de portfólio ([[ADR-020-aviso-de-portfolio-no-pagamento]]). Esta é a **única** tela de pagamento liberada: as telas de cartão com "Voltar" e as demais da Fase 2 (Meus pedidos, Detalhe do pedido) **continuam sem reespecificação**, esperando o Diego. Onde esta spec descreve o fim do fluxo (Pix, "Já paguei", cartão de teste), vale o que está acima até a Fase 2 ser liberada. Regra de [[pedidos-cliente]], seção "Pagamento confirmado".
+>
+> > [!todo] Preencher: o pedido passa a "Pago" ao confirmar (simulado, sem cobrança) ou fica "Aguardando pagamento" até o admin confirmar ([[admin]])? O Spec não definiu; decisão do Diego ou do Orchestrator.
+
 ## Cenários
 
 ```gherkin
