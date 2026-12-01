@@ -183,6 +183,24 @@ describe("GET /me/pedidos e /me/pedidos/:id (HTTP, banco real)", () => {
     expect(nenhum.pedidos).toEqual([]);
   });
 
+  it("o pedido expõe só a forma de pagamento (tipo e parcelas), nunca dado de cartão", async () => {
+    const pix = await createOrder(tokens.customerId, T0);
+    const cartao = await createOrder(tokens.customerId, new Date(T0.getTime() + 1000));
+    await prisma.order.update({
+      where: { id: cartao.id },
+      data: { paymentMethod: "CARD", installments: 3, cardBrand: "visa" },
+    });
+
+    const doPix = (await get(`/me/pedidos/${pix.id}`)).body;
+    const doCartao = (await get(`/me/pedidos/${cartao.id}`)).body;
+
+    expect(doPix.pagamento).toEqual({ tipo: "pix" });
+    expect(doCartao.pagamento).toEqual({ tipo: "cartao", parcelas: 3 });
+    expect(JSON.stringify(doCartao)).not.toMatch(
+      /visa|bandeira|brand|final|numero do cart|validade do cart/i,
+    );
+  });
+
   it("status desconhecido responde 400 VALIDATION_ERROR e não lista nada", async () => {
     const response = await get("/me/pedidos?status=tudo");
 
