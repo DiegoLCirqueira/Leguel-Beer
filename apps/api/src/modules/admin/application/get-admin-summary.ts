@@ -1,7 +1,7 @@
 import type { ResumoDoAdmin } from "@leguele/shared";
 import type { AdminSummaryReader } from "../domain/admin-summary-reader.js";
 
-/** Os alertas do início do admin. */
+/** Os alertas e os números de hoje do início do admin. */
 export class GetAdminSummary {
   constructor(
     private readonly reader: AdminSummaryReader,
@@ -13,6 +13,8 @@ export class GetAdminSummary {
     return {
       cervejasComEstoqueBaixo: summary.lowStockBeers,
       pedidosPagosAguardandoPreparo: summary.paidOrdersAwaitingPreparation,
+      pedidosDeHoje: summary.ordersToday,
+      faturamentoHoje: summary.revenueTodayCents,
     };
   }
 }
