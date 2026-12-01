@@ -64,10 +64,11 @@ Funcionalidade: Adicionar cerveja à Geladeira direto do card
 - A cerveja nova entra no fim da ordem de entrada (é o que define a posição na prateleira, ver [[geladeira]]); se já estiver na Geladeira, só a quantidade aumenta e a posição não muda.
 - O total na Geladeira de uma cerveja não passa da quantidade disponível do card (estoque menos reservas de pedidos pendentes). Ao tentar passar, mostra "Só temos N unidades" (singular: "Só temos 1 unidade") no toast, sem "Desfazer", e nada muda. O servidor confere de novo ao abrir a Geladeira ([[geladeira]], LB-52).
 - Ao adicionar, mostra o toast "<nome da cerveja> foi para a geladeira" com "Desfazer" e atualiza o contador do header (soma das unidades).
-- "Desfazer" devolve a Geladeira ao estado de antes daquele toque, enquanto o toast estiver visível (5 segundos). Um toque novo substitui o toast anterior, e só ele pode ser desfeito.
+- "Desfazer" devolve a Geladeira ao estado de antes daquele toque, enquanto o toast estiver visível (cerca de 2 segundos desde 1/12; ver a nota abaixo). Um toque novo substitui o toast anterior, e só ele pode ser desfeito.
 - O convidado pode adicionar à Geladeira; só precisa entrar na conta para finalizar a compra (decisão do Diego, 2026-10-28; ver [[visao]]). A persistência (navegador para o convidado, conta para o cliente) é a da [[geladeira]].
 - Cerveja esgotada tem o botão "Adicionar" desabilitado (ver [[catalogo]]).
 - Vale em todos os cards de cerveja: catálogo e [[destaques-home]]. A Geladeira tem um terceiro jeito de adicionar, a lista aberta pela garrafa fantasma ([[geladeira]]), que usa esta mesma operação, o mesmo limite e o mesmo toast. Com 50 cervejas diferentes na Geladeira, adicionar uma nova mostra "A Geladeira está cheia." e não adiciona, em qualquer um dos jeitos.
+- **Aviso de adicionar, nota do Diego (1/12), vale acima do que está acima:** o aviso entra **animado** (desliza e aparece), **some sozinho em cerca de 2 segundos** e **fecha com um toque em qualquer lugar da tela**. O "Desfazer" continua valendo enquanto o aviso estiver visível, e o toque nele desfaz (não só fecha). Isso substitui os 5 segundos acima. Com `prefers-reduced-motion`, aparece e some sem deslizar.
 - O toast fica acima da barra inferior da loja e é anunciado ao leitor de tela (`role="status"`).
 
 ## Contrato e componentes
@@ -112,7 +113,7 @@ Candidatos a ADR: nenhum.
 Decisões pequenas e fáceis de reverter, tomadas pela política de autonomia do Diego. Qualquer uma pode ser vetada.
 
 - **História de usuário:** escrita a partir do card, incluindo o convidado conforme a pergunta 8 da entrevista do [[catalogo]], decidida pelo Diego.
-- **Duração do toast:** 5 segundos; "Desfazer" só vale enquanto o toast estiver visível. O card não definia a duração.
+- **Duração do toast:** 5 segundos até 30/11; **cerca de 2 segundos desde 1/12 (nota do Diego)**; "Desfazer" só vale enquanto o toast estiver visível. O card não definia a duração.
 - **Singular da mensagem de limite:** "Só temos 1 unidade", seguindo o padrão de "1 cerveja" aprovado pelo Diego.
 - **Limite com reservas:** o limite usa a quantidade disponível (com reservas), e não o estoque bruto, para bater com a regra de esgotada do [[catalogo]].
 - **Exemplo dos cenários** (10/11): "Munich Lager" virou Ponta Verde Pilsen, que está no catálogo de 16 cervejas da marca.

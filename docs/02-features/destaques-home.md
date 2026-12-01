@@ -62,6 +62,11 @@ Funcionalidade: Cervejas em destaque na home
 - **Design exato do Diego (28/11):** título "Destaques da Leguelé" em fonte script, link "Ver catálogo →" à direita (substitui "Ver todas") que leva a `/catalogo`; **carrossel horizontal** com rolagem por encaixe, **2 cards visíveis por vez** no celular, e **pontos** abaixo (um por par de cards: 3 pontos com 6 destaques; o ponto da posição atual em verde-limão, os outros apagados); a partir de 1024 px, grade de 3 ou mais colunas, sem pontos. Substitui a grade fixa de 2 colunas.
 - **Card do destaque** (design exato): fundo com cena (lúpulo/madeira desfocados, atrás da garrafa), garrafa, nome, "Estilo · volume" (ex.: "IPA · 600 ml"), preço em destaque e botão **"+" verde-limão circular** no canto inferior direito, que é o Adicionar de [[adicionar-do-card]]. Os dados vêm da API; o card do catálogo não muda.
 - Os cards são os mesmos do catálogo, com o Adicionar de [[adicionar-do-card]].
+- **Notas do Diego (1/12), valem acima do design:**
+  - **Card inteiro clicável:** tocar em qualquer parte do card (imagem, nome, preço) abre a página do produto; só o "+" não abre, ele adiciona.
+  - **Carrossel interativo:** arrasta com o dedo e com encaixe, e **os pontos são clicáveis** (tocar no ponto leva à página de 2 cards correspondente; o ponto atual acompanha a rolagem). Cada ponto é um botão com nome acessível ("Destaques, página N de M").
+  - **Altura padronizada:** todos os cards do carrossel têm a mesma altura, qualquer que seja o tamanho do nome ou do estilo (texto longo quebra em até 2 linhas, sem esticar o card).
+  - **"+" com animação:** ao tocar, o botão dá um feedback curto (pulso ou toque) antes do aviso; com `prefers-reduced-motion`, sem animação.
 
 ## Referência visual
 
