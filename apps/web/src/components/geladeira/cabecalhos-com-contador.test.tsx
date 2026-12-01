@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 const caminho = vi.hoisted(() => ({ atual: "/" }));
 vi.mock("next/navigation", () => ({ usePathname: () => caminho.atual }));
-import { LojaHeaderComContador } from "./cabecalhos-com-contador";
+import { LojaTabBarComContador } from "./cabecalhos-com-contador";
 import { GeladeiraProvider, useGeladeira } from "./geladeira-provider";
 
 const cerveja: CervejaCard = {
@@ -34,20 +34,20 @@ function Adicionar() {
   );
 }
 
-describe("cabeçalhos com o contador real da Geladeira", () => {
+describe("barra de abas com o contador real da Geladeira", () => {
   afterEach(() => localStorage.clear());
 
-  it("o cabeçalho da loja mostra a soma das unidades depois de ler a cópia local", async () => {
+  it("a aba Geladeira mostra a soma das unidades depois de ler a cópia local", async () => {
     render(
       <GeladeiraProvider>
-        <LojaHeaderComContador />
+        <LojaTabBarComContador />
         <Adicionar />
       </GeladeiraProvider>,
     );
 
-    expect(await screen.findByRole("link", { name: "Geladeira, vazia" })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Geladeira" })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "adicionar duas" }));
 
-    expect(screen.getByRole("link", { name: "2 cervejas na Geladeira" })).toHaveTextContent("2");
+    expect(screen.getByRole("link", { name: "Geladeira, 2 cervejas" })).toHaveTextContent("2");
   });
 });

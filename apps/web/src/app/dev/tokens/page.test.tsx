@@ -34,9 +34,9 @@ describe("/dev/tokens", () => {
   it("mostra o cabeçalho e a barra inferior da loja, para conferir o contador e a aba atual", () => {
     render(<DevTokens />);
 
-    expect(screen.getByRole("link", { name: "2 cervejas na Geladeira" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Geladeira, 2 cervejas" })).toBeInTheDocument();
     const barra = screen.getByRole("navigation", { name: "Principal" });
-    expect(within(barra).getByRole("link", { name: "Produto" })).toHaveAttribute(
+    expect(within(barra).getByRole("link", { name: "Produtos" })).toHaveAttribute(
       "aria-current",
       "page",
     );
