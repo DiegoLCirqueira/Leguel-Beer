@@ -17,6 +17,7 @@ function detail(overrides: Partial<OrderDetailRow> = {}): OrderDetailRow {
     status: "em-preparo",
     createdAt: CREATED_AT,
     expiresAt: new Date(CREATED_AT.getTime() + 30 * 60_000),
+    mode: "entrega",
     payment: { tipo: "pix" },
     items: [{ beerId: "b1", name: "Maré Alta", priceCents: 2_000, quantity: 2 }],
     subtotalCents: 4_000,
@@ -39,6 +40,23 @@ function detail(overrides: Partial<OrderDetailRow> = {}): OrderDetailRow {
     ...overrides,
   };
 }
+
+describe("GetMyOrder (modo)", () => {
+  it("a retirada responde com o modo e sem endereço de entrega", async () => {
+    const order = detail({ mode: "retirada", shipTo: null, shippingCents: 0, totalCents: 4_000 });
+
+    const result = await new GetMyOrder(readerWith(order), () => NOW).execute(ANA, ORDER_ID);
+
+    expect(pedidoDoClienteSchema.parse(result)).toMatchObject({ modo: "retirada" });
+    expect(result).not.toHaveProperty("enderecoDeEntrega");
+  });
+
+  it("a entrega responde com o modo e o endereço copiado", async () => {
+    const result = await new GetMyOrder(readerWith(detail()), () => NOW).execute(ANA, ORDER_ID);
+
+    expect(result).toMatchObject({ modo: "entrega", enderecoDeEntrega: { rua: "Rua do Sol" } });
+  });
+});
 
 function readerWith(order: OrderDetailRow, ownerId = ANA): InMemoryOrderReader {
   const reader = new InMemoryOrderReader();

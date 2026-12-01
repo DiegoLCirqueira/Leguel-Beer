@@ -87,6 +87,7 @@ describe("PrismaOrderCreation (banco real)", () => {
   }
 
   const request = (totalVistoCentavos: number): CriarPedidoRequest => ({
+    modo: "entrega",
     enderecoId: "casa",
     pagamento: { tipo: "pix" },
     totalVistoCentavos,

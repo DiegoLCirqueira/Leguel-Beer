@@ -53,6 +53,7 @@ describe("PrismaOrderReader (banco real)", () => {
     extra: {
       status?: "AWAITING_PAYMENT" | "PAID" | "CANCELLED";
       id?: string;
+      pickup?: boolean;
       history?: { to: "AWAITING_PAYMENT" | "PAID"; at: Date }[];
     } = {},
   ) {
@@ -71,12 +72,16 @@ describe("PrismaOrderReader (banco real)", () => {
         cancelReason: "motivo interno",
         customerName: "Ana Souza",
         customerPhone: "82999990000",
-        shipZip: "57035000",
-        shipStreet: "Rua do Sol",
-        shipNumber: "100",
-        shipDistrict: "Farol",
-        shipCity: "Maceió",
-        shipState: "AL",
+        ...(extra.pickup
+          ? { deliveryMode: "PICKUP" as const, shippingCents: 0 }
+          : {
+              shipZip: "57035000",
+              shipStreet: "Rua do Sol",
+              shipNumber: "100",
+              shipDistrict: "Farol",
+              shipCity: "Maceió",
+              shipState: "AL",
+            }),
         createdAt,
         items: {
           create: [
@@ -132,6 +137,18 @@ describe("PrismaOrderReader (banco real)", () => {
 
     expect(seen).toHaveLength(5);
     expect([...seen].sort()).toEqual([...mine].sort());
+  });
+
+  it("lê o pedido de retirada com o modo e sem endereço; o pedido antigo vale entrega", async () => {
+    const pickup = await createOrder(ana, T0, { pickup: true });
+    const delivery = await createOrder(ana, new Date(T0.getTime() + 1000));
+
+    expect(await reader.findOwned(ana, pickup.id)).toMatchObject({
+      mode: "retirada",
+      shipTo: null,
+      shippingCents: 0,
+    });
+    expect(await reader.findOwned(ana, delivery.id)).toMatchObject({ mode: "entrega" });
   });
 
   it("lê um pedido do cliente com itens, valores, endereço de entrega e o histórico do mais antigo ao mais recente", async () => {

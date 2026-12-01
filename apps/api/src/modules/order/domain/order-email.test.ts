@@ -13,6 +13,7 @@ const DATA: ConfirmationEmailData = {
   subtotalCents: 20_900,
   shippingCents: 1_300,
   totalCents: 22_200,
+  mode: "entrega",
   payment: { tipo: "cartao", parcelas: 3 },
   shipTo: {
     zip: "57035000",
@@ -59,6 +60,17 @@ describe("buildConfirmationEmail", () => {
     expect(email.text).toContain("https://leguele.example/conta/pedidos");
     expect(email.html).toContain('href="https://leguele.example/conta/pedidos"');
     expect(email.text).toContain("projeto sem fins lucrativos, feito para portfólio");
+  });
+
+  it("a retirada não tem endereço: o e-mail diz só Retirada, sem local", () => {
+    const retirada = buildConfirmationEmail(
+      { ...DATA, mode: "retirada", shipTo: null, shippingCents: 0 },
+      "https://x.test",
+    );
+
+    expect(retirada.text).toContain("Retirada");
+    expect(retirada.text).not.toContain("Rua do Sol");
+    expect(retirada.html).not.toContain("Rua do Sol");
   });
 
   it("sem nome, a saudação é só 'Olá,'", () => {
