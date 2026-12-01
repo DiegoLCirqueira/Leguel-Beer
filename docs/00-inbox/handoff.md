@@ -18,7 +18,7 @@ Sobrescrito pelo Orchestrator ao fim de cada ordem. A próxima conversa começa 
 ## Estado
 
 - Cada PR em worktree próprio a partir da `origin/main`; sem PR empilhado; sem atribuição a IA; `git push origin <branch>`, nunca `git push HEAD`.
-- Texto legal (`legal.ts`, Termos, Privacidade, Entregas) **intocado**; as 4 pendências estão no fim de [[checklist-specs-vs-design]].
+- Texto legal (`legal.ts`, Termos, Privacidade, Entregas) **intocado**; as pendências legais estão no fim de [[checklist-specs-vs-design]].
 - O stash `obsidian` e `docs/.obsidian` são do Diego; nunca adicionar.
 - Cabeçalho e barra: aguardar as variações do GPT para qualquer ajuste visual novo.
 
