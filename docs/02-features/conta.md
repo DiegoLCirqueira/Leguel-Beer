@@ -11,12 +11,12 @@ tags:
 # Minha Conta
 
 > [!info] Origem
-> Ordem do Diego em 29/11: o design exato está em `Imagens/design correto/conta_correto.png` (fora do repo); **prevalece sobre as specs antigas e sobre o GPT**. É a tela 8 da lista de redesign (`docs/00-inbox/lista-telas-redesign.md`) e a página `/conta` que já existe (a tela 12 do Figma, "Minha conta", só tinha os links acrescentados por [[dados-pessoais]] e [[enderecos-entrega]]). Cabeçalho e barra: [[layout-loja]]. Entrar, cadastro e sair: [[cadastro-login]]. Termos no [[GLOSSARY]].
+> **Atualização de 1/12 (Conta rica):** o Diego achou a tela "muito simples"; o design novo é `Imagens/design correto/conta_rica_correto.png` e **prevalece sobre `conta_correto.png`** no que conflitar (ver a seção "Conta rica" nas regras). Ordem do Diego em 29/11: o design exato está em `Imagens/design correto/conta_correto.png` (fora do repo); **prevalece sobre as specs antigas e sobre o GPT**. É a tela 8 da lista de redesign (`docs/00-inbox/lista-telas-redesign.md`) e a página `/conta` que já existe (a tela 12 do Figma, "Minha conta", só tinha os links acrescentados por [[dados-pessoais]] e [[enderecos-entrega]]). Cabeçalho e barra: [[layout-loja]]. Entrar, cadastro e sair: [[cadastro-login]]. Termos no [[GLOSSARY]].
 
 ## História de usuário
 
 - **Como** cliente logado no celular
-- **Quero** ver meus dados e chegar aos meus endereços
+- **Quero** ver meus dados, meus endereços e meus pedidos recentes
 - **Para** manter meu cadastro em dia e sair da conta quando quiser
 
 ## Cenários
@@ -29,19 +29,27 @@ Funcionalidade: Minha Conta
     Dado que entrei na conta com o nome "Diego Lins", o e-mail "diego.lins@email.com" e a data de nascimento "14/03/2004"
     Quando abro "Minha Conta"
     Então vejo o título "Minha Conta" e a saudação "Olá, Diego!" com o avatar do chapéu de lúpulo
-    E vejo no cartão "Meus dados" o nome completo, o e-mail, a data de nascimento com a idade "(22 anos)" e o telefone
-    E vejo o botão "Editar", os atalhos "Meus endereços" e "Meus pedidos", o botão "Sair da conta" e, abaixo dele, os links dos Termos de Uso e da Política de Privacidade
+    E vejo no cartão "Meus dados" o nome completo, o e-mail, a data de nascimento e o telefone (opcional)
+    E vejo o botão "Editar", os cartões "Meus endereços" e "Meus pedidos", "Pedidos recentes", o botão "Sair da conta" e, abaixo dele, os links dos Termos de Uso e da Política de Privacidade
+
+  Cenário: Cartões de endereços e de pedidos com números reais
+    Dado que tenho 2 endereços e 3 pedidos, o mais recente "#LB333333" "Em preparo"
+    Quando abro "Minha Conta"
+    Então o cartão "Meus endereços" diz "2 endereços cadastrados"
+    E o cartão "Meus pedidos" diz "Último pedido: #LB333333" com o selo "Em preparo"
+
+  Cenário: Pedidos recentes e "Ver todos"
+    Dado que tenho 5 pedidos
+    Quando abro "Minha Conta"
+    Então "Pedidos recentes" lista só os 3 mais recentes, cada um com número, data, selo do status, total e uma seta
+    E ao tocar em "Ver todos" ou no cartão "Meus pedidos" abro "Meus pedidos"
+    E ao tocar num pedido abro o detalhe dele ([[acompanhar-pedido]])
 
   Cenário: Editar leva aos dados pessoais
     Dado que estou em "Minha Conta"
     Quando toco em "Editar"
     Então abro "Dados pessoais"
     E ao salvar volto a "Minha Conta" com os dados novos
-
-  Cenário: Atalho para os endereços
-    Dado que estou em "Minha Conta"
-    Quando toco em "Meus endereços"
-    Então abro "Meus endereços"
 
   Cenário: Sair da conta
     Dado que estou em "Minha Conta"
@@ -53,40 +61,39 @@ Funcionalidade: Minha Conta
     Dado que sou convidado
     Quando abro "Minha Conta"
     Então vou para "/entrar" e volto a "Minha Conta" depois de entrar
-
-  Cenário: Telefone ainda não informado
-    Dado que entrei na conta sem telefone no perfil
-    Quando abro "Minha Conta"
-    Então a linha "Telefone (opcional)" aparece sem valor e o restante dos dados aparece normalmente
 ```
 
 ## Regras de negócio
 
 - **Página:** `/conta`, só com sessão; sem sessão vai a `/entrar` e volta depois ([[cadastro-login]]).
-- **Cabeçalho** (design do Diego): o **ícone de pessoa à esquerda é a própria Conta** e fica destacado em verde-limão; logo central; Geladeira com contador à direita; folhagens nos cantos ([[layout-loja]]). **Esta página também mostra o contador** (o desenho o traz; [[layout-loja]] passa a listar a Conta junto de Início, Geladeira e catálogo). A **barra inferior de 4 abas aparece sem nenhuma aba ativa**, porque a Conta não é uma das quatro.
-- **Título:** "Minha Conta" em script ("Conta" em verde-limão, com faíscas dos lados), o texto "Gerencie seus dados, endereços e preferências." e um fio com o lúpulo no meio. No MVP **não há preferências** na tela: o texto é o do design e não cria nenhum controle.
-- **Saudação:** avatar circular com borda verde-limão e o **chapéu de lúpulo** da marca (imagem fixa, sem foto do cliente), "Olá, <primeiro nome>!" com o nome em verde-limão e um emoji de mão acenando (decorativo, `aria-hidden`), e o texto "Veja e atualize suas informações."
-- **Cartão "Meus dados":** título com ícone e o botão **"Editar"** (contorno, com lápis) que abre `/conta/dados-pessoais` ([[dados-pessoais]]). Quatro linhas, cada uma com ícone, rótulo e valor: **Nome completo**, **E-mail**, **Data de nascimento** no formato "dd/mm/aaaa" seguida da **idade** entre parênteses ("(22 anos)"; calculada a cada abertura, com a data de hoje no fuso `America/Maceio`) e **Telefone (opcional)** com a máscara do perfil. Os valores do desenho são exemplo: **valem os dados reais** do perfil. Os dados só são lidos aqui; a edição é em "Dados pessoais".
-- **Telefone sem valor:** a linha fica com o rótulo e **sem valor** (não inventa texto). Nome, e-mail e data de nascimento sempre existem para quem tem conta, porque o cadastro os exige ([[cadastro-login]]).
-- **"Meus endereços":** cartão com contorno verde-limão, ícone de pino, título "Meus endereços", o texto "Gerencie seus endereços de entrega." e uma seta; abre `/conta/enderecos` ([[enderecos-entrega]]).
+- **Conta rica (1/12, design `conta_rica_correto.png`, vetável):** substitui o desenho de 29/11 nestes pontos.
+  - **Cabeçalho:** botão de **voltar à esquerda** (círculo com seta, no lugar do perfil, que aqui seria a própria página), logo central menor, folhagens nos cantos; sem ícone da Geladeira ([[layout-loja]]). A **barra inferior de 3 abas aparece sem nenhuma aba ativa**; o contador fica no selo da Geladeira.
+  - **Título:** "Minha Conta" em script ("Conta" em verde-limão, com faíscas dos lados) e o fio com o lúpulo. O texto "Gerencie seus dados, endereços e preferências." sai (não há preferências).
+  - **Saudação:** avatar circular com borda verde-limão e o **chapéu de lúpulo** da marca (imagem fixa, sem foto do cliente), "Olá, <primeiro nome>!" com o nome em verde-limão e, abaixo, "Gerencie seus dados, endereços e pedidos." Sem emoji de mão (o desenho não o traz) e sem idade ao lado da data.
+  - **Cartão "Meus dados":** ícone, título e o botão **"Editar"** (contorno, com lápis) que abre `/conta/dados-pessoais` ([[dados-pessoais]]). Quatro linhas com ícone, rótulo e valor: **Nome**, **E-mail**, **Data de nascimento** ("dd/mm/aaaa") e **Telefone (opcional)** com a máscara do perfil. Os valores do desenho são exemplo; **valem os dados reais**. Só leitura aqui. **Telefone sem valor:** a linha fica com o rótulo e sem valor.
+  - **Dois cartões lado a lado** (com ilustração decorativa, `aria-hidden`; cada um inteiro é um toque de 44 px ou mais, com seta):
+    - **"Meus endereços":** "N endereços cadastrados" (singular "1 endereço cadastrado"; sem endereço, "Nenhum endereço cadastrado"), N pela lista de endereços já existente; abre `/conta/enderecos` ([[enderecos-entrega]]).
+    - **"Meus pedidos":** "Último pedido: #LB…" com o **selo do status** dele; sem pedido, "Nenhum pedido ainda" e sem selo. Abre `/conta/pedidos` ([[pedidos-cliente]]).
+  - **"Pedidos recentes":** seção com ícone de relógio, o link **"Ver todos →"** (leva a `/conta/pedidos`) e **os 3 pedidos mais recentes** (menos, se houver menos; **a seção some sem pedidos**). Cada linha: número ("#LB…"), data e hora ("Hoje, 16:31", "Ontem, 21:14" ou "dd/mm, hh:mm", no fuso de Maceió), **selo do status em cor** (mesmas cores de [[pedidos-cliente]]), total e uma seta; tocar abre o detalhe do pedido ([[acompanhar-pedido]], inclusive "Aguardando pagamento"). Os dados vêm da **rota de lista de pedidos do cliente que já existe** ([[pedidos-cliente]], "API"), usando os 3 primeiros da primeira página; sem rota nova. Os números "#1292" e os valores do desenho são exemplo.
+  - **Carregando e erro** dos pedidos: skeleton de 1 linha; em erro, os cartões de endereços e dados aparecem normalmente e a seção traz "Não foi possível carregar seus pedidos." com "Tentar de novo".
 - **"Sair da conta":** botão de contorno na cor de erro do tema, com o ícone de saída, no fim da página. Faz o que [[cadastro-login]] já define em "Sair": encerra a sessão deste aparelho, apaga os cookies, apaga a cópia local da Geladeira (que continua salva na conta, [[geladeira]]) e leva à [[boas-vindas]]. O texto do botão passa de "Sair" para **"Sair da conta"**.
-- **Acréscimos fora do desenho (decisão do Orchestrator, vetável):** (1) um link **"Meus pedidos"** em `/conta`, no mesmo estilo do cartão "Meus endereços", logo abaixo dele, que abre `/conta/pedidos` ([[pedidos-cliente]], [[acompanhar-pedido]] o exigem); (2) o **rodapé legal** com os links "Termos de Uso" e "Política de Privacidade" no fim de `/conta`, **abaixo de "Sair da conta"**, por exigência de [[termos-privacidade]]. O resto da tela é o desenho.
+- **Acréscimo fora do desenho (decisão do Orchestrator, vetável):** o **rodapé legal** com os links "Termos de Uso" e "Política de Privacidade" no fim de `/conta`, **abaixo de "Sair da conta"**, por exigência de [[termos-privacidade]]. O resto da tela é o desenho.
 - **Fundo e folhagens:** verde-escuro com folhagens de lúpulo nos cantos e no rodapé da página, decorativas (`aria-hidden`, sem cobrir nenhum botão).
-- **Acessibilidade:** o título é o `h1`; os atalhos e botões têm alvo de 44 px; o ícone e o emoji são decorativos; a idade é lida com a data ("14/03/2004, 22 anos").
+- **Acessibilidade:** o título é o `h1`; os atalhos e botões têm alvo de 44 px; o ícone e as ilustrações são decorativos.
 
 ## Mudanças para o Front e o Back
 
-- **Front:** refaz `/conta` com este layout e acrescenta o contador no cabeçalho dela; troca o texto do botão para "Sair da conta"; E2E que procuram o menu antigo ou "Sair".
-- **Back:** nada (o perfil e o endereço já são lidos pelas rotas existentes).
+- **Front:** refaz `/conta` com a Conta rica (cartões, pedidos recentes, voltar à esquerda, 3 abas sem aba ativa), sem o cálculo de idade; texto do botão "Sair da conta"; E2E que procuram o menu antigo, a idade ou "Sair".
+- **Back:** nada (perfil, endereços e a lista de pedidos do cliente já existem).
 
 ## Fora de escopo
 
-- Preferências, favoritos, Clube e foto do cliente na Conta (o design não os traz). A tela "Meus pedidos" tem spec própria ([[pedidos-cliente]]).
+- Preferências, favoritos, Clube e foto do cliente na Conta (o design não os traz). As telas "Meus pedidos" e "Detalhe do pedido" têm spec própria ([[pedidos-cliente]], [[acompanhar-pedido]]).
 
 ## Seams de teste
 
-- **Componente** (Vitest): a idade calculada com um relógio fixo (aniversário ainda não chegou, no dia e depois); telefone vazio; primeiro nome na saudação com nome composto.
-- **E2E** (celular, 360 × 640 e 430 × 932): os cenários acima, a barra sem aba ativa e o contador no cabeçalho.
+- **Componente** (Vitest): data "Hoje", "Ontem" e "dd/mm" dos pedidos recentes com relógio fixo; contagem de endereços (0, 1, N); sem pedidos; telefone vazio; primeiro nome na saudação com nome composto.
+- **E2E** (celular, 360 × 640 e 430 × 932): os cenários acima, a barra sem aba ativa, os 3 pedidos recentes e o toque em "Ver todos".
 
 ## Fatias
 
