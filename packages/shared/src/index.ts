@@ -65,6 +65,8 @@ export { calcularFrete } from "./entrega/frete.js";
 export type { ConfiguracaoDeEntrega, Frete } from "./entrega/frete.js";
 export { cotacaoDeFreteSchema } from "./entrega/cotacao.js";
 export type { CotacaoDeFrete } from "./entrega/cotacao.js";
+export { configuracaoPublicaDeEntregaSchema } from "./entrega/configuracao-publica.js";
+export type { ConfiguracaoPublicaDeEntrega } from "./entrega/configuracao-publica.js";
 export { STATUS_DO_PEDIDO, statusDoPedidoSchema } from "./pedido/status.js";
 export type { StatusDoPedido } from "./pedido/status.js";
 export { pedidoVencido, validoAte, VALIDADE_DO_PEDIDO_MINUTOS } from "./pedido/validade.js";
