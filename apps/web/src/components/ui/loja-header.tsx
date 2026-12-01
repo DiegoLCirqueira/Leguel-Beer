@@ -1,13 +1,12 @@
 import { UserRound } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { LinkGeladeira } from "./link-geladeira";
 import { FolhagensDoTopo, LogoCentral } from "./marca-do-cabecalho";
 
-type Props = { count?: number; className?: string };
+type Props = { className?: string };
 
-/** Cabeçalho da loja: conta à esquerda, logo no centro e a Geladeira com o contador à direita (alvos de 44 px). */
-export function LojaHeader({ count, className }: Props) {
+/** Cabeçalho da loja: perfil à esquerda (círculo com contorno lima) e o logo no centro; a Geladeira fica na barra de abas. */
+export function LojaHeader({ className }: Props) {
   return (
     <header
       className={cn(
@@ -19,14 +18,14 @@ export function LojaHeader({ count, className }: Props) {
       <Link
         href="/conta"
         aria-label="Minha conta"
-        className="relative flex size-11 items-center justify-center rounded-full text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
+        className="relative flex size-11 items-center justify-center rounded-full border-2 border-primaria text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
       >
-        <UserRound aria-hidden="true" className="size-7" />
+        <UserRound aria-hidden="true" className="size-6" />
       </Link>
       <div className="relative flex justify-center">
         <LogoCentral />
       </div>
-      <LinkGeladeira count={count} />
+      <div aria-hidden="true" />
     </header>
   );
 }

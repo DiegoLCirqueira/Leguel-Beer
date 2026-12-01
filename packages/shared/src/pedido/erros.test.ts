@@ -4,6 +4,7 @@ import { CODIGOS_DE_ERRO_DO_PEDIDO, erroDoPedidoSchema } from "./erros.js";
 describe("erros de criar o pedido", () => {
   it("lista os códigos da spec", () => {
     expect([...CODIGOS_DE_ERRO_DO_PEDIDO].sort()).toEqual([
+      "ADDRESS_REQUIRED",
       "BIRTH_DATE_REQUIRED",
       "EMPTY_FRIDGE",
       "IDEMPOTENCY_KEY_REUSED",
@@ -16,6 +17,7 @@ describe("erros de criar o pedido", () => {
   });
 
   it.each([
+    "ADDRESS_REQUIRED",
     "UNDERAGE",
     "BIRTH_DATE_REQUIRED",
     "OUT_OF_DELIVERY_AREA",

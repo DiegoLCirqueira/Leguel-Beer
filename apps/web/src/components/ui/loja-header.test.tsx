@@ -3,26 +3,24 @@ import { describe, expect, it } from "vitest";
 import { LojaHeader } from "./loja-header";
 
 describe("LojaHeader", () => {
-  it("mostra o logo, que leva à home, e a Geladeira com o contador recebido", () => {
-    render(<LojaHeader count={3} />);
+  it("mostra o logo, que leva à home, e não tem o ícone da Geladeira no topo", () => {
+    render(<LojaHeader />);
 
     expect(screen.getByRole("link", { name: "Leguelé Beer, início" })).toHaveAttribute("href", "/");
-    const geladeira = screen.getByRole("link", { name: "3 cervejas na Geladeira" });
-    expect(geladeira).toHaveAttribute("href", "/geladeira");
-    expect(geladeira).toHaveTextContent("3");
+    expect(screen.queryByRole("link", { name: /Geladeira/ })).not.toBeInTheDocument();
   });
 
-  it("com a Geladeira vazia não mostra o número, e com um item usa o singular", () => {
-    const { rerender } = render(<LojaHeader count={0} />);
-    expect(screen.getByRole("link", { name: "Geladeira, vazia" })).not.toHaveTextContent("0");
+  it("o botão do perfil é um círculo com contorno lima", () => {
+    render(<LojaHeader />);
 
-    rerender(<LojaHeader count={1} />);
-
-    expect(screen.getByRole("link", { name: "1 cerveja na Geladeira" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Minha conta" })).toHaveClass(
+      "rounded-full",
+      "border-primaria",
+    );
   });
 
   it("tem o ícone da conta à esquerda e a folhagem decorativa escondida do leitor de tela", () => {
-    const { container } = render(<LojaHeader count={0} />);
+    const { container } = render(<LojaHeader />);
 
     expect(screen.getByRole("link", { name: "Minha conta" })).toHaveAttribute("href", "/conta");
     const folhagens = container.querySelectorAll('img[src*="folhagem"]');

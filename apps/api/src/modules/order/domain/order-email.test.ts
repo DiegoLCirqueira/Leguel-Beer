@@ -61,6 +61,17 @@ describe("buildConfirmationEmail", () => {
     expect(email.text).toContain("projeto sem fins lucrativos, feito para portfólio");
   });
 
+  it("a retirada não tem endereço: o e-mail diz só Retirada, sem local", () => {
+    const retirada = buildConfirmationEmail(
+      { ...DATA, shipTo: null, shippingCents: 0 },
+      "https://x.test",
+    );
+
+    expect(retirada.text).toContain("Retirada");
+    expect(retirada.text).not.toContain("Rua do Sol");
+    expect(retirada.html).not.toContain("Rua do Sol");
+  });
+
   it("sem nome, a saudação é só 'Olá,'", () => {
     const anonymous = buildConfirmationEmail({ ...DATA, customerName: null }, "https://x.test");
     expect(anonymous.text).toMatch(/^Olá,\n/);

@@ -6,9 +6,12 @@ describe("/criar-conta", () => {
   it("mostra o título, o subtítulo do Figma, o logo, o voltar e o formulário", () => {
     render(<CriarConta />);
 
-    expect(screen.getByRole("heading", { level: 1, name: "Criar sua conta" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Criar conta" })).toBeInTheDocument();
+    expect(screen.getByText("Faça parte da Leguelé Beer")).toBeInTheDocument();
     expect(
-      screen.getByText("Faça parte do nosso clube e viva experiências exclusivas!"),
+      screen.getByText(
+        "Crie sua conta para montar sua geladeira, acompanhar pedidos e muito mais.",
+      ),
     ).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "Leguelé Beer" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Voltar" })).toHaveAttribute("href", "/boas-vindas");

@@ -16,7 +16,10 @@ import {
   CardCerveja,
   CartaoDeEndereco,
   OpcaoDeEndereco,
+  AvisoMaioridade,
   Campo,
+  FioComLupulo,
+  TituloComFaiscas,
   CervejaNaoEncontrada,
   CategoryChips,
   IconeDaCategoria,
@@ -178,13 +181,21 @@ export function ComponentShowcase() {
           erro="Mensagem de erro de exemplo"
         />
       </Section>
+      <Section title="Campo com rótulo acima, aviso 18+ e título com faíscas">
+        <TituloComFaiscas>
+          Criar <span className="text-primaria">conta</span>
+        </TituloComFaiscas>
+        <FioComLupulo />
+        <Campo id="campo-acima" rotulo="Nome completo" icone={UserRound} rotuloAcima obrigatorio />
+        <AvisoMaioridade />
+      </Section>
       <Section title="Divisor ou">
         <DivisorOu />
       </Section>
       <Section title="Cabeçalho e barra inferior da loja">
-        <LojaHeader count={2} className="px-0" />
-        <div className="relative h-16 overflow-hidden rounded-2xl border border-borda">
-          <LojaTabBar className="absolute" />
+        <LojaHeader className="px-0" />
+        <div className="relative h-20 overflow-hidden rounded-2xl border border-borda">
+          <LojaTabBar count={2} className="absolute" />
         </div>
       </Section>
       <Section title="Página de produto: preço, cabeçalho, barra fixa e não encontrada">

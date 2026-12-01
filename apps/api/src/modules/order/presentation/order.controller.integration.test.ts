@@ -130,6 +130,7 @@ describe("POST /me/pedidos (HTTP, banco real)", () => {
   }
 
   const body = (totalVistoCentavos: number, extra: object = {}) => ({
+    modo: "entrega",
     enderecoId: addressId,
     pagamento: { tipo: "pix" },
     totalVistoCentavos,
@@ -183,6 +184,41 @@ describe("POST /me/pedidos (HTTP, banco real)", () => {
       totalCentavos: 10_300,
     });
     expect(await prisma.stockReservation.count()).toBe(1);
+  });
+
+  it("retirada: frete zero, sem endereço, e o endereço do corpo é ignorado", async () => {
+    await fillFridge(4_500, 2);
+
+    const response = await post({
+      modo: "retirada",
+      enderecoId: "nem-existe",
+      pagamento: { tipo: "boleto" },
+      totalVistoCentavos: 9_000,
+    });
+
+    expect(response.status).toBe(201);
+    expect(pedidoCriadoSchema.parse(response.body)).toMatchObject({
+      modo: "retirada",
+      pagamento: { tipo: "boleto" },
+      freteCentavos: 0,
+      totalCentavos: 9_000,
+    });
+    expect(await prisma.order.findFirstOrThrow()).toMatchObject({
+      deliveryMode: "PICKUP",
+      paymentMethod: "BOLETO",
+      shipZip: null,
+      shipStreet: null,
+    });
+  });
+
+  it("entrega sem enderecoId responde 422 ADDRESS_REQUIRED e não cria nada", async () => {
+    await fillFridge(4_500, 2);
+
+    const response = await post({ pagamento: { tipo: "pix" }, totalVistoCentavos: 10_300 });
+
+    expect(response.status).toBe(422);
+    expect(response.body.code).toBe("ADDRESS_REQUIRED");
+    expect(await prisma.order.count()).toBe(0);
   });
 
   it("a mesma chave e o mesmo corpo repetem status e corpo; outro corpo com a mesma chave responde 422", async () => {

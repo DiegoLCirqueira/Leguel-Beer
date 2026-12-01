@@ -13,6 +13,13 @@ export const cartaoSchema = z.object({
   parcelas: z.int().min(1).max(PARCELAS_MAXIMAS),
 });
 
-export const formaDePagamentoSchema = z.discriminatedUnion("tipo", [pixSchema, cartaoSchema]);
+/** Boleto é só o rótulo do design: sem código, sem cobrança; o admin confirma como nos outros. */
+export const boletoSchema = z.object({ tipo: z.literal("boleto") });
+
+export const formaDePagamentoSchema = z.discriminatedUnion("tipo", [
+  pixSchema,
+  cartaoSchema,
+  boletoSchema,
+]);
 
 export type FormaDePagamento = z.infer<typeof formaDePagamentoSchema>;

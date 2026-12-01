@@ -9,7 +9,7 @@ test.beforeEach(async ({ context, baseURL }) => {
   ]);
 });
 
-test("a home tem cabeçalho com a Geladeira, barra inferior fixa, sem rodapé, e o conteúdo acima da barra no fim", async ({
+test("a home tem a Geladeira e o contador na barra inferior flutuante, fixa, sem rodapé, e o conteúdo acima da barra no fim", async ({
   page,
 }) => {
   await page.goto("/");
@@ -130,4 +130,19 @@ test("a altura do cabeçalho é a que a Geladeira desconta (--altura-header-loja
 
   expect(medidas.variavel).toBeGreaterThan(0);
   expect(medidas.cabecalho).toBeCloseTo(medidas.variavel, 0);
+});
+
+test("a barra tem três abas em pílula, sem Finalizar pedido, e o topo não tem a Geladeira", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await aguardarRevelacao(page);
+
+  const barra = page.getByRole("navigation", { name: "Principal" });
+  await expect(barra.getByRole("link")).toHaveText(["Início", "Produtos", "Geladeira"]);
+  await expect(page.getByRole("link", { name: /Finalizar pedido/ })).toHaveCount(0);
+  await expect(page.locator("header").getByRole("link", { name: /Geladeira/ })).toHaveCount(0);
+  const lista = (await barra.locator("ul").boundingBox())!;
+  expect(lista.x).toBeGreaterThan(4);
+  expect(lista.x + lista.width).toBeLessThan(390 - 4);
 });

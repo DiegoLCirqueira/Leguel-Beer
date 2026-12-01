@@ -83,7 +83,7 @@ Funcionalidade: Minha Conta
 
 ## Mudanças para o Front e o Back
 
-- **Front:** refaz `/conta` com a Conta rica (cartões, pedidos recentes, voltar à esquerda, 3 abas sem aba ativa), sem o cálculo de idade; texto do botão "Sair da conta"; E2E que procuram o menu antigo, a idade ou "Sair".
+- **Front:** refaz `/conta` com a Conta rica (cartões, pedidos recentes, voltar à esquerda, 3 abas sem aba ativa, contador só no selo da aba Geladeira), sem o cálculo de idade; texto do botão "Sair da conta"; E2E que procuram o menu antigo, a idade ou "Sair".
 - **Back:** nada (perfil, endereços e a lista de pedidos do cliente já existem).
 
 ## Fora de escopo
@@ -93,7 +93,7 @@ Funcionalidade: Minha Conta
 ## Seams de teste
 
 - **Componente** (Vitest): data "Hoje", "Ontem" e "dd/mm" dos pedidos recentes com relógio fixo; contagem de endereços (0, 1, N); sem pedidos; telefone vazio; primeiro nome na saudação com nome composto.
-- **E2E** (celular, 360 × 640 e 430 × 932): os cenários acima, a barra sem aba ativa, os 3 pedidos recentes e o toque em "Ver todos".
+- **E2E** (celular, 360 × 640 e 430 × 932): os cenários acima, a barra sem aba ativa, os 3 pedidos recentes, o toque em "Ver todos" e o contador no selo da Geladeira.
 
 ## Fatias
 

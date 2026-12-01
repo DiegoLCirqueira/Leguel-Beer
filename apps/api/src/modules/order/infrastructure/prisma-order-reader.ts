@@ -1,3 +1,4 @@
+import type { StatusDoPedido } from "@leguele/shared";
 import type {
   OrderCursor,
   OrderDetailRow,
@@ -5,19 +6,25 @@ import type {
   OrderReader,
 } from "../domain/order-reader.js";
 import type { PrismaService } from "../../../common/prisma/prisma.service.js";
+import { paymentOf } from "./payment-of.js";
 import { STATUS_BY_ROW } from "./prisma-order-repository.js";
+
+const ROW_BY_STATUS = Object.fromEntries(
+  Object.entries(STATUS_BY_ROW).map(([row, status]) => [status, row]),
+) as Record<StatusDoPedido, keyof typeof STATUS_BY_ROW>;
 
 export class PrismaOrderReader implements OrderReader {
   constructor(private readonly prisma: PrismaService) {}
 
   async listOwned(
     ownerId: string,
-    page: { after: OrderCursor | null; limit: number },
+    page: { after: OrderCursor | null; limit: number; status?: StatusDoPedido },
   ): Promise<OrderListRow[]> {
     const after = page.after;
     const rows = await this.prisma.order.findMany({
       where: {
         profileId: ownerId,
+        ...(page.status ? { status: ROW_BY_STATUS[page.status] } : {}),
         ...(after
           ? {
               OR: [
@@ -69,10 +76,8 @@ export class PrismaOrderReader implements OrderReader {
       status: STATUS_BY_ROW[row.status],
       createdAt: row.createdAt,
       expiresAt: row.expiresAt,
-      payment:
-        row.paymentMethod === "CARD"
-          ? { tipo: "cartao", parcelas: row.installments ?? 1 }
-          : { tipo: "pix" },
+      mode: row.deliveryMode === "PICKUP" ? "retirada" : "entrega",
+      payment: paymentOf(row),
       items: row.items.map((item) => ({
         beerId: item.beerId,
         name: item.name,
@@ -82,15 +87,18 @@ export class PrismaOrderReader implements OrderReader {
       subtotalCents: row.subtotalCents,
       shippingCents: row.shippingCents,
       totalCents: row.totalCents,
-      shipTo: {
-        zip: row.shipZip,
-        street: row.shipStreet,
-        number: row.shipNumber,
-        complement: row.shipComplement,
-        district: row.shipDistrict,
-        city: row.shipCity,
-        state: row.shipState,
-      },
+      shipTo:
+        row.shipZip === null
+          ? null
+          : {
+              zip: row.shipZip,
+              street: row.shipStreet ?? "",
+              number: row.shipNumber ?? "",
+              complement: row.shipComplement,
+              district: row.shipDistrict ?? "",
+              city: row.shipCity ?? "",
+              state: row.shipState ?? "",
+            },
       // Só o status e a data: o motivo e quem mudou são internos.
       history: row.statusHistory.map((change) => ({
         status: STATUS_BY_ROW[change.toStatus],
