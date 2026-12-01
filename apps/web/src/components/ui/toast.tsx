@@ -22,7 +22,9 @@ export function Toast({ mensagem, acao, aoFechar, duracaoMs = 2000, className }:
   const fechar = useRef(aoFechar);
   const fechado = useRef(false);
   const restante = useRef(duracaoMs);
-  const [saindo, setSaindo] = useState(false);
+  // A mensagem que está saindo: um aviso novo (outra mensagem) nasce sem saída em andamento.
+  const [saindoDe, setSaindoDe] = useState<string | null>(null);
+  const saindo = saindoDe === mensagem;
   const raiz = useRef<HTMLDivElement>(null);
   const saida = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [sobre, setSobre] = useState(false);
@@ -36,9 +38,14 @@ export function Toast({ mensagem, acao, aoFechar, duracaoMs = 2000, className }:
   const encerrar = () => {
     if (fechado.current) return;
     fechado.current = true;
-    setSaindo(true);
+    setSaindoDe(mensagem);
     saida.current = setTimeout(() => fechar.current(), DURACAO_DA_SAIDA_MS);
   };
+
+  const encerrarAgora = useRef(encerrar);
+  useEffect(() => {
+    encerrarAgora.current = encerrar;
+  });
 
   // Um aviso substituído por outro não pode fechar o novo com o timer da saída do antigo.
   useEffect(() => () => clearTimeout(saida.current), []);
@@ -47,7 +54,6 @@ export function Toast({ mensagem, acao, aoFechar, duracaoMs = 2000, className }:
   useEffect(() => {
     restante.current = duracaoMs;
     fechado.current = false;
-    setSaindo(false);
   }, [mensagem, duracaoMs]);
 
   // Um toque em qualquer parte da tela fecha o aviso, sem bloquear o que foi tocado. O botão da ação
@@ -69,7 +75,7 @@ export function Toast({ mensagem, acao, aoFechar, duracaoMs = 2000, className }:
   useEffect(() => {
     if (pausado) return;
     const inicio = Date.now();
-    const espera = setTimeout(encerrar, restante.current);
+    const espera = setTimeout(() => encerrarAgora.current(), restante.current);
     return () => {
       clearTimeout(espera);
       restante.current -= Date.now() - inicio;
