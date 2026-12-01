@@ -7,17 +7,29 @@ import { ExpireOrder } from "./expire-order.js";
 
 const emailsFor: string[] = [];
 
+/** Dono de cada pedido, como o banco responde: quem não é o dono não "tem" o pedido. */
+const OWNERS: Record<string, string> = { "order-1": "ana-id" };
+const owners = {
+  isOwnedBy: async (orderId: string, ownerId: string) => OWNERS[orderId] === ownerId,
+};
+
 function confirmPayment(
   orders: OrderRepository,
   now: () => Date,
   emailSent = true,
 ): ConfirmPayment {
-  return new ConfirmPayment(orders, new ExpireOrder(orders, now), now, {
-    execute: async (orderId) => {
-      emailsFor.push(orderId);
-      return emailSent;
+  return new ConfirmPayment(
+    orders,
+    new ExpireOrder(orders, now),
+    now,
+    {
+      execute: async (orderId) => {
+        emailsFor.push(orderId);
+        return emailSent;
+      },
     },
-  });
+    owners,
+  );
 }
 
 const CREATED_AT = new Date("2026-11-14T10:00:00.000Z");
@@ -77,6 +89,42 @@ describe("ConfirmPayment", () => {
     await confirm.execute({ orderId: "order-1", actorId: "admin-1" });
 
     expect(orders.confirmations).toEqual([{ orderId: "order-1", actorId: "admin-1", at: now }]);
+  });
+
+  describe("rota do cliente (ownerId)", () => {
+    it("o dono confirma o próprio pedido, em nome dele", async () => {
+      const now = minutesAfter(CREATED_AT, 10);
+      const orders = new InMemoryOrderRepository([awaitingOrder()]);
+      const confirm = confirmPayment(orders, () => now);
+
+      await confirm.execute({ orderId: "order-1", actorId: "ana-id", ownerId: "ana-id" });
+
+      expect(orders.confirmations).toEqual([{ orderId: "order-1", actorId: "ana-id", at: now }]);
+      expect(emailsFor).toEqual(["order-1"]);
+    });
+
+    it("pedido de outro cliente responde não encontrado e não confirma, expira nem manda e-mail", async () => {
+      const now = minutesAfter(CREATED_AT, 31);
+      const orders = new InMemoryOrderRepository([awaitingOrder()]);
+      const confirm = confirmPayment(orders, () => now);
+
+      await expect(
+        confirm.execute({ orderId: "order-1", actorId: "bruno-id", ownerId: "bruno-id" }),
+      ).rejects.toBeInstanceOf(NotFoundError);
+
+      expect(orders.confirmations).toEqual([]);
+      expect(orders.cancellations).toEqual([]);
+      expect(emailsFor).toEqual([]);
+    });
+
+    it("sem ownerId (rota do admin) o pedido de qualquer cliente é confirmado", async () => {
+      const orders = new InMemoryOrderRepository([awaitingOrder()]);
+      const confirm = confirmPayment(orders, () => minutesAfter(CREATED_AT, 10));
+
+      await confirm.execute({ orderId: "order-1", actorId: "admin-1" });
+
+      expect(orders.confirmations).toHaveLength(1);
+    });
   });
 
   it("com a validade vencida há 1 minuto expira o pedido em vez de confirmar e responde conflito", async () => {
