@@ -18,6 +18,9 @@ tags:
 
 As perguntas de produto foram ao Diego em 13/11 pelo Orchestrator; as respostas estão em "Decisões do Diego (13/11)".
 
+> [!info] Mudança de 1/12 (Fase 2 liberada pelo Diego: "Meus pedidos" e "Detalhe do pedido")
+> O design novo de "Meus pedidos" é `Imagens/design correto/meus_pedidos_correto.png` e **prevalece sobre o texto antigo desta spec** na seção "Meus pedidos" (filtro por status, linhas só com número, data, total e selo, toque em qualquer pedido, vazio com "Ir ao catálogo"). O desenho traz o cabeçalho e a barra antigos: **valem a navegação de [[layout-loja]] (perfil à esquerda, 3 abas)**, não os do desenho. Quem abre a tela também chega pela "Conta rica" ([[conta]]).
+
 > [!info] Mudança de 27/11 (ordem do Diego: completar todas as telas)
 > A tela 09 entrou no MVP, em [[acompanhar-pedido]]: em "Meus pedidos", os pedidos que não estão "Aguardando pagamento" passam a ser tocáveis e levam a ela. O que esta spec diz de "só o Aguardando pagamento é tocável", de "sem Acompanhar pedido" e de "Fora de escopo: tela 09" vale **só até essa spec**; o resto desta spec segue como está.
 
@@ -57,13 +60,20 @@ Funcionalidade: Pedido confirmado e Meus pedidos
     Dado que fiz 3 pedidos: "#LB111111" em 01/11/2026 (Entregue), "#LB222222" em 05/11/2026 (Cancelado) e "#LB333333" em 10/11/2026 (Em preparo)
     Quando abro "Meus pedidos" em "/conta"
     Então vejo os 3 pedidos na ordem "#LB333333", "#LB222222", "#LB111111"
-    E cada um mostra a data e a hora, o selo do status, a quantidade de itens, as cervejas e o total
+    E cada um mostra o número, a data e a hora, o selo do status em cor, o total e uma seta
+    E ao tocar num pedido abro o detalhe dele ([[acompanhar-pedido]])
+
+  Cenário: Filtrar os pedidos por status
+    Dado que tenho pedidos "Pago", "Em preparo" e "Cancelado"
+    Quando escolho "Em preparo" em "Filtrar por status"
+    Então vejo só os pedidos "Em preparo"
+    E com "Todos os pedidos" volto a ver todos
 
   Cenário: Meus pedidos sem nenhum pedido
     Dado que nunca fiz um pedido
     Quando abro "Meus pedidos"
-    Então vejo "Você ainda não fez nenhum pedido."
-    E o botão "Ver catálogo" me leva a "/catalogo"
+    Então vejo "Você ainda não fez pedidos" e "Que tal escolher suas cervejas favoritas e fazer o seu primeiro pedido?"
+    E o botão "Ir ao catálogo" me leva a "/catalogo"
 
   Cenário: A API só devolve os meus pedidos
     Dado que o cliente B tem 2 pedidos e eu, cliente A, tenho 1
@@ -151,12 +161,14 @@ Funcionalidade: Pagamento confirmado
 
 - **Rota** `/conta/pedidos` ("Meus pedidos"), aberta pelo link "Meus pedidos" em `/conta` e pelo botão da confirmação. Exige conta.
 - **Lista** dos pedidos do cliente da sessão, do mais recente ao mais antigo (data de criação), inclusive os "Aguardando pagamento" e os "Cancelado". Um pedido "Aguardando pagamento" com o Pix já vencido aparece como "Cancelado" (checagem sob demanda, ver "API").
-- **Cada pedido mostra:** número, data e hora, selo do status, quantidade de itens, os nomes das duas primeiras cervejas (com "e mais N" quando houver mais) e o total. Só o pedido "Aguardando pagamento" é tocável: leva à tela de pagamento do pedido (`/pedido/{id}/pagamento`, [[pagamento]]), para retomar o Pix ou o cartão dentro da validade. Os outros status não são tocáveis: o detalhe com linha do tempo é o LB-68 (MVP+).
+- **Cabeçalho e título** (design de 1/12): título "Meus pedidos" em script ("pedidos" em verde-limão) com o ícone de prancheta, o texto "Acompanhe o histórico e o status dos seus pedidos." e o fio com o lúpulo; cabeçalho e barra de [[layout-loja]] (a barra sem aba ativa).
+- **Filtro** "Filtrar por status": seletor com "Todos os pedidos" (padrão) e os 6 status; mostra só os pedidos do status escolhido. Com um filtro sem resultado: "Nenhum pedido com este status." O **Back** decide se filtra na API (parâmetro `status`, mantendo a paginação estável) ou no site sobre as páginas já carregadas; o Spec recomenda a API.
+- **Cada pedido** é uma linha inteira tocável (alvo de 44 px ou mais, com seta) com o ícone de sacola, o **número**, a **data e hora** ("Hoje, 18:42", "Ontem, 21:14" ou "dd/mm, hh:mm", no fuso de Maceió), o **total** e o **selo do status em cor** (Aguardando pagamento em âmbar com relógio, Pago e Entregue em verde com visto, Em preparo em amarelo com chapéu de cozinheiro, Saiu para entrega em azul com caminhão, Cancelado em vermelho com ×; as cores saem dos tokens, e falta de token passa pela vitrine `/dev/tokens`). **A linha não mostra mais a quantidade de itens nem os nomes das cervejas** (o design não os traz; decisão do Spec, vetável). **Qualquer pedido, inclusive "Aguardando pagamento", abre o detalhe** `/conta/pedidos/[id]` ([[acompanhar-pedido]]); onde esta spec dizia que "Aguardando pagamento" abre a tela de pagamento, **vale o detalhe**, que traz o botão "Confirmar pagamento".
 - **Paginação:** 20 pedidos por vez; com mais, o botão "Carregar mais" traz os 20 seguintes no fim da lista, sem repetir nem pular pedido.
-- **Vazio:** "Você ainda não fez nenhum pedido." e o botão "Ver catálogo" (`/catalogo`).
+- **Vazio** (design de 1/12): cartão com a caixa e o lúpulo, o título "Você ainda não fez pedidos", o texto "Que tal escolher suas cervejas favoritas e fazer o seu primeiro pedido?" e o botão primário **"Ir ao catálogo →"** (`/catalogo`). O cartão só aparece sem pedidos (o desenho o mostra abaixo da lista como exemplo).
 - **Erro ao carregar:** "Não foi possível carregar seus pedidos." e o botão "Tentar de novo".
 - **Carregando:** skeleton de 3 cards.
-- Sem filtros por status, sem "Comprar novamente", sem "Acompanhar pedido" e sem o banner do Clube (pergunta 4).
+- Sem "Comprar novamente" e sem o banner do Clube (pergunta 4). O filtro por status e o toque para o detalhe entraram em 1/12.
 
 ### API
 
