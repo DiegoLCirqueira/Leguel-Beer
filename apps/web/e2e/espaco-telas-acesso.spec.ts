@@ -114,7 +114,7 @@ test("em criar conta, o aceite dos Termos tem contorno de contraste alto e linha
 }) => {
   await page.goto("/criar-conta");
 
-  const caixa = page.getByRole("checkbox", { name: /Eu aceito os Termos de Uso/ });
+  const caixa = page.getByRole("checkbox", { name: /Li e concordo com os Termos de Uso/ });
   const contorno = await caixa.evaluate((el) => getComputedStyle(el).borderTopColor);
   const { fundo, superficie } = await page.evaluate(() => {
     const raiz = getComputedStyle(document.documentElement);

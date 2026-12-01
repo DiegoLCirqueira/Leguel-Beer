@@ -22,19 +22,23 @@ async function preencherValido() {
   await userEvent.type(screen.getByLabelText("Data de nascimento"), "15031992");
   await userEvent.type(screen.getByLabelText("Senha", { exact: true }), "senha-segura");
   await userEvent.type(screen.getByLabelText("Confirmar senha"), "senha-segura");
-  await userEvent.click(screen.getByRole("checkbox", { name: /Eu aceito os Termos de Uso/ }));
+  await userEvent.click(
+    screen.getByRole("checkbox", { name: /Li e concordo com os Termos de Uso/ }),
+  );
 }
 
 describe("CriarContaForm", () => {
   it("mostra os campos do Figma com os placeholders e o aceite com os links em nova aba", () => {
     renderizar();
 
-    expect(screen.getByPlaceholderText("Digite seu nome completo")).toBeInTheDocument();
-    expect(screen.getByPlaceholderText("Digite seu e-mail")).toBeInTheDocument();
+    expect(screen.getByPlaceholderText("Ex.: João da Silva")).toBeInTheDocument();
+    expect(screen.getByPlaceholderText("Ex.: seuemail@email.com")).toBeInTheDocument();
     expect(screen.getByPlaceholderText("dd/mm/aaaa")).toBeInTheDocument();
-    expect(screen.getByPlaceholderText("Digite sua senha")).toBeInTheDocument();
-    expect(screen.getByPlaceholderText("Confirme sua senha")).toBeInTheDocument();
-    expect(screen.getByRole("checkbox", { name: /Eu aceito os Termos de Uso/ })).not.toBeChecked();
+    expect(screen.getByPlaceholderText("No mínimo 8 caracteres")).toBeInTheDocument();
+    expect(screen.getByPlaceholderText("Repita sua senha")).toBeInTheDocument();
+    expect(
+      screen.getByRole("checkbox", { name: /Li e concordo com os Termos de Uso/ }),
+    ).not.toBeChecked();
     const termos = screen.getByRole("link", { name: "Termos de Uso" });
     expect(termos).toHaveAttribute("href", "/termos");
     expect(termos).toHaveAttribute("target", "_blank");
@@ -45,6 +49,53 @@ describe("CriarContaForm", () => {
     expect(privacidade).toHaveAttribute("href", "/privacidade");
     expect(privacidade).toHaveAttribute("target", "_blank");
     expect(screen.getByRole("button", { name: "Criar conta" })).toBeInTheDocument();
+  });
+
+  it("segue a ordem do desenho: nome, e-mail, senha, confirmar senha e data de nascimento", () => {
+    renderizar();
+
+    const campos = screen.getAllByRole("textbox", { hidden: false });
+    const senhas = [
+      screen.getByLabelText("Senha", { exact: true }),
+      screen.getByLabelText("Confirmar senha"),
+    ];
+    const ordem = [
+      screen.getByLabelText("Nome completo"),
+      screen.getByLabelText("E-mail"),
+      ...senhas,
+      screen.getByLabelText("Data de nascimento"),
+    ];
+    expect(campos.length).toBeGreaterThan(0);
+    ordem.slice(1).forEach((campo, i) => {
+      expect(
+        ordem[i]!.compareDocumentPosition(campo) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    });
+  });
+
+  it("mostra o aviso 18+ com a Lei 13.106/2015 abaixo da data de nascimento", () => {
+    renderizar();
+
+    const aviso = screen.getByText("É necessário ser maior de 18 anos.");
+    expect(
+      screen.getByText(
+        "A venda de bebidas alcoólicas é proibida para menores de 18 anos (Lei nº 13.106/2015).",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByLabelText("Data de nascimento").compareDocumentPosition(aviso) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it("o aceite diz que a pessoa leu e concorda, com o asterisco de obrigatório", () => {
+    renderizar();
+
+    expect(
+      screen.getByRole("checkbox", {
+        name: "Li e concordo com os Termos de Uso e Política de Privacidade da Leguelé Beer.",
+      }),
+    ).toBeInTheDocument();
   });
 
   it("aplica a máscara dd/mm/aaaa na data de nascimento enquanto digita", async () => {

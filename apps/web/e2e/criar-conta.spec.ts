@@ -47,7 +47,7 @@ test.describe("criar conta em 360x780", () => {
     await page.getByLabel("Data de nascimento").fill("15031992");
     await page.getByLabel("Senha", { exact: true }).fill("senha-segura");
     await page.getByLabel("Confirmar senha").fill("outra-senha");
-    await page.getByRole("checkbox", { name: /Eu aceito os Termos de Uso/ }).check();
+    await page.getByRole("checkbox", { name: /Li e concordo com os Termos de Uso/ }).check();
 
     await expect(page.getByLabel("Data de nascimento")).toHaveValue("15/03/1992");
     await page.getByRole("button", { name: "Criar conta" }).click();
