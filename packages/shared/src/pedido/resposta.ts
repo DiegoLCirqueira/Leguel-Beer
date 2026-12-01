@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { boletoSchema, cartaoSchema, pixSchema } from "../pagamento/forma.js";
+import { modoDeEntregaSchema } from "./modo.js";
 import { numeroDoPedidoSchema } from "./numero.js";
 import { statusDoPedidoSchema } from "./status.js";
 import { VALIDADE_DO_PEDIDO_MINUTOS } from "./validade.js";
@@ -25,6 +26,8 @@ export const pedidoCriadoSchema = z
     status: statusDoPedidoSchema,
     criadoEm: z.iso.datetime(),
     validoAte: z.iso.datetime(),
+    /** Ausente em pedido antigo: vale entrega. */
+    modo: modoDeEntregaSchema.optional(),
     pagamento: pagamentoRegistradoSchema,
     itens: z.array(itemDoPedidoSchema).min(1),
     subtotalCentavos: z.int().nonnegative(),
