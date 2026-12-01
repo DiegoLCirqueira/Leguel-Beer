@@ -174,6 +174,7 @@ Só tema escuro. O verde da marca, o texto sobre ele e o texto principal são os
 - **Botão de voltar das telas de acesso** (`/entrar` e `/criar-conta`): fica sobre a folhagem, então tem destaque para não perder visibilidade, com fundo `arte-vidro` quase opaco e borda de 2 px no verde da marca (decisão do Diego, 2026-10-31). Área de toque de 44 × 44 px, como os botões. Exceção: os links do rodapé têm 24 px, de propósito ([[termos-privacidade]]).
 - **Campo de digitar:** contorno `borda-campo`. No foco, borda `primaria` mais um anel de foco; inválido, borda `erro` (decisão do Diego, 2026-11-01).
 - **Badge de estilo:** pílula com o nome da categoria em maiúsculas, cor do token da categoria.
+- **Navegação da loja** (decisão do Diego, 1/12, `header_variacao_a.png`; detalhes em [[layout-loja]]): barra inferior **flutuante em pílula** com 3 abas (Início, Produtos, Geladeira), **aba ativa em lima** e as outras em cinza claro, contador no selo da Geladeira; cabeçalho com o **botão de perfil de contorno lima** à esquerda e o logo central menor. Reuso: vira componente em `components/ui` e aparece na vitrine `/dev/tokens`.
 - **Chip de categoria** (design exato do Diego, 29/11): **sem contador**; na **home** tem o ícone em cima e o rótulo abaixo ("IPA"), no **catálogo** é só texto em pílula; selecionável, um por vez, com `aria-pressed`. Selecionado: borda e texto no verde da marca. O comportamento na página está em [[catalogo]].
 
 ### Componentes reutilizáveis

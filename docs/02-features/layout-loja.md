@@ -16,8 +16,8 @@ tags:
 ## História de usuário
 
 - **Como** cliente ou convidado no celular
-- **Quero** as mesmas quatro abas e o mesmo cabeçalho em toda a loja
-- **Para** ir da Geladeira ao pedido sem me perder
+- **Quero** o mesmo cabeçalho e a mesma barra de três abas em toda a loja
+- **Para** ir da Início à Geladeira e pagar pelo Resumo sem me perder
 
 ## Cenários
 
@@ -25,11 +25,12 @@ tags:
 # language: pt
 Funcionalidade: Cabeçalho e barra inferior da loja
 
-  Cenário: Barra inferior com quatro abas
+  Cenário: Barra inferior flutuante com três abas
     Dado que estou em qualquer página da loja
-    Então vejo a barra inferior fixa com "Geladeira", "Início", "Produto" e "Finalizar pedido", nessa ordem
-    E a aba da página atual está destacada em verde-limão e as outras em cinza claro
+    Então vejo a barra inferior flutuante em pílula, com "Início", "Produtos" e "Geladeira", nessa ordem
+    E a aba da página atual está em lima e as outras em cinza claro
     E cada aba tem ícone e rótulo e alvo de pelo menos 44 px
+    E não há aba "Finalizar pedido"
 
   Esquema do Cenário: Cada aba leva à sua página
     Dado que estou na loja
@@ -37,63 +38,62 @@ Funcionalidade: Cabeçalho e barra inferior da loja
     Então abro <destino>
 
     Exemplos:
-      | aba              | destino                                                       |
-      | Geladeira        | a Geladeira                                                   |
-      | Início           | a home                                                        |
-      | Produto          | o catálogo, onde escolho a cerveja                            |
-      | Finalizar pedido | a página única de Finalizar pedido                            |
+      | aba       | destino                                  |
+      | Início    | a home                                   |
+      | Produtos  | o catálogo, onde escolho a cerveja       |
+      | Geladeira | a Geladeira                              |
 
-  Cenário: A aba Produto fica ativa na página de uma cerveja
-    Dado que abro a página de uma cerveja a partir de um card
-    Então a aba "Produto" está destacada
-    E o cabeçalho mostra o botão de voltar e o logo, sem o ícone da Geladeira nem o da conta
-
-  Cenário: Cabeçalho com a marca e o contador da Geladeira
+  Cenário: Contador no selo da aba Geladeira
     Dado que tenho 8 cervejas na Geladeira
-    Quando abro a Início, a Geladeira, o catálogo ou a Conta
-    Então vejo o logo da Leguelé Beer centralizado no cabeçalho, a arte oficial empilhada com fundo transparente e sem halo branco
-    E o cabeçalho tem cerca de 104 px de altura, com o logo de 96 px
-    E vejo à direita o ícone da Geladeira com o contador "8"
-    E tocar nesse ícone abre a Geladeira
+    Quando abro qualquer página da loja
+    Então a aba "Geladeira" mostra o selo com o contador "8"
+    E com a Geladeira vazia a aba aparece sem selo
 
-  Cenário: Contador some com a Geladeira vazia
-    Dado que a Geladeira está vazia
-    Quando abro a Início, a Geladeira, o catálogo ou a Conta
-    Então o ícone da Geladeira aparece sem contador
+  Cenário: Cabeçalho com perfil à esquerda e logo central
+    Dado que abro a Início, a Geladeira, o catálogo ou a Conta
+    Então vejo à esquerda o botão de perfil com contorno lima e o logo da Leguelé Beer centralizado, menor que no desenho anterior
+    E não vejo ícone da Geladeira no cabeçalho
+    E tocar no perfil abre "Minha conta" (ou o convite para entrar, se sou convidado)
 
-  Cenário: Chegar à conta sem uma aba de Perfil
-    Dado que estou na Início, na Geladeira ou no catálogo
-    Quando toco no ícone de pessoa no canto esquerdo do cabeçalho
-    Então abro "Minha conta" (ou o convite para entrar, se sou convidado)
+  Cenário: A aba Produtos fica ativa na página de uma cerveja
+    Dado que abro a página de uma cerveja a partir de um card
+    Então a aba "Produtos" está destacada
+    E o cabeçalho mostra o botão de voltar no lugar do perfil e o logo
+
+  Cenário: Pagar só pelo Resumo da Geladeira
+    Dado que tenho cervejas na Geladeira
+    Quando abro a Geladeira e toco em "Resumo"
+    Então chego ao pagamento pelo botão do Resumo ([[geladeira]], [[checkout]])
+    E a barra inferior não tem outro caminho para o pagamento
 ```
 
 ## Regras de negócio
 
-- **Quatro abas, nesta ordem** (design do Diego): Geladeira, Início, Produto, Finalizar pedido. **Substitui** Início / Catálogo / Geladeira / Perfil. Ícones do design: geladeira, casa, **garrafa quando a aba Produto está ativa e quatro quadrados quando inativa** (decisão do Orchestrator, vetável; é o que o design mostra) e carrinho (Finalizar pedido; na Geladeira o ícone do desenho é um cartão, no resto é o carrinho: vale o **carrinho** nas quatro telas, a diferença é do desenho).
-- **Rótulo "Produto" leva ao catálogo** (decisão do Orchestrator na ordem, vetável): não existe "o" produto sem escolher uma cerveja; a aba abre a lista ([[catalogo]]) e a página de uma cerveja ([[produto]]) mantém a aba destacada. O nome do catálogo continua "Catálogo" nos textos (botão "Ver catálogo").
-- **Perfil/Conta** (decisão do Orchestrator, vetável): como a barra não tem mais aba de Perfil, a conta fica num **ícone de pessoa no canto esquerdo do cabeçalho**, nas páginas sem botão de voltar (Início, Geladeira, catálogo). Nas páginas com voltar (produto, Finalizar pedido) o botão de voltar ocupa esse lugar e a conta se alcança pela Início. O design não mostra o ícone; ele só existe para a conta não ficar sem entrada. Se o Diego preferir outro lugar, é ajuste só do cabeçalho.
-- **Cabeçalho:** logo centralizado: a **arte oficial empilhada** (chapéu de lúpulo sobre "Leguelé Beer"), em **`apps/web/public/loja/logo-cabecalho.webp`**, com **fundo transparente e sem halo branco**, **96 px de altura**, o que dá um **cabeçalho de cerca de 104 px**; vem de `Imagens/figma/logos/logo-com-nome-leguele-agudo-removebg-preview.png` (fora do repo), por ordem do Diego. As telas de acesso seguem com o logo delas (`logo-nome.webp`). **O ícone da Geladeira com contador (soma das unidades, ver [[geladeira]]; sem contador com a Geladeira vazia) aparece só na Início, na Geladeira, no catálogo, na Conta, em Entregas, nos Termos e na Privacidade** ([[conta]], [[termos-privacidade]]) (decisão do Orchestrator, vetável: é o que o design mostra); **no Produto e em Finalizar pedido o cabeçalho tem só o botão de voltar e o logo**, folhagens de lúpulo decorativas nos cantos superiores (`aria-hidden`, sem interferir no toque). Sem lupa (LB-37, MVP+).
-- **Fundo verde-escuro** com vinheta nas quatro telas, com os tokens do `globals.css`; folhagem nova ou cor nova passa pela vitrine `/dev/tokens` ([[identidade-visual]]).
+- **Decisão do Diego (1/12, vetável), referência `header_variacao_a.png` (só a navegação).** Substitui as quatro abas e o ícone da Geladeira no cabeçalho de 28/11.
+- **Três abas, nesta ordem:** Início, Produtos, Geladeira. **Sem a aba "Finalizar pedido":** o pagamento só se alcança pelo Resumo da Geladeira ([[geladeira]], [[checkout]]). Barra **flutuante em pílula** (solta das bordas, com sombra), fixa na base; **aba ativa em lima**, as outras em cinza claro; ícones: casa, garrafa/quatro quadrados (Produtos, ativa/inativa como antes) e geladeira.
+- **Rótulo "Produtos" leva ao catálogo** ([[catalogo]]), e a página de uma cerveja ([[produto]]) mantém a aba destacada. O nome do catálogo continua "Catálogo" nos textos (botão "Ver catálogo").
+- **Contador da Geladeira no selo da aba** (soma das unidades, ver [[geladeira]]; sem selo com a Geladeira vazia); **sai do cabeçalho.** Texto para leitor de tela: "8 cervejas na Geladeira".
+- **Cabeçalho:** **perfil à esquerda** (botão com **contorno lima**, leva à Conta; ver [[conta]]), **logo central menor** que o do desenho de 28/11 (o valor final é do Front, ao olho, dentro de `logo-cabecalho.webp` em `apps/web/public/loja/`, fundo transparente, sem halo branco), **sem ícone da Geladeira**, folhagens de lúpulo decorativas nos cantos (`aria-hidden`, sem interferir no toque). Nas páginas com botão de voltar (**Produto** e **Finalizar pedido**) o voltar ocupa o lugar do perfil (decisão do Orchestrator, vetável). As telas de acesso seguem com o logo delas (`logo-nome.webp`). Sem lupa (LB-37, MVP+).
+- **Página Finalizar pedido:** aberta pelo Resumo; a aba **Geladeira** fica ativa nela (decisão do Spec, vetável).
+- **Fundo verde-escuro** com vinheta, com os tokens do `globals.css`; folhagem nova ou cor nova passa pela vitrine `/dev/tokens` ([[identidade-visual]]).
 - **Sem rodapé na loja** continua valendo ([[termos-privacidade]]).
-- **"Finalizar pedido" com a Geladeira vazia:** a aba abre a página com o estado vazio e "Voltar à Geladeira" ([[checkout]]), sem erro.
-- **Acessibilidade:** a barra é `nav` com nome "Principal"; a aba atual tem `aria-current="page"`; o contador tem texto para leitor de tela ("8 cervejas na Geladeira").
+- **Barra e conteúdo:** a pílula flutuante não pode cobrir o último item da página; o conteúdo reserva a altura dela.
+- **Acessibilidade:** a barra é `nav` com nome "Principal"; a aba atual tem `aria-current="page"`.
 
 ## Mudanças para o Front e o Back
 
-- **Front:** troca o componente da barra inferior (4 abas) e o cabeçalho da loja (logo central, ícone da conta à esquerda, Geladeira com contador à direita); atualiza os E2E que procuram "Catálogo" e "Perfil" na barra. A rota de "Finalizar pedido" é a do checkout.
+- **Front:** troca a barra inferior (pílula flutuante, 3 abas, contador no selo da Geladeira) e o cabeçalho (perfil com contorno lima à esquerda, logo menor, sem ícone da Geladeira); atualiza os E2E que procuram a aba "Finalizar pedido", "Produto" na barra e o contador no topo.
 - **Back:** nada.
 
 ## Decisões tomadas sem consulta
 
-> [!info] Aplicadas como recomendação a partir do design do Diego (28/11), vetáveis
-> - Aba **Produto = catálogo**, com a aba ativa na página da cerveja.
-> - **Conta no canto esquerdo do cabeçalho** (ícone de pessoa) em vez de aba.
-> - **Carrinho** como ícone único de Finalizar pedido.
-> - **Contador só em Início, Geladeira e catálogo**; Produto e Finalizar pedido = voltar + logo.
-> - **Ícone de Produto:** garrafa ativa, quatro quadrados inativa.
+> [!info] Decisão do Diego (1/12), com complementos do Spec vetáveis
+> - **Três abas** (Início, Produtos, Geladeira), barra flutuante em pílula, aba ativa em lima, contador no selo da Geladeira, sem "Finalizar pedido".
+> - **Cabeçalho:** perfil à esquerda com contorno lima, logo menor, sem ícone da Geladeira.
+> - Do Spec: voltar no lugar do perfil em Produto e Finalizar pedido; aba Geladeira ativa em Finalizar pedido.
 
 ## Fatias
 
 | # | Dono | O que entrega |
 | --- | --- | --- |
-| 1 | Front | Barra de 4 abas, cabeçalho novo e folhagens, com testes de componente e E2E de navegação |
+| 1 | Front | Barra flutuante de 3 abas, cabeçalho novo e folhagens, com testes de componente e E2E de navegação |

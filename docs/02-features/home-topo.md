@@ -45,9 +45,10 @@ Funcionalidade: Topo da home
 
   Cenário: Cabeçalho com a marca e a Geladeira
     Dado que abro a home com 3 unidades na Geladeira
-    Então vejo o logo da Leguelé Beer centralizado no cabeçalho e o ícone da Geladeira com o contador "3" à direita
+    Então vejo o logo da Leguelé Beer centralizado no cabeçalho e o botão de perfil com contorno lima à esquerda, sem ícone da Geladeira
+    E vejo na barra inferior a aba "Geladeira" com o selo "3"
     E ao tocar no logo continuo na home
-    E ao tocar na Geladeira abro a Geladeira
+    E ao tocar na aba "Geladeira" abro a Geladeira
 
   Cenário: Faixa de confiança e folhagens
     Dado que abro a home
@@ -64,7 +65,7 @@ Funcionalidade: Topo da home
 ## Regras de negócio
 
 - **Herói** (design exato do Diego, `inico_correto.png`): bloco fixo (sem rotação) logo abaixo do cabeçalho, com o selo "CERVEJAS ARTESANAIS" (maiúsculas por CSS; o texto continua "Cervejas artesanais"), o título "Sabor de verdade em cada gole!" em fonte script (a última linha, "cada gole!", em verde-limão), o texto "Cervejas artesanais feitas com os melhores ingredientes e muito mais sabor." e o botão primário **"Montar minha Geladeira →"**, que leva à Geladeira. À direita, três garrafas oficiais (Jaraguá, Carnaval, Cajupá) sobre madeira e lúpulo. O botão "Ver catálogo →" é o link da seção de destaques ([[destaques-home]]). Texto de marca é do Diego ([[identidade-visual]]).
-- **Cabeçalho** ([[layout-loja]]): logo da marca centralizado (versão com o nome, `apps/web/public/acesso/logo-nome.webp`), ícone da Geladeira com contador à direita e folhagens de lúpulo nos cantos superiores, nos alvos de 44 px. Sem lupa: a busca é o LB-37 (MVP+).
+- **Cabeçalho** ([[layout-loja]]): logo da marca centralizado (versão com o nome, `apps/web/public/acesso/logo-nome.webp`), perfil à esquerda (botão com contorno lima), logo menor, **sem ícone da Geladeira** (o contador fica no selo da aba "Geladeira"; decisão do Diego, 1/12, ver [[layout-loja]]) e folhagens de lúpulo nos cantos superiores, nos alvos de 44 px. Sem lupa: a busca é o LB-37 (MVP+).
 - **Arte:** as imagens vêm de `Imagens/` (fora do repo); o Front escolhe, otimiza e copia para o repo. Fundo verde-escuro com as folhas de lúpulo, sem imagem de terceiros. As folhagens são decorativas (`aria-hidden`, sem interferir no toque).
 - **Faixa de categorias:** cinco chips com **ícone** e **sem contador**, **nesta ordem: Todas, IPA, Malt, Frutas, Lager** (caneca, lúpulo, espiga, maçã e montanha); "Todas" nasce selecionada, em verde-limão com brilho. O rótulo vale o do design ("IPA"); o site mapeia o rótulo da API ("IPAs") para ele. Tocar num chip leva a `/catalogo` com a categoria; "Todas" leva ao catálogo sem filtro. As categorias vêm da API; sem cerveja ativa a categoria não aparece. O design mostra "Stouts" e "23": não valem (são 4 categorias e 16 cervejas).
 - **Faixa de confiança** (nova, abaixo dos destaques e dos pontos do carrossel): três itens com ícone separados por fio, "Produção Artesanal" (folha), "Ingredientes Selecionados" (lúpulo) e "Direto de Maceió/AL" (pino); texto fixo, sem link, com folhagens nos cantos.
@@ -90,7 +91,7 @@ Funcionalidade: Topo da home
 
 > [!info] Proposta do Spec, vetável
 
-- **Componente** (Vitest): herói com os textos e o botão que leva a `/catalogo`; faixa com os contadores vindos da API e o link com a categoria; cabeçalho com o logo e o contador.
+- **Componente** (Vitest): herói com os textos e o botão que leva a `/catalogo`; faixa com os contadores vindos da API e o link com a categoria; cabeçalho com o logo e o perfil, e o contador no selo da aba Geladeira.
 - **E2E** (celular, 360 × 640): home mostra o herói e a faixa; tocar em "IPA" abre o catálogo filtrado; sem destaques o topo segue e a seção some; o herói não cobre nem empurra o botão "Montar minha Geladeira" para fora da primeira tela.
 
 ## Fatias
