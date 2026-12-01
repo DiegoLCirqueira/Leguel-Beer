@@ -64,13 +64,16 @@ export function FaixaDaPrateleira({ categoriaNome, rotulos }: FaixaDaPrateleiraP
   const unico = rotulos.length === 1;
   const apelidos = apelidosDaPrateleira(rotulos.map((r) => r.nome));
   return (
-    <div className="grid grid-cols-4 items-center px-1.5 text-[clamp(9px,3.2cqw,13px)] @max-[240px]:text-[length:4.4cqw] text-texto">
+    <div className="grid grid-cols-4 items-center px-1.5 text-[clamp(9px,3.2cqw,13px)] text-texto">
       {rotulos.length === 0 ? (
         <span
           data-placa=""
-          className="col-span-4 flex items-center justify-self-center gap-1.5 whitespace-nowrap rounded-full border border-primaria/60 bg-superficie px-2.5 py-0.5 text-texto"
+          className="col-span-4 flex items-center justify-self-center gap-1.5 whitespace-nowrap rounded-full border border-primaria/60 bg-superficie px-2.5 py-0.5 text-texto @max-[240px]:px-1.5"
         >
-          <Hop aria-hidden="true" className="size-[1.3em] shrink-0 text-primaria" />
+          <Hop
+            aria-hidden="true"
+            className="size-[1.3em] shrink-0 text-primaria @max-[240px]:hidden"
+          />
           <span>
             Toque no + para escolher uma <strong className="font-bold">{categoriaNome}</strong>
           </span>
