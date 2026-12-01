@@ -44,7 +44,7 @@ Funcionalidade: Adicionar cerveja à Geladeira direto do card
     Dado que acabei de adicionar uma cerveja pelo card
     Quando toco em "Desfazer" no toast
     Então a Geladeira volta ao estado anterior
-    E o contador do header volta ao número de antes
+    E o contador no selo da aba Geladeira volta ao número de antes
 
   Cenário: Convidado adiciona sem entrar na conta
     Dado que sou convidado
@@ -63,7 +63,7 @@ Funcionalidade: Adicionar cerveja à Geladeira direto do card
 - "Adicionar" coloca 1 unidade na Geladeira; a escolha de quantidade fica na página do produto ([[produto]], LB-42).
 - A cerveja nova entra no fim da ordem de entrada (é o que define a posição na prateleira, ver [[geladeira]]); se já estiver na Geladeira, só a quantidade aumenta e a posição não muda.
 - O total na Geladeira de uma cerveja não passa da quantidade disponível do card (estoque menos reservas de pedidos pendentes). Ao tentar passar, mostra "Só temos N unidades" (singular: "Só temos 1 unidade") no toast, sem "Desfazer", e nada muda. O servidor confere de novo ao abrir a Geladeira ([[geladeira]], LB-52).
-- Ao adicionar, mostra o toast "<nome da cerveja> foi para a geladeira" com "Desfazer" e atualiza o contador do header (soma das unidades).
+- Ao adicionar, mostra o toast "<nome da cerveja> foi para a geladeira" com "Desfazer" e atualiza o contador no selo da aba Geladeira (soma das unidades).
 - "Desfazer" devolve a Geladeira ao estado de antes daquele toque, enquanto o toast estiver visível (cerca de 2 segundos desde 1/12; ver a nota abaixo). Um toque novo substitui o toast anterior, e só ele pode ser desfeito.
 - O convidado pode adicionar à Geladeira; só precisa entrar na conta para finalizar a compra (decisão do Diego, 2026-10-28; ver [[visao]]). A persistência (navegador para o convidado, conta para o cliente) é a da [[geladeira]].
 - Cerveja esgotada tem o botão "Adicionar" desabilitado (ver [[catalogo]]).
