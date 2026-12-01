@@ -47,9 +47,11 @@ describe("PrismaAdminSummaryReader (banco real)", () => {
   };
 
   const order = async (
-    status: "PAID" | "PREPARING" | "AWAITING_PAYMENT",
+    status:
+      "PAID" | "PREPARING" | "AWAITING_PAYMENT" | "OUT_FOR_DELIVERY" | "DELIVERED" | "CANCELLED",
     beerId?: string,
     reserved = 0,
+    extra: { createdAt?: Date; totalCents?: number } = {},
   ) => {
     seq += 1;
     const expiresAt = new Date(NOW.getTime() + 10 * 60_000);
@@ -59,10 +61,11 @@ describe("PrismaAdminSummaryReader (banco real)", () => {
         profileId,
         status,
         paymentMethod: "PIX",
-        subtotalCents: 1,
+        subtotalCents: extra.totalCents ?? 1,
         shippingCents: 0,
-        totalCents: 1,
+        totalCents: extra.totalCents ?? 1,
         expiresAt,
+        ...(extra.createdAt ? { createdAt: extra.createdAt } : {}),
         customerName: "Ana",
         customerPhone: "82999990000",
         shipZip: "57035000",
@@ -94,6 +97,38 @@ describe("PrismaAdminSummaryReader (banco real)", () => {
 
     expect((await reader.read(NOW)).lowStockBeers).toBe(1);
     expect((await reader.read(later)).lowStockBeers).toBe(0);
+  });
+
+  describe("hoje (dia de Maceió, UTC-3)", () => {
+    // NOW = 12:00 em Maceió de 28/11; hoje vai de 03:00Z de 28/11 até 03:00Z de 29/11.
+    const em = (iso: string) => ({ createdAt: new Date(iso) });
+
+    it("pedidosDeHoje conta os criados hoje em Maceió, de qualquer status, e não os de ontem nem os de amanhã", async () => {
+      await order("PAID", undefined, 0, em("2026-11-28T03:00:00.000Z"));
+      await order("AWAITING_PAYMENT", undefined, 0, em("2026-11-28T14:59:00.000Z"));
+      await order("CANCELLED", undefined, 0, em("2026-11-29T02:59:00.000Z"));
+      await order("PAID", undefined, 0, em("2026-11-28T02:59:00.000Z"));
+      await order("PAID", undefined, 0, em("2026-11-29T03:00:00.000Z"));
+
+      expect((await reader.read(NOW)).ordersToday).toBe(3);
+    });
+
+    it("faturamentoHoje soma os totais de Pago, Em preparo, Saiu e Entregue, e deixa de fora Aguardando e Cancelado", async () => {
+      const hoje = em("2026-11-28T10:00:00.000Z");
+      await order("PAID", undefined, 0, { ...hoje, totalCents: 1_000 });
+      await order("PREPARING", undefined, 0, { ...hoje, totalCents: 2_000 });
+      await order("OUT_FOR_DELIVERY", undefined, 0, { ...hoje, totalCents: 4_000 });
+      await order("DELIVERED", undefined, 0, { ...hoje, totalCents: 8_000 });
+      await order("AWAITING_PAYMENT", undefined, 0, { ...hoje, totalCents: 16_000 });
+      await order("CANCELLED", undefined, 0, { ...hoje, totalCents: 32_000 });
+      await order("PAID", undefined, 0, { ...em("2026-11-28T02:59:00.000Z"), totalCents: 64_000 });
+
+      expect((await reader.read(NOW)).revenueTodayCents).toBe(15_000);
+    });
+
+    it("sem pedidos hoje os dois números são zero", async () => {
+      expect(await reader.read(NOW)).toMatchObject({ ordersToday: 0, revenueTodayCents: 0 });
+    });
   });
 
   it("conta só os pedidos pagos que aguardam preparo", async () => {
