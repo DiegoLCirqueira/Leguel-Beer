@@ -23,3 +23,16 @@ describe("Campo", () => {
     expect(renderizar()).toHaveClass("focus-within:border-primaria", "focus-within:ring-2");
   });
 });
+
+describe("Campo com rótulo acima (desenho do cadastro)", () => {
+  it("põe o ícone e o rótulo fora do contorno e marca o obrigatório sem mudar o nome acessível", () => {
+    render(<Campo id="nome" rotulo="Nome completo" icone={Mail} rotuloAcima obrigatorio />);
+
+    const contorno = screen.getByTestId("campo-contorno");
+    const campo = screen.getByRole("textbox", { name: "Nome completo" });
+    expect(contorno).toContainElement(campo);
+    expect(contorno).not.toContainElement(screen.getByText("Nome completo"));
+    expect(screen.getByText("*")).toHaveAttribute("aria-hidden", "true");
+    expect(campo).toBeRequired();
+  });
+});
