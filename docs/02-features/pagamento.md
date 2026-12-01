@@ -31,6 +31,19 @@ tags:
 > [!warning] Revisão da Fase 2 pendente (29/11)
 > O checkout agora é **uma página só** ([[checkout]]): onde esta spec ainda fala em "etapa Pagamento", "etapa Entrega", "Revisão" ou "Continuar para revisão" (cenários de cartão e de "Voltar", tela 17), vale a página única "Finalizar pedido" e a **seção "Pagamento (apenas visual)"** com Cartão, Pix e Boleto. As **telas de pagamento** (campos do cartão, aviso, "Voltar", "Confirmar pedido") têm design aprovado (`pagamento_correto.png`) e **serão reespecificadas na Fase 2**, quando o Diego liberar. Regra que já vale: **nenhum dado de cartão sai do navegador nem é guardado, e não se mostra "final" de cartão.**
 
+> [!important] Fase 2 liberada só para "Pagamento confirmado" e o Resumo (Diego, 1/12)
+> Fluxo: **adicionar produto → Geladeira → Resumo → Finalizar compra → pagar** ([[geladeira]], [[checkout]]). Em "Finalizar pedido", o botão verde de confirmar leva a uma **tela simples "Pagamento confirmado"**, **sem nenhum dado de cartão** (nem "final 1234") e com o aviso de projeto de portfólio ([[ADR-020-aviso-de-portfolio-no-pagamento]]). Esta é a **única** tela de pagamento liberada: as telas de cartão com "Voltar" e as demais da Fase 2 (Meus pedidos, Detalhe do pedido) **continuam sem reespecificação**, esperando o Diego. Onde esta spec descreve o fim do fluxo (Pix, "Já paguei", cartão de teste), vale o que está acima até a Fase 2 ser liberada. Regra de [[pedidos-cliente]], seção "Pagamento confirmado".
+>
+> **Estado do pedido (decisão vetável do Orchestrator, 1/12):** ao confirmar o pagamento simulado, o pedido vira **"Pago"**, pela mesma lógica de "Confirmar pagamento" do admin; o e-mail do pedido usa o adaptador de desenvolvimento ([[email-pedido]]). **Isto substitui** o cenário "O admin confirma o pagamento", a recomendação "ação do admin" e a decisão "Pago pela ação do admin" abaixo (marcados como substituídos).
+>
+> **Rota do cliente para confirmar o pagamento simulado** (nome sugerido `POST /pedidos/{id}/confirmar-pagamento`; o Back ajusta o caminho). Regras, todas com teste:
+>
+> - **Posse:** só o cliente dono do pedido; pedido alheio ou inexistente responde **404**, sem dado do pedido.
+> - **Só "Aguardando pagamento" paga:** pedido **já "Pago"** responde **200** idempotente (sem novo efeito; ver "Idempotente"); **Em preparo, Saiu para entrega, Entregue e Cancelado** respondem **409** e não mudam nada.
+> - **Dentro da validade:** pedido vencido não paga: a API o expira (mesmo caso de uso do LB-60), responde **409** e o pedido fica "Cancelado".
+> - **Idempotente:** repetir a chamada (duplo toque, reenvio) **não tem efeito duplicado**: uma só baixa de estoque, uma só baixa da Geladeira e um só histórico; a repetição (pedido já "Pago") responde **200** com o pedido e sem novo efeito.
+> - **Só simulado:** o corpo da chamada não leva dado de cartão, valor nem forma de pagamento; nenhum valor é cobrado. Na mesma transação: o pedido fica "Pago", a reserva vira baixa no estoque físico, sai a baixa pendente da Geladeira ([[pedidos-cliente]]) e o status anterior vai ao histórico, com quem e quando.
+> - A ação do admin ([[admin]]) continua existindo e usa a mesma lógica.
 ## Cenários
 
 ```gherkin
@@ -71,7 +84,7 @@ Funcionalidade: Pagamento só visual com Pix e cartão
       | 4111 1111 1111 1111 | o pedido é criado "Aguardando pagamento", só com a forma "cartão" e as parcelas, e vejo "Pagamento em análise" na tela do pedido |
       | 5555 4444 3333 1111 | vejo "Use um dos cartões de teste." no campo do número e não passo da etapa Pagamento                                          |
 
-  Cenário: O admin confirma o pagamento (recomendação vetável)
+  Cenário: [Substituído em 1/12 pela rota do cliente] O admin confirma o pagamento (recomendação vetável)
     Dado um pedido "Aguardando pagamento" dentro da validade, com a tela de pagamento aberta no celular do cliente
     Quando o admin toca em "Confirmar pagamento" no detalhe do pedido
     Então o pedido fica "Pago", a reserva vira baixa no estoque físico e sai a baixa da Geladeira
@@ -108,7 +121,7 @@ Funcionalidade: Pagamento só visual com Pix e cartão
 
 ### De "Aguardando pagamento" a "Pago"
 
-> [!question] Recomendação do Spec, vetável
+> [!question] [Substituída em 1/12 pela rota do cliente, ver o topo] Recomendação do Spec, vetável
 > Sem lógica de pagamento, o pedido passa a "Pago" por uma **ação do admin**: "Confirmar pagamento" no detalhe do pedido ([[admin]]). Alternativas: (B) o pedido nunca fica "Pago" e só expira ou é cancelado; (C) um botão do próprio cliente, que seria lógica de pagamento e o Diego excluiu.
 
 - **"Confirmar pagamento"** aparece só para pedido "Aguardando pagamento" dentro da validade. Na mesma transação e com a conferência de status do [[admin]] ("Concorrência"): o pedido fica "Pago", a reserva é consumida e vira baixa no estoque físico (o movimento "Venda" no histórico do estoque só existe depois da tabela de movimentos do LB-75, fatia 5 de [[admin]]; antes dela, a reserva consumida basta e o histórico não é exigido), sai a baixa pendente da Geladeira ([[pedidos-cliente]]) e o status anterior vai ao histórico do pedido, com quem e quando.
@@ -214,7 +227,7 @@ Perguntas levadas pelo Orchestrator. Resposta do Diego: "todas as recomendadas".
 
 Recomendações aplicadas pelo Spec (13/11, revistas em 15/11); qualquer uma pode ser vetada.
 
-- **"Pago" pela ação "Confirmar pagamento" do admin**, só na validade (ver a recomendação acima). Muda o "Pago só pelo pagamento, nunca pelo admin" do [[admin]].
+- **[Substituída em 1/12: o cliente confirma pela rota simulada]** **"Pago" pela ação "Confirmar pagamento" do admin**, só na validade (ver a recomendação acima). Muda o "Pago só pelo pagamento, nunca pelo admin" do [[admin]].
 - **Cartões de teste fixos** e qualquer outro número recusado no site, para ninguém digitar um cartão real; os dois dão o mesmo resultado.
 - **QR e código fixos do site**, iguais para todos os pedidos e ilegíveis como Pix.
 - **Parcelas de 1x a 12x para qualquer total**, com arredondamento da parcela ao centavo e total = parcela × n.

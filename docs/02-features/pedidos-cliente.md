@@ -94,7 +94,31 @@ Funcionalidade: Pedido confirmado e Meus pedidos
 - **Datas:** dia e hora em que o pedido foi criado, no fuso de Maceió (America/Maceio), no formato "12/11/2026 • 21:42".
 - **Valores:** subtotal, frete ("Grátis" quando zero) e total, como gravados no pedido. Cupom é MVP+: sem linha de desconto.
 
-### Pedido confirmado (LB-61, tela 08)
+### Pagamento confirmado (nota do Diego, 1/12; Fase 2 liberada só para esta tela)
+
+> [!important] Substitui a tela 08 no que conflitar
+> Ao confirmar em "Finalizar pedido" ([[checkout]], [[pagamento]]), o cliente vai a uma **tela simples "Pagamento confirmado"**, na rota `/pedido/[id]/confirmado` (mesma rota e mesmas regras de acesso da tela 08 abaixo: conta, posse primeiro, 404 para pedido alheio). A tela 08 antiga (card "Pedido confirmado!") **deixa de valer**; o que a seção seguinte descreve de conteúdo é trocado por:
+
+- **Título "Pagamento confirmado"**, ícone de sucesso e o número do pedido ("#LB482731").
+- Resumo curto: quantidade de itens, subtotal, frete e total, como gravados no pedido.
+- **Nenhum dado de cartão** (número, nome, validade, CVV, "final 1234"): nem na tela, nem na URL, nem em log.
+- O aviso de projeto de portfólio ([[ADR-020-aviso-de-portfolio-no-pagamento]]) e os botões **"Meus pedidos"** (abre a **lista de pedidos**, `/conta/pedidos`) e **"Voltar ao catálogo"** (`/catalogo`).
+- Sem previsão de entrega. O detalhe do pedido ([[acompanhar-pedido]]) foi liberado em 1/12, mas esta tela não o liga: o caminho até ele é "Meus pedidos".
+
+Cenário (a regra acima, ainda sem Gherkin no bloco principal pelo limite de 6):
+
+```gherkin
+# language: pt
+Funcionalidade: Pagamento confirmado
+
+  Cenário: Confirmar o pedido leva à tela simples
+    Dado que estou em "Finalizar pedido" com a Geladeira, a entrega e o pagamento preenchidos
+    Quando toco no botão verde de confirmar
+    Então abro "Pagamento confirmado" com o número do pedido e o total
+    E não vejo nenhum dado de cartão
+```
+
+### Pedido confirmado (LB-61, tela 08), substituída pela seção acima no que conflitar
 
 - **Rota** `/pedido/[id]/confirmado`. Exige conta (sem sessão, vai a `/entrar` e volta depois, como em [[cadastro-login]]).
 - **Só para pedido pago:** a tela aparece quando o pedido está "Pago" ou em qualquer status depois dele (Em preparo, Saiu para entrega, Entregue). Pedido "Aguardando pagamento" leva à tela de pagamento desse pedido (item 6; até ela existir, feita por último, a "Meus pedidos"); pedido "Cancelado" leva a "Meus pedidos" (pergunta 2).
