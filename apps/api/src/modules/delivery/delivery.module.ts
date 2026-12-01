@@ -24,12 +24,19 @@ import { PrismaAddressRepository } from "./infrastructure/prisma-address-reposit
 import { PrismaDeliverySettingsRepository } from "./infrastructure/prisma-delivery-settings-repository.js";
 import { mapsAdapterFromEnv } from "./infrastructure/maps-adapter.js";
 import { AddressController } from "./presentation/address.controller.js";
+import { DeliveryConfigController } from "./presentation/delivery-config.controller.js";
+import { GetPublicDeliveryConfig } from "./application/get-public-delivery-config.js";
 
 @Module({
   imports: [FridgeModule],
-  controllers: [AddressController],
+  controllers: [AddressController, DeliveryConfigController],
   exports: [QuoteShipping],
   providers: [
+    {
+      provide: GetPublicDeliveryConfig,
+      useFactory: (settings: DeliverySettingsRepository) => new GetPublicDeliveryConfig(settings),
+      inject: [DELIVERY_SETTINGS_REPOSITORY],
+    },
     {
       provide: ADDRESS_REPOSITORY,
       useFactory: (prisma: PrismaService) => new PrismaAddressRepository(prisma),

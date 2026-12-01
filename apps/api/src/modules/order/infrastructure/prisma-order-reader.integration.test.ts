@@ -53,6 +53,7 @@ describe("PrismaOrderReader (banco real)", () => {
     extra: {
       status?: "AWAITING_PAYMENT" | "PAID" | "CANCELLED";
       id?: string;
+      pickup?: boolean;
       history?: { to: "AWAITING_PAYMENT" | "PAID"; at: Date }[];
     } = {},
   ) {
@@ -71,12 +72,16 @@ describe("PrismaOrderReader (banco real)", () => {
         cancelReason: "motivo interno",
         customerName: "Ana Souza",
         customerPhone: "82999990000",
-        shipZip: "57035000",
-        shipStreet: "Rua do Sol",
-        shipNumber: "100",
-        shipDistrict: "Farol",
-        shipCity: "Maceió",
-        shipState: "AL",
+        ...(extra.pickup
+          ? { deliveryMode: "PICKUP" as const, shippingCents: 0, totalCents: 6000 }
+          : {
+              shipZip: "57035000",
+              shipStreet: "Rua do Sol",
+              shipNumber: "100",
+              shipDistrict: "Farol",
+              shipCity: "Maceió",
+              shipState: "AL",
+            }),
         createdAt,
         items: {
           create: [
@@ -111,6 +116,25 @@ describe("PrismaOrderReader (banco real)", () => {
     });
   });
 
+  it("filtra por status só entre os pedidos do próprio cliente e pagina com o filtro", async () => {
+    const pago = await createOrder(ana, T0);
+    await createOrder(ana, new Date(T0.getTime() + 1000), { status: "CANCELLED" });
+    const pagoDeBruno = await createOrder(bruno, new Date(T0.getTime() + 2000));
+    const pagoRecente = await createOrder(ana, new Date(T0.getTime() + 3000));
+
+    const rows = await reader.listOwned(ana, { after: null, limit: 20, status: "pago" });
+    const segunda = await reader.listOwned(ana, {
+      after: { createdAt: pagoRecente.createdAt, id: pagoRecente.id },
+      limit: 20,
+      status: "pago",
+    });
+
+    expect(rows.map((r) => r.id)).toEqual([pagoRecente.id, pago.id]);
+    expect(rows.map((r) => r.id)).not.toContain(pagoDeBruno.id);
+    expect(segunda.map((r) => r.id)).toEqual([pago.id]);
+    expect(await reader.listOwned(ana, { after: null, limit: 20, status: "entregue" })).toEqual([]);
+  });
+
   it("pagina com pedidos de dois clientes intercalados e criados no mesmo instante, sem buraco nem repetição", async () => {
     const mine: string[] = [];
     for (let i = 0; i < 5; i += 1) {
@@ -132,6 +156,18 @@ describe("PrismaOrderReader (banco real)", () => {
 
     expect(seen).toHaveLength(5);
     expect([...seen].sort()).toEqual([...mine].sort());
+  });
+
+  it("lê o pedido de retirada com o modo e sem endereço; o pedido antigo vale entrega", async () => {
+    const pickup = await createOrder(ana, T0, { pickup: true });
+    const delivery = await createOrder(ana, new Date(T0.getTime() + 1000));
+
+    expect(await reader.findOwned(ana, pickup.id)).toMatchObject({
+      mode: "retirada",
+      shipTo: null,
+      shippingCents: 0,
+    });
+    expect(await reader.findOwned(ana, delivery.id)).toMatchObject({ mode: "entrega" });
   });
 
   it("lê um pedido do cliente com itens, valores, endereço de entrega e o histórico do mais antigo ao mais recente", async () => {

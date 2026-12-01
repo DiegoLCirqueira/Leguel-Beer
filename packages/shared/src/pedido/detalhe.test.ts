@@ -32,6 +32,16 @@ describe("pedido do cliente (detalhe)", () => {
     expect(pedidoDoClienteSchema.parse(pedido)).toEqual(pedido);
   });
 
+  it("a retirada não tem endereço de entrega: o pedido traz o modo e nenhum endereço", () => {
+    const semEndereco: Partial<typeof pedido> = { ...pedido };
+    delete semEndereco.enderecoDeEntrega;
+    const retirada = { ...semEndereco, modo: "retirada", freteCentavos: 0, totalCentavos: 6400 };
+
+    expect(pedidoDoClienteSchema.parse(retirada)).toEqual(retirada);
+    expect(pedidoDoClienteSchema.parse({ ...pedido, modo: "entrega" }).modo).toBe("entrega");
+    expect(pedidoDoClienteSchema.safeParse({ ...pedido, modo: "correio" }).success).toBe(false);
+  });
+
   it("recusa o pedido sem histórico, com status desconhecido no histórico ou com data inválida", () => {
     const semHistorico: Partial<typeof pedido> = { ...pedido };
     delete semHistorico.historico;

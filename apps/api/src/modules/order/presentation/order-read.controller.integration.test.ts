@@ -169,6 +169,45 @@ describe("GET /me/pedidos e /me/pedidos/:id (HTTP, banco real)", () => {
     expect(list.proximoCursor).toBeNull();
   });
 
+  it("?status= filtra os pedidos da conta e nunca mostra os de outro cliente", async () => {
+    const pago = await createOrder(tokens.customerId, T0);
+    await createOrder(tokens.customerId, new Date(T0.getTime() + 1000), "CANCELLED");
+    await createOrder(outroId, new Date(T0.getTime() + 2000));
+
+    const pagos = listaDePedidosSchema.parse((await get("/me/pedidos?status=pago")).body);
+    const cancelados = listaDePedidosSchema.parse((await get("/me/pedidos?status=cancelado")).body);
+    const nenhum = listaDePedidosSchema.parse((await get("/me/pedidos?status=entregue")).body);
+
+    expect(pagos.pedidos.map((p) => p.id)).toEqual([pago.id]);
+    expect(cancelados.pedidos).toHaveLength(1);
+    expect(nenhum.pedidos).toEqual([]);
+  });
+
+  it("o pedido expõe só a forma de pagamento (tipo e parcelas), nunca dado de cartão", async () => {
+    const pix = await createOrder(tokens.customerId, T0);
+    const cartao = await createOrder(tokens.customerId, new Date(T0.getTime() + 1000));
+    await prisma.order.update({
+      where: { id: cartao.id },
+      data: { paymentMethod: "CARD", installments: 3, cardBrand: "visa" },
+    });
+
+    const doPix = (await get(`/me/pedidos/${pix.id}`)).body;
+    const doCartao = (await get(`/me/pedidos/${cartao.id}`)).body;
+
+    expect(doPix.pagamento).toEqual({ tipo: "pix" });
+    expect(doCartao.pagamento).toEqual({ tipo: "cartao", parcelas: 3 });
+    expect(JSON.stringify(doCartao)).not.toMatch(
+      /visa|bandeira|brand|final|numero do cart|validade do cart/i,
+    );
+  });
+
+  it("status desconhecido responde 400 VALIDATION_ERROR e não lista nada", async () => {
+    const response = await get("/me/pedidos?status=tudo");
+
+    expect(response.status).toBe(400);
+    expect(response.body).toMatchObject({ code: "VALIDATION_ERROR" });
+  });
+
   it("pagina com 21 pedidos: 20 na primeira página e 1 na segunda, sem repetir", async () => {
     for (let i = 0; i < 21; i += 1) {
       await createOrder(tokens.customerId, new Date(T0.getTime() + i * 1000));

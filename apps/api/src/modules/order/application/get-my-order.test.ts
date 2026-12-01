@@ -17,6 +17,7 @@ function detail(overrides: Partial<OrderDetailRow> = {}): OrderDetailRow {
     status: "em-preparo",
     createdAt: CREATED_AT,
     expiresAt: new Date(CREATED_AT.getTime() + 30 * 60_000),
+    mode: "entrega",
     payment: { tipo: "pix" },
     items: [{ beerId: "b1", name: "Maré Alta", priceCents: 2_000, quantity: 2 }],
     subtotalCents: 4_000,
@@ -81,6 +82,7 @@ describe("GetMyOrder", () => {
       status: "em-preparo",
       criadoEm: "2026-11-27T14:50:00.000Z",
       validoAte: "2026-11-27T15:20:00.000Z",
+      modo: "entrega",
       pagamento: { tipo: "pix" },
       itens: [{ cervejaId: "b1", nome: "Maré Alta", precoCentavos: 2_000, quantidade: 2 }],
       subtotalCentavos: 4_000,
@@ -135,5 +137,25 @@ describe("GetMyOrder", () => {
     }).execute({ ownerId: ANA, orderId: ORDER_ID });
 
     expect(order.status).toBe("aguardando-pagamento");
+  });
+});
+
+describe("GetMyOrder (modo)", () => {
+  it("a retirada responde com o modo e sem endereço de entrega", async () => {
+    const order = detail({ mode: "retirada", shipTo: null, shippingCents: 0, totalCents: 4_000 });
+
+    const result = await useCase(readerWith(order)).execute({ ownerId: ANA, orderId: ORDER_ID });
+
+    expect(pedidoDoClienteSchema.parse(result)).toMatchObject({ modo: "retirada" });
+    expect(result).not.toHaveProperty("enderecoDeEntrega");
+  });
+
+  it("a entrega responde com o modo e o endereço copiado", async () => {
+    const result = await useCase(readerWith(detail())).execute({
+      ownerId: ANA,
+      orderId: ORDER_ID,
+    });
+
+    expect(result).toMatchObject({ modo: "entrega", enderecoDeEntrega: { rua: "Rua do Sol" } });
   });
 });

@@ -6,7 +6,7 @@ test.use({ isMobile: false, hasTouch: false });
 const screens = [
   { name: "boas-vindas", path: "/boas-vindas", title: "Leguelé Beer" },
   { name: "entrar", path: "/entrar", title: "Entrar na sua conta" },
-  { name: "criar conta", path: "/criar-conta", title: "Criar sua conta" },
+  { name: "criar conta", path: "/criar-conta", title: "Criar conta" },
   { name: "maioridade", path: "/maioridade", title: "Você tem 18 anos ou mais?" },
   { name: "acesso negado", path: "/maioridade", title: "Acesso não permitido" },
   { name: "recuperar senha", path: "/recuperar-senha", title: "Recuperar senha" },

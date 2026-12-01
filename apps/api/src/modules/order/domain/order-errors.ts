@@ -23,6 +23,14 @@ export class PendingOrderError extends Error {
   }
 }
 
+/** Entrega sem o id do endereço. */
+export class AddressRequiredError extends Error {
+  constructor() {
+    super("Escolha o endereço de entrega.");
+    this.name = "AddressRequiredError";
+  }
+}
+
 export class OutOfDeliveryAreaError extends Error {
   constructor() {
     super("Ainda não entregamos neste endereço.");

@@ -1,9 +1,9 @@
 "use client";
 
-import { ArrowRight, CalendarDays, Check, Lock, Mail, UserRound } from "lucide-react";
+import { CalendarDays, Check, Lock, Mail, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { Button, Campo, OlhoDaSenha } from "@/components/ui";
+import { AvisoMaioridade, Button, Campo, OlhoDaSenha } from "@/components/ui";
 import {
   validarCadastro,
   type CampoCadastro,
@@ -22,9 +22,9 @@ type Aviso =
 const ORDEM_DOS_CAMPOS: CampoCadastro[] = [
   "nome",
   "email",
-  "dataNascimento",
   "senha",
   "confirmacao",
+  "dataNascimento",
   "aceite",
 ];
 
@@ -89,8 +89,10 @@ export function CriarContaForm({ criar }: Props) {
         id="nome"
         name="nome"
         rotulo="Nome completo"
+        rotuloAcima
+        obrigatorio
         icone={UserRound}
-        placeholder="Digite seu nome completo"
+        placeholder="Ex.: João da Silva"
         autoComplete="name"
         value={valores.nome}
         onChange={(e) => alterar("nome", e.target.value)}
@@ -100,9 +102,11 @@ export function CriarContaForm({ criar }: Props) {
         id="email"
         name="email"
         rotulo="E-mail"
+        rotuloAcima
+        obrigatorio
         icone={Mail}
         type="email"
-        placeholder="Digite seu e-mail"
+        placeholder="Ex.: seuemail@email.com"
         autoComplete="email"
         spellCheck={false}
         value={valores.email}
@@ -110,24 +114,14 @@ export function CriarContaForm({ criar }: Props) {
         erro={erros.email}
       />
       <Campo
-        id="dataNascimento"
-        name="dataNascimento"
-        rotulo="Data de nascimento"
-        icone={CalendarDays}
-        inputMode="numeric"
-        placeholder="dd/mm/aaaa"
-        autoComplete="bday"
-        value={valores.dataNascimento}
-        onChange={(e) => alterar("dataNascimento", mascararData(e.target.value))}
-        erro={erros.dataNascimento}
-      />
-      <Campo
         id="senha"
         name="senha"
         rotulo="Senha"
+        rotuloAcima
+        obrigatorio
         icone={Lock}
         type={verSenha ? "text" : "password"}
-        placeholder="Digite sua senha"
+        placeholder="No mínimo 8 caracteres"
         autoComplete="new-password"
         value={valores.senha}
         onChange={(e) => alterar("senha", e.target.value)}
@@ -138,9 +132,11 @@ export function CriarContaForm({ criar }: Props) {
         id="confirmacao"
         name="confirmacao"
         rotulo="Confirmar senha"
+        rotuloAcima
+        obrigatorio
         icone={Lock}
         type={verConfirmacao ? "text" : "password"}
-        placeholder="Confirme sua senha"
+        placeholder="Repita sua senha"
         autoComplete="new-password"
         value={valores.confirmacao}
         onChange={(e) => alterar("confirmacao", e.target.value)}
@@ -149,6 +145,21 @@ export function CriarContaForm({ criar }: Props) {
           <OlhoDaSenha visivel={verConfirmacao} alternar={() => setVerConfirmacao((v) => !v)} />
         }
       />
+      <Campo
+        id="dataNascimento"
+        name="dataNascimento"
+        rotulo="Data de nascimento"
+        rotuloAcima
+        obrigatorio
+        icone={CalendarDays}
+        inputMode="numeric"
+        placeholder="dd/mm/aaaa"
+        autoComplete="bday"
+        value={valores.dataNascimento}
+        onChange={(e) => alterar("dataNascimento", mascararData(e.target.value))}
+        erro={erros.dataNascimento}
+      />
+      <AvisoMaioridade />
 
       <div className="flex flex-col gap-1">
         <label className="relative flex min-h-11 cursor-pointer items-center gap-3 text-sm text-texto">
@@ -170,7 +181,7 @@ export function CriarContaForm({ criar }: Props) {
             />
           </span>
           <span>
-            Eu aceito os{" "}
+            Li e concordo com os{" "}
             <Link
               href="/termos"
               target="_blank"
@@ -179,7 +190,7 @@ export function CriarContaForm({ criar }: Props) {
             >
               Termos de Uso
             </Link>{" "}
-            e a{" "}
+            e{" "}
             <Link
               href="/privacidade"
               target="_blank"
@@ -187,7 +198,11 @@ export function CriarContaForm({ criar }: Props) {
               className="font-semibold text-primaria underline underline-offset-2"
             >
               Política de Privacidade
-            </Link>
+            </Link>{" "}
+            da Leguelé Beer.
+            <span aria-hidden="true" className="ml-1 text-primaria">
+              *
+            </span>
           </span>
         </label>
         {erros.aceite ? (
@@ -215,11 +230,7 @@ export function CriarContaForm({ criar }: Props) {
         </p>
       ) : null}
 
-      <Button
-        type="submit"
-        loading={enviando}
-        iconRight={<ArrowRight aria-hidden="true" className="size-5" />}
-      >
+      <Button type="submit" loading={enviando}>
         Criar conta
       </Button>
 

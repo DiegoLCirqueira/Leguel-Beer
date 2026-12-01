@@ -24,8 +24,14 @@ describe("formaDePagamentoSchema", () => {
     expect(com(2.5).success).toBe(false);
   });
 
-  it.each([[{ tipo: "cartao" }], [{ tipo: "boleto" }], [{}]])("recusa %j", (entrada) => {
+  it.each([[{ tipo: "cartao" }], [{ tipo: "cheque" }], [{}]])("recusa %j", (entrada) => {
     expect(formaDePagamentoSchema.safeParse(entrada).success).toBe(false);
+  });
+
+  it("aceita o boleto só como rótulo e descarta qualquer código mandado junto", () => {
+    expect(formaDePagamentoSchema.parse({ tipo: "boleto", codigo: "123" })).toEqual({
+      tipo: "boleto",
+    });
   });
 
   it("descarta campo extra no Pix (como número do cartão mandado por engano)", () => {

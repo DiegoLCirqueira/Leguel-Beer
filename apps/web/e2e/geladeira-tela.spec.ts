@@ -211,3 +211,20 @@ test.describe("esqueleto de carregamento (HTML do servidor, sem JavaScript)", ()
     });
   }
 });
+
+test("a placa do convite cabe dentro da moldura em celulares pequenos", async ({ page }) => {
+  for (const tamanho of TAMANHOS.filter((t) => t.height > t.width)) {
+    await page.setViewportSize(tamanho);
+    await page.goto("/geladeira");
+    const placas = page.locator("[data-placa]");
+    await expect(placas.first()).toBeVisible();
+    const moldura = (await page
+      .getByRole("region", { name: "IPA" })
+      .locator("xpath=..")
+      .boundingBox())!;
+    for (const placa of await placas.all()) {
+      const caixa = (await placa.boundingBox())!;
+      expect(caixa.width, `${tamanho.width}x${tamanho.height}`).toBeLessThanOrEqual(moldura.width);
+    }
+  }
+});

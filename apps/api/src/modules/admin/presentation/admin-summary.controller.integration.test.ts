@@ -67,6 +67,8 @@ describe("GET /admin/resumo (HTTP, banco real)", () => {
     expect(resumoDoAdminSchema.parse(response.body)).toEqual({
       cervejasComEstoqueBaixo: 0,
       pedidosPagosAguardandoPreparo: 0,
+      pedidosDeHoje: 0,
+      faturamentoHoje: 0,
     });
   });
 });

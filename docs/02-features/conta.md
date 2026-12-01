@@ -63,7 +63,7 @@ Funcionalidade: Minha Conta
 ## Regras de negócio
 
 - **Página:** `/conta`, só com sessão; sem sessão vai a `/entrar` e volta depois ([[cadastro-login]]).
-- **Cabeçalho** (design do Diego): o **ícone de pessoa à esquerda é a própria Conta** e fica destacado em verde-limão; logo central; Geladeira com contador à direita; folhagens nos cantos ([[layout-loja]]). **Esta página também mostra o contador** (o desenho o traz; [[layout-loja]] passa a listar a Conta junto de Início, Geladeira e catálogo). A **barra inferior de 4 abas aparece sem nenhuma aba ativa**, porque a Conta não é uma das quatro.
+- **Cabeçalho** (design do Diego): o **ícone de pessoa à esquerda é a própria Conta** e fica destacado em verde-limão; logo central menor, sem ícone da Geladeira; folhagens nos cantos ([[layout-loja]]). **O contador fica no selo da aba "Geladeira"** da barra (decisão do Diego, 1/12). A **barra inferior de 3 abas aparece sem nenhuma aba ativa**, porque a Conta não é uma das três.
 - **Título:** "Minha Conta" em script ("Conta" em verde-limão, com faíscas dos lados), o texto "Gerencie seus dados, endereços e preferências." e um fio com o lúpulo no meio. No MVP **não há preferências** na tela: o texto é o do design e não cria nenhum controle.
 - **Saudação:** avatar circular com borda verde-limão e o **chapéu de lúpulo** da marca (imagem fixa, sem foto do cliente), "Olá, <primeiro nome>!" com o nome em verde-limão e um emoji de mão acenando (decorativo, `aria-hidden`), e o texto "Veja e atualize suas informações."
 - **Cartão "Meus dados":** título com ícone e o botão **"Editar"** (contorno, com lápis) que abre `/conta/dados-pessoais` ([[dados-pessoais]]). Quatro linhas, cada uma com ícone, rótulo e valor: **Nome completo**, **E-mail**, **Data de nascimento** no formato "dd/mm/aaaa" seguida da **idade** entre parênteses ("(22 anos)"; calculada a cada abertura, com a data de hoje no fuso `America/Maceio`) e **Telefone (opcional)** com a máscara do perfil. Os valores do desenho são exemplo: **valem os dados reais** do perfil. Os dados só são lidos aqui; a edição é em "Dados pessoais".
@@ -76,7 +76,7 @@ Funcionalidade: Minha Conta
 
 ## Mudanças para o Front e o Back
 
-- **Front:** refaz `/conta` com este layout e acrescenta o contador no cabeçalho dela; troca o texto do botão para "Sair da conta"; E2E que procuram o menu antigo ou "Sair".
+- **Front:** refaz `/conta` com este layout e mantém o contador só no selo da aba Geladeira; troca o texto do botão para "Sair da conta"; E2E que procuram o menu antigo ou "Sair".
 - **Back:** nada (o perfil e o endereço já são lidos pelas rotas existentes).
 
 ## Fora de escopo
@@ -86,7 +86,7 @@ Funcionalidade: Minha Conta
 ## Seams de teste
 
 - **Componente** (Vitest): a idade calculada com um relógio fixo (aniversário ainda não chegou, no dia e depois); telefone vazio; primeiro nome na saudação com nome composto.
-- **E2E** (celular, 360 × 640 e 430 × 932): os cenários acima, a barra sem aba ativa e o contador no cabeçalho.
+- **E2E** (celular, 360 × 640 e 430 × 932): os cenários acima, a barra sem aba ativa e o contador no selo da Geladeira.
 
 ## Fatias
 
