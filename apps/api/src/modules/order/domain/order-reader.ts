@@ -1,4 +1,4 @@
-import type { StatusDoPedido } from "@leguele/shared";
+import type { ModoDeEntrega, StatusDoPedido } from "@leguele/shared";
 
 /** Posição na lista "Meus pedidos": do mais recente ao mais antigo, desempatando pelo id. */
 export interface OrderCursor {
@@ -23,11 +23,14 @@ export interface OrderDetailRow {
   status: StatusDoPedido;
   createdAt: Date;
   expiresAt: Date;
-  payment: { tipo: "pix" } | { tipo: "cartao"; parcelas: number };
+  /** Entrega ou retirada; pedido antigo vale entrega. */
+  mode: ModoDeEntrega;
+  payment: { tipo: "pix" } | { tipo: "boleto" } | { tipo: "cartao"; parcelas: number };
   items: { beerId: string; name: string; priceCents: number; quantity: number }[];
   subtotalCents: number;
   shippingCents: number;
   totalCents: number;
+  /** Cópia do endereço; nula na retirada. */
   shipTo: {
     zip: string;
     street: string;
@@ -36,7 +39,7 @@ export interface OrderDetailRow {
     district: string;
     city: string;
     state: string;
-  };
+  } | null;
   /** Do mais antigo ao mais recente. */
   history: { status: StatusDoPedido; at: Date }[];
 }

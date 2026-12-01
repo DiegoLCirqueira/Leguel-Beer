@@ -5,6 +5,7 @@ export const CODIGOS_DE_ERRO_DO_PEDIDO = [
   "UNDERAGE",
   "BIRTH_DATE_REQUIRED",
   "PENDING_ORDER",
+  "ADDRESS_REQUIRED",
   "OUT_OF_DELIVERY_AREA",
   "EMPTY_FRIDGE",
   "TOTAL_CHANGED",
@@ -18,6 +19,7 @@ const simples = (code: (typeof CODIGOS_DE_ERRO_DO_PEDIDO)[number]) =>
 export const erroDoPedidoSchema = z.discriminatedUnion("code", [
   simples("UNDERAGE"),
   simples("BIRTH_DATE_REQUIRED"),
+  simples("ADDRESS_REQUIRED"),
   simples("OUT_OF_DELIVERY_AREA"),
   simples("EMPTY_FRIDGE"),
   simples("IDEMPOTENCY_KEY_REUSED"),

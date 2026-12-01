@@ -13,9 +13,11 @@ import type {
   NewOrder,
   OrderCreation,
   PaymentRecord,
+  ShipTo,
   ShippingQuoter,
 } from "../domain/create-order-ports.js";
 import {
+  AddressRequiredError,
   BirthDateRequiredError,
   EmptyFridgeError,
   IdempotencyKeyReusedError,
@@ -52,10 +54,11 @@ export interface CreateOrderResult {
   replayed: boolean;
 }
 
-/** Hash do corpo canônico: endereço, forma de pagamento e total visto. */
+/** Hash do corpo canônico: modo, endereço (só na entrega), forma de pagamento e total visto. */
 function hashOf(request: CriarPedidoRequest): string {
   const canonical = JSON.stringify({
-    enderecoId: request.enderecoId,
+    modo: request.modo,
+    enderecoId: request.modo === "entrega" ? request.enderecoId : undefined,
     pagamento: toPaymentRecord(request),
     totalVistoCentavos: request.totalVistoCentavos,
   });
@@ -92,23 +95,35 @@ export class CreateOrder {
     const pendingId = await unit.findPendingOrderId(now);
     if (pendingId) throw new PendingOrderError(pendingId);
 
-    // 4. Endereço do cliente e área de entrega (a área não depende do subtotal).
-    const area = await this.deps.shipping.quote(ownerId, request.enderecoId, 0);
-    if (!area.quote.naArea) throw new OutOfDeliveryAreaError();
+    // 4. Só na entrega: o endereço do cliente e a área (a área não depende do subtotal). A retirada
+    // não tem endereço, área nem mapas, e ignora o `enderecoId` do corpo.
+    const delivery = request.modo === "entrega";
+    if (delivery) {
+      if (!request.enderecoId) throw new AddressRequiredError();
+      const area = await this.deps.shipping.quote(ownerId, request.enderecoId, 0);
+      if (!area.quote.naArea) throw new OutOfDeliveryAreaError();
+    }
 
     // 5. Geladeira revalidada.
     const { lines, adjustments } = await this.deps.fridge.revalidated(ownerId);
     if (lines.length === 0) throw new EmptyFridgeError();
 
-    // 6. Totais com a regra compartilhada de frete; o total visto tem que bater.
+    // 6. Totais com a regra compartilhada de frete (zero só na retirada, nunca o valor do corpo); o
+    // total visto tem que bater.
     const subtotalCents = lines.reduce((sum, line) => sum + line.priceCents * line.quantity, 0);
-    const { shipTo, quote } = await this.deps.shipping.quote(
-      ownerId,
-      request.enderecoId,
-      subtotalCents,
-    );
-    if (!quote.naArea) throw new OutOfDeliveryAreaError();
-    const totalCents = subtotalCents + quote.freteCentavos;
+    let shipTo: ShipTo | null = null;
+    let shippingCents = 0;
+    if (delivery) {
+      const priced = await this.deps.shipping.quote(
+        ownerId,
+        request.enderecoId as string,
+        subtotalCents,
+      );
+      if (!priced.quote.naArea) throw new OutOfDeliveryAreaError();
+      shipTo = priced.shipTo;
+      shippingCents = priced.quote.freteCentavos;
+    }
+    const totalCents = subtotalCents + shippingCents;
     if (totalCents !== request.totalVistoCentavos) {
       throw new TotalChangedError(adjustments, totalCents);
     }
@@ -134,10 +149,11 @@ export class CreateOrder {
       expiresAt,
       payment: toPaymentRecord(request),
       customer: { nome: customer.nome, telefone: customer.telefone },
+      mode: request.modo,
       shipTo,
       lines,
       subtotalCents,
-      shippingCents: quote.freteCentavos,
+      shippingCents,
       totalCents,
     };
     const body = toResponse(order);
@@ -148,15 +164,15 @@ export class CreateOrder {
 
 function toPaymentRecord(request: CriarPedidoRequest): PaymentRecord {
   const { pagamento } = request;
-  return pagamento.tipo === "cartao"
-    ? { tipo: "cartao", parcelas: pagamento.parcelas }
-    : { tipo: "pix" };
+  if (pagamento.tipo === "cartao") return { tipo: "cartao", parcelas: pagamento.parcelas };
+  return { tipo: pagamento.tipo };
 }
 
 function toResponse(order: NewOrder): PedidoCriado {
   return {
     id: order.id,
     numero: order.number,
+    modo: order.mode,
     status: "aguardando-pagamento",
     criadoEm: order.createdAt.toISOString(),
     validoAte: order.expiresAt.toISOString(),

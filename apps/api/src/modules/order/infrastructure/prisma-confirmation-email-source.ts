@@ -1,3 +1,4 @@
+import { paymentOf } from "./payment-of.js";
 import type { PrismaService } from "../../../common/prisma/prisma.service.js";
 import type { ConfirmationEmailData, ConfirmationEmailSource } from "../domain/order-email.js";
 
@@ -45,19 +46,19 @@ export class PrismaConfirmationEmailSource implements ConfirmationEmailSource {
       subtotalCents: row.subtotalCents,
       shippingCents: row.shippingCents,
       totalCents: row.totalCents,
-      payment:
-        row.paymentMethod === "CARD"
-          ? { tipo: "cartao", parcelas: row.installments ?? 1 }
-          : { tipo: "pix" },
-      shipTo: {
-        zip: row.shipZip,
-        street: row.shipStreet,
-        number: row.shipNumber,
-        complement: row.shipComplement,
-        district: row.shipDistrict,
-        city: row.shipCity,
-        state: row.shipState,
-      },
+      payment: paymentOf(row),
+      shipTo:
+        row.shipZip === null
+          ? null
+          : {
+              zip: row.shipZip,
+              street: row.shipStreet ?? "",
+              number: row.shipNumber ?? "",
+              complement: row.shipComplement,
+              district: row.shipDistrict ?? "",
+              city: row.shipCity ?? "",
+              state: row.shipState ?? "",
+            },
     };
   }
 

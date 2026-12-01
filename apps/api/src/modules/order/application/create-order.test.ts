@@ -2,6 +2,7 @@ import { pedidoCriadoSchema, type CriarPedidoRequest } from "@leguele/shared";
 import { describe, expect, it } from "vitest";
 import { NotFoundError } from "../../../common/errors/not-found-error.js";
 import {
+  AddressRequiredError,
   BirthDateRequiredError,
   EmptyFridgeError,
   IdempotencyKeyReusedError,
@@ -26,6 +27,7 @@ const CHAVE = "chave-de-idempotencia-0001";
 const OUTRA_CHAVE = "outra-chave-de-idempotencia";
 
 const PEDIDO: CriarPedidoRequest = {
+  modo: "entrega",
   enderecoId: "casa",
   pagamento: { tipo: "pix" },
   // 2 x R$ 45,00 + R$ 13,00 de frete
@@ -101,6 +103,94 @@ describe("CreateOrder", () => {
 
     expect(body.pagamento).toEqual(CARTAO);
     expect(creation.orders[0]?.payment).toEqual(CARTAO);
+  });
+
+  describe("modo de entrega", () => {
+    const RETIRADA: CriarPedidoRequest = {
+      modo: "retirada",
+      pagamento: { tipo: "pix" },
+      // 2 x R$ 45,00, sem frete
+      totalVistoCentavos: 9_000,
+    };
+
+    it("retirada tem frete zero, não consulta endereço nem mapas e não guarda endereço", async () => {
+      const { run, shipping, creation } = setup();
+
+      const { body } = await run(RETIRADA);
+
+      expect(body).toMatchObject({ modo: "retirada", freteCentavos: 0, totalCentavos: 9_000 });
+      expect(shipping.calls).toBe(0);
+      expect(creation.orders[0]).toMatchObject({ mode: "retirada", shipTo: null });
+    });
+
+    it("retirada ignora um endereço fora da área e o frete que viesse do corpo", async () => {
+      const { run, creation } = setup();
+
+      const { body } = await run({
+        ...RETIRADA,
+        enderecoId: "longe",
+        freteCentavos: 1_300,
+      } as CriarPedidoRequest);
+
+      expect(body).toMatchObject({ freteCentavos: 0, totalCentavos: 9_000 });
+      expect(creation.orders[0]?.shipTo).toBeNull();
+    });
+
+    it("o frete zero é só da retirada: a entrega com o total sem frete dá TOTAL_CHANGED", async () => {
+      const { run, creation } = setup();
+
+      await expect(run({ ...PEDIDO, totalVistoCentavos: 9_000 })).rejects.toBeInstanceOf(
+        TotalChangedError,
+      );
+      expect(creation.orders).toHaveLength(0);
+    });
+
+    it("retirada com o total de entrega (com frete) dá TOTAL_CHANGED com o total novo", async () => {
+      const { run } = setup();
+
+      const erro = await run({ ...RETIRADA, totalVistoCentavos: 10_300 }).catch((e) => e);
+
+      expect(erro).toBeInstanceOf(TotalChangedError);
+      expect(erro.currentTotalCents).toBe(9_000);
+    });
+
+    it("entrega sem enderecoId é recusada e não cria nada", async () => {
+      const { run, creation } = setup();
+      const semEndereco: CriarPedidoRequest = {
+        modo: "entrega",
+        pagamento: PEDIDO.pagamento,
+        totalVistoCentavos: PEDIDO.totalVistoCentavos,
+      };
+
+      await expect(run(semEndereco)).rejects.toBeInstanceOf(AddressRequiredError);
+      expect(creation.orders).toHaveLength(0);
+    });
+
+    it("a mesma chave com retirada e com entrega são corpos diferentes", async () => {
+      const { run } = setup();
+      await run(RETIRADA);
+
+      await expect(run(PEDIDO)).rejects.toBeInstanceOf(IdempotencyKeyReusedError);
+    });
+
+    it("o endereço mandado na retirada não muda o corpo para a idempotência", async () => {
+      const { run, creation } = setup();
+      await run({ ...RETIRADA, enderecoId: "casa" });
+
+      const { replayed } = await run({ ...RETIRADA, enderecoId: "longe" });
+
+      expect(replayed).toBe(true);
+      expect(creation.orders).toHaveLength(1);
+    });
+
+    it("guarda o boleto como forma de pagamento, só o rótulo", async () => {
+      const { run, creation } = setup();
+
+      const { body } = await run({ ...PEDIDO, pagamento: { tipo: "boleto" } });
+
+      expect(body.pagamento).toEqual({ tipo: "boleto" });
+      expect(creation.orders[0]?.payment).toEqual({ tipo: "boleto" });
+    });
   });
 
   describe("maioridade", () => {

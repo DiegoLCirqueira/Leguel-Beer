@@ -10,7 +10,8 @@ export interface ConfirmationEmailData {
   subtotalCents: number;
   shippingCents: number;
   totalCents: number;
-  payment: { tipo: "pix" } | { tipo: "cartao"; parcelas: number };
+  payment: { tipo: "pix" } | { tipo: "boleto" } | { tipo: "cartao"; parcelas: number };
+  /** Nulo na retirada. */
   shipTo: {
     zip: string;
     street: string;
@@ -19,7 +20,7 @@ export interface ConfirmationEmailData {
     district: string;
     city: string;
     state: string;
-  };
+  } | null;
 }
 
 export interface EmailMessage {
@@ -54,21 +55,25 @@ function escapeHtml(value: string): string {
 }
 
 function paymentText(payment: ConfirmationEmailData["payment"]): string {
-  return payment.tipo === "pix" ? "Pix" : `Cartão em ${payment.parcelas}x`;
+  if (payment.tipo === "cartao") return `Cartão em ${payment.parcelas}x`;
+  return payment.tipo === "pix" ? "Pix" : "Boleto";
 }
 
 /** Texto simples e HTML mínimo, sem imagem nem link de rastreio. Só os campos desta lista saem. */
 export function buildConfirmationEmail(data: ConfirmationEmailData, siteUrl: string): EmailMessage {
   const firstName = data.customerName?.trim().split(/\s+/)[0];
   const greeting = firstName ? `Olá, ${firstName}` : "Olá,";
-  const zip = `${data.shipTo.zip.slice(0, 5)}-${data.shipTo.zip.slice(5)}`;
-  const address = [
-    `${data.shipTo.street}, ${data.shipTo.number}`,
-    ...(data.shipTo.complement ? [data.shipTo.complement] : []),
-    data.shipTo.district,
-    `${data.shipTo.city} - ${data.shipTo.state}`,
-    zip,
-  ];
+  // Retirada não tem endereço nem local: o e-mail diz só "Retirada".
+  const delivery = data.shipTo
+    ? [
+        "Entrega em:",
+        `${data.shipTo.street}, ${data.shipTo.number}`,
+        ...(data.shipTo.complement ? [data.shipTo.complement] : []),
+        data.shipTo.district,
+        `${data.shipTo.city} - ${data.shipTo.state}`,
+        `${data.shipTo.zip.slice(0, 5)}-${data.shipTo.zip.slice(5)}`,
+      ]
+    : ["Retirada"];
   const items = data.items.map(
     (item) => `${item.quantity}× ${item.name} — ${formatPriceBRL(item.priceCents * item.quantity)}`,
   );
@@ -84,8 +89,7 @@ export function buildConfirmationEmail(data: ConfirmationEmailData, siteUrl: str
     `Total: ${formatPriceBRL(data.totalCents)}`,
     `Pagamento: ${paymentText(data.payment)}`,
     "",
-    "Entrega em:",
-    ...address,
+    ...delivery,
     "",
     `Acompanhe em Meus pedidos: ${link}`,
     "",

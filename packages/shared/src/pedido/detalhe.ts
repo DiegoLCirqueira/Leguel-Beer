@@ -27,7 +27,8 @@ const mudancaDeStatusSchema = z.object({
  */
 export const pedidoDoClienteSchema = pedidoCriadoSchema.and(
   z.object({
-    enderecoDeEntrega: enderecoDeEntregaSchema,
+    /** Ausente na retirada. */
+    enderecoDeEntrega: enderecoDeEntregaSchema.optional(),
     historico: z.array(mudancaDeStatusSchema),
   }),
 );
