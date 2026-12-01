@@ -42,9 +42,11 @@ export class FakeShipping implements ShippingQuoter {
     ["longe", { shipTo: SHIP_TO, shippingCents: null }],
   ]);
   freeFromCents = 15_000;
+  calls = 0;
   constructor(private readonly customers: ReadonlyMap<string, unknown>) {}
 
   quote(ownerId: string, addressId: string, subtotalCents: number) {
+    this.calls += 1;
     const address = this.addresses.get(addressId);
     if (!address || !this.customers.has(ownerId)) return Promise.reject(new NotFoundError());
     const quote: CotacaoDeFrete =
