@@ -31,11 +31,11 @@ Nota de entrada do vault da Leguelé Beer: por onde começar e onde está cada c
 - [[recuperacao-senha]]: link por e-mail e nova senha (LB-27).
 - [[guards-api]]: proteção da API e do site por autenticação e papéis (LB-28).
 - [[catalogo]]: listagem, filtros, ordenação, faixa de categorias e esgotadas.
-- [[layout-loja]]: cabeçalho e barra inferior de 4 abas (Geladeira, Início, Produto, Finalizar pedido), design exato do Diego (28/11).
-- [[conta]]: página Minha Conta (`/conta`), design exato do Diego (29/11).
+- [[layout-loja]]: cabeçalho (perfil à esquerda, logo menor, sem ícone da Geladeira) e barra inferior flutuante de 3 abas (Início, Produtos, Geladeira com contador no selo); decisão do Diego de 1/12 sobre o design de 28/11.
+- [[conta]]: página Minha Conta (`/conta`), "Conta rica" com cartões de endereços e pedidos e Pedidos recentes (1/12).
 - [[destaques-home]]: seção "Destaques da Leguelé" da home.
 - [[home-topo]]: topo da home (herói, cabeçalho com logo e faixa de categorias).
-- [[acompanhar-pedido]]: tela 09, linha do tempo do pedido (sem tempo real).
+- [[acompanhar-pedido]]: Detalhe do pedido: 5 etapas, itens, endereço e "Confirmar pagamento" simulado (1/12; sem tempo real).
 - [[erros-e-vazios]]: páginas 404 e de erro, falhas de carregamento e estados vazios.
 - [[api-vercel]]: a API na Vercel, com a entrada serverless, CORS, trust proxy e o cron com segredo (LB-8, LB-122).
 - [[produto]]: página de produto com ficha, desconto, estoque baixo e quantidade (LB-40, LB-41, LB-42).
@@ -44,9 +44,9 @@ Nota de entrada do vault da Leguelé Beer: por onde começar e onde está cada c
 - [[dados-pessoais]]: editar o perfil com data de nascimento, maioridade no pedido e login ao finalizar (LB-29, LB-20, LB-31).
 - [[enderecos-entrega]]: endereços com busca por CEP, área de entrega e frete por distância com frete grátis (LB-30, LB-62, LB-63, LB-64, LB-66).
 - [[checkout]]: Entrega → Pagamento → Revisão, com Pix e cartão.
-- [[pedidos-cliente]]: pedido confirmado e "Meus pedidos" com o status de cada pedido (LB-61, LB-67; e-mail LB-81 em aberto).
+- [[pedidos-cliente]]: tela simples "Pagamento confirmado" e "Meus pedidos" com filtro por status (LB-61, LB-67; e-mail LB-81 em aberto).
 - [[admin]]: área admin com cervejas e foto, estoque com mínimo, pedidos e status, e regras de entrega (LB-72, LB-73, LB-75, LB-76, LB-77).
-- [[pagamento]]: telas só visuais, feitas por último: Pix com QR inválido e validade de 30 min, cartão de teste em até 12x e "Confirmar pagamento" do admin (LB-57, LB-58, LB-60).
+- [[pagamento]]: telas só visuais: Pix com QR inválido e validade de 30 min e cartão de teste em até 12x (Fase 2, ainda sem reespecificação); "Pagamento confirmado" e a rota do cliente para confirmar o pagamento simulado já valem (LB-57, LB-58, LB-60).
 - [[email-pedido]]: e-mail de confirmação do pedido ao ficar "Pago", síncrono, com provedor pendente do Diego (LB-81).
 - [[qualidade-compra]]: E2E da compra de ponta a ponta e revisão de segurança (inventário de rotas, posse, validação, banco fechado, limites, cabeçalhos) (LB-111, LB-112).
 
