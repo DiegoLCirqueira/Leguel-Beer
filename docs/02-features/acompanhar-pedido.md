@@ -39,6 +39,7 @@ Funcionalidade: Detalhe do pedido
     Então vejo os itens com imagem, nome, "600 ml • 2 un" e preço da compra, o subtotal, o frete e o "Total do pedido"
     E vejo o "Endereço de entrega" guardado no pedido
     E não vejo número, validade nem "final" de cartão
+    E se o pedido for de retirada, o cartão de entrega mostra só "Retirada", sem endereço
 
   Cenário: Confirmar o pagamento de um pedido aguardando
     Dado um pedido meu "Aguardando pagamento"
@@ -60,14 +61,15 @@ Funcionalidade: Detalhe do pedido
     Exemplos:
       | situacao                                              | resultado                                                              |
       | um pedido de outro cliente                            | "Página não encontrada" (404) e nenhum dado do pedido                   |
-      | um pedido que já está "Pago" ou em outro status       | 409, o pedido não muda e o botão não aparece                            |
+      | um pedido que já está "Pago"                         | 200, sem novo efeito, e o botão não aparece                            |
+      | um pedido "Em preparo", "Saiu para entrega", "Entregue" ou "Cancelado" | 409, o pedido não muda e o botão não aparece                    |
       | um pedido "Aguardando pagamento" com a validade vencida | o pedido é cancelado, 409 e vejo "Cancelado"                          |
       | um duplo toque no botão                               | o pedido fica "Pago" uma só vez, sem baixa dupla de estoque nem da Geladeira |
 
-  Cenário: Pedido de retirada
-    Dado um pedido meu com o modo "retirada"
-    Quando abro o pedido
-    Então o cartão de entrega mostra só "Retirada", sem endereço
+  Cenário: Voltar aos pedidos
+    Dado que estou no detalhe de um pedido
+    Quando toco em "Voltar aos pedidos"
+    Então abro "Meus pedidos"
 ```
 
 ## Regras de negócio
