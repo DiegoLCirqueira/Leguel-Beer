@@ -156,7 +156,11 @@ describe("CreateOrder", () => {
 
     it("entrega sem enderecoId é recusada e não cria nada", async () => {
       const { run, creation } = setup();
-      const { enderecoId: _enderecoId, ...semEndereco } = PEDIDO;
+      const semEndereco: CriarPedidoRequest = {
+        modo: "entrega",
+        pagamento: PEDIDO.pagamento,
+        totalVistoCentavos: PEDIDO.totalVistoCentavos,
+      };
 
       await expect(run(semEndereco)).rejects.toBeInstanceOf(AddressRequiredError);
       expect(creation.orders).toHaveLength(0);

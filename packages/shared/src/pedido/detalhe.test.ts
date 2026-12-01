@@ -33,7 +33,8 @@ describe("pedido do cliente (detalhe)", () => {
   });
 
   it("a retirada não tem endereço de entrega: o pedido traz o modo e nenhum endereço", () => {
-    const { enderecoDeEntrega: _endereco, ...semEndereco } = pedido;
+    const semEndereco: Partial<typeof pedido> = { ...pedido };
+    delete semEndereco.enderecoDeEntrega;
     const retirada = { ...semEndereco, modo: "retirada", freteCentavos: 0, totalCentavos: 6400 };
 
     expect(pedidoDoClienteSchema.parse(retirada)).toEqual(retirada);

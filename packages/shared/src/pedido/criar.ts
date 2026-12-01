@@ -1,6 +1,14 @@
 import { z } from "zod";
-import { formaDePagamentoSchema } from "../pagamento/forma.js";
-import { modoDeEntregaSchema } from "./modo.js";
+import { formaDePagamentoSchema, type FormaDePagamento } from "../pagamento/forma.js";
+import { modoDeEntregaSchema, type ModoDeEntrega } from "./modo.js";
+
+/** O corpo entregue à API: `enderecoId` só existe na entrega. */
+export type CriarPedidoRequestSaida = {
+  modo: ModoDeEntrega;
+  pagamento: FormaDePagamento;
+  totalVistoCentavos: number;
+  enderecoId?: string;
+};
 
 const enderecoIdSchema = z.string().min(1).max(64);
 
@@ -17,7 +25,7 @@ export const criarPedidoRequestSchema = z
     /** Total que o cliente viu, sem os juros do cartão. */
     totalVistoCentavos: z.int().positive(),
   })
-  .transform(({ enderecoId, ...resto }, ctx) => {
+  .transform(({ enderecoId, ...resto }, ctx): CriarPedidoRequestSaida => {
     if (resto.modo === "retirada" || enderecoId === undefined) return resto;
     const valido = enderecoIdSchema.safeParse(enderecoId);
     if (!valido.success) {

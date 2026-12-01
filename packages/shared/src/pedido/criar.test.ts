@@ -32,7 +32,8 @@ describe("criarPedidoRequestSchema", () => {
   });
 
   it("modo ausente vale entrega; a entrega sem endereço passa (a API responde 422)", () => {
-    const { enderecoId: _enderecoId, ...semEndereco } = corpo;
+    const semEndereco: Partial<typeof corpo> = { ...corpo };
+    delete semEndereco.enderecoId;
 
     expect(criarPedidoRequestSchema.parse(corpo).modo).toBe("entrega");
     expect(criarPedidoRequestSchema.parse(semEndereco)).toEqual({
