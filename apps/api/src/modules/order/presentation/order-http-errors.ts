@@ -6,6 +6,7 @@ import {
   EmptyFridgeError,
   IdempotencyKeyReusedError,
   OutOfDeliveryAreaError,
+  AddressRequiredError,
   OutOfStockError,
   OrderExpiredError,
   PaymentNotConfirmableError,
@@ -24,6 +25,9 @@ function toHttpError(error: unknown): unknown {
   if (error instanceof UnderageError) return new CodedHttpError(422, "UNDERAGE", error.message);
   if (error instanceof BirthDateRequiredError) {
     return new CodedHttpError(422, "BIRTH_DATE_REQUIRED", error.message);
+  }
+  if (error instanceof AddressRequiredError) {
+    return new CodedHttpError(422, "ADDRESS_REQUIRED", error.message);
   }
   if (error instanceof OutOfDeliveryAreaError) {
     return new CodedHttpError(422, "OUT_OF_DELIVERY_AREA", error.message);

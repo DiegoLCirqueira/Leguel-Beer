@@ -1,4 +1,9 @@
-import type { AjusteDaGeladeira, CotacaoDeFrete, PedidoCriado } from "@leguele/shared";
+import type {
+  AjusteDaGeladeira,
+  CotacaoDeFrete,
+  ModoDeEntrega,
+  PedidoCriado,
+} from "@leguele/shared";
 
 /** Dados do cliente que o pedido usa: maioridade e a cópia de nome e telefone. */
 export interface OrderCustomer {
@@ -49,7 +54,8 @@ export interface FridgeSource {
 }
 
 /** Forma de pagamento como o pedido a guarda: só o tipo e as parcelas (pagamento simulado, ADR-018). */
-export type PaymentRecord = { tipo: "pix" } | { tipo: "cartao"; parcelas: number };
+export type PaymentRecord =
+  { tipo: "pix" } | { tipo: "boleto" } | { tipo: "cartao"; parcelas: number };
 
 export interface NewOrder {
   id: string;
@@ -59,7 +65,10 @@ export interface NewOrder {
   expiresAt: Date;
   payment: PaymentRecord;
   customer: { nome: string; telefone: string | null };
-  shipTo: ShipTo;
+  /** Entrega ou retirada; pedido sem modo vale entrega. */
+  mode: ModoDeEntrega;
+  /** Cópia do endereço; nulo na retirada (sem endereço). */
+  shipTo: ShipTo | null;
   lines: FridgeLine[];
   subtotalCents: number;
   shippingCents: number;
