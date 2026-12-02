@@ -70,10 +70,14 @@ test("fora da loja o toast fica a 12 px do fim da tela, sem reservar o espaço d
   await page.goto("/dev/tokens");
   await page.getByRole("button", { name: "Mostrar toast" }).click();
 
-  const toast = await page
-    .getByRole("status")
-    .filter({ hasText: "foi para a geladeira" })
-    .boundingBox();
+  const aviso = page.getByRole("status").filter({ hasText: "foi para a geladeira" });
+  await expect(aviso).toBeVisible();
 
-  expect(844 - ((toast?.y ?? 0) + (toast?.height ?? 0))).toBeCloseTo(12, 0);
+  // O aviso entra deslizando (220 ms): a medida só vale depois da animação.
+  await expect
+    .poll(async () => {
+      const caixa = await aviso.boundingBox();
+      return 844 - ((caixa?.y ?? 0) + (caixa?.height ?? 0));
+    })
+    .toBeCloseTo(12, 0);
 });
