@@ -83,7 +83,12 @@ describe("CarrosselDeDestaques", () => {
     const link = screen.getByRole("link", { name: "Cerveja a" });
 
     fireEvent.pointerDown(lista, { pointerType: "mouse", pointerId: 1, clientX: 200, button: 0 });
-    fireEvent.pointerMove(lista, { pointerType: "mouse", pointerId: 1, clientX: 120 });
+    fireEvent.pointerMove(lista, {
+      pointerType: "mouse",
+      pointerId: 1,
+      clientX: 120,
+      buttons: 1,
+    });
     expect(lista.scrollLeft).toBe(80);
     fireEvent.pointerUp(lista, { pointerType: "mouse", pointerId: 1, clientX: 120 });
     const clique = fireEvent.click(link);
@@ -99,5 +104,31 @@ describe("CarrosselDeDestaques", () => {
     fireEvent.pointerUp(lista, { pointerType: "mouse", pointerId: 1, clientX: 200 });
 
     expect(fireEvent.click(link)).toBe(true);
+  });
+
+  it("soltar o botão fora da lista encerra o arrasto: mover de volta com o botão solto não rola", () => {
+    const lista = abrir();
+
+    fireEvent.pointerDown(lista, { pointerType: "mouse", pointerId: 1, clientX: 200, button: 0 });
+    fireEvent.pointerMove(lista, {
+      pointerType: "mouse",
+      pointerId: 1,
+      clientX: 150,
+      buttons: 1,
+    });
+    expect(lista.scrollLeft).toBe(50);
+    // O botão foi solto fora da lista: não chega pointerup, e o mouse volta passando por cima.
+    fireEvent.pointerMove(lista, { pointerType: "mouse", pointerId: 1, clientX: 100, buttons: 0 });
+
+    expect(lista.scrollLeft).toBe(50);
+  });
+
+  it("captura o ponteiro ao começar o arrasto, para receber o fim dele mesmo fora da lista", () => {
+    const lista = abrir();
+    lista.setPointerCapture = vi.fn();
+
+    fireEvent.pointerDown(lista, { pointerType: "mouse", pointerId: 7, clientX: 200, button: 0 });
+
+    expect(lista.setPointerCapture).toHaveBeenCalledWith(7);
   });
 });
