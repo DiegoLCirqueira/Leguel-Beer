@@ -4,7 +4,7 @@ import { resumirGeladeira, type EnderecoResposta } from "@leguele/shared";
 import { Check, ChevronRight, CreditCard, Loader2, ShoppingBasket, Truck } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { ResultadoDoFrete } from "@/app/geladeira/frete";
 import type { finalizarPedidoAction } from "@/app/checkout/finalizar";
 import { useGeladeira } from "@/components/geladeira/geladeira-provider";
@@ -12,6 +12,14 @@ import { Button, buttonVariants, LinhaDoPedido, OpcaoDeEndereco, Toast } from "@
 import type { FreteEstimado } from "@/components/ui";
 import { textoDosItens } from "@/components/ui/totais-do-resumo";
 import { formatPriceBRL } from "@leguele/shared";
+import {
+  assinarEstadoDoCheckout,
+  estadoDoCheckoutBruto,
+  gravarEstadoDoCheckout,
+  lerEstadoDoCheckout,
+  type FormaDoCheckout,
+  type ModoDoCheckout,
+} from "@/lib/checkout/estado";
 import { mensagemDoLimite } from "@/lib/geladeira/estado";
 import { useFreteDoEndereco } from "./use-frete-do-endereco";
 
@@ -69,7 +77,6 @@ const FORMAS = [
   { tipo: "pix", titulo: "Pix", detalhe: "Aprovação na hora" },
   { tipo: "boleto", titulo: "Boleto", detalhe: "Até 1 dia útil" },
 ] as const;
-type FormaVisual = (typeof FORMAS)[number]["tipo"];
 
 /** Endereço pré-selecionado: o padrão, ou o primeiro da lista. */
 const inicial = (enderecos: EnderecoResposta[]) =>
@@ -90,12 +97,26 @@ export function FinalizarPedido({ enderecos, cotarFrete, finalizar }: Props) {
   useEffect(() => {
     if (vazia) roteador.replace("/geladeira");
   }, [vazia, roteador]);
-  const [modo, setModo] = useState<"entrega" | "retirada">("entrega");
-  const [escolhido, setEscolhido] = useState<string>();
-  const enderecoId = escolhido ?? inicial(enderecos);
-  const [forma, setForma] = useState<FormaVisual>("cartao");
+  // O que o cliente escolheu: só lido no navegador (no servidor é vazio, e o HTML não diverge).
+  const guardado = useSyncExternalStore(assinarEstadoDoCheckout, estadoDoCheckoutBruto, () => null);
+  const lembrado = guardado ? lerEstadoDoCheckout() : {};
+  const modo: ModoDoCheckout = lembrado.modo ?? "entrega";
+  const forma: FormaDoCheckout = lembrado.pagamento?.tipo ?? "cartao";
+  const enderecoId = enderecos.some((e) => e.id === lembrado.enderecoId)
+    ? lembrado.enderecoId
+    : inicial(enderecos);
+  const guardar = (parte: Parameters<typeof gravarEstadoDoCheckout>[0]) =>
+    gravarEstadoDoCheckout({
+      modo,
+      ...(enderecoId ? { enderecoId } : {}),
+      pagamento: { tipo: forma },
+      ...parte,
+    });
   const [enviando, setEnviando] = useState(false);
-  const [problema, setProblema] = useState<string | null>(null);
+  const [problema, setProblema] = useState<{
+    texto: string;
+    ir?: { href: string; rotulo: string };
+  } | null>(null);
   const chave = useRef<string | null>(null);
   const decidida = pronta && resolvida;
   const frete = useFreteDoEndereco(
@@ -133,13 +154,24 @@ export function FinalizarPedido({ enderecos, cotarFrete, finalizar }: Props) {
     setEnviando(false);
     if (resultado.tipo === "sem-sessao") return roteador.push("/entrar?retorno=%2Fcheckout");
     if (resultado.tipo === "pedido-pendente") return roteador.push("/conta/pedidos");
-    setProblema(
-      resultado.tipo === "recusado"
-        ? resultado.mensagem
-        : resultado.tipo === "nao-confirmado"
-          ? "Seu pedido foi criado, mas o pagamento não confirmou. Veja em Meus pedidos."
-          : "Não foi possível finalizar o pedido agora. Tente de novo.",
-    );
+    if (resultado.tipo === "recusado" && resultado.codigo === "EMPTY_FRIDGE") {
+      return roteador.replace("/geladeira");
+    }
+    if (resultado.tipo === "recusado") {
+      const dadosPessoais =
+        resultado.codigo === "BIRTH_DATE_REQUIRED" || resultado.codigo === "UNDERAGE";
+      return setProblema({
+        texto: resultado.mensagem,
+        ...(dadosPessoais ? { ir: { href: "/conta", rotulo: "Dados pessoais" } } : {}),
+      });
+    }
+    if (resultado.tipo === "nao-confirmado") {
+      return setProblema({
+        texto: "Seu pedido foi criado, mas o pagamento não confirmou. Veja em Meus pedidos.",
+        ir: { href: "/conta/pedidos", rotulo: "Meus pedidos" },
+      });
+    }
+    setProblema({ texto: "Não foi possível finalizar o pedido agora. Tente de novo." });
   };
 
   return (
@@ -209,7 +241,7 @@ export function FinalizarPedido({ enderecos, cotarFrete, finalizar }: Props) {
                 name="modo-de-entrega"
                 value={valor}
                 checked={modo === valor}
-                onChange={() => setModo(valor)}
+                onChange={() => guardar({ modo: valor })}
                 className="size-5 shrink-0 accent-primaria"
               />
               <span className="flex flex-col text-sm">
@@ -236,7 +268,7 @@ export function FinalizarPedido({ enderecos, cotarFrete, finalizar }: Props) {
                     endereco={endereco}
                     grupo="endereco-de-entrega"
                     selecionado={endereco.id === enderecoId}
-                    aoEscolher={setEscolhido}
+                    aoEscolher={(id) => guardar({ enderecoId: id })}
                   />
                 ))}
               </ul>
@@ -290,7 +322,7 @@ export function FinalizarPedido({ enderecos, cotarFrete, finalizar }: Props) {
                 name="forma-de-pagamento"
                 value={tipo}
                 checked={forma === tipo}
-                onChange={() => setForma(tipo)}
+                onChange={() => guardar({ pagamento: { tipo } })}
                 className="sr-only"
               />
               <span className="font-semibold">{titulo}</span>
@@ -304,7 +336,12 @@ export function FinalizarPedido({ enderecos, cotarFrete, finalizar }: Props) {
           role="alert"
           className="rounded-xl border border-aviso bg-superficie px-3 py-2 text-sm font-semibold text-aviso"
         >
-          {problema}
+          {problema.texto}{" "}
+          {problema.ir ? (
+            <Link href={problema.ir.href} className="text-primaria underline underline-offset-2">
+              {problema.ir.rotulo}
+            </Link>
+          ) : null}
         </p>
       ) : null}
       <Button disabled={!podeFinalizar} onClick={aoFinalizar}>
