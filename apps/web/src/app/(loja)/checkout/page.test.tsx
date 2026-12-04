@@ -14,7 +14,7 @@ vi.mock("@/lib/enderecos/buscar", () => ({ buscarEnderecos: buscar }));
 vi.mock("next/navigation", () => ({
   redirect: redirecionar,
   usePathname: () => "/checkout",
-  useRouter: () => ({ replace: vi.fn() }),
+  useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
 }));
 vi.mock("@/app/geladeira/frete", () => ({
   cotarFreteDoEnderecoAction: vi
@@ -56,48 +56,14 @@ describe("/checkout", () => {
     await expect(Checkout()).rejects.toThrow("REDIRECT:/entrar?retorno=%2Fcheckout");
   });
 
-  it("mostra a etapa Entrega com os endereços da conta", async () => {
+  it("mostra a página única Finalizar Pedido com os endereços da conta", async () => {
     render(<GeladeiraProvider>{await Checkout()}</GeladeiraProvider>);
 
-    expect(screen.getByRole("heading", { level: 1, name: "Finalizar pedido" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Finalizar Pedido" })).toBeInTheDocument();
     expect(screen.getByRole("radio", { name: /Casa/ })).toBeChecked();
+    expect(screen.getByRole("region", { name: "Seu pedido" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Finalizar pedido/ })).toBeInTheDocument();
     expect(buscar).toHaveBeenCalledWith("token-1");
-  });
-
-  it("'Continuar para pagamento' leva à etapa Pagamento", async () => {
-    localStorage.setItem(
-      "lb:geladeira",
-      JSON.stringify({
-        versao: 1,
-        itens: [
-          {
-            cerveja: {
-              id: "mare",
-              slug: "mare-alta",
-              nome: "Maré Alta",
-              estilo: "American IPA",
-              categoria: { slug: "ipa", nome: "IPAs", ordem: 1 },
-              teorAlcoolico: 6.5,
-              ibu: 65,
-              volumeMl: 330,
-              precoCentavos: 3200,
-              destaque: false,
-              quantidadeDisponivel: 9,
-              esgotada: false,
-              imagemUrl: null,
-              cadastradaEm: "2026-10-01T10:00:00.000Z",
-            },
-            quantidade: 2,
-          },
-        ],
-      }),
-    );
-    render(<GeladeiraProvider>{await Checkout()}</GeladeiraProvider>);
-
-    expect(await screen.findByRole("link", { name: "Continuar para pagamento" })).toHaveAttribute(
-      "href",
-      "/checkout/pagamento",
-    );
   });
 
   it("falha ao buscar os endereços mostra o aviso com Tentar de novo", async () => {
