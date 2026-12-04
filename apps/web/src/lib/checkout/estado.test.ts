@@ -1,53 +1,41 @@
 import { afterEach, describe, expect, it } from "vitest";
-import {
-  CHAVE_DO_CHECKOUT,
-  gravarEstadoDoCheckout,
-  lerEstadoDoCheckout,
-  primeiraEtapaPendente,
-} from "./estado";
+import { CHAVE_DO_CHECKOUT, gravarEstadoDoCheckout, lerEstadoDoCheckout } from "./estado";
 
 afterEach(() => sessionStorage.clear());
 
-describe("primeiraEtapaPendente", () => {
-  it("sem endereço escolhido, é a Entrega", () => {
-    expect(primeiraEtapaPendente({})).toBe("entrega");
-  });
-
-  it("com endereço e sem forma de pagamento, é o Pagamento", () => {
-    expect(primeiraEtapaPendente({ enderecoId: "casa" })).toBe("pagamento");
-  });
-
-  it("com endereço e forma de pagamento, é a Revisão", () => {
-    expect(primeiraEtapaPendente({ enderecoId: "casa", pagamento: { tipo: "pix" } })).toBe(
-      "revisao",
-    );
-  });
-});
-
 describe("estado do checkout na aba", () => {
-  it("guarda e lê o endereço e a forma de pagamento", () => {
-    gravarEstadoDoCheckout({ enderecoId: "casa", pagamento: { tipo: "pix" } });
+  it("guarda e lê o modo, o endereço e a forma de pagamento", () => {
+    gravarEstadoDoCheckout({ modo: "entrega", enderecoId: "casa", pagamento: { tipo: "boleto" } });
 
-    expect(lerEstadoDoCheckout()).toEqual({ enderecoId: "casa", pagamento: { tipo: "pix" } });
+    expect(lerEstadoDoCheckout()).toEqual({
+      modo: "entrega",
+      enderecoId: "casa",
+      pagamento: { tipo: "boleto" },
+    });
   });
 
-  it("vazio, ou com conteúdo inválido, lê como estado vazio", () => {
+  it.each(["cartao", "pix", "boleto"] as const)("aceita a forma %s", (tipo) => {
+    gravarEstadoDoCheckout({ pagamento: { tipo } });
+
+    expect(lerEstadoDoCheckout()).toEqual({ pagamento: { tipo } });
+  });
+
+  it("vazio, inválido ou de outro formato vira estado vazio, sem lançar", () => {
     expect(lerEstadoDoCheckout()).toEqual({});
     sessionStorage.setItem(CHAVE_DO_CHECKOUT, "{não é json");
     expect(lerEstadoDoCheckout()).toEqual({});
-    sessionStorage.setItem(
-      CHAVE_DO_CHECKOUT,
-      JSON.stringify({ enderecoId: 5, pagamento: { tipo: "boleto" } }),
-    );
-    expect(lerEstadoDoCheckout()).toEqual({});
+    for (const lixo of [{ enderecoId: 5 }, { modo: "voando" }, { pagamento: { tipo: "cheque" } }]) {
+      sessionStorage.setItem(CHAVE_DO_CHECKOUT, JSON.stringify(lixo));
+      expect(lerEstadoDoCheckout()).toEqual({});
+    }
   });
 
   it("não guarda dados de cartão: só a forma de pagamento", () => {
     gravarEstadoDoCheckout({
       enderecoId: "casa",
-      pagamento: { tipo: "pix", numero: "4111111111111111" } as never,
+      pagamento: { tipo: "cartao", numero: "4111111111111111", parcelas: 3 } as never,
     });
 
-    expect(sessionStorage.getItem(CHAVE_DO_CHECKOUT)).not.toContain("4111");
+    expect(sessionStorage.getItem(CHAVE_DO_CHECKOUT)).not.toMatch(/4111|numero|parcelas/);
   });
 });
