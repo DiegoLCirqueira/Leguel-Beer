@@ -1,7 +1,7 @@
 "use client";
 
 import { estoqueBaixo, formatPriceBRL, type CervejaDetalhe } from "@leguele/shared";
-import { Layers, Refrigerator, Truck } from "lucide-react";
+import { Hop, Layers, Refrigerator, Truck } from "lucide-react";
 import Image from "next/image";
 import { useId, useState } from "react";
 import {
@@ -38,48 +38,97 @@ export function ProdutoConteudo({ cerveja }: { cerveja: CervejaDetalhe }) {
 
   return (
     <>
-      <main className="relative isolate mx-auto flex w-full max-w-md flex-1 flex-col gap-5 px-4 pb-6 pt-2">
+      <main className="relative isolate overflow-x-clip mx-auto flex w-full max-w-md flex-1 flex-col gap-5 px-4 pb-6 pt-2">
         <div
           aria-hidden="true"
           data-fundo-barris=""
-          className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[34rem] bg-cover bg-center"
-          style={{
-            backgroundImage:
-              "linear-gradient(to bottom, color-mix(in oklab, var(--color-fundo) 68%, transparent), var(--color-fundo)), url(/loja/fundo-barris.webp)",
-          }}
-        />
-        <div className="relative flex min-h-56 items-center justify-center">
-          <Image
-            src={imagemUrl ?? IMAGEM_PADRAO}
-            alt={imagemUrl ? `${nome}, ${estilo}` : ""}
-            width={240}
-            height={240}
-            sizes="240px"
-            priority
-            className="h-52 w-auto object-contain"
+          className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[34rem] overflow-hidden"
+        >
+          <div
+            className="absolute inset-0 scale-110 bg-cover bg-center blur-[3px]"
+            style={{ backgroundImage: "url(/loja/fundo-barris.webp)" }}
           />
-          {esgotada ? <SeloEsgotado className="absolute right-0 top-1/3" /> : null}
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "linear-gradient(to bottom, color-mix(in oklab, var(--color-fundo) 72%, transparent), color-mix(in oklab, var(--color-fundo) 82%, transparent) 55%, var(--color-fundo))",
+            }}
+          />
         </div>
-        <div className="flex flex-col items-start gap-2">
-          <StyleBadge slug={categoria.slug} name={categoria.nome} />
-          <h1 className="font-titulo text-balance text-4xl leading-tight text-texto">{nome}</h1>
-          <p className="text-lg text-texto-suave">{estilo}</p>
-        </div>
-        <ul aria-label="Ficha técnica" className="grid grid-cols-3 gap-2 text-center">
-          {[
-            ["Teor alcoólico", `${formatarTeor(teorAlcoolico)}%`],
-            ["IBU", String(ibu)],
-            ["Volume", `${volumeMl} ml`],
-          ].map(([rotulo, valor]) => (
-            <li
-              key={rotulo}
-              className="flex flex-col gap-1 rounded-2xl border border-borda bg-superficie/70 px-2 py-3"
+        <div className="grid grid-cols-[minmax(0,5fr)_minmax(0,6fr)] items-center gap-3">
+          <div className="relative flex items-end justify-center">
+            <span
+              aria-hidden="true"
+              className="absolute inset-x-0 bottom-0 h-3/4 rounded-full"
+              style={{
+                background:
+                  "radial-gradient(ellipse at 50% 60%, color-mix(in oklab, var(--color-aviso) 40%, transparent), transparent 70%)",
+              }}
+            />
+            <Image
+              src={imagemUrl ?? IMAGEM_PADRAO}
+              alt={imagemUrl ? `${nome}, ${estilo}` : ""}
+              width={240}
+              height={420}
+              sizes="(min-width: 448px) 200px, 45vw"
+              priority
+              className="relative h-72 w-full object-contain drop-shadow-[0_14px_14px_var(--color-sombra)]"
+            />
+            <span
+              aria-hidden="true"
+              className="absolute -bottom-1 h-3 w-4/5 rounded-[50%]"
+              style={{
+                background:
+                  "radial-gradient(ellipse at 50% 50%, var(--color-sombra), transparent 70%)",
+              }}
+            />
+            {esgotada ? <SeloEsgotado className="absolute right-0 top-1/3" /> : null}
+          </div>
+          <div className="flex min-w-0 flex-col items-start gap-2">
+            <StyleBadge slug={categoria.slug} name={categoria.nome} />
+            <h1 className="font-titulo text-balance text-3xl leading-tight text-texto">{nome}</h1>
+            <p className="text-lg font-semibold leading-none text-primaria">{estilo}</p>
+            {descricao ? (
+              <>
+                <h2 className="sr-only">Sobre a cerveja</h2>
+                <p className="text-sm leading-snug text-texto-suave">{descricao}</p>
+              </>
+            ) : null}
+            <ul
+              aria-label="Ficha técnica"
+              className="mt-1 grid w-full grid-cols-3 divide-x divide-borda border-t border-borda pt-2 text-center"
             >
-              <span className="text-xs text-texto-suave">{rotulo}</span>
-              <span className="text-lg font-semibold text-texto">{valor}</span>
-            </li>
-          ))}
-        </ul>
+              {[
+                ["Teor alcoólico", `${formatarTeor(teorAlcoolico)}%`],
+                ["IBU", String(ibu)],
+                ["Volume", `${volumeMl} ml`],
+              ].map(([rotulo, valor]) => (
+                <li key={rotulo} className="flex min-w-0 flex-col gap-0.5 px-1">
+                  <span className="text-xs leading-tight text-texto-suave">{rotulo}</span>
+                  <span className="text-sm font-semibold text-primaria">{valor}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        {cerveja.notasDeSabor ? (
+          <section
+            aria-labelledby={`${idMotivo}-notas`}
+            className="flex items-center gap-3 overflow-hidden rounded-3xl border border-borda bg-superficie/70 px-4 py-3"
+          >
+            <div className="min-w-0 flex-1">
+              <h2
+                id={`${idMotivo}-notas`}
+                className="font-titulo text-2xl leading-tight text-texto"
+              >
+                Notas de Sabor
+              </h2>
+              <p className="text-sm leading-snug text-texto-suave">{cerveja.notasDeSabor}</p>
+            </div>
+            <Hop aria-hidden="true" className="size-12 shrink-0 text-primaria" />
+          </section>
+        ) : null}
         {esgotada ? (
           <div className="rounded-3xl border border-borda bg-superficie/70 p-4">
             <BlocoDePreco
@@ -92,9 +141,9 @@ export function ProdutoConteudo({ cerveja }: { cerveja: CervejaDetalhe }) {
           <div
             role="group"
             aria-label="Quantidade e preço"
-            className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-3xl border border-borda bg-superficie/70 px-4 py-3"
+            className="@container flex flex-wrap items-center gap-x-4 gap-y-3 rounded-3xl border border-borda bg-superficie/70 px-4 py-3"
           >
-            <div className="flex flex-col gap-1.5 border-r border-borda pr-4">
+            <div className="flex flex-col gap-1.5 border-r border-borda pr-4 @max-[17.5rem]:border-r-0 @max-[17.5rem]:pr-0">
               <p className="text-sm text-texto">Quantidade</p>
               <Stepper
                 valor={quantidade}
@@ -131,12 +180,6 @@ export function ProdutoConteudo({ cerveja }: { cerveja: CervejaDetalhe }) {
           <Truck aria-hidden="true" className="size-6 shrink-0 text-primaria" />
           Frete grátis em compras a partir de R$ 150,00
         </p>
-        {descricao ? (
-          <section className="flex flex-col gap-2">
-            <h2 className="text-lg font-semibold text-texto">Sobre a cerveja</h2>
-            <p className="leading-relaxed text-texto-suave">{descricao}</p>
-          </section>
-        ) : null}
       </main>
       <BarraFixa className="bottom-[calc(var(--altura-abas)+env(safe-area-inset-bottom,0px))] pb-0">
         <Button

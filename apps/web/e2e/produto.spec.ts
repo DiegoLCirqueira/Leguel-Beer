@@ -221,6 +221,15 @@ for (const tamanho of [
       () => document.documentElement.scrollWidth - window.innerWidth,
     );
     expect(excesso).toBeLessThanOrEqual(0);
+
+    // O fio entre Quantidade e Total só existe com os dois na mesma linha.
+    const quantidade = (await card.getByText("Quantidade", { exact: true }).boundingBox())!;
+    const total = (await card.getByText("Total", { exact: true }).boundingBox())!;
+    const fio = await card
+      .getByText("Quantidade", { exact: true })
+      .locator("xpath=..")
+      .evaluate((el) => parseFloat(getComputedStyle(el).borderRightWidth));
+    expect(fio > 0).toBe(total.y < quantidade.y + quantidade.height);
   });
 }
 
@@ -245,7 +254,9 @@ for (const tamanho of [
     // Rolando até o fim, o card de preço fica acima da barra do botão, não escondido por ela.
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     const card = (await page.getByRole("group", { name: "Quantidade e preço" }).boundingBox())!;
-    const botao = (await page.getByRole("button", { name: "Adicionar à geladeira" }).boundingBox())!;
+    const botao = (await page
+      .getByRole("button", { name: "Adicionar à geladeira" })
+      .boundingBox())!;
     expect(card.y + card.height).toBeLessThanOrEqual(botao.y);
   });
 }
