@@ -5,7 +5,7 @@ Regra: design do GPT -> validar -> Front implementa fiel -> checar todos os tama
 ## Fase 1: existentes (design + implementação)
 | # | Tela | Rota | Design | Implementação |
 |---|---|---|---|---|
-| 0 | Fundação (4 abas, cabeçalho) | (loja) | ok | PR #418 em revisão |
+| 0 | Fundação (3 abas em pílula, cabeçalho com perfil) | (loja) | ok | #418 e #464 na main |
 | 1 | Geladeira | /geladeira | ok (PNG) | pendente (B: sem rolagem, letreiro, Resumo >) |
 | 2 | Início | / | ok (PNG) | pendente |
 | 3 | Produto (detalhe) | /catalogo/[slug] | ok (PNG) | pendente |
