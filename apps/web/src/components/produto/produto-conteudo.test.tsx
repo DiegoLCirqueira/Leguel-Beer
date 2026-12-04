@@ -61,8 +61,8 @@ describe("ProdutoConteudo", () => {
     const ficha = screen.getByRole("list", { name: "Ficha técnica" });
     expect(within(ficha).getByText("Teor alcoólico")).toBeInTheDocument();
     expect(within(ficha).getByText("6,5%")).toBeInTheDocument();
-    expect(within(ficha).getByText("IBU")).toBeInTheDocument();
-    expect(within(ficha).getByText("65")).toBeInTheDocument();
+    expect(within(ficha).getByText("Amargor")).toBeInTheDocument();
+    expect(within(ficha).getByText("Alto")).toBeVisible();
     expect(within(ficha).getByText("330 ml")).toBeInTheDocument();
     expect(screen.getAllByText(/R\$\s*32,00/).length).toBeGreaterThan(0);
     expect(screen.getByText(/R\$\s*36,90/)).toBeInTheDocument();
@@ -107,6 +107,25 @@ describe("ProdutoConteudo", () => {
 
     render(<ProdutoConteudo cerveja={cerveja({ notasDeSabor: null })} />);
     expect(screen.queryByRole("region", { name: "Notas de Sabor" })).not.toBeInTheDocument();
+  });
+
+  it.each([
+    [20, "Baixo"],
+    [26, "Médio"],
+    [46, "Alto"],
+  ])("IBU %i aparece como Amargor %s, com o IBU no texto de leitor de tela", (ibu, nivel) => {
+    render(<ProdutoConteudo cerveja={cerveja({ ibu })} />);
+
+    const item = screen.getByText("Amargor").closest("li")!;
+    expect(item).toHaveTextContent(`Amargor${nivel}, IBU ${ibu}`);
+    expect(within(item).getByText(`, IBU ${ibu}`)).toHaveClass("sr-only");
+  });
+
+  it("sem IBU o indicador de Amargor não aparece", () => {
+    render(<ProdutoConteudo cerveja={cerveja({ ibu: null as never })} />);
+
+    expect(screen.queryByText("Amargor")).not.toBeInTheDocument();
+    expect(screen.getByText("Teor alcoólico")).toBeInTheDocument();
   });
 
   it("sem descrição a seção não aparece", () => {
