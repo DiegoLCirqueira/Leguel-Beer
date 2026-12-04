@@ -1,6 +1,6 @@
 "use client";
 
-import { estoqueBaixo, type CervejaDetalhe } from "@leguele/shared";
+import { estoqueBaixo, formatPriceBRL, type CervejaDetalhe } from "@leguele/shared";
 import { Layers, Refrigerator, Truck } from "lucide-react";
 import Image from "next/image";
 import { useId, useState } from "react";
@@ -38,7 +38,16 @@ export function ProdutoConteudo({ cerveja }: { cerveja: CervejaDetalhe }) {
 
   return (
     <>
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-5 px-4 pb-6 pt-2">
+      <main className="relative isolate mx-auto flex w-full max-w-md flex-1 flex-col gap-5 px-4 pb-6 pt-2">
+        <div
+          aria-hidden="true"
+          data-fundo-barris=""
+          className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[34rem] bg-cover bg-center"
+          style={{
+            backgroundImage:
+              "linear-gradient(to bottom, color-mix(in oklab, var(--color-fundo) 68%, transparent), var(--color-fundo)), url(/loja/fundo-barris.webp)",
+          }}
+        />
         <div className="relative flex min-h-56 items-center justify-center">
           <Image
             src={imagemUrl ?? IMAGEM_PADRAO}
@@ -71,22 +80,47 @@ export function ProdutoConteudo({ cerveja }: { cerveja: CervejaDetalhe }) {
             </li>
           ))}
         </ul>
-        <div className="flex flex-col gap-4 rounded-3xl border border-borda bg-superficie/70 p-4">
-          <BlocoDePreco
-            precoCentavos={cerveja.precoCentavos}
-            precoAnteriorCentavos={cerveja.precoAnteriorCentavos}
-            descontoPercentual={cerveja.descontoPercentual}
-          />
-          {esgotada ? null : (
-            <Stepper
-              valor={quantidade}
-              aoAlterar={setQuantidade}
-              max={quantidadeDisponivel}
-              rotulo={`Quantidade de ${nome}`}
-              className="self-start"
+        {esgotada ? (
+          <div className="rounded-3xl border border-borda bg-superficie/70 p-4">
+            <BlocoDePreco
+              precoCentavos={cerveja.precoCentavos}
+              precoAnteriorCentavos={cerveja.precoAnteriorCentavos}
+              descontoPercentual={cerveja.descontoPercentual}
             />
-          )}
-        </div>
+          </div>
+        ) : (
+          <div
+            role="group"
+            aria-label="Quantidade e preço"
+            className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-3xl border border-borda bg-superficie/70 px-4 py-3"
+          >
+            <div className="flex flex-col gap-1.5 border-r border-borda pr-4">
+              <p className="text-sm text-texto">Quantidade</p>
+              <Stepper
+                valor={quantidade}
+                aoAlterar={setQuantidade}
+                max={quantidadeDisponivel}
+                rotulo={`Quantidade de ${nome}`}
+              />
+            </div>
+            <div className="flex min-w-32 flex-1 flex-col gap-0.5">
+              <p className="text-sm text-texto">Total</p>
+              <p
+                aria-live="polite"
+                className="text-2xl font-bold leading-tight text-primaria min-[360px]:text-3xl"
+              >
+                {formatPriceBRL(cerveja.precoCentavos * quantidade)}
+              </p>
+              <p className="text-xs text-texto-suave">Preço unitário</p>
+              <BlocoDePreco
+                compacto
+                precoCentavos={cerveja.precoCentavos}
+                precoAnteriorCentavos={cerveja.precoAnteriorCentavos}
+                descontoPercentual={cerveja.descontoPercentual}
+              />
+            </div>
+          </div>
+        )}
         {!esgotada && estoqueBaixo(quantidadeDisponivel) ? (
           <p className="flex items-center gap-3 rounded-2xl border border-aviso bg-superficie/70 px-4 py-3 font-semibold text-aviso">
             <Layers aria-hidden="true" className="size-6 shrink-0" />
