@@ -60,17 +60,17 @@ describe("GeladeiraTela", () => {
       const prateleira = screen.getByRole("region", { name: categoria });
       expect(
         within(prateleira).getAllByRole("button", { name: `Adicionar ${categoria}` }),
-      ).toHaveLength(4);
+      ).toHaveLength(1);
     }
   });
 
-  it("com 2 Maré Alta, a faixa da IPA lê o rótulo e sobram 2 garrafas fantasma", () => {
+  it("com 2 Maré Alta, a faixa da IPA lê o rótulo e a prateleira segue com um botão de adicionar", () => {
     guardar([{ cerveja: mare, quantidade: 2 }]);
     abrir();
 
     const ipa = screen.getByRole("region", { name: "IPA" });
     expect(within(ipa).getByText("Maré Alta, 2 unidades, R$ 64,00")).toBeInTheDocument();
-    expect(within(ipa).getAllByRole("button", { name: "Adicionar IPA" })).toHaveLength(2);
+    expect(within(ipa).getAllByRole("button", { name: "Adicionar IPA" })).toHaveLength(1);
   });
 
   it("antes de ler a cópia local (HTML do servidor), mostra o carregamento e não as prateleiras", () => {
@@ -613,7 +613,7 @@ describe("GeladeiraTela", () => {
       expect(within(aviso).getByRole("button", { name: "Desfazer" })).toBeInTheDocument();
     });
 
-    it("ao adicionar, o foco vai para a faixa da prateleira (a fantasma tocada some)", async () => {
+    it("ao adicionar, o foco vai para a faixa da prateleira", async () => {
       abrir([cupuacu]);
       await tocarFantasmaDeFrutas();
 
