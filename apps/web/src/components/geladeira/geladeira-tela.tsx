@@ -205,7 +205,11 @@ export function GeladeiraTela({ cotarFrete, catalogo = [] }: Props) {
         )}
       </div>
       {comResumo && larga ? (
-        <aside aria-label="Resumo da Geladeira" className="w-96 shrink-0 overflow-y-auto px-4 py-2">
+        <aside
+          aria-label="Resumo da Geladeira"
+          data-area-rolavel=""
+          className="w-96 shrink-0 overflow-y-auto px-4 py-2"
+        >
           {linhas}
           <FechamentoDoResumo itens={estado.itens} frete={frete} />
         </aside>
