@@ -24,6 +24,7 @@ import {
   CategoryChips,
   IconeDaCategoria,
   DivisorOu,
+  LinhaDoPedido,
   LinhaDoResumo,
   LojaHeader,
   LojaTabBar,
@@ -278,6 +279,9 @@ export function ComponentShowcase() {
             aoAlterar={setQuantidade}
             aoRemover={() => undefined}
           />
+        </ul>
+        <ul>
+          <LinhaDoPedido item={{ cerveja: cervejaExemplo, quantidade }} aoAlterar={setQuantidade} />
         </ul>
         <TotaisDoResumo
           quantidadeTotal={quantidade}

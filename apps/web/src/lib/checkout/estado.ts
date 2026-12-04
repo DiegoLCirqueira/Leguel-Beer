@@ -14,19 +14,18 @@ export const assinarEstadoDoCheckout = (aviso: () => void) => {
   return () => window.removeEventListener(EVENTO_DO_CHECKOUT, aviso);
 };
 
-/** Só a escolha: o cartão (campos e parcelas) entra com as telas de pagamento e nunca é guardado aqui. */
-export type EstadoDoCheckout = {
-  enderecoId?: string;
-  pagamento?: { tipo: "pix" };
-};
-export type EtapaDoCheckout = "entrega" | "pagamento" | "revisao";
+export type ModoDoCheckout = "entrega" | "retirada";
+export type FormaDoCheckout = "cartao" | "pix" | "boleto";
 
-/** A etapa em que o cliente deve estar: não dá para pular etapas pela URL. */
-export function primeiraEtapaPendente(estado: EstadoDoCheckout): EtapaDoCheckout {
-  if (!estado.enderecoId) return "entrega";
-  if (!estado.pagamento) return "pagamento";
-  return "revisao";
-}
+/** Só a escolha: o cartão (campos e parcelas) nunca é guardado aqui. */
+export type EstadoDoCheckout = {
+  modo?: ModoDoCheckout;
+  enderecoId?: string;
+  pagamento?: { tipo: FormaDoCheckout };
+};
+
+const MODOS: readonly string[] = ["entrega", "retirada"];
+const FORMAS: readonly string[] = ["cartao", "pix", "boleto"];
 
 /** Lê da aba (sessionStorage); vazio ou inválido vira estado vazio. Nunca lança. */
 export function lerEstadoDoCheckout(): EstadoDoCheckout {
@@ -35,15 +34,17 @@ export function lerEstadoDoCheckout(): EstadoDoCheckout {
     if (!bruto) return {};
     const lido: unknown = JSON.parse(bruto);
     if (typeof lido !== "object" || lido === null) return {};
-    const { enderecoId, pagamento } = lido as Record<string, unknown>;
+    const { modo, enderecoId, pagamento } = lido as Record<string, unknown>;
     if (enderecoId !== undefined && (typeof enderecoId !== "string" || enderecoId === "")) {
       return {};
     }
+    if (modo !== undefined && !MODOS.includes(modo as string)) return {};
     const tipo = (pagamento as { tipo?: unknown } | undefined)?.tipo;
-    if (pagamento !== undefined && tipo !== "pix") return {};
+    if (pagamento !== undefined && !FORMAS.includes(tipo as string)) return {};
     return {
+      ...(modo ? { modo: modo as ModoDoCheckout } : {}),
       ...(enderecoId ? { enderecoId } : {}),
-      ...(pagamento ? { pagamento: { tipo: "pix" as const } } : {}),
+      ...(pagamento ? { pagamento: { tipo: tipo as FormaDoCheckout } } : {}),
     };
   } catch {
     return {};
@@ -54,6 +55,7 @@ export function lerEstadoDoCheckout(): EstadoDoCheckout {
 export function gravarEstadoDoCheckout(estado: EstadoDoCheckout): void {
   try {
     const limpo: EstadoDoCheckout = {
+      ...(estado.modo ? { modo: estado.modo } : {}),
       ...(estado.enderecoId ? { enderecoId: estado.enderecoId } : {}),
       ...(estado.pagamento ? { pagamento: { tipo: estado.pagamento.tipo } } : {}),
     };
