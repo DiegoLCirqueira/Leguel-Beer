@@ -361,13 +361,69 @@ describe("FinalizarPedido: respostas da API", () => {
   });
 
   it("pedido criado mas pagamento não confirmado avisa e aponta Meus pedidos", async () => {
-    await enviar(finalizarCom({ tipo: "nao-confirmado", pedidoId: "p1" }));
+    await enviar(finalizarCom({ tipo: "nao-confirmado", pedidoId: "p1", expirado: false }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(/pedido foi criado/);
     expect(screen.getByRole("link", { name: "Meus pedidos" })).toHaveAttribute(
       "href",
       "/conta/pedidos",
     );
+  });
+
+  it("pedido que expirou na confirmação diz que foi cancelado, não que o pagamento não confirmou", async () => {
+    await enviar(finalizarCom({ tipo: "nao-confirmado", pedidoId: "p1", expirado: true }));
+
+    const alerta = await screen.findByRole("alert");
+    expect(alerta).toHaveTextContent(/expirou/i);
+    expect(alerta).toHaveTextContent(/cancelado/i);
+    expect(alerta).not.toHaveTextContent(/pagamento não confirmou/);
+  });
+
+  it("TOTAL_CHANGED mostra o total novo e os avisos, e a tentativa seguinte envia o total novo", async () => {
+    const finalizar = vi
+      .fn()
+      .mockResolvedValueOnce({
+        tipo: "recusado",
+        codigo: "TOTAL_CHANGED",
+        mensagem: "O total mudou.",
+        totalAtualCentavos: 11000,
+        ajustes: [
+          {
+            tipo: "preco-mudou",
+            cervejaId: "mare",
+            nome: "Maré Alta",
+            precoVistoCentavos: 3200,
+            precoAtualCentavos: 3700,
+          },
+        ],
+      })
+      .mockResolvedValueOnce({ tipo: "ok", pedidoId: "p1" });
+    await enviar(finalizar);
+
+    const secao = await screen.findByRole("region", { name: "Entrega ou retirada" });
+    expect(await within(secao).findByText("R$ 110,00")).toBeVisible();
+    expect(screen.getByText("O preço de Maré Alta mudou")).toBeVisible();
+
+    await userEvent.click(screen.getByRole("button", { name: /Finalizar pedido/ }));
+
+    expect(finalizar).toHaveBeenLastCalledWith(
+      expect.objectContaining({ totalVistoCentavos: 11000 }),
+    );
+  });
+
+  it("OUT_OF_STOCK mostra os avisos de ajuste da Geladeira", async () => {
+    await enviar(
+      finalizarCom({
+        tipo: "recusado",
+        codigo: "OUT_OF_STOCK",
+        mensagem: "Sem estoque.",
+        ajustes: [
+          { tipo: "quantidade-reduzida", cervejaId: "mare", nome: "Maré Alta", quantidadeAtual: 1 },
+        ],
+      }),
+    );
+
+    expect(await screen.findByText("A quantidade de Maré Alta foi ajustada para 1")).toBeVisible();
   });
 
   it("sem sessão volta a entrar e retorna ao checkout; erro genérico pede para tentar de novo", async () => {
@@ -384,7 +440,7 @@ describe("FinalizarPedido: respostas da API", () => {
     expect(screen.getByRole("radio", { name: /Cartão/ })).toBeChecked();
   });
 
-  it("depois de uma recusa a chave de idempotência muda; com o mesmo pedido repetido enquanto envia, não", async () => {
+  it("falha de rede ou tempo esgotado mantém a MESMA chave: repetir não cria dois pedidos", async () => {
     const finalizar = vi
       .fn()
       .mockResolvedValueOnce({ tipo: "erro" })
@@ -392,6 +448,35 @@ describe("FinalizarPedido: respostas da API", () => {
     await enviar(finalizar);
     await screen.findByRole("alert");
 
+    await userEvent.click(screen.getByRole("button", { name: /Finalizar pedido/ }));
+
+    const [primeira, segunda] = finalizar.mock.calls.map(([dados]) => dados.chave);
+    expect(primeira).toBe(segunda);
+  });
+
+  it("resposta definitiva da API (recusa) troca a chave da tentativa seguinte", async () => {
+    const finalizar = vi
+      .fn()
+      .mockResolvedValueOnce({ tipo: "recusado", codigo: "UNDERAGE", mensagem: "Menor de idade." })
+      .mockResolvedValueOnce({ tipo: "ok", pedidoId: "p1" });
+    await enviar(finalizar);
+    await screen.findByRole("alert");
+
+    await userEvent.click(screen.getByRole("button", { name: /Finalizar pedido/ }));
+
+    const [primeira, segunda] = finalizar.mock.calls.map(([dados]) => dados.chave);
+    expect(primeira).not.toBe(segunda);
+  });
+
+  it("mudar o pedido (outra forma de pagamento) depois de uma falha troca a chave, para não repetir a chave com outro corpo", async () => {
+    const finalizar = vi
+      .fn()
+      .mockResolvedValueOnce({ tipo: "erro" })
+      .mockResolvedValueOnce({ tipo: "ok", pedidoId: "p1" });
+    await enviar(finalizar);
+    await screen.findByRole("alert");
+
+    await userEvent.click(screen.getByRole("radio", { name: /Pix/ }));
     await userEvent.click(screen.getByRole("button", { name: /Finalizar pedido/ }));
 
     const [primeira, segunda] = finalizar.mock.calls.map(([dados]) => dados.chave);

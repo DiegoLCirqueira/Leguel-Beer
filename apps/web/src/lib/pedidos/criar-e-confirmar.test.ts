@@ -83,9 +83,29 @@ describe("criarEConfirmarPedido", () => {
   });
 
   it("pedido criado mas pagamento não confirmado devolve o id, sem perder o pedido", async () => {
-    respostas({ status: 201, corpo: pedido }, { status: 409, corpo: { code: "ORDER_EXPIRED" } });
+    respostas(
+      { status: 201, corpo: pedido },
+      { status: 409, corpo: { code: "PAYMENT_NOT_CONFIRMABLE", message: "Não confirmável." } },
+    );
 
-    expect(await criarEConfirmarPedido(dados)).toEqual({ tipo: "nao-confirmado", pedidoId: ID });
+    expect(await criarEConfirmarPedido(dados)).toEqual({
+      tipo: "nao-confirmado",
+      pedidoId: ID,
+      expirado: false,
+    });
+  });
+
+  it("pedido que venceu antes de confirmar vem marcado como expirado (foi cancelado)", async () => {
+    respostas(
+      { status: 201, corpo: pedido },
+      { status: 409, corpo: { code: "ORDER_EXPIRED", message: "O pedido expirou." } },
+    );
+
+    expect(await criarEConfirmarPedido(dados)).toEqual({
+      tipo: "nao-confirmado",
+      pedidoId: ID,
+      expirado: true,
+    });
   });
 
   it("outro pedido aguardando pagamento: devolve o id dele e não confirma nada", async () => {
