@@ -23,12 +23,15 @@ describe("decidirProtecao", () => {
     });
   });
 
-  it.each(["/conta", "/conta/pedidos", "/checkout", "/checkout/pagamento"])(
-    "cliente com sessão segue em %s",
-    (caminho) => {
-      expect(decidirProtecao({ caminho, busca: "", ...cliente })).toEqual({ tipo: "seguir" });
-    },
-  );
+  it.each([
+    "/conta",
+    "/conta/pedidos",
+    "/checkout",
+    "/checkout/pagamento",
+    "/pedido/abc/confirmado",
+  ])("cliente com sessão segue em %s", (caminho) => {
+    expect(decidirProtecao({ caminho, busca: "", ...cliente })).toEqual({ tipo: "seguir" });
+  });
 
   it("cliente comum em /admin vê a página não encontrada, para não revelar que a área existe", () => {
     expect(decidirProtecao({ caminho: "/admin", busca: "", ...cliente })).toEqual({
