@@ -63,8 +63,15 @@ export function MolduraDaGeladeira({
           // Mesmo plano do painel inferior da arte (vista em perspectiva): sobe ~2° para a direita e
           // encurta um pouco o lado mais longe, como o painel.
           transform: "translate(-50%, -50%) perspective(80cqw) rotateY(4deg) skewY(-2.1deg)",
-          textShadow:
-            "0 0 0.15em color-mix(in oklab, var(--color-primaria) 80%, transparent), 0 0 0.5em color-mix(in oklab, var(--color-primaria) 45%, transparent)",
+          // Profundidade: extrusão nítida (camadas deslocadas, sem desfoque) que descola o neon do
+          // painel, a sombra projetada e, por cima, o brilho.
+          textShadow: [
+            "0.03em 0.03em 0 color-mix(in oklab, var(--color-primaria) 55%, var(--color-fundo))",
+            "0.06em 0.06em 0 color-mix(in oklab, var(--color-primaria) 30%, var(--color-fundo))",
+            "0.1em 0.1em 0.05em var(--color-sombra)",
+            "0 0 0.15em color-mix(in oklab, var(--color-primaria) 80%, transparent)",
+            "0 0 0.5em color-mix(in oklab, var(--color-primaria) 45%, transparent)",
+          ].join(", "),
         }}
       >
         Leguelé Beer
