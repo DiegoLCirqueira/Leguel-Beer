@@ -39,11 +39,17 @@ export function CarrosselDeDestaques({ itens }: { itens: CervejaCard[] }) {
       inicioRolagem: evento.currentTarget.scrollLeft,
       moveu: false,
     };
+    // Com o ponteiro capturado, o pointerup chega aqui mesmo se o botão for solto fora da lista.
+    if ("setPointerCapture" in evento.currentTarget) {
+      evento.currentTarget.setPointerCapture(evento.pointerId);
+    }
   };
 
   const mover = (evento: PointerEvent<HTMLUListElement>) => {
     const atual = arrasto.current;
     if (!atual) return;
+    // Botão já solto (o fim do arrasto se perdeu): encerra em vez de seguir o mouse sem botão.
+    if (evento.buttons === 0) return terminar(evento);
     const deslocamento = evento.clientX - atual.inicioX;
     if (!atual.moveu && Math.abs(deslocamento) < LIMITE_DO_ARRASTO_PX) return;
     if (!atual.moveu) {
@@ -53,7 +59,7 @@ export function CarrosselDeDestaques({ itens }: { itens: CervejaCard[] }) {
     evento.currentTarget.scrollLeft = atual.inicioRolagem - deslocamento;
   };
 
-  const terminar = (evento: PointerEvent<HTMLUListElement>) => {
+  function terminar(evento: PointerEvent<HTMLUListElement>) {
     const atual = arrasto.current;
     arrasto.current = null;
     if (!atual?.moveu) return;
@@ -65,7 +71,7 @@ export function CarrosselDeDestaques({ itens }: { itens: CervejaCard[] }) {
     }, 0);
     const el = evento.currentTarget;
     irParaPagina(Math.max(0, Math.min(paginas - 1, Math.round(el.scrollLeft / el.clientWidth))));
-  };
+  }
 
   return (
     <>
@@ -113,7 +119,7 @@ export function CarrosselDeDestaques({ itens }: { itens: CervejaCard[] }) {
               aria-label={`Destaques, página ${i + 1} de ${paginas}`}
               aria-current={i === pagina ? "true" : undefined}
               onClick={() => irParaPagina(i)}
-              className="group -my-0.5 flex h-5 w-6 items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primaria"
+              className="group -my-1 flex h-6 w-6 items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primaria"
             >
               <span
                 data-ponto=""
