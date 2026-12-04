@@ -134,7 +134,8 @@ export function FinalizarPedido({ enderecos, cotarFrete, finalizar }: Props) {
         : 0;
   const totalCentavos = subtotalCentavos + freteCentavos;
   const freteConhecido = modo === "retirada" || frete?.tipo === "valor" || frete?.tipo === "gratis";
-  const podeFinalizar = !vazia && !enviando && freteConhecido;
+  // Só com a Geladeira da conta já decidida e com itens: antes disso o total visto seria zero.
+  const podeFinalizar = decidida && estado.itens.length > 0 && !enviando && freteConhecido;
 
   const aoFinalizar = async () => {
     setProblema(null);
