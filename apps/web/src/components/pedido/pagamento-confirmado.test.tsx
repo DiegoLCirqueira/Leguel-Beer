@@ -34,9 +34,7 @@ describe("PagamentoConfirmado", () => {
   });
 
   it("frete zero aparece como Grátis", () => {
-    render(
-      <PagamentoConfirmado pedido={{ ...pedido, freteCentavos: 0, totalCentavos: 9200 }} />,
-    );
+    render(<PagamentoConfirmado pedido={{ ...pedido, freteCentavos: 0, totalCentavos: 9200 }} />);
 
     expect(screen.getByText("Grátis")).toBeVisible();
   });
