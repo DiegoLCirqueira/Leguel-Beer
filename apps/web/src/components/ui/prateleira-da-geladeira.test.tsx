@@ -1,6 +1,7 @@
 import type { CervejaCard } from "@leguele/shared";
 import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
 import type { ItemLocal } from "@/lib/geladeira/estado";
 import { posicaoDaGarrafa } from "@/lib/geladeira/geometria";
 import { PrateleiraDaGeladeira } from "./prateleira-da-geladeira";
@@ -30,6 +31,22 @@ const mare = (quantidade: number): ItemLocal => ({
 });
 
 describe("PrateleiraDaGeladeira", () => {
+  it("a prateleira cheia de cervejas diferentes continua sendo um botão que abre a lista de adicionar", async () => {
+    const aoAdicionar = vi.fn();
+    const quatro = ["a", "b", "c", "d"].map((id) => ({
+      cerveja: cerveja(id, `Cerveja ${id}`, 3000),
+      quantidade: 1,
+    }));
+    render(
+      <PrateleiraDaGeladeira indice={0} categoria={IPA} itens={quatro} aoAdicionar={aoAdicionar} />,
+    );
+
+    const botao = screen.getByRole("button", { name: "Adicionar IPA" });
+    await userEvent.click(botao);
+
+    expect(aoAdicionar).toHaveBeenCalledWith(IPA, botao);
+  });
+
   it("é uma região com o nome da categoria; vazia, tem 4 garrafas fantasma e o convite", () => {
     render(<PrateleiraDaGeladeira indice={0} categoria={IPA} itens={[]} />);
 
