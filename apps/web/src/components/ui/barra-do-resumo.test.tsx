@@ -14,13 +14,11 @@ describe("BarraDoResumo", () => {
     expect(aoVerResumo).toHaveBeenCalledTimes(1);
   });
 
-  it("tem a linha 'Pagamento (visual)' que leva ao pagamento do Finalizar pedido", () => {
+  it("não fala de pagamento: sem a linha 'Pagamento (visual)'", () => {
     render(<BarraDoResumo quantidadeTotal={3} subtotalCentavos={9600} aoVerResumo={() => {}} />);
 
-    expect(screen.getByRole("link", { name: "Pagamento (visual)" })).toHaveAttribute(
-      "href",
-      "/checkout#pagamento",
-    );
+    expect(screen.queryByText(/Pagamento/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
   });
 
   it("separa-se da Geladeira com borda viva e uma sombra suave para cima", () => {

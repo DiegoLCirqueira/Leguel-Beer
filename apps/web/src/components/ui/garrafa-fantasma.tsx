@@ -2,21 +2,10 @@
 
 import { CONTORNO_DA_GARRAFA } from "./imagem-da-garrafa";
 
-export type GarrafaFantasmaProps = {
-  categoria: { slug: string; nome: string };
-  /** Abre a lista de adicionar da categoria; recebe o botão tocado, para devolver o foco a ele. */
-  aoTocar?: (categoria: { slug: string; nome: string }, botao: HTMLElement) => void;
-};
-
-/** Posição livre da prateleira: silhueta tracejada com "+" que abre a lista de adicionar da categoria. */
-export function GarrafaFantasma({ categoria, aoTocar }: GarrafaFantasmaProps) {
+/** Posição livre da prateleira: só o desenho (silhueta tracejada com "+"); quem abre a lista é o botão da prateleira. */
+export function GarrafaFantasma() {
   return (
-    <button
-      type="button"
-      onClick={(evento) => aoTocar?.(categoria, evento.currentTarget)}
-      aria-label={`Adicionar ${categoria.nome}`}
-      className="group absolute left-1/2 top-1/2 h-[max(100%,44px)] w-[max(100%,44px)] -translate-x-1/2 -translate-y-1/2 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
-    >
+    <div data-fantasma="" aria-hidden="true" className="group absolute inset-0">
       <svg
         viewBox="0 0 33 92"
         preserveAspectRatio="xMidYMid meet"
@@ -28,7 +17,7 @@ export function GarrafaFantasma({ categoria, aoTocar }: GarrafaFantasmaProps) {
           stroke="var(--color-texto-suave)"
           strokeWidth="1.2"
           strokeDasharray="4 3"
-          className="fill-fantasma group-hover:stroke-primaria"
+          className="fill-fantasma"
         />
         <circle
           cx="16.5"
@@ -45,6 +34,6 @@ export function GarrafaFantasma({ categoria, aoTocar }: GarrafaFantasmaProps) {
           strokeLinecap="round"
         />
       </svg>
-    </button>
+    </div>
   );
 }

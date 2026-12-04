@@ -53,7 +53,7 @@ describe("/dev/tokens", () => {
       within(screen.getByRole("region", { name: "Malt" })).getAllByRole("button", {
         name: "Adicionar Malt",
       }),
-    ).toHaveLength(4);
+    ).toHaveLength(1);
   });
 
   it("mostra o card de cerveja (disponível e esgotado) e o stepper, para conferir", async () => {

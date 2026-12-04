@@ -1,6 +1,7 @@
 import type { CervejaCard } from "@leguele/shared";
 import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
 import type { ItemLocal } from "@/lib/geladeira/estado";
 import { posicaoDaGarrafa } from "@/lib/geladeira/geometria";
 import { PrateleiraDaGeladeira } from "./prateleira-da-geladeira";
@@ -30,11 +31,28 @@ const mare = (quantidade: number): ItemLocal => ({
 });
 
 describe("PrateleiraDaGeladeira", () => {
-  it("é uma região com o nome da categoria; vazia, tem 4 garrafas fantasma e o convite", () => {
-    render(<PrateleiraDaGeladeira indice={0} categoria={IPA} itens={[]} />);
+  it("a prateleira cheia de cervejas diferentes continua sendo um botão que abre a lista de adicionar", async () => {
+    const aoAdicionar = vi.fn();
+    const quatro = ["a", "b", "c", "d"].map((id) => ({
+      cerveja: cerveja(id, `Cerveja ${id}`, 3000),
+      quantidade: 1,
+    }));
+    render(
+      <PrateleiraDaGeladeira indice={0} categoria={IPA} itens={quatro} aoAdicionar={aoAdicionar} />,
+    );
+
+    const botao = screen.getByRole("button", { name: "Adicionar IPA" });
+    await userEvent.click(botao);
+
+    expect(aoAdicionar).toHaveBeenCalledWith(IPA, botao);
+  });
+
+  it("é uma região com o nome da categoria; vazia, tem 4 garrafas fantasma, um único botão e o convite", () => {
+    const { container } = render(<PrateleiraDaGeladeira indice={0} categoria={IPA} itens={[]} />);
 
     const regiao = screen.getByRole("region", { name: "IPA" });
-    expect(within(regiao).getAllByRole("button", { name: "Adicionar IPA" })).toHaveLength(4);
+    expect(container.querySelectorAll("[data-fantasma]")).toHaveLength(4);
+    expect(within(regiao).getAllByRole("button", { name: "Adicionar IPA" })).toHaveLength(1);
     expect(within(regiao).getByText(/Toque no \+ para escolher uma/)).toHaveTextContent(
       "Toque no + para escolher uma IPA",
     );
@@ -46,7 +64,8 @@ describe("PrateleiraDaGeladeira", () => {
     );
 
     expect(container.querySelectorAll("[data-garrafa]")).toHaveLength(2);
-    expect(screen.getAllByRole("button", { name: "Adicionar IPA" })).toHaveLength(2);
+    expect(container.querySelectorAll("[data-fantasma]")).toHaveLength(2);
+    expect(screen.getAllByRole("button", { name: "Adicionar IPA" })).toHaveLength(1);
     expect(screen.getByText(/^Maré Alta, 2 unidades, R\$\s64,00$/)).toBeInTheDocument();
   });
 

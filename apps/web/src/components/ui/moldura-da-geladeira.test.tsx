@@ -21,6 +21,9 @@ const cerveja = (id: string, nome: string, slug: string, ordem: number): Cerveja
   cadastradaEm: "2026-10-01T10:00:00.000Z",
 });
 
+// Camada nítida deslocada: "<x> <y> 0 <cor>" (desfoque zero).
+const EXTRUSAO = /^-?[\d.]+(px|em|cqw)\s+-?[\d.]+(px|em|cqw)\s+0(px|em|cqw)?\s/;
+
 describe("MolduraDaGeladeira", () => {
   it("tem uma prateleira por categoria, de cima para baixo: IPA, Frutas, Malt e Lager", () => {
     render(<MolduraDaGeladeira itens={[]} />);
@@ -39,7 +42,17 @@ describe("MolduraDaGeladeira", () => {
     expect(within(frutas).getByText(/^Cupuaçu Ale, 3 unidades/)).toBeInTheDocument();
     expect(within(frutas).getAllByRole("button", { name: "Adicionar Frutas" })).toHaveLength(1);
     const lager = screen.getByRole("region", { name: "Lager" });
-    expect(within(lager).getAllByRole("button", { name: "Adicionar Lager" })).toHaveLength(4);
+    expect(within(lager).getAllByRole("button", { name: "Adicionar Lager" })).toHaveLength(1);
+  });
+
+  it("o letreiro tem profundidade: camadas nítidas deslocadas (extrusão) por baixo do brilho", () => {
+    render(<MolduraDaGeladeira itens={[]} />);
+
+    const sombra = screen.getByText("Leguelé Beer").style.textShadow;
+    const camadas = sombra.split(/,(?![^(]*\))/).map((c) => c.trim());
+    expect(camadas.length).toBeGreaterThanOrEqual(5);
+    // Extrusão: pelo menos 2 camadas com deslocamento e sem desfoque (nítidas).
+    expect(camadas.filter((c) => EXTRUSAO.test(c)).length).toBeGreaterThanOrEqual(2);
   });
 
   it("mostra 'Leguelé Beer' na base da moldura, como texto decorativo que o leitor de tela ignora", () => {
