@@ -63,7 +63,7 @@ const abrir = ({
 }: {
   enderecos?: EnderecoResposta[];
   cotarFrete?: (id: string) => Promise<ResultadoDoFrete>;
-  finalizar?: Parameters<typeof FinalizarPedido>[0]["finalizar"];
+  finalizar?: ReturnType<typeof vi.fn>;
 } = {}) => {
   localStorage.setItem(
     CHAVE_DA_GELADEIRA,
@@ -77,7 +77,11 @@ const abrir = ({
   );
   render(
     <GeladeiraProvider>
-      <FinalizarPedido enderecos={enderecos} cotarFrete={cotarFrete} finalizar={finalizar} />
+      <FinalizarPedido
+        enderecos={enderecos}
+        cotarFrete={cotarFrete}
+        finalizar={finalizar as never}
+      />
     </GeladeiraProvider>,
   );
   return { cotarFrete, finalizar };

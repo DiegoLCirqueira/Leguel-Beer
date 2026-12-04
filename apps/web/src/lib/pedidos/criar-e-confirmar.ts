@@ -2,7 +2,7 @@ import {
   erroDoPedidoSchema,
   pedidoCriadoSchema,
   type AjusteDaGeladeira,
-  type CriarPedidoRequestSaida,
+  type CriarPedidoRequest,
   type ErroDoPedido,
 } from "@leguele/shared";
 import { urlDaApi } from "@/lib/auth/config";
@@ -23,7 +23,7 @@ export type ResultadoDeCriarEConfirmar =
   | { tipo: "sem-sessao" }
   | { tipo: "erro" };
 
-export type DadosDoPedido = Omit<CriarPedidoRequestSaida, "enderecoId"> & {
+export type DadosDoPedido = Omit<CriarPedidoRequest, "enderecoId"> & {
   token: string;
   /** Uma por tentativa de finalizar: o mesmo toque repetido não cria dois pedidos. */
   chave: string;
@@ -71,12 +71,12 @@ export async function criarEConfirmarPedido({
     if (!criar.ok) {
       const erro = erroDoPedidoSchema.safeParse(resposta);
       if (!erro.success) return { tipo: "erro" };
-      if (erro.data.code === "PENDING_ORDER") {
+      if (erro.data.code === "PENDING_ORDER" && "pedidoId" in erro.data) {
         return { tipo: "pedido-pendente", pedidoId: erro.data.pedidoId };
       }
       return {
         tipo: "recusado",
-        codigo: erro.data.code,
+        codigo: erro.data.code as Exclude<ErroDoPedido["code"], "PENDING_ORDER">,
         mensagem: erro.data.message,
         ...("totalAtualCentavos" in erro.data
           ? { totalAtualCentavos: erro.data.totalAtualCentavos }

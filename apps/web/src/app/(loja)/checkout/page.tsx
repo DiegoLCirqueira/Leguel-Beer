@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { cotarFreteDoEnderecoAction } from "@/app/geladeira/frete";
-import { EtapaEntrega } from "@/components/checkout/etapa-entrega";
+import { finalizarPedidoAction } from "@/app/checkout/finalizar";
+import { FinalizarPedido } from "@/components/checkout/finalizar-pedido";
 import { lerTokenDeAcesso } from "@/lib/auth/servidor";
 import { buscarEnderecos } from "@/lib/enderecos/buscar";
 
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
 
 const IR_ENTRAR = "/entrar?retorno=%2Fcheckout";
 
-/** Checkout, etapa Entrega: exige conta; quem autoriza é a API, o site só mostra. */
+/** Finalizar pedido, a página única do checkout: exige conta; quem autoriza é a API, o site só mostra. */
 export default async function Checkout() {
   const token = await lerTokenDeAcesso();
   if (!token) redirect(IR_ENTRAR);
@@ -38,10 +39,10 @@ export default async function Checkout() {
   }
 
   return (
-    <EtapaEntrega
+    <FinalizarPedido
       enderecos={resultado.enderecos}
       cotarFrete={cotarFreteDoEnderecoAction}
-      destinoDoPagamento="/checkout/pagamento"
+      finalizar={finalizarPedidoAction}
     />
   );
 }
