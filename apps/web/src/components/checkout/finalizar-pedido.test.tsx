@@ -171,3 +171,136 @@ describe("FinalizarPedido: Seu pedido", () => {
     void trabalho;
   });
 });
+
+describe("FinalizarPedido: entrega, pagamento e o botão", () => {
+  it("Entrega vem marcada, com o endereço padrão e o frete; Retirada some com o endereço e fica grátis", async () => {
+    abrir({ enderecos: [casa, trabalho] });
+    const entrega = screen.getByRole("region", { name: "Entrega ou retirada" });
+
+    expect(within(entrega).getByRole("radio", { name: /Entrega/ })).toBeChecked();
+    expect(within(entrega).getByRole("radio", { name: /Casa/ })).toBeChecked();
+    expect(await within(entrega).findByText("R$ 13,00")).toBeVisible();
+
+    await userEvent.click(within(entrega).getByRole("radio", { name: /Retirada/ }));
+
+    expect(within(entrega).queryByRole("radio", { name: /Casa/ })).not.toBeInTheDocument();
+    expect(within(entrega).getByText("Retirada · Grátis")).toBeVisible();
+    expect(within(entrega).queryByText(/fábrica/i)).not.toBeInTheDocument();
+  });
+
+  it("escolher outro endereço cota o frete dele, só para este pedido", async () => {
+    const cotarFrete = vi
+      .fn()
+      .mockResolvedValueOnce(frete({ tipo: "valor", centavos: 1300 }))
+      .mockResolvedValueOnce(frete({ tipo: "gratis" }));
+    abrir({ enderecos: [casa, trabalho], cotarFrete });
+    await screen.findByText("R$ 13,00");
+
+    await userEvent.click(screen.getByRole("radio", { name: /Trabalho/ }));
+
+    expect(await screen.findByText("Grátis")).toBeVisible();
+    expect(cotarFrete).toHaveBeenLastCalledWith("trabalho");
+  });
+
+  it("fora da área e sem conseguir cotar avisam e travam o botão", async () => {
+    abrir({ cotarFrete: vi.fn().mockResolvedValue(frete({ tipo: "fora-da-area" })) });
+
+    expect(
+      (await screen.findAllByText("Ainda não entregamos neste endereço")).length,
+    ).toBeGreaterThan(0);
+    expect(screen.getByRole("link", { name: "Alterar endereço" })).toHaveAttribute(
+      "href",
+      "/conta/enderecos",
+    );
+    expect(screen.getByRole("link", { name: "Voltar ao catálogo" })).toHaveAttribute(
+      "href",
+      "/catalogo",
+    );
+    expect(screen.getByRole("button", { name: /Finalizar pedido/ })).toBeDisabled();
+  });
+
+  it("sem endereço salvo pede para cadastrar um; na Retirada isso não é preciso", async () => {
+    abrir({ enderecos: [] });
+
+    expect(screen.getByText("Cadastre um endereço para continuar.")).toBeVisible();
+    expect(screen.getByRole("link", { name: "Adicionar endereço" })).toHaveAttribute(
+      "href",
+      "/conta/enderecos/novo",
+    );
+    expect(screen.getByRole("button", { name: /Finalizar pedido/ })).toBeDisabled();
+
+    await userEvent.click(screen.getByRole("radio", { name: /Retirada/ }));
+
+    expect(screen.getByRole("button", { name: /Finalizar pedido/ })).toBeEnabled();
+  });
+
+  it("Pagamento (apenas visual): Cartão vem marcado, com o aviso de projeto sem fins lucrativos", async () => {
+    abrir();
+    const pagamento = screen.getByRole("region", { name: /Pagamento/ });
+
+    expect(
+      within(pagamento).getByText("Projeto sem fins lucrativos: nada é cobrado."),
+    ).toBeVisible();
+    expect(within(pagamento).getByRole("radio", { name: /Cartão/ })).toBeChecked();
+    expect(within(pagamento).getByText("Débito ou Crédito")).toBeVisible();
+    expect(within(pagamento).getByText("Aprovação na hora")).toBeVisible();
+    expect(within(pagamento).getByText("Até 1 dia útil")).toBeVisible();
+    await userEvent.click(within(pagamento).getByRole("radio", { name: /Pix/ }));
+    expect(within(pagamento).getByRole("radio", { name: /Pix/ })).toBeChecked();
+    expect(within(pagamento).queryByRole("textbox")).not.toBeInTheDocument();
+  });
+
+  it("tem 'Aprecie com moderação.' e o link dos Termos de Uso perto do botão", () => {
+    abrir();
+
+    expect(screen.getByText(/Aprecie com moderação\./)).toBeVisible();
+    expect(screen.getByRole("link", { name: "Termos de Uso" })).toHaveAttribute("href", "/termos");
+  });
+
+  it("Finalizar pedido envia entrega, endereço, forma e o total visto (subtotal + frete) e vai a Pagamento confirmado", async () => {
+    const { finalizar } = abrir();
+    await screen.findByText("R$ 13,00");
+
+    await userEvent.click(screen.getByRole("radio", { name: /Pix/ }));
+    await userEvent.click(screen.getByRole("button", { name: /Finalizar pedido/ }));
+
+    expect(finalizar).toHaveBeenCalledWith({
+      chave: expect.stringMatching(/^[A-Za-z0-9_-]{16,128}$/),
+      modo: "entrega",
+      enderecoId: "casa",
+      pagamento: { tipo: "pix" },
+      totalVistoCentavos: 10500,
+    });
+    await vi.waitFor(() => expect(roteador.push).toHaveBeenCalledWith("/pedido/p1/confirmado"));
+  });
+
+  it("na Retirada envia sem endereço e com frete zero; Cartão vai como 1 parcela, sem dado de cartão", async () => {
+    const { finalizar } = abrir();
+    await userEvent.click(screen.getByRole("radio", { name: /Retirada/ }));
+
+    await userEvent.click(screen.getByRole("button", { name: /Finalizar pedido/ }));
+
+    expect(finalizar).toHaveBeenCalledWith({
+      chave: expect.any(String),
+      modo: "retirada",
+      pagamento: { tipo: "cartao", parcelas: 1 },
+      totalVistoCentavos: 9200,
+    });
+  });
+
+  it("fica desabilitado com carregamento enquanto a API responde e não envia duas vezes", async () => {
+    let concluir: (r: { tipo: "ok"; pedidoId: string }) => void = () => {};
+    const finalizar = vi.fn().mockReturnValue(new Promise((resolver) => (concluir = resolver)));
+    abrir({ finalizar });
+    await screen.findByText("R$ 13,00");
+
+    const botao = screen.getByRole("button", { name: /Finalizar pedido/ });
+    await userEvent.click(botao);
+    await userEvent.click(botao);
+
+    expect(botao).toBeDisabled();
+    expect(finalizar).toHaveBeenCalledTimes(1);
+    concluir({ tipo: "ok", pedidoId: "p2" });
+    await vi.waitFor(() => expect(roteador.push).toHaveBeenCalledWith("/pedido/p2/confirmado"));
+  });
+});
