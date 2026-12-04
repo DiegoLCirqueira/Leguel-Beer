@@ -1,6 +1,6 @@
 "use client";
 
-import { resumirGeladeira, type EnderecoResposta } from "@leguele/shared";
+import { resumirGeladeira, type AjusteDaGeladeira, type EnderecoResposta } from "@leguele/shared";
 import { Check, ChevronRight, CreditCard, Loader2, ShoppingBasket, Truck } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -8,7 +8,14 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { ResultadoDoFrete } from "@/app/geladeira/frete";
 import type { finalizarPedidoAction } from "@/app/checkout/finalizar";
 import { useGeladeira } from "@/components/geladeira/geladeira-provider";
-import { Button, buttonVariants, LinhaDoPedido, OpcaoDeEndereco, Toast } from "@/components/ui";
+import {
+  AvisosDaGeladeira,
+  Button,
+  buttonVariants,
+  LinhaDoPedido,
+  OpcaoDeEndereco,
+  Toast,
+} from "@/components/ui";
 import type { FreteEstimado } from "@/components/ui";
 import { textoDosItens } from "@/components/ui/totais-do-resumo";
 import { formatPriceBRL } from "@leguele/shared";
@@ -86,8 +93,16 @@ const CARTAO_DE_SECAO =
   "scroll-mt-24 rounded-3xl border border-borda bg-superficie/70 p-3 flex flex-col gap-3";
 
 export function FinalizarPedido({ enderecos, cotarFrete, finalizar }: Props) {
-  const { pronta, resolvida, estado, sincronizacoes, alterarQuantidade, remover, desfazer } =
-    useGeladeira();
+  const {
+    pronta,
+    resolvida,
+    estado,
+    sincronizacoes,
+    alterarQuantidade,
+    remover,
+    desfazer,
+    tentarDeNovo,
+  } = useGeladeira();
   const roteador = useRouter();
   const [toast, setToast] = useState<{
     mensagem: string;
@@ -119,7 +134,12 @@ export function FinalizarPedido({ enderecos, cotarFrete, finalizar }: Props) {
     texto: string;
     ir?: { href: string; rotulo: string };
   } | null>(null);
-  const chave = useRef<string | null>(null);
+  // A chave só se repete para o MESMO pedido depois de uma falha sem resposta (rede, tempo esgotado).
+  const chave = useRef<{ assinatura: string; valor: string } | null>(null);
+  // O que a API disse que o total é (TOTAL_CHANGED), valendo enquanto o pedido não mudar.
+  const [totalDaApi, setTotalDaApi] = useState<{ centavos: number; entradas: string } | null>(null);
+  // Avisos do que a API ajustou na Geladeira (preço, estoque), com os textos da Geladeira.
+  const [avisos, setAvisos] = useState<AjusteDaGeladeira[]>([]);
   const decidida = pronta && resolvida;
   const frete = useFreteDoEndereco(
     modo === "entrega" ? enderecoId : undefined,
@@ -134,26 +154,35 @@ export function FinalizarPedido({ enderecos, cotarFrete, finalizar }: Props) {
       : frete?.tipo === "valor"
         ? frete.centavos
         : 0;
-  const totalCentavos = subtotalCentavos + freteCentavos;
+  const entradas = `${subtotalCentavos}|${freteCentavos}|${modo}`;
+  const totalCentavos =
+    totalDaApi && totalDaApi.entradas === entradas
+      ? totalDaApi.centavos
+      : subtotalCentavos + freteCentavos;
   const freteConhecido = modo === "retirada" || frete?.tipo === "valor" || frete?.tipo === "gratis";
   // Só com a Geladeira da conta já decidida e com itens: antes disso o total visto seria zero.
   const podeFinalizar = decidida && estado.itens.length > 0 && !enviando && freteConhecido;
 
   const aoFinalizar = async () => {
     setProblema(null);
+    setAvisos([]);
     setEnviando(true);
-    chave.current ??= crypto.randomUUID();
     const pagamento =
       forma === "cartao" ? { tipo: "cartao" as const, parcelas: 1 } : { tipo: forma };
+    const assinatura = JSON.stringify([modo, enderecoId, pagamento, totalCentavos]);
+    if (chave.current?.assinatura !== assinatura) {
+      chave.current = { assinatura, valor: crypto.randomUUID() };
+    }
     const resultado = await finalizar({
-      chave: chave.current,
+      chave: chave.current.valor,
       modo,
       ...(modo === "entrega" && enderecoId ? { enderecoId } : {}),
       pagamento,
       totalVistoCentavos: totalCentavos,
     });
     if (resultado.tipo === "ok") return roteador.push(`/pedido/${resultado.pedidoId}/confirmado`);
-    chave.current = null;
+    // Só uma falha sem resposta mantém a chave; qualquer resposta definitiva da API a troca.
+    if (resultado.tipo !== "erro") chave.current = null;
     setEnviando(false);
     if (resultado.tipo === "sem-sessao") return roteador.push("/entrar?retorno=%2Fcheckout");
     if (resultado.tipo === "pedido-pendente") return roteador.push("/conta/pedidos");
@@ -161,6 +190,15 @@ export function FinalizarPedido({ enderecos, cotarFrete, finalizar }: Props) {
       return roteador.replace("/geladeira");
     }
     if (resultado.tipo === "recusado") {
+      if (resultado.codigo === "TOTAL_CHANGED" || resultado.codigo === "OUT_OF_STOCK") {
+        // A API gravou a Geladeira ajustada: busca de novo e mostra os avisos com o total novo.
+        if (resultado.totalAtualCentavos !== undefined) {
+          setTotalDaApi({ centavos: resultado.totalAtualCentavos, entradas });
+        }
+        setAvisos(resultado.ajustes ?? []);
+        tentarDeNovo();
+        return setProblema({ texto: resultado.mensagem });
+      }
       const dadosPessoais =
         resultado.codigo === "BIRTH_DATE_REQUIRED" || resultado.codigo === "UNDERAGE";
       return setProblema({
@@ -170,7 +208,9 @@ export function FinalizarPedido({ enderecos, cotarFrete, finalizar }: Props) {
     }
     if (resultado.tipo === "nao-confirmado") {
       return setProblema({
-        texto: "Seu pedido foi criado, mas o pagamento não confirmou. Veja em Meus pedidos.",
+        texto: resultado.expirado
+          ? "Seu pedido expirou e foi cancelado. Faça um novo pedido."
+          : "Seu pedido foi criado, mas o pagamento não confirmou. Veja em Meus pedidos.",
         ir: { href: "/conta/pedidos", rotulo: "Meus pedidos" },
       });
     }
@@ -185,6 +225,7 @@ export function FinalizarPedido({ enderecos, cotarFrete, finalizar }: Props) {
           Revise seu pedido e escolha a forma de entrega e pagamento.
         </p>
       </header>
+      {avisos.length > 0 ? <AvisosDaGeladeira ajustes={avisos} /> : null}
       <IndicadorDeSecoes />
       <section
         id="resumo"

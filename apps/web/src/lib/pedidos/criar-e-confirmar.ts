@@ -1,4 +1,5 @@
 import {
+  erroDaConfirmacaoSchema,
   erroDoPedidoSchema,
   pedidoCriadoSchema,
   type AjusteDaGeladeira,
@@ -10,7 +11,7 @@ import { urlDaApi } from "@/lib/auth/config";
 export type ResultadoDeCriarEConfirmar =
   | { tipo: "ok"; pedidoId: string }
   /** O pedido existe, mas o pagamento simulado não confirmou: o cliente o acha em "Meus pedidos". */
-  | { tipo: "nao-confirmado"; pedidoId: string }
+  | { tipo: "nao-confirmado"; pedidoId: string; expirado: boolean }
   /** Já havia outro pedido aguardando pagamento (409 `PENDING_ORDER`). */
   | { tipo: "pedido-pendente"; pedidoId: string }
   | {
@@ -93,7 +94,14 @@ export async function criarEConfirmarPedido({
       token,
       {},
     );
-    return confirmar.ok ? { tipo: "ok", pedidoId } : { tipo: "nao-confirmado", pedidoId };
+    if (confirmar.ok) return { tipo: "ok", pedidoId };
+    const falha = erroDaConfirmacaoSchema.safeParse(await confirmar.json().catch(() => undefined));
+    // O pedido venceu antes de o pagamento confirmar: a API o cancelou.
+    return {
+      tipo: "nao-confirmado",
+      pedidoId,
+      expirado: falha.success && falha.data.code === "ORDER_EXPIRED",
+    };
   } catch {
     return { tipo: "erro" };
   }
