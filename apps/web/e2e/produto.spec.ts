@@ -31,7 +31,7 @@ test("a ficha da Maré Alta mostra nome, estilo, selo, ficha técnica, preço co
   await expect(ficha).toContainText("6,5%");
   await expect(ficha).toContainText("65");
   await expect(ficha).toContainText("330 ml");
-  await expect(page.getByText(/R\$\s*32,00/)).toBeVisible();
+  await expect(page.getByText(/R\$\s*32,00/).first()).toBeVisible();
   await expect(page.locator("s")).toContainText(/R\$\s*36,90/);
   await expect(page.getByText("-13%")).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "Sobre a cerveja" })).toBeVisible();
@@ -197,3 +197,66 @@ test("Voltar em link direto (sem página anterior do site) vai ao catálogo", as
 
   await expect(page).toHaveURL(/\/catalogo$/);
 });
+
+for (const tamanho of [
+  { width: 320, height: 568 },
+  { width: 360, height: 640 },
+  { width: 390, height: 844 },
+  { width: 430, height: 932 },
+]) {
+  test(`em ${tamanho.width}x${tamanho.height} o card de preço cabe, o total acompanha a quantidade e não há rolagem horizontal`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(tamanho);
+    await page.goto("/catalogo/mare-alta");
+    await aguardarRevelacao(page);
+
+    const card = page.getByRole("group", { name: "Quantidade e preço" });
+    await card.getByRole("button", { name: "Aumentar quantidade" }).click();
+    await card.getByRole("button", { name: "Aumentar quantidade" }).click();
+    await expect(card.getByText("R$ 96,00")).toBeVisible();
+    const caixa = (await card.boundingBox())!;
+    expect(caixa.x + caixa.width).toBeLessThanOrEqual(tamanho.width);
+    const excesso = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(excesso).toBeLessThanOrEqual(0);
+
+    // O fio entre Quantidade e Total só existe com os dois na mesma linha.
+    const quantidade = (await card.getByText("Quantidade", { exact: true }).boundingBox())!;
+    const total = (await card.getByText("Total", { exact: true }).boundingBox())!;
+    const fio = await card
+      .getByText("Quantidade", { exact: true })
+      .locator("xpath=..")
+      .evaluate((el) => parseFloat(getComputedStyle(el).borderRightWidth));
+    expect(fio > 0).toBe(total.y < quantidade.y + quantidade.height);
+  });
+}
+
+for (const tamanho of [
+  { width: 320, height: 568 },
+  { width: 390, height: 844 },
+  { width: 430, height: 932 },
+]) {
+  test(`em ${tamanho.width}x${tamanho.height} a garrafa é grande, à esquerda do texto, e o card de preço aparece sem esconder atrás da barra`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(tamanho);
+    await page.goto("/catalogo/mare-alta");
+    await aguardarRevelacao(page);
+
+    const garrafa = (await page.getByRole("img", { name: /Maré Alta/ }).boundingBox())!;
+    const titulo = (await page.getByRole("heading", { level: 1 }).boundingBox())!;
+    expect(garrafa.width).toBeGreaterThanOrEqual(tamanho.width * 0.32);
+    expect(garrafa.height).toBeGreaterThanOrEqual(tamanho.height * 0.3);
+    expect(garrafa.x + garrafa.width).toBeLessThanOrEqual(titulo.x + 1);
+
+    // Rolando até o fim, o card de preço fica acima da barra do botão, não escondido por ela.
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const card = (await page.getByRole("group", { name: "Quantidade e preço" }).boundingBox())!;
+    const botao = (await page
+      .getByRole("button", { name: "Adicionar à geladeira" })
+      .boundingBox())!;
+    expect(card.y + card.height).toBeLessThanOrEqual(botao.y);
+  });
+}

@@ -64,12 +64,49 @@ describe("ProdutoConteudo", () => {
     expect(within(ficha).getByText("IBU")).toBeInTheDocument();
     expect(within(ficha).getByText("65")).toBeInTheDocument();
     expect(within(ficha).getByText("330 ml")).toBeInTheDocument();
-    expect(screen.getByText(/R\$\s*32,00/)).toBeInTheDocument();
+    expect(screen.getAllByText(/R\$\s*32,00/).length).toBeGreaterThan(0);
     expect(screen.getByText(/R\$\s*36,90/)).toBeInTheDocument();
     expect(screen.getByText("-13%")).toBeInTheDocument();
     expect(
       screen.getByText("Uma American IPA de respeito, com amargor marcante."),
     ).toBeInTheDocument();
+  });
+
+  it("o card de preço é um só e o total (unitário × quantidade) acompanha o − e o +", async () => {
+    render(<ProdutoConteudo cerveja={cerveja()} />);
+
+    const card = screen.getByRole("group", { name: "Quantidade e preço" });
+    expect(within(card).getByRole("button", { name: /Aumentar/ })).toBeInTheDocument();
+    expect(within(card).getByText("Total")).toBeInTheDocument();
+    expect(within(card).getByText("Preço unitário")).toBeInTheDocument();
+
+    await userEvent.click(within(card).getByRole("button", { name: /Aumentar/ }));
+    await userEvent.click(within(card).getByRole("button", { name: /Aumentar/ }));
+    expect(within(card).getByText("R$ 96,00")).toBeInTheDocument();
+    expect(within(card).getByText("R$ 32,00")).toBeInTheDocument();
+
+    await userEvent.click(within(card).getByRole("button", { name: /Diminuir/ }));
+    expect(within(card).getByText("R$ 64,00")).toBeInTheDocument();
+  });
+
+  it("o fundo da página é a cena de barris, decorativa", () => {
+    const { container } = render(<ProdutoConteudo cerveja={cerveja()} />);
+
+    const fundo = container.querySelector("[data-fundo-barris]");
+    expect(fundo).not.toBeNull();
+    expect(fundo).toHaveAttribute("aria-hidden", "true");
+  });
+
+  it("mostra o card 'Notas de Sabor' com o texto do cadastro; sem o campo, o card não aparece", () => {
+    const { unmount } = render(
+      <ProdutoConteudo cerveja={cerveja({ notasDeSabor: "Cítrico, herbal e resinoso." })} />,
+    );
+    const notas = screen.getByRole("region", { name: "Notas de Sabor" });
+    expect(within(notas).getByText("Cítrico, herbal e resinoso.")).toBeInTheDocument();
+    unmount();
+
+    render(<ProdutoConteudo cerveja={cerveja({ notasDeSabor: null })} />);
+    expect(screen.queryByRole("region", { name: "Notas de Sabor" })).not.toBeInTheDocument();
   });
 
   it("sem descrição a seção não aparece", () => {
