@@ -6,7 +6,7 @@ const cliente = { temSessao: true, papel: "cliente" as const };
 const admin = { temSessao: true, papel: "admin" as const };
 
 describe("decidirProtecao", () => {
-  it.each(["/conta", "/checkout", "/admin"])(
+  it.each(["/conta", "/checkout", "/pedido/abc/confirmado", "/admin"])(
     "visitante em %s vai para a tela de entrar e volta depois",
     (caminho) => {
       expect(decidirProtecao({ caminho, busca: "", ...visitante })).toEqual({
