@@ -93,6 +93,8 @@ export function FinalizarPedido({ enderecos, cotarFrete, finalizar }: Props) {
     mensagem: string;
     desfazer?: Parameters<typeof desfazer>[0];
   } | null>(null);
+  // A cópia local só existe no navegador: no servidor a lista é vazia, e o HTML não diverge.
+  const itens = pronta ? estado.itens : [];
   const vazia = pronta && resolvida && estado.itens.length === 0;
   useEffect(() => {
     if (vazia) roteador.replace("/geladeira");
@@ -125,7 +127,7 @@ export function FinalizarPedido({ enderecos, cotarFrete, finalizar }: Props) {
     decidida && !vazia,
     sincronizacoes,
   );
-  const { quantidadeTotal, subtotalCentavos } = resumirGeladeira(pronta ? estado.itens : []);
+  const { quantidadeTotal, subtotalCentavos } = resumirGeladeira(itens);
   const freteCentavos =
     modo === "retirada" || frete?.tipo === "gratis"
       ? 0
@@ -198,7 +200,7 @@ export function FinalizarPedido({ enderecos, cotarFrete, finalizar }: Props) {
           </span>
         </div>
         <ul>
-          {estado.itens.map((item) => (
+          {itens.map((item) => (
             <LinhaDoPedido
               key={item.cerveja.id}
               item={item}
