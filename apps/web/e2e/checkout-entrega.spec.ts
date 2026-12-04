@@ -94,7 +94,8 @@ test.describe("Finalizar pedido", () => {
       { apelido: "Casa", padrao: true, distanciaMetros: 5200 },
     ]);
     await page.goto("/checkout");
-    await page.getByRole("radio", { name: /Pix/ }).check({ force: true });
+    await page.getByText("Aprovação na hora").click();
+    await expect(page.getByRole("radio", { name: /Pix/ })).toBeChecked();
     await expect(page.getByText("R$ 13,00").first()).toBeVisible();
     const sobra = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
