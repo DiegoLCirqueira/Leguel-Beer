@@ -155,7 +155,9 @@ describe("GeladeiraTela", () => {
 
       await userEvent.click(screen.getByRole("button", { name: "Desfazer" }));
 
-      expect(screen.queryByText("Maré Alta saiu da geladeira")).not.toBeInTheDocument();
+      await waitFor(() =>
+        expect(screen.queryByText("Maré Alta saiu da geladeira")).not.toBeInTheDocument(),
+      );
       const ipa = screen.getByRole("region", { name: "IPA" });
       expect(within(ipa).getByText("Maré Alta, 2 unidades, R$ 64,00")).toBeInTheDocument();
     });

@@ -116,21 +116,21 @@ describe("GradeDeCervejas", () => {
     expect(screen.getByTestId("contador")).toHaveTextContent("2");
   });
 
-  it("um toque repetido na mesma cerveja reinicia o toast (5 s a partir do último toque)", async () => {
+  it("um toque repetido na mesma cerveja reinicia o toast (2 s a partir do último toque)", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
       abrir([cerveja("pilsen", "Ponta Verde Pilsen")]);
       const adicionar = screen.getByRole("button", { name: "Adicionar" });
 
       await userEvent.click(adicionar);
-      await act(async () => void vi.advanceTimersByTime(3000));
+      await act(async () => void vi.advanceTimersByTime(1200));
       await userEvent.click(adicionar);
-      await act(async () => void vi.advanceTimersByTime(3000));
+      await act(async () => void vi.advanceTimersByTime(1200));
 
       expect(screen.getByRole("status")).toHaveTextContent(
         "Ponta Verde Pilsen foi para a geladeira",
       );
-      await act(async () => void vi.advanceTimersByTime(2500));
+      await act(async () => void vi.advanceTimersByTime(1000));
       expect(screen.queryByRole("status")).not.toBeInTheDocument();
     } finally {
       vi.useRealTimers();

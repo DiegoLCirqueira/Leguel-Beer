@@ -112,3 +112,87 @@ test("em 412x915 a faixa de confiança chega perto das abas, sem espaço morto",
   expect(faixa.y + faixa.height).toBeLessThanOrEqual(abas.y);
   expect(abas.y - (faixa.y + faixa.height)).toBeLessThanOrEqual(60);
 });
+
+test("o card inteiro é clicável: tocar na garrafa abre a página da cerveja", async ({ page }) => {
+  await page.goto("/");
+  await aguardarRevelacao(page);
+  const card = page.getByRole("article").first();
+  const nome = (await card.getByRole("heading", { level: 3 }).textContent())!;
+  const caixa = (await card.boundingBox())!;
+
+  // Canto superior esquerdo do card: fundo da cena, longe do nome e do "+".
+  await page.mouse.click(caixa.x + 20, caixa.y + 20);
+
+  await expect(page).toHaveURL(/\/catalogo\/.+/);
+  await expect(page.getByRole("heading", { level: 1, name: nome })).toBeVisible();
+});
+
+test("os pontos do carrossel são botões que levam à página, e o ponto atual acompanha", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await aguardarRevelacao(page);
+  const pontos = page.getByRole("button", { name: /^Destaques, página/ });
+  const total = await pontos.count();
+  expect(total).toBeGreaterThan(1);
+  await expect(pontos.first()).toHaveAttribute("aria-current", "true");
+
+  await pontos.nth(1).click();
+
+  await expect(pontos.nth(1)).toHaveAttribute("aria-current", "true");
+  const lista = page.getByRole("list").filter({ has: page.getByRole("article") });
+  expect(await lista.evaluate((el) => el.scrollLeft)).toBeGreaterThan(100);
+});
+
+test("arrastar o carrossel com o mouse muda de página, sem abrir o card", async ({ page }) => {
+  await page.goto("/");
+  await aguardarRevelacao(page);
+  const lista = page.getByRole("list").filter({ has: page.getByRole("article") });
+  const caixa = (await lista.boundingBox())!;
+  const y = caixa.y + caixa.height / 2;
+
+  await page.mouse.move(caixa.x + caixa.width - 30, y);
+  await page.mouse.down();
+  await page.mouse.move(caixa.x + 40, y, { steps: 8 });
+  await page.mouse.up();
+
+  await expect(page).toHaveURL((url) => url.pathname === "/");
+  await expect(page.getByRole("button", { name: /^Destaques, página 2/ })).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
+});
+
+test("os cards do carrossel têm a mesma altura, qualquer que seja o nome", async ({ page }) => {
+  await page.goto("/");
+  await aguardarRevelacao(page);
+
+  const alturas = await page
+    .getByRole("article")
+    .evaluateAll((cards) => cards.map((c) => Math.round(c.getBoundingClientRect().height)));
+
+  expect(new Set(alturas).size).toBe(1);
+});
+
+test("o aviso de adicionar some em cerca de 2 s e fecha com um toque em qualquer parte", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await aguardarRevelacao(page);
+  const aviso = page.getByRole("status");
+
+  await page
+    .getByRole("button", { name: /^Adicionar / })
+    .first()
+    .click();
+  await expect(aviso).toBeVisible();
+  await expect(aviso).toBeHidden({ timeout: 3500 });
+
+  await page
+    .getByRole("button", { name: /^Adicionar / })
+    .first()
+    .click();
+  await expect(aviso).toBeVisible();
+  await page.getByRole("heading", { level: 2, name: "Destaques da Leguelé" }).click();
+  await expect(aviso).toBeHidden({ timeout: 1000 });
+});

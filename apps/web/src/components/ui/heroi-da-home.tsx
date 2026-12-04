@@ -10,7 +10,7 @@ export function HeroiDaHome({ className }: { className?: string }) {
     <section
       aria-labelledby="heroi-titulo"
       className={cn(
-        "relative isolate flex min-h-[15rem] w-full items-center overflow-hidden rounded-3xl border border-borda bg-superficie",
+        "relative isolate flex min-h-[13.5rem] w-full items-center overflow-hidden rounded-3xl border border-borda bg-superficie",
         className,
       )}
     >
