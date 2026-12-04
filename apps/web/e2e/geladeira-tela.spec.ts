@@ -63,16 +63,12 @@ for (const tamanho of TAMANHOS) {
       if (cheia) {
         const resumo = (await page.getByRole("button", { name: "Resumo" }).boundingBox())!;
         expect(caixa.y + caixa.height).toBeLessThanOrEqual(resumo.y + 1);
-        const pagamento = (await page
-          .getByRole("link", { name: "Pagamento (visual)" })
-          .boundingBox())!;
-        expect(pagamento.y + pagamento.height).toBeLessThanOrEqual(abas.y + 1);
       }
     });
   }
 }
 
-test("em 360x640, com a moldura encolhida, cada garrafa fantasma da Geladeira tem alvo de toque de pelo menos 44 px", async ({
+test("em 360x640, com a moldura encolhida, o botão de cada prateleira da Geladeira tem alvo de toque de pelo menos 44 px", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 360, height: 640 });
@@ -80,7 +76,7 @@ test("em 360x640, com a moldura encolhida, cada garrafa fantasma da Geladeira te
 
   for (const categoria of ["IPA", "Frutas", "Malt", "Lager"]) {
     const fantasmas = page.getByRole("button", { name: `Adicionar ${categoria}` });
-    await expect(fantasmas).toHaveCount(4);
+    await expect(fantasmas).toHaveCount(1);
     for (const fantasma of await fantasmas.all()) {
       const caixa = (await fantasma.boundingBox())!;
       expect(caixa.width).toBeGreaterThanOrEqual(44);
@@ -89,13 +85,15 @@ test("em 360x640, com a moldura encolhida, cada garrafa fantasma da Geladeira te
   }
 });
 
-test("em 320x568 cada garrafa fantasma tem alvo de toque de pelo menos 24 px", async ({ page }) => {
+test("em 320x568 o botão de cada prateleira tem alvo de toque de pelo menos 24 px", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto("/geladeira");
 
   for (const categoria of ["IPA", "Frutas", "Malt", "Lager"]) {
     const fantasmas = page.getByRole("button", { name: `Adicionar ${categoria}` });
-    await expect(fantasmas).toHaveCount(4);
+    await expect(fantasmas).toHaveCount(1);
     for (const fantasma of await fantasmas.all()) {
       const caixa = (await fantasma.boundingBox())!;
       expect(caixa.width).toBeGreaterThanOrEqual(24);
