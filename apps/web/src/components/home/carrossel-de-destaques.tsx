@@ -39,10 +39,6 @@ export function CarrosselDeDestaques({ itens }: { itens: CervejaCard[] }) {
       inicioRolagem: evento.currentTarget.scrollLeft,
       moveu: false,
     };
-    // Com o ponteiro capturado, o pointerup chega aqui mesmo se o botão for solto fora da lista.
-    if ("setPointerCapture" in evento.currentTarget) {
-      evento.currentTarget.setPointerCapture(evento.pointerId);
-    }
   };
 
   const mover = (evento: PointerEvent<HTMLUListElement>) => {
@@ -55,6 +51,11 @@ export function CarrosselDeDestaques({ itens }: { itens: CervejaCard[] }) {
     if (!atual.moveu) {
       atual.moveu = true;
       setArrastando(true);
+      // Só aqui: capturar já no pointerdown mandaria o clique simples para a lista, não para o card.
+      // Com o ponteiro capturado, o pointerup chega mesmo se o botão for solto fora da lista.
+      if ("setPointerCapture" in evento.currentTarget) {
+        evento.currentTarget.setPointerCapture(evento.pointerId);
+      }
     }
     evento.currentTarget.scrollLeft = atual.inicioRolagem - deslocamento;
   };
