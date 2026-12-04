@@ -47,11 +47,12 @@ describe("PrateleiraDaGeladeira", () => {
     expect(aoAdicionar).toHaveBeenCalledWith(IPA, botao);
   });
 
-  it("é uma região com o nome da categoria; vazia, tem 4 garrafas fantasma e o convite", () => {
-    render(<PrateleiraDaGeladeira indice={0} categoria={IPA} itens={[]} />);
+  it("é uma região com o nome da categoria; vazia, tem 4 garrafas fantasma, um único botão e o convite", () => {
+    const { container } = render(<PrateleiraDaGeladeira indice={0} categoria={IPA} itens={[]} />);
 
     const regiao = screen.getByRole("region", { name: "IPA" });
-    expect(within(regiao).getAllByRole("button", { name: "Adicionar IPA" })).toHaveLength(4);
+    expect(container.querySelectorAll("[data-fantasma]")).toHaveLength(4);
+    expect(within(regiao).getAllByRole("button", { name: "Adicionar IPA" })).toHaveLength(1);
     expect(within(regiao).getByText(/Toque no \+ para escolher uma/)).toHaveTextContent(
       "Toque no + para escolher uma IPA",
     );
@@ -63,7 +64,8 @@ describe("PrateleiraDaGeladeira", () => {
     );
 
     expect(container.querySelectorAll("[data-garrafa]")).toHaveLength(2);
-    expect(screen.getAllByRole("button", { name: "Adicionar IPA" })).toHaveLength(2);
+    expect(container.querySelectorAll("[data-fantasma]")).toHaveLength(2);
+    expect(screen.getAllByRole("button", { name: "Adicionar IPA" })).toHaveLength(1);
     expect(screen.getByText(/^Maré Alta, 2 unidades, R\$\s64,00$/)).toBeInTheDocument();
   });
 

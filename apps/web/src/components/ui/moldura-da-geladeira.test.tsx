@@ -39,7 +39,7 @@ describe("MolduraDaGeladeira", () => {
     expect(within(frutas).getByText(/^Cupuaçu Ale, 3 unidades/)).toBeInTheDocument();
     expect(within(frutas).getAllByRole("button", { name: "Adicionar Frutas" })).toHaveLength(1);
     const lager = screen.getByRole("region", { name: "Lager" });
-    expect(within(lager).getAllByRole("button", { name: "Adicionar Lager" })).toHaveLength(4);
+    expect(within(lager).getAllByRole("button", { name: "Adicionar Lager" })).toHaveLength(1);
   });
 
   it("mostra 'Leguelé Beer' na base da moldura, como texto decorativo que o leitor de tela ignora", () => {
