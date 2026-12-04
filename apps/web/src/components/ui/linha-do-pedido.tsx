@@ -13,7 +13,7 @@ export type LinhaDoPedidoProps = {
 export function LinhaDoPedido({ item, aoAlterar }: LinhaDoPedidoProps) {
   const { cerveja, quantidade } = item;
   return (
-    <li className="flex items-center gap-3 border-b border-borda py-2 last:border-b-0">
+    <li className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-borda py-2 last:border-b-0">
       <div className="flex h-16 w-12 shrink-0 items-center justify-center rounded-lg bg-fundo/60">
         <Image
           src={cerveja.imagemUrl ?? IMAGEM_PADRAO}
@@ -24,7 +24,7 @@ export function LinhaDoPedido({ item, aoAlterar }: LinhaDoPedidoProps) {
           className="h-14 w-auto object-contain"
         />
       </div>
-      <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-2 gap-y-1">
+      <div className="flex min-w-36 flex-1 flex-wrap items-center justify-between gap-x-2 gap-y-1">
         <div className="min-w-0">
           <p className="font-semibold leading-tight text-texto">{cerveja.nome}</p>
           <p className="text-xs text-texto-suave">{`${cerveja.estilo} · ${cerveja.volumeMl} ml`}</p>
