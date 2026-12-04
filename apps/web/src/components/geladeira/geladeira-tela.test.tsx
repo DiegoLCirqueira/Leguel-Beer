@@ -112,6 +112,20 @@ describe("GeladeiraTela", () => {
       );
     });
 
+    it("no sheet, 'Finalizar compra' e 'Continuar comprando' ficam lado a lado e a lista rola sem barra visível", async () => {
+      guardar([{ cerveja: mare, quantidade: 2 }]);
+      abrir();
+      await userEvent.click(screen.getByRole("button", { name: "Resumo" }));
+
+      const sheet = screen.getByRole("dialog", { name: "Resumo da Geladeira" });
+      const finalizar = within(sheet).getByRole("link", { name: "Finalizar compra" });
+      const continuar = within(sheet).getByRole("link", { name: "Continuar comprando" });
+      expect(finalizar.parentElement).toBe(continuar.parentElement);
+      expect(finalizar.parentElement!.className).toMatch(/(^|\s)flex(\s|$)/);
+      expect(finalizar.parentElement!.className).not.toMatch(/flex-col/);
+      expect(sheet.querySelector("[data-area-rolavel]")).not.toBeNull();
+    });
+
     it("vazia, não há barra nem resumo", () => {
       abrir();
 
