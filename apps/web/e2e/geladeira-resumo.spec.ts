@@ -90,3 +90,36 @@ test("em 1280x800 o resumo é a coluna da direita, ao lado da Geladeira e sem ro
   expect(caixaDoResumo.x).toBeGreaterThanOrEqual(moldura.x + moldura.width - 1);
   expect(await semRolagem(page)).toBeLessThanOrEqual(0);
 });
+
+for (const tamanho of [
+  { width: 320, height: 568 },
+  { width: 360, height: 640 },
+  { width: 390, height: 844 },
+  { width: 430, height: 932 },
+]) {
+  test(`em ${tamanho.width}x${tamanho.height} o sheet tem os dois botões lado a lado, sem barra de rolagem e sem estourar`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(tamanho);
+    await page.goto("/geladeira");
+    await page.getByRole("button", { name: "Resumo" }).click();
+
+    const sheet = page.getByRole("dialog", { name: "Resumo da Geladeira" });
+    const finalizar = (await sheet.getByRole("link", { name: "Finalizar compra" }).boundingBox())!;
+    const continuar = (await sheet
+      .getByRole("link", { name: "Continuar comprando" })
+      .boundingBox())!;
+    expect(Math.abs(finalizar.y - continuar.y)).toBeLessThanOrEqual(1);
+    expect(finalizar.x + finalizar.width).toBeLessThanOrEqual(continuar.x);
+    expect(finalizar.height).toBeGreaterThanOrEqual(44);
+    expect(continuar.x + continuar.width).toBeLessThanOrEqual(tamanho.width);
+
+    const barra = await sheet
+      .locator("[data-area-rolavel]")
+      .evaluate((el) => el.offsetWidth - el.clientWidth);
+    expect(barra).toBe(0);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true);
+  });
+}
