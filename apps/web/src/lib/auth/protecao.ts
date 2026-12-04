@@ -8,7 +8,7 @@ export type DecisaoProtecao =
   | { tipo: "nao-encontrada" }
   | { tipo: "consultar-papel" };
 
-const PAGINAS_DE_CLIENTE = ["/conta", "/checkout"];
+const PAGINAS_DE_CLIENTE = ["/conta", "/checkout", "/pedido"];
 const PAGINAS_DE_ADMIN = ["/admin"];
 
 // "/conta" e "/conta/pedidos" valem; "/contato" não.
@@ -20,7 +20,7 @@ const dentroDe = (caminho: string, base: string) =>
  * "não encontrada"), e cookie ou token ilegível pode ser forjado. As páginas protegidas só podem
  * mostrar dados buscados na API com o Bearer da sessão: quem autoriza é a API (guards-api).
  *
- * Páginas protegidas do site (guards-api): `/conta`, `/checkout` e `/admin` exigem sessão; sem ela,
+ * Páginas protegidas do site (guards-api): `/conta`, `/checkout`, `/pedido` e `/admin` exigem sessão; sem ela,
  * a pessoa vai para a tela de entrar e volta depois. `/admin` ainda exige o papel admin: para quem
  * não é, a página some como "não encontrada".
  */
