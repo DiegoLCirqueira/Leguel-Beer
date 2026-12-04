@@ -116,7 +116,7 @@ for (const tamanho of [
 
     const barra = await sheet
       .locator("[data-area-rolavel]")
-      .evaluate((el) => el.offsetWidth - el.clientWidth);
+      .evaluate((el) => (el as HTMLElement).offsetWidth - el.clientWidth);
     expect(barra).toBe(0);
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
