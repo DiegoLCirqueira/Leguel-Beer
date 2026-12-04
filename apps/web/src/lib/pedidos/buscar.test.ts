@@ -3,8 +3,10 @@ import { buscarPedido } from "./buscar";
 
 vi.mock("@/lib/auth/config", () => ({ urlDaApi: () => "http://api.test" }));
 
+const ID = "6f1c2d3e-4a5b-4c6d-8e7f-0a1b2c3d4e5f";
+
 const pedido = {
-  id: "p1",
+  id: ID,
   numero: "#LB482731",
   status: "pago",
   criadoEm: "2026-12-04T10:00:00.000Z",
@@ -29,11 +31,11 @@ describe("buscarPedido", () => {
   it("lê o pedido do cliente com o token", async () => {
     responder(200, pedido);
 
-    const resultado = await buscarPedido("token-1", "p1");
+    const resultado = await buscarPedido("token-1", ID);
 
     expect(resultado).toMatchObject({ tipo: "ok", pedido: { numero: "#LB482731" } });
     expect(fetch).toHaveBeenCalledWith(
-      "http://api.test/me/pedidos/p1",
+      `http://api.test/me/pedidos/${ID}`,
       expect.objectContaining({ headers: { Authorization: "Bearer token-1" } }),
     );
   });
@@ -45,15 +47,15 @@ describe("buscarPedido", () => {
   ])("status %i vira %s", async (status, tipo) => {
     responder(status);
 
-    expect(await buscarPedido("t", "p1")).toEqual({ tipo });
+    expect(await buscarPedido("t", ID)).toEqual({ tipo });
   });
 
   it("corpo fora do contrato ou rede caída viram erro, sem lançar", async () => {
     responder(200, { lixo: true });
-    expect(await buscarPedido("t", "p1")).toEqual({ tipo: "erro" });
+    expect(await buscarPedido("t", ID)).toEqual({ tipo: "erro" });
 
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("rede")));
-    expect(await buscarPedido("t", "p1")).toEqual({ tipo: "erro" });
+    expect(await buscarPedido("t", ID)).toEqual({ tipo: "erro" });
   });
 
   it("id fora do formato seguro não chega à API", async () => {
