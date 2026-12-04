@@ -16,6 +16,7 @@ describe("nivelDeAmargor", () => {
   it("sem IBU não há nível", () => {
     expect(nivelDeAmargor(null)).toBeNull();
     expect(nivelDeAmargor(undefined)).toBeNull();
+    expect(nivelDeAmargor(Number.NaN)).toBeNull();
   });
 
   it("o rótulo é Baixo, Médio ou Alto", () => {
