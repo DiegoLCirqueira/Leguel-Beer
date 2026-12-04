@@ -1,6 +1,7 @@
 import type { CervejaCard, EnderecoResposta } from "@leguele/shared";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const roteador = vi.hoisted(() => ({ replace: vi.fn(), push: vi.fn() }));
@@ -420,5 +421,22 @@ describe("FinalizarPedido: estado na aba", () => {
 
     expect(await screen.findByRole("radio", { name: /Retirada/ })).toBeChecked();
     expect(screen.getByRole("radio", { name: /Pix/ })).toBeChecked();
+  });
+});
+
+describe("FinalizarPedido: HTML do servidor", () => {
+  it("não traz as cervejas da cópia local (só existem no navegador), para a hidratação não divergir", () => {
+    localStorage.setItem(
+      CHAVE_DA_GELADEIRA,
+      JSON.stringify({ versao: 1, itens: [{ cerveja: mare, quantidade: 2 }] }),
+    );
+    const html = renderToString(
+      <GeladeiraProvider>
+        <FinalizarPedido enderecos={[casa]} cotarFrete={vi.fn()} finalizar={vi.fn() as never} />
+      </GeladeiraProvider>,
+    );
+
+    expect(html).toContain("Seu pedido");
+    expect(html).not.toContain("Maré Alta");
   });
 });
