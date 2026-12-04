@@ -123,11 +123,18 @@ describe("CarrosselDeDestaques", () => {
     expect(lista.scrollLeft).toBe(50);
   });
 
-  it("captura o ponteiro ao começar o arrasto, para receber o fim dele mesmo fora da lista", () => {
+  it("captura o ponteiro só quando o arrasto começa, para o clique simples ainda chegar ao card", () => {
     const lista = abrir();
     lista.setPointerCapture = vi.fn();
 
     fireEvent.pointerDown(lista, { pointerType: "mouse", pointerId: 7, clientX: 200, button: 0 });
+    expect(lista.setPointerCapture).not.toHaveBeenCalled();
+    fireEvent.pointerMove(lista, {
+      pointerType: "mouse",
+      pointerId: 7,
+      clientX: 150,
+      buttons: 1,
+    });
 
     expect(lista.setPointerCapture).toHaveBeenCalledWith(7);
   });
