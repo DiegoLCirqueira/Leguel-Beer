@@ -223,3 +223,29 @@ for (const tamanho of [
     expect(excesso).toBeLessThanOrEqual(0);
   });
 }
+
+for (const tamanho of [
+  { width: 320, height: 568 },
+  { width: 390, height: 844 },
+  { width: 430, height: 932 },
+]) {
+  test(`em ${tamanho.width}x${tamanho.height} a garrafa é grande, à esquerda do texto, e o card de preço aparece sem esconder atrás da barra`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(tamanho);
+    await page.goto("/catalogo/mare-alta");
+    await aguardarRevelacao(page);
+
+    const garrafa = (await page.getByRole("img", { name: /Maré Alta/ }).boundingBox())!;
+    const titulo = (await page.getByRole("heading", { level: 1 }).boundingBox())!;
+    expect(garrafa.width).toBeGreaterThanOrEqual(tamanho.width * 0.32);
+    expect(garrafa.height).toBeGreaterThanOrEqual(tamanho.height * 0.3);
+    expect(garrafa.x + garrafa.width).toBeLessThanOrEqual(titulo.x + 1);
+
+    // Rolando até o fim, o card de preço fica acima da barra do botão, não escondido por ela.
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const card = (await page.getByRole("group", { name: "Quantidade e preço" }).boundingBox())!;
+    const botao = (await page.getByRole("button", { name: "Adicionar à geladeira" }).boundingBox())!;
+    expect(card.y + card.height).toBeLessThanOrEqual(botao.y);
+  });
+}

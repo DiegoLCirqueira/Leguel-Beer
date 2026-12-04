@@ -97,6 +97,18 @@ describe("ProdutoConteudo", () => {
     expect(fundo).toHaveAttribute("aria-hidden", "true");
   });
 
+  it("mostra o card 'Notas de Sabor' com o texto do cadastro; sem o campo, o card não aparece", () => {
+    const { unmount } = render(
+      <ProdutoConteudo cerveja={cerveja({ notasDeSabor: "Cítrico, herbal e resinoso." })} />,
+    );
+    const notas = screen.getByRole("region", { name: "Notas de Sabor" });
+    expect(within(notas).getByText("Cítrico, herbal e resinoso.")).toBeInTheDocument();
+    unmount();
+
+    render(<ProdutoConteudo cerveja={cerveja({ notasDeSabor: null })} />);
+    expect(screen.queryByRole("region", { name: "Notas de Sabor" })).not.toBeInTheDocument();
+  });
+
   it("sem descrição a seção não aparece", () => {
     render(<ProdutoConteudo cerveja={cerveja({ descricao: null })} />);
 
