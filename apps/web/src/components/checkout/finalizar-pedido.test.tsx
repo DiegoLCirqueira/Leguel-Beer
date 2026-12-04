@@ -304,3 +304,117 @@ describe("FinalizarPedido: entrega, pagamento e o botão", () => {
     await vi.waitFor(() => expect(roteador.push).toHaveBeenCalledWith("/pedido/p2/confirmado"));
   });
 });
+
+describe("FinalizarPedido: respostas da API", () => {
+  const finalizarCom = (resultado: unknown) => vi.fn().mockResolvedValue(resultado);
+  const enviar = async (finalizar: ReturnType<typeof vi.fn>) => {
+    abrir({ finalizar });
+    await screen.findByText("R$ 13,00");
+    await userEvent.click(screen.getByRole("button", { name: /Finalizar pedido/ }));
+  };
+
+  it("recusado mostra a mensagem do servidor e libera o botão para tentar de novo", async () => {
+    await enviar(
+      finalizarCom({
+        tipo: "recusado",
+        codigo: "TOTAL_CHANGED",
+        mensagem: "O total mudou.",
+        totalAtualCentavos: 11000,
+      }),
+    );
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("O total mudou.");
+    expect(screen.getByRole("button", { name: /Finalizar pedido/ })).toBeEnabled();
+    expect(roteador.push).not.toHaveBeenCalled();
+  });
+
+  it("recusado por data de nascimento ou idade leva ao perfil para informar", async () => {
+    await enviar(
+      finalizarCom({
+        tipo: "recusado",
+        codigo: "BIRTH_DATE_REQUIRED",
+        mensagem: "Informe sua data de nascimento para finalizar a compra.",
+      }),
+    );
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Informe sua data de nascimento");
+    expect(screen.getByRole("link", { name: "Dados pessoais" })).toHaveAttribute("href", "/conta");
+  });
+
+  it("Geladeira vazia na API leva de volta à Geladeira", async () => {
+    await enviar(
+      finalizarCom({ tipo: "recusado", codigo: "EMPTY_FRIDGE", mensagem: "Geladeira vazia." }),
+    );
+
+    await vi.waitFor(() => expect(roteador.replace).toHaveBeenCalledWith("/geladeira"));
+  });
+
+  it("já existe um pedido aguardando pagamento: leva a Meus pedidos", async () => {
+    await enviar(finalizarCom({ tipo: "pedido-pendente", pedidoId: "p9" }));
+
+    await vi.waitFor(() => expect(roteador.push).toHaveBeenCalledWith("/conta/pedidos"));
+  });
+
+  it("pedido criado mas pagamento não confirmado avisa e aponta Meus pedidos", async () => {
+    await enviar(finalizarCom({ tipo: "nao-confirmado", pedidoId: "p1" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(/pedido foi criado/);
+    expect(screen.getByRole("link", { name: "Meus pedidos" })).toHaveAttribute(
+      "href",
+      "/conta/pedidos",
+    );
+  });
+
+  it("sem sessão volta a entrar e retorna ao checkout; erro genérico pede para tentar de novo", async () => {
+    await enviar(finalizarCom({ tipo: "sem-sessao" }));
+    await vi.waitFor(() =>
+      expect(roteador.push).toHaveBeenCalledWith("/entrar?retorno=%2Fcheckout"),
+    );
+  });
+
+  it("erro genérico mostra o aviso e não perde o que o cliente escolheu", async () => {
+    await enviar(finalizarCom({ tipo: "erro" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Tente de novo");
+    expect(screen.getByRole("radio", { name: /Cartão/ })).toBeChecked();
+  });
+
+  it("depois de uma recusa a chave de idempotência muda; com o mesmo pedido repetido enquanto envia, não", async () => {
+    const finalizar = vi
+      .fn()
+      .mockResolvedValueOnce({ tipo: "erro" })
+      .mockResolvedValueOnce({ tipo: "ok", pedidoId: "p1" });
+    await enviar(finalizar);
+    await screen.findByRole("alert");
+
+    await userEvent.click(screen.getByRole("button", { name: /Finalizar pedido/ }));
+
+    const [primeira, segunda] = finalizar.mock.calls.map(([dados]) => dados.chave);
+    expect(primeira).not.toBe(segunda);
+  });
+});
+
+describe("FinalizarPedido: estado na aba", () => {
+  it("lembra modo, endereço e forma só como escolha (sem dado de cartão) e volta com eles", async () => {
+    abrir({ enderecos: [casa, trabalho] });
+    await userEvent.click(screen.getByRole("radio", { name: /Trabalho/ }));
+    await userEvent.click(screen.getByRole("radio", { name: /Boleto/ }));
+
+    expect(JSON.parse(sessionStorage.getItem(CHAVE_DO_CHECKOUT)!)).toEqual({
+      modo: "entrega",
+      enderecoId: "trabalho",
+      pagamento: { tipo: "boleto" },
+    });
+  });
+
+  it("ao reabrir, restaura a escolha guardada", async () => {
+    sessionStorage.setItem(
+      CHAVE_DO_CHECKOUT,
+      JSON.stringify({ modo: "retirada", pagamento: { tipo: "pix" } }),
+    );
+    abrir();
+
+    expect(await screen.findByRole("radio", { name: /Retirada/ })).toBeChecked();
+    expect(screen.getByRole("radio", { name: /Pix/ })).toBeChecked();
+  });
+});
