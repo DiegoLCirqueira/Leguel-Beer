@@ -138,6 +138,25 @@ test.describe("Finalizar pedido", () => {
     expect(pedido).toMatchObject({ status: "pago", modo: "retirada", freteCentavos: 0 });
   });
 
+  test("em 195x422 (zoom de 200%) a página não rola na horizontal e o botão Finalizar pedido é alcançável", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 195, height: 422 });
+    await prepararCliente(page, "checkout-zoom", [
+      { apelido: "Casa", padrao: true, distanciaMetros: 5200 },
+    ]);
+
+    await page.goto("/checkout");
+    await expect(page.getByText("R$ 13,00").first()).toBeVisible();
+
+    const excesso = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(excesso).toBeLessThanOrEqual(0);
+    await page.getByRole("button", { name: /Finalizar pedido/ }).scrollIntoViewIfNeeded();
+    await expect(page.getByRole("button", { name: /Finalizar pedido/ })).toBeInViewport();
+  });
+
   test("/checkout/pagamento não existe mais: leva à página única", async ({ page }) => {
     await prepararCliente(page, "checkout-antiga", []);
 
