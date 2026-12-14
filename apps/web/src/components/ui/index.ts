@@ -13,6 +13,7 @@ export { OpcaoDeEndereco } from "./opcao-de-endereco";
 export { CervejaNaoEncontrada } from "./cerveja-nao-encontrada";
 export { CategoryChips } from "./category-chips";
 export { Campo } from "./campo";
+export { Checkbox } from "./checkbox";
 export { DivisorOu } from "./divisor-ou";
 export { ESTILO_BOTAO_VOLTAR } from "./estilo-botao-voltar";
 export { FaixaDaPrateleira } from "./faixa-da-prateleira";
