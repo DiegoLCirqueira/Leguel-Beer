@@ -23,19 +23,42 @@ const cerveja = (extra: Partial<CervejaCard> = {}): CervejaCard => ({
 });
 
 describe("CardCerveja", () => {
-  it("mostra a categoria, o nome, o estilo com teor e volume e o preço em reais", () => {
+  it("mostra a pílula do estilo, o nome, volume e teor numa linha e o preço em reais", () => {
     render(<CardCerveja cerveja={cerveja()} />);
 
     expect(screen.getByRole("heading", { level: 3, name: "Maré Alta IPA" })).toBeInTheDocument();
-    expect(screen.getByText("IPA")).toBeInTheDocument();
-    expect(screen.getByText("American IPA • 6,5% • 500ml")).toBeInTheDocument();
+    expect(screen.getByText("American IPA")).toBeInTheDocument();
+    expect(screen.getByText("500 ml | 6,5% Vol.")).toBeInTheDocument();
     expect(screen.getByText(/R\$\s*32,00/)).toBeInTheDocument();
   });
 
   it("formata o teor com uma casa decimal, mesmo quando é inteiro", () => {
     render(<CardCerveja cerveja={cerveja({ teorAlcoolico: 5, volumeMl: 355 })} />);
 
-    expect(screen.getByText("American IPA • 5,0% • 355ml")).toBeInTheDocument();
+    expect(screen.getByText("355 ml | 5,0% Vol.")).toBeInTheDocument();
+  });
+
+  it("mostra a descrição do cadastro, cortada em 3 linhas; sem descrição, a linha some", () => {
+    const { rerender } = render(
+      <CardCerveja cerveja={cerveja({ descricao: "Lager puro malte, equilibrada." })} />,
+    );
+    expect(screen.getByText("Lager puro malte, equilibrada.")).toHaveClass("line-clamp-3");
+
+    rerender(<CardCerveja cerveja={cerveja({ descricao: null })} />);
+    expect(screen.queryByText("Lager puro malte, equilibrada.")).not.toBeInTheDocument();
+
+    rerender(<CardCerveja cerveja={cerveja()} />);
+    expect(document.querySelector("p.line-clamp-3")).toBeNull();
+  });
+
+  it("a garrafa fica à esquerda e o texto à direita, na mesma linha do card", () => {
+    render(<CardCerveja cerveja={cerveja({ imagemUrl: "https://exemplo.test/mare.webp" })} />);
+
+    const card = screen.getByRole("article");
+    expect(card).toHaveClass("flex-row");
+    const garrafa = screen.getByRole("img", { name: "Maré Alta IPA, American IPA" });
+    const titulo = screen.getByRole("heading", { level: 3 });
+    expect(garrafa.compareDocumentPosition(titulo) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("com imagem da cerveja descreve a garrafa; sem imagem usa a imagem padrão, decorativa", () => {
