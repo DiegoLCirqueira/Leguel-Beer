@@ -129,6 +129,19 @@ describe("criarEConfirmarPedido", () => {
     expect(await criarEConfirmarPedido(dados)).toMatchObject({ tipo: "recusado", codigo: code });
   });
 
+  it.each(["MAPS_UNAVAILABLE", "DELIVERY_SETTINGS_MISSING"])(
+    "503 %s vira recusado com a mensagem do frete, não a do servidor",
+    async (code) => {
+      respostas({ status: 503, corpo: { code, message: "Serviço de mapas fora do ar." } });
+
+      expect(await criarEConfirmarPedido(dados)).toEqual({
+        tipo: "recusado",
+        codigo: code,
+        mensagem: "Não conseguimos calcular o frete agora.",
+      });
+    },
+  );
+
   it("TOTAL_CHANGED traz o total atual e os ajustes", async () => {
     respostas({
       status: 409,
