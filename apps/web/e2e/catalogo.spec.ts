@@ -9,40 +9,39 @@ const cards = (page: Page) => page.getByRole("article");
 const resultCount = (page: Page, count: number) =>
   page.getByRole("heading", {
     level: 2,
-    name: `${count} ${count === 1 ? "cerveja" : "cervejas"}`,
+    name: `${count} ${count === 1 ? "cerveja encontrada" : "cervejas encontradas"}`,
     exact: true,
   });
 
-test("os chips mostram o contador de cada categoria e a contagem total", async ({ page }) => {
-  await page.goto("/catalogo");
-  await aguardarRevelacao(page);
-
-  for (const nome of ["Todas (16)", "IPAs (4)", "Frutas (4)", "Malt (4)", "Lager (4)"]) {
-    await expect(page.getByRole("button", { name: nome })).toBeVisible();
-  }
-  await expect(resultCount(page, 16)).toBeVisible();
-  await expect(cards(page)).toHaveCount(16);
-});
-
-test("tocar num chip filtra pela categoria na URL e o contador dos chips não muda", async ({
+test("os chips são só de texto, na ordem do design, e a contagem total aparece", async ({
   page,
 }) => {
   await page.goto("/catalogo");
   await aguardarRevelacao(page);
 
-  await page.getByRole("button", { name: "IPAs (4)" }).click();
+  const chips = page.getByRole("navigation", { name: "Categorias" }).getByRole("button");
+  await expect(chips).toHaveText(["Todas", "IPA", "Malt", "Frutas", "Lager"]);
+  await expect(resultCount(page, 16)).toBeVisible();
+  await expect(cards(page)).toHaveCount(16);
+});
+
+test("tocar num chip filtra pela categoria na URL", async ({ page }) => {
+  await page.goto("/catalogo");
+  await aguardarRevelacao(page);
+
+  await page.getByRole("button", { name: "IPA", exact: true }).click();
 
   await expect(page).toHaveURL(/\/catalogo\?categoria=ipa$/);
   await expect(resultCount(page, 4)).toBeVisible();
   await expect(cards(page)).toHaveCount(4);
-  await expect(page.getByRole("button", { name: "Todas (16)" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "IPAs (4)" })).toHaveAttribute(
+  await expect(page.getByRole("button", { name: "Todas", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "IPA", exact: true })).toHaveAttribute(
     "aria-pressed",
     "true",
   );
 });
 
-test("filtros por faixa vêm da URL e Filtrar mostra quantos estão ativos", async ({ page }) => {
+test("filtros por faixa vêm da URL e a tela oferece Limpar filtros", async ({ page }) => {
   await page.goto("/catalogo?teor=6-ou-mais&ibu=40-ou-mais");
   await aguardarRevelacao(page);
 
@@ -50,19 +49,20 @@ test("filtros por faixa vêm da URL e Filtrar mostra quantos estão ativos", asy
   await expect(cards(page).filter({ hasText: "Maré Alta" })).toHaveCount(1);
   await expect(cards(page).filter({ hasText: "Leguelé Maceió IPA" })).toHaveCount(1);
   await expect(cards(page).filter({ hasText: "Jaraguá Hazy IPA" })).toHaveCount(1);
-  await expect(page.getByRole("button", { name: "Filtrar (2)" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Limpar filtros" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Filtrar/ })).toHaveCount(0);
 });
 
-test("o sheet aplica uma faixa na URL", async ({ page }) => {
+test("Ordenar por: começa em Mais populares e a escolha vai para a URL", async ({ page }) => {
   await page.goto("/catalogo");
   await aguardarRevelacao(page);
 
-  await page.getByRole("button", { name: "Filtrar" }).click();
-  await page.getByRole("radio", { name: "6% ou mais" }).check();
-  await page.getByRole("button", { name: "Aplicar" }).click();
+  const ordenar = page.getByRole("combobox", { name: "Ordenar por:" });
+  await expect(ordenar).toHaveValue("relevancia");
+  await ordenar.selectOption({ label: "Menor preço" });
 
-  await expect(page).toHaveURL(/\/catalogo\?teor=6-ou-mais$/);
-  await expect(page.getByRole("button", { name: "Filtrar (1)" })).toBeVisible();
+  await expect(page).toHaveURL(/\/catalogo\?ordem=menor-preco$/);
+  await expect(page.getByRole("combobox", { name: "Ordenar por:" })).toHaveValue("menor-preco");
 });
 
 test("a esgotada vai para o fim com o selo e o Adicionar desabilitado; só disponíveis a esconde", async ({
@@ -152,18 +152,16 @@ test("combinar categoria, faixa e ordem mostra a lista certa e Limpar filtros ao
   await expect(page.getByRole("button", { name: "Limpar filtros" })).toHaveCount(0);
 });
 
-test("o sheet oferece a categoria e Aplicar a leva para a URL", async ({ page }) => {
+test("o catálogo não tem Filtrar nem bottom sheet de filtros", async ({ page }) => {
   await page.goto("/catalogo");
   await aguardarRevelacao(page);
 
-  await page.getByRole("button", { name: "Filtrar" }).click();
-  const sheet = page.getByRole("dialog", { name: "Filtros e ordenação" });
-  await expect(sheet.getByRole("radio", { name: "Todas" })).toBeChecked();
-  await sheet.getByRole("radio", { name: "Frutas" }).check();
-  await sheet.getByRole("button", { name: "Aplicar" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Nosso Catálogo" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Filtrar/ })).toHaveCount(0);
+  await page.getByRole("button", { name: "Frutas", exact: true }).click();
 
   await expect(page).toHaveURL(/\/catalogo\?categoria=frutas$/);
-  await expect(page.getByRole("button", { name: /^Frutas \(\d+\)$/ })).toHaveAttribute(
+  await expect(page.getByRole("button", { name: "Frutas", exact: true })).toHaveAttribute(
     "aria-pressed",
     "true",
   );
@@ -175,7 +173,7 @@ test("categoria que não existe na URL é ignorada: Todas marcada e sem Limpar f
   await page.goto("/catalogo?categoria=nao-existe");
   await aguardarRevelacao(page);
 
-  await expect(page.getByRole("button", { name: /^Todas \(\d+\)$/ })).toHaveAttribute(
+  await expect(page.getByRole("button", { name: "Todas", exact: true })).toHaveAttribute(
     "aria-pressed",
     "true",
   );
