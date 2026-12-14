@@ -11,7 +11,7 @@ import Catalogo from "./page";
 const dados: CatalogoResponse = {
   itens: [],
   total: 0,
-  categorias: [{ slug: "ipa", nome: "IPA", ordem: 1, quantidade: 6 }],
+  categorias: [{ slug: "ipa", nome: "IPAs", ordem: 1, quantidade: 6 }],
 };
 
 const abrir = async (busca: Record<string, string | string[] | undefined> = {}) =>
@@ -20,7 +20,7 @@ const abrir = async (busca: Record<string, string | string[] | undefined> = {}) 
 describe("/catalogo", () => {
   beforeEach(() => buscar.mockReset());
 
-  it("lê os filtros da URL, ignora o que for inválido e mostra o título, Filtrar e os chips", async () => {
+  it("lê os filtros da URL, ignora o que for inválido e mostra o título Nosso Catálogo e os chips", async () => {
     buscar.mockResolvedValue({ ok: true, dados });
 
     await abrir({ teor: "6-ou-mais", ordem: "inventada", categoria: ["ipa", "frutas"] });
@@ -30,9 +30,10 @@ describe("/catalogo", () => {
       disponiveis: false,
       ordem: "relevancia",
     });
-    expect(screen.getByRole("heading", { level: 1, name: "Catálogo" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Filtrar (1)" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "IPA (6)" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Nosso Catálogo" })).toBeInTheDocument();
+    expect(screen.getByText("Cervejas artesanais, para todos os gostos.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Filtrar/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "IPA" })).toBeInTheDocument();
   });
 
   it("categoria que não existe é ignorada: uma só busca, Todas marcada e sem Limpar filtros", async () => {
@@ -41,14 +42,8 @@ describe("/catalogo", () => {
     await abrir({ categoria: "nao-existe" });
 
     expect(buscar).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole("button", { name: "Todas (6)" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
-    expect(screen.getByRole("button", { name: "IPA (6)" })).toHaveAttribute(
-      "aria-pressed",
-      "false",
-    );
+    expect(screen.getByRole("button", { name: "Todas" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "IPA" })).toHaveAttribute("aria-pressed", "false");
     expect(screen.queryByRole("button", { name: "Limpar filtros" })).not.toBeInTheDocument();
   });
 
@@ -57,7 +52,7 @@ describe("/catalogo", () => {
 
     await abrir({ categoria: "ipa" });
 
-    expect(screen.getByRole("button", { name: "IPA (6)" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "IPA" })).toHaveAttribute("aria-pressed", "true");
   });
 
   it("se a API falha mostra o erro com Tentar de novo na mesma URL, sem lançar", async () => {

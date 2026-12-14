@@ -1,5 +1,5 @@
 import type { CatalogoQuery, CatalogoResponse, CervejaCard } from "@leguele/shared";
-import { render as renderRtl, screen } from "@testing-library/react";
+import { render as renderRtl, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -32,8 +32,10 @@ const cerveja = (id: string, nome: string, extra: Partial<CervejaCard> = {}): Ce
 });
 
 const categorias = [
-  { slug: "ipa", nome: "IPA", ordem: 1, quantidade: 6 },
-  { slug: "frutas", nome: "Frutas", ordem: 2, quantidade: 4 },
+  { slug: "lager", nome: "Lager", ordem: 4, quantidade: 4 },
+  { slug: "frutas", nome: "Frutas", ordem: 3, quantidade: 4 },
+  { slug: "ipa", nome: "IPAs", ordem: 1, quantidade: 6 },
+  { slug: "malt", nome: "Malt", ordem: 2, quantidade: 4 },
 ];
 
 const dados = (itens: CervejaCard[]): CatalogoResponse => ({
@@ -45,7 +47,7 @@ const dados = (itens: CervejaCard[]): CatalogoResponse => ({
 describe("CatalogoConteudo", () => {
   beforeEach(() => push.mockReset());
 
-  it("mostra os chips com contador, a contagem de cervejas e um card por cerveja", () => {
+  it("mostra chips só de texto, sem contador, na ordem Todas, IPA, Malt, Frutas, Lager, e um card por cerveja", () => {
     render(
       <CatalogoConteudo
         query={{ ...padrao, categoria: "ipa" }}
@@ -53,21 +55,39 @@ describe("CatalogoConteudo", () => {
       />,
     );
 
-    expect(screen.getByRole("button", { name: "Todas (10)" })).toHaveAttribute(
-      "aria-pressed",
-      "false",
+    const chips = within(screen.getByRole("navigation", { name: "Categorias" })).getAllByRole(
+      "button",
     );
-    expect(screen.getByRole("button", { name: "IPA (6)" })).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByRole("button", { name: "Frutas (4)" })).toBeInTheDocument();
-    expect(screen.getByText("2 cervejas")).toBeInTheDocument();
+    expect(chips.map((chip) => chip.textContent)).toEqual([
+      "Todas",
+      "IPA",
+      "Malt",
+      "Frutas",
+      "Lager",
+    ]);
+    expect(screen.getByRole("button", { name: "IPA" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Todas" })).toHaveAttribute("aria-pressed", "false");
+    expect(chips.every((chip) => chip.querySelector("svg") === null)).toBe(true);
     expect(screen.getByRole("heading", { level: 3, name: "Maré Alta IPA" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 3, name: "Porto IPA" })).toBeInTheDocument();
   });
 
-  it("usa o singular com uma cerveja", () => {
-    render(<CatalogoConteudo query={padrao} dados={dados([cerveja("1", "Maré Alta IPA")])} />);
+  it("conta as cervejas: '2 cervejas encontradas' e, no singular, '1 cerveja encontrada'", () => {
+    const { rerender } = render(
+      <CatalogoConteudo
+        query={padrao}
+        dados={dados([cerveja("1", "Maré Alta IPA"), cerveja("2", "Porto IPA")])}
+      />,
+    );
+    expect(
+      screen.getByRole("heading", { level: 2, name: "2 cervejas encontradas" }),
+    ).toBeInTheDocument();
 
-    expect(screen.getByText("1 cerveja")).toBeInTheDocument();
+    rerender(<CatalogoConteudo query={padrao} dados={dados([cerveja("1", "Maré Alta IPA")])} />);
+
+    expect(
+      screen.getByRole("heading", { level: 2, name: "1 cerveja encontrada" }),
+    ).toBeInTheDocument();
   });
 
   it("tocar num chip põe a categoria na URL mantendo os outros filtros; Todas a tira", async () => {
@@ -78,19 +98,65 @@ describe("CatalogoConteudo", () => {
       />,
     );
 
-    await userEvent.click(screen.getByRole("button", { name: "Frutas (4)" }));
+    await userEvent.click(screen.getByRole("button", { name: "Frutas" }));
     expect(push).toHaveBeenLastCalledWith(
       "/catalogo?categoria=frutas&teor=6-ou-mais&ordem=menor-preco",
     );
-    await userEvent.click(screen.getByRole("button", { name: "Todas (10)" }));
+    await userEvent.click(screen.getByRole("button", { name: "Todas" }));
 
     expect(push).toHaveBeenLastCalledWith("/catalogo?teor=6-ou-mais&ordem=menor-preco");
+  });
+
+  it("'Ordenar por:' começa em 'Mais populares' e oferece as quatro ordens da spec", () => {
+    render(<CatalogoConteudo query={padrao} dados={dados([cerveja("1", "Maré Alta IPA")])} />);
+
+    const ordenar = screen.getByRole("combobox", { name: "Ordenar por:" });
+    expect(ordenar).toHaveValue("relevancia");
+    expect(
+      within(ordenar)
+        .getAllByRole("option")
+        .map((opcao) => opcao.textContent),
+    ).toEqual(["Mais populares", "Menor preço", "Maior preço", "Mais novas"]);
+  });
+
+  it("escolher uma ordem a põe na URL mantendo a categoria; 'Mais populares' a tira", async () => {
+    render(
+      <CatalogoConteudo
+        query={{ ...padrao, categoria: "ipa" }}
+        dados={dados([cerveja("1", "Maré Alta IPA")])}
+      />,
+    );
+
+    await userEvent.selectOptions(screen.getByRole("combobox", { name: "Ordenar por:" }), [
+      "menor-preco",
+    ]);
+    expect(push).toHaveBeenLastCalledWith("/catalogo?categoria=ipa&ordem=menor-preco");
+  });
+
+  it("a ordem da URL aparece escolhida", () => {
+    render(
+      <CatalogoConteudo
+        query={{ ...padrao, ordem: "mais-novas" }}
+        dados={dados([cerveja("1", "Maré Alta IPA")])}
+      />,
+    );
+
+    expect(screen.getByRole("combobox", { name: "Ordenar por:" })).toHaveValue("mais-novas");
+  });
+
+  it("não há botão Filtrar nem bottom sheet de filtros", () => {
+    render(<CatalogoConteudo query={padrao} dados={dados([cerveja("1", "Maré Alta IPA")])} />);
+
+    expect(screen.queryByRole("button", { name: /Filtrar/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("sem resultado mostra o texto da spec e Limpar filtros, que volta ao catálogo inteiro", async () => {
     render(<CatalogoConteudo query={{ ...padrao, teor: "6-ou-mais" }} dados={dados([])} />);
 
-    expect(screen.getByRole("heading", { level: 2, name: "0 cervejas" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 2, name: "0 cervejas encontradas" }),
+    ).toBeInTheDocument();
     expect(screen.getByText("Nenhuma cerveja encontrada com esses filtros.")).toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: "Limpar filtros" })).toHaveLength(1);
     await userEvent.click(screen.getByRole("button", { name: "Limpar filtros" }));
@@ -98,26 +164,25 @@ describe("CatalogoConteudo", () => {
     expect(push).toHaveBeenCalledWith("/catalogo");
   });
 
-  it("a contagem é um título de nível 2 antes da grade", () => {
-    render(<CatalogoConteudo query={padrao} dados={dados([cerveja("1", "Maré Alta IPA")])} />);
-
-    expect(screen.getByRole("heading", { level: 2, name: "1 cerveja" })).toBeInTheDocument();
-  });
-
-  it("com resultados e algum filtro ativo (até a categoria) mostra Limpar filtros ao lado da contagem", async () => {
+  it("'Limpar filtros' só aparece quando a URL traz um filtro que a tela não mostra (teor, IBU, preço ou só disponíveis)", () => {
+    const itens = dados([cerveja("1", "Maré Alta IPA")]);
     const { rerender } = render(
       <CatalogoConteudo
-        query={{ ...padrao, categoria: "ipa" }}
-        dados={dados([cerveja("1", "Maré Alta IPA")])}
+        query={{ ...padrao, categoria: "ipa", ordem: "menor-preco" }}
+        dados={itens}
       />,
     );
-
-    await userEvent.click(screen.getByRole("button", { name: "Limpar filtros" }));
-    expect(push).toHaveBeenCalledWith("/catalogo");
-
-    rerender(<CatalogoConteudo query={padrao} dados={dados([cerveja("1", "Maré Alta IPA")])} />);
-
     expect(screen.queryByRole("button", { name: "Limpar filtros" })).not.toBeInTheDocument();
+
+    for (const filtro of [
+      { teor: "6-ou-mais" },
+      { ibu: "alto" },
+      { preco: "ate-25" },
+      { disponiveis: true },
+    ]) {
+      rerender(<CatalogoConteudo query={{ ...padrao, ...filtro }} dados={itens} />);
+      expect(screen.getByRole("button", { name: "Limpar filtros" })).toBeInTheDocument();
+    }
   });
 
   it("'Adicionar' no card põe a cerveja na Geladeira e mostra o toast", async () => {
