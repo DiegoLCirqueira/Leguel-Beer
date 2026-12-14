@@ -1,5 +1,5 @@
 import type { CervejaCard } from "@leguele/shared";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { CardCerveja } from "./card-cerveja";
@@ -55,10 +55,27 @@ describe("CardCerveja", () => {
     render(<CardCerveja cerveja={cerveja({ imagemUrl: "https://exemplo.test/mare.webp" })} />);
 
     const card = screen.getByRole("article");
-    expect(card).toHaveClass("flex-row");
     const garrafa = screen.getByRole("img", { name: "Maré Alta IPA, American IPA" });
     const titulo = screen.getByRole("heading", { level: 3 });
     expect(garrafa.compareDocumentPosition(titulo) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("preço e botão + ficam numa linha própria na largura do card, abaixo da garrafa e do texto", () => {
+    render(<CardCerveja cerveja={cerveja()} aoAdicionar={vi.fn()} />);
+
+    const card = screen.getByRole("article");
+    const botao = screen.getByRole("button", { name: "Adicionar" });
+    const linha = botao.parentElement!;
+    expect(linha.parentElement).toBe(card);
+    expect(within(linha).getByText(/R\$\s*32,00/)).toBeInTheDocument();
+    const titulo = screen.getByRole("heading", { level: 3 });
+    expect(titulo.compareDocumentPosition(linha) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("o estilo longo não é cortado com reticências: a pílula quebra de linha", () => {
+    render(<CardCerveja cerveja={cerveja({ estilo: "Juicy Hazy IPA" })} />);
+
+    expect(screen.getByText("Juicy Hazy IPA")).not.toHaveClass("truncate");
   });
 
   it("com imagem da cerveja descreve a garrafa; sem imagem usa a imagem padrão, decorativa", () => {
