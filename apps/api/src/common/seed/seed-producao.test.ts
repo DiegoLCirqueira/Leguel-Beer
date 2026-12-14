@@ -85,7 +85,7 @@ describe("seedProducao", () => {
     expect(calls).toEqual([]);
   });
 
-  it("só faz upsert (4 categorias, 16 cervejas, entrega) e nunca apaga", async () => {
+  it("só cria o que falta (4 categorias, 16 cervejas, entrega) e nunca apaga", async () => {
     const { prisma, calls } = fakePrisma();
     const counts = await seedProducao(prisma, {
       DATABASE_URL: POOLER,
@@ -93,7 +93,7 @@ describe("seedProducao", () => {
     });
     expect(counts).toEqual({ categories: 4, beers: 16, deliverySettings: 1 });
     expect(calls.filter((c) => c === "category.upsert")).toHaveLength(4);
-    expect(calls.filter((c) => c === "beer.upsert")).toHaveLength(16);
+    expect(calls.filter((c) => c === "beer.create")).toHaveLength(16);
     expect(calls).toContain("deliverySettings.upsert");
     expect(calls.some((c) => c.endsWith(".deleteMany"))).toBe(false);
   });

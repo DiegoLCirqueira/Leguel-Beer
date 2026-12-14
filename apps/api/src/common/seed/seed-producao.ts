@@ -1,4 +1,4 @@
-import { upsertCatalog } from "../../modules/catalog/infrastructure/seed-catalog.js";
+import { createMissingCatalog } from "../../modules/catalog/infrastructure/seed-catalog.js";
 import { SEED_CATEGORIES } from "../../modules/catalog/infrastructure/seed-catalog-data.js";
 import { seedDeliverySettings } from "../../modules/delivery/infrastructure/seed-delivery-settings.js";
 import type { PrismaService } from "../prisma/prisma.service.js";
@@ -32,13 +32,13 @@ export function assertSeedProducaoEnv(env: SeedProducaoEnv): void {
 }
 
 /**
- * Seed explícito de produção: upsert das categorias e cervejas do SEED_CATEGORIES e da configuração de
- * entrega (que nunca sobrescreve valores já alterados). Nunca apaga e não toca em admin nem contas.
+ * Seed explícito de produção: cria o que falta das categorias e cervejas do SEED_CATEGORIES (com o "Saldo
+ * inicial" de estoque; o que já existe não é alterado) e da configuração de entrega (idem). Nunca apaga e não toca em admin nem contas.
  * Devolve só contagens.
  */
 export async function seedProducao(prisma: PrismaService, env: SeedProducaoEnv = process.env) {
   assertSeedProducaoEnv(env);
-  await prisma.$transaction(async (tx) => upsertCatalog(tx));
+  await prisma.$transaction(async (tx) => createMissingCatalog(tx));
   await seedDeliverySettings(prisma);
   return {
     categories: SEED_CATEGORIES.length,

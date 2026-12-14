@@ -1,5 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { PrismaService } from "../prisma/prisma.service.js";
+import { SEED_CATEGORIES } from "../../modules/catalog/infrastructure/seed-catalog-data.js";
 import { resetDatabase } from "../testing/database.js";
 import { seedProducao } from "./seed-producao.js";
 
@@ -76,7 +77,11 @@ describe("seedProducao (banco real)", () => {
       minStock: 1,
     });
     expect(await prisma.beer.count()).toBe(16);
-    expect(await prisma.stockMovement.count({ where: { reason: "Saldo inicial" } })).toBe(16);
+    // Só a cerveja que nasce com estoque ganha "Saldo inicial", e uma única vez.
+    const comEstoque = SEED_CATEGORIES.flatMap((c) => c.beers).filter((b) => b.stock > 0).length;
+    expect(await prisma.stockMovement.count({ where: { reason: "Saldo inicial" } })).toBe(
+      comEstoque,
+    );
     expect(await invariantViolations()).toEqual([]);
   });
 
