@@ -343,6 +343,14 @@ export function ComponentShowcase() {
       <Section title="Chips de categoria">
         <CategoryChips items={categories} value={category} onChange={setCategory} />
       </Section>
+      <Section title="Chips de categoria (pílula, só texto)">
+        <CategoryChips
+          variante="pilula"
+          items={categories.map(({ id, label }) => ({ id, label }))}
+          value={category}
+          onChange={setCategory}
+        />
+      </Section>
       <Section title="Cores">
         <ul className="grid grid-cols-2 gap-2 text-xs">
           {swatches.map((swatch) => (

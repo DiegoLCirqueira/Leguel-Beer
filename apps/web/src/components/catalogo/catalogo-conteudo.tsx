@@ -6,14 +6,10 @@ import { useRouter } from "next/navigation";
 import { useId } from "react";
 import { GradeDeCervejas } from "@/components/geladeira/grade-de-cervejas";
 import { Button, CategoryChips } from "@/components/ui";
+import { naOrdemDosChips, rotuloDoChip } from "@/lib/catalogo/ordem-dos-chips";
 import { contarFiltros, paraQueryString } from "@/lib/catalogo/url";
 
 const TODAS = "todas";
-
-/** Ordem dos chips do design; o que não está na lista (categoria nova) vai depois. */
-const ORDEM_DOS_CHIPS = ["ipa", "malt", "frutas", "lager"];
-const posicao = (slug: string) =>
-  ORDEM_DOS_CHIPS.includes(slug) ? ORDEM_DOS_CHIPS.indexOf(slug) : ORDEM_DOS_CHIPS.length;
 
 const ORDENS: { id: OrdemDoCatalogo; rotulo: string }[] = [
   { id: "relevancia", rotulo: "Mais populares" },
@@ -37,9 +33,7 @@ export function CatalogoConteudo({
   const filtroOculto = contarFiltros(query) > 0;
   const chips = [
     { id: TODAS, label: "Todas" },
-    ...[...categorias]
-      .sort((x, y) => posicao(x.slug) - posicao(y.slug))
-      .map((c) => ({ id: c.slug, label: c.slug === "ipa" ? "IPA" : c.nome })),
+    ...naOrdemDosChips(categorias).map((c) => ({ id: c.slug, label: rotuloDoChip(c) })),
   ];
 
   function ir(proxima: CatalogoQuery) {
