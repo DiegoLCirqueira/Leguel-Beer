@@ -31,16 +31,21 @@ export async function seedCatalog(
   const slugs = SEED_CATEGORIES.flatMap((category) => category.beers.map((beer) => beer.slug));
   await prisma.$transaction(async (tx) => {
     await tx.beer.deleteMany({ where: { slug: { notIn: slugs } } });
-    for (const { beers, ...category } of SEED_CATEGORIES) {
-      const { id: categoryId } = await tx.category.upsert({
-        where: { slug: category.slug },
-        create: category,
-        update: category,
-      });
-      for (const beer of beers) {
-        const data = { ...beer, categoryId };
-        await tx.beer.upsert({ where: { slug: beer.slug }, create: data, update: data });
-      }
-    }
+    await upsertCatalog(tx);
   });
+}
+
+/** Miolo do seed: só cria/atualiza (upsert por `slug`) as categorias e cervejas do seed; nunca apaga. */
+export async function upsertCatalog(db: Pick<PrismaService, "category" | "beer">): Promise<void> {
+  for (const { beers, ...category } of SEED_CATEGORIES) {
+    const { id: categoryId } = await db.category.upsert({
+      where: { slug: category.slug },
+      create: category,
+      update: category,
+    });
+    for (const beer of beers) {
+      const data = { ...beer, categoryId };
+      await db.beer.upsert({ where: { slug: beer.slug }, create: data, update: data });
+    }
+  }
 }

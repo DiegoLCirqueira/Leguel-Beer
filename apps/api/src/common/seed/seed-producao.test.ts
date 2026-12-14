@@ -2,7 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 import type { PrismaService } from "../prisma/prisma.service.js";
 import { assertSeedProducaoEnv, seedProducao } from "./seed-producao.js";
 
-const POOLER = "postgresql://postgres.abc:segredo@aws-0-sa-east-1.pooler.supabase.com:6543/postgres";
+const POOLER =
+  "postgresql://postgres.abc:segredo@aws-0-sa-east-1.pooler.supabase.com:6543/postgres";
 
 function fakePrisma() {
   const calls: string[] = [];

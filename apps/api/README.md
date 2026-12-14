@@ -29,6 +29,14 @@ HAVING b.stock <> COALESCE(SUM(m.quantity), 0);
 
 A Data API (PostgREST) do Supabase fica desligada (`[api] enabled = false` em `supabase/config.toml`); o banco é acessado só pela API.
 
+### Seed de produção (explícito)
+
+`db:seed` e o `seedCatalog` recusam banco não local (e o `seedCatalog` apaga cervejas fora do seed); **não os use em produção**. Para popular o catálogo de produção há um comando próprio, `pnpm --filter @leguele/api db:seed:producao`:
+
+- Exige `CONFIRMO_SEED_PRODUCAO=sim` e `DATABASE_URL` de host do pooler do Supabase (`*.pooler.supabase.com`); host local ou outro é recusado. Ele não lê o `.env`: passe as duas variáveis na linha do comando (`CONFIRMO_SEED_PRODUCAO=sim DATABASE_URL=... pnpm --filter @leguele/api db:seed:producao`).
+- Só faz upsert das 4 categorias e 16 cervejas de `SEED_CATEGORIES` e da configuração de entrega (que nunca sobrescreve valores já alterados). **Nunca apaga** e não toca em admin nem em contas.
+- Imprime só contagens, nunca a URL. A origem da entrega é a fictícia em Jaraguá: ajuste pelo admin antes de vender.
+
 ### Banco de teste
 
 Os testes de integração (`*.integration.test.ts`) usam o banco `leguele_test`, separado do de desenvolvimento, no mesmo Postgres. O `test/global-setup.ts` cria o banco se faltar e aplica as migrations. Ajuste com `TEST_DATABASE_URL`; o nome do banco deve terminar em `_test`. `pnpm test` roda só a unidade (sem Docker); `pnpm test:integration` roda a integração; `pnpm test:coverage` mede as linhas de `domain` e `application` (mínimo de 80%, o CI falha abaixo). O setup recusa um `TEST_DATABASE_URL` igual ao `DATABASE_URL` e, com o banco parado, falha dizendo como subi-lo (`pnpm db:start`). Entre os testes, `resetDatabase` (`src/common/testing/database.ts`) esvazia as tabelas; `createTestTokens` (`src/common/testing/tokens.ts`) gera os JWT de teste e o JWKS falso para os guards.
