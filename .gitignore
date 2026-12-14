@@ -32,3 +32,4 @@ apps/web/AGENTS.md
 
 # Chave privada de assinatura do Supabase Auth local (gerada por `pnpm db:signing-key`)
 supabase/signing_keys.json
+apps/api/api/_bundle.mjs
