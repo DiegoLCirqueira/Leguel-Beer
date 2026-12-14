@@ -1,21 +1,33 @@
 # Vercel: projetos e cron diário (LB-8, parcial)
 
-Registro do que foi criado na conta Vercel (plano Hobby, gratuito) em 26/11/2026, por ordem do Diego. Sem deploy em produção, sem ligação Vercel↔GitHub e sem projeto Supabase de produção. Decisão de hospedagem: [[ADR-002-hospedagem-api]].
+Registro do que foi criado na Vercel (plano Hobby, gratuito) em 26/11/2026 e do estado de produção em 14/12/2026, por ordem do Diego. Decisão de hospedagem: [[ADR-002-hospedagem-api]]. Esta nota não guarda valores, URLs de banco nem chaves.
 
 ## Feito
-- Projetos criados na conta já vinculada: `leguele-web` e `leguele-api` (vazios, sem deploy).
+Em 26/11:
+- Projetos criados na conta já vinculada: `leguele-web` e `leguele-api`.
 - `CRON_SECRET` cadastrado só no projeto `leguele-api`, ambiente **Production**, como variável **sensível** (valor aleatório de 64 caracteres hexadecimais, gerado na hora; não aparece em nenhum arquivo, log, PR ou nota, e a Vercel não o mostra depois).
 - Cron diário declarado em `apps/api/vercel.json`: `GET /cron/expirar-pedidos` às 07:00 UTC (Hobby: no máximo 1 vez por dia, precisão de ±59 min). A Vercel envia `Authorization: Bearer <CRON_SECRET>` sozinha, e o `CronController` (`apps/api/src/modules/order/presentation/cron.controller.ts`) compara com o segredo em tempo constante.
 
-## Ainda NÃO feito (depende do Diego)
-1. **Vercel↔GitHub:** conectar os dois projetos ao repositório (acesso dele). Ao conectar, definir o **Root Directory** e o comando de build de cada um: `apps/web` no `leguele-web` e **`apps/api` no `leguele-api`**. Sem o Root Directory `apps/api`, a Vercel não encontra o `apps/api/vercel.json` e o cron não é cadastrado.
-2. **Deploy da API:** a API ainda não tem a entrada serverless pedida no ADR-002 (bootstrap NestJS reaproveitado entre invocações, bundle webpack). O `vercel.json` só passa a valer no primeiro deploy.
-3. **Supabase de produção:** criar o projeto (conta/custo) e então cadastrar `DATABASE_URL` (pooler, porta 6543, `pgbouncer=true`), `DIRECT_URL` e as chaves do site na Vercel, sem `NEXT_PUBLIC_*` para a service role.
-4. **`trust proxy`** e demais variáveis (`WEB_ORIGIN`, `SITE_URL`, `API_URL`) junto do primeiro deploy.
+Em 14/12:
+- **Supabase de produção:** projeto `leguele-beer` criado (plano Free, região sa-east-1), com a Data API desligada. As 29 migrations foram aplicadas. O catálogo ainda **não** foi semeado.
+- **Vercel↔GitHub:** os projetos `leguele-web` e `leguele-api` estão ligados ao repositório.
+- **Variáveis:** cadastradas só no ambiente **Production** (nenhuma em Preview nem Development). Esta nota não lista valores, URLs de banco nem chaves.
+- **Site publicado** em https://leguele-web.vercel.app. A API ainda não foi publicada.
+- **Supabase Auth:** Site URL e redirect apontam para o site publicado.
+
+## Ainda NÃO feito
+1. **Rota da função da API:** a API ainda não responde na Vercel. Falta a rota da função serverless (entrada pedida no ADR-002: bootstrap NestJS reaproveitado entre invocações, bundle webpack) e conferir o Root Directory `apps/api` no `leguele-api`; sem ele a Vercel não encontra o `apps/api/vercel.json` e o cron não é cadastrado. O `vercel.json` só passa a valer no primeiro deploy da API.
+2. **API_URL e WEB_ORIGIN:** definir (Production) quando a API tiver endereço, junto do `trust proxy`. Até lá o site publicado não consegue criar perfil nem pedidos.
+3. **Seed de produção:** semear o catálogo no Supabase de produção (catálogo e preços são decisão do Diego; o seed de desenvolvimento não vale para produção).
+4. **Verificação do Diego e merge dos PRs:** o Diego verifica o site publicado; só depois os PRs pendentes são mergeados, pela regra de [[ADR-006-merge-por-agentes]].
 
 ## Como conferir ou girar o segredo
 - Ver que existe (sem mostrar o valor): `vercel env ls production` com o projeto `leguele-api` vinculado.
 - Girar: `printf %s "$(openssl rand -hex 32)" | vercel env add CRON_SECRET production --sensitive --force` e fazer novo deploy; nunca colar o valor em chat, log, commit, PR ou nota.
 
 ## Rollback
-`vercel project rm leguele-web` e `vercel project rm leguele-api` (os projetos estão vazios), e reverter este PR (remove `apps/api/vercel.json` e esta nota).
+- Site: na Vercel, promover o deploy anterior do `leguele-web` (Instant Rollback) ou desligar a ligação com o GitHub; o endereço público sai do ar ao remover o projeto.
+- Supabase de produção: o projeto `leguele-beer` pode ser pausado ou apagado; apagar é irreversível (dados e migrations) e é decisão do Diego. Se apagar, voltar o Site URL e o redirect do Auth.
+- Variáveis de Production: removê-las com `vercel env rm <NOME> production`, sem nunca mostrar o valor.
+- Projetos: `vercel project rm leguele-web` e `vercel project rm leguele-api`.
+- Este PR: reverter o commit (só altera esta nota).
