@@ -55,14 +55,14 @@ export function CatalogoConteudo({
         <h2 className="text-sm font-normal text-texto min-[360px]:text-base">
           {itens.length === 1 ? "1 cerveja encontrada" : `${itens.length} cervejas encontradas`}
         </h2>
-        <div className="flex items-center gap-2 text-sm text-texto min-[360px]:text-base">
+        <div className="flex max-w-full flex-wrap items-center gap-x-2 gap-y-1 text-sm text-texto min-[360px]:text-base">
           <label htmlFor={idOrdem}>Ordenar por:</label>
-          <span className="relative">
+          <span className="relative max-w-full">
             <select
               id={idOrdem}
               value={query.ordem}
               onChange={(e) => ir({ ...query, ordem: e.target.value as OrdemDoCatalogo })}
-              className="min-h-11 appearance-none rounded-full border border-primaria bg-transparent py-1 pl-3 pr-9 text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
+              className="min-h-11 w-full appearance-none rounded-full border border-primaria bg-transparent py-1 pl-3 pr-9 text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
             >
               {ORDENS.map((ordem) => (
                 <option key={ordem.id} value={ordem.id} className="bg-fundo text-texto">
