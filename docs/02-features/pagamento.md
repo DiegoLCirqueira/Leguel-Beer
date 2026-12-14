@@ -31,6 +31,9 @@ tags:
 > [!warning] Revisão da Fase 2 pendente (29/11)
 > O checkout agora é **uma página só** ([[checkout]]): onde esta spec ainda fala em "etapa Pagamento", "etapa Entrega", "Revisão" ou "Continuar para revisão" (cenários de cartão e de "Voltar", tela 17), vale a página única "Finalizar pedido" e a **seção "Pagamento (apenas visual)"** com Cartão, Pix e Boleto. As **telas de pagamento** (campos do cartão, aviso, "Voltar", "Confirmar pedido") têm design aprovado (`pagamento_correto.png`) e **serão reespecificadas na Fase 2**, quando o Diego liberar. Regra que já vale: **nenhum dado de cartão sai do navegador nem é guardado, e não se mostra "final" de cartão.**
 
+> [!important] Opção A (Diego, 14/12, decisão vetável aplicada pelo Orchestrator): "Finalizar pedido" vai direto a "Pagamento confirmado"
+> O pagamento continua só visual ([[ADR-020-aviso-de-portfolio-no-pagamento]], que mantém o [[ADR-018-pagamento-simulado]]): sem gateway, cobrança, webhook nem dado de cartão. "Finalizar pedido" ([[checkout]]) cria o pedido e, criado, o confirma na hora pela rota do cliente **`POST /me/pedidos/:id/confirmar-pagamento`** (já na API e no site, #476 e #478); o site abre `/pedido/<id>/confirmado`. **Não existem as telas de Pix (QR e contagem), de cartão (campos de teste e parcelas), de boleto nem "Pagamento em análise" e "Pix expirado"**: as seções "Pix", "Cartão de teste" e "Fluxo das telas" abaixo ficam só como histórico e voltam a valer se o Diego pedir essas telas. Cartão, Pix e Boleto são só o rótulo da escolha em "Pagamento (apenas visual)". Falha na confirmação: o pedido fica "Aguardando pagamento", e o site manda para "Meus pedidos".
+
 > [!important] Fase 2 liberada só para "Pagamento confirmado" e o Resumo (Diego, 1/12)
 > Fluxo: **adicionar produto → Geladeira → Resumo → Finalizar compra → pagar** ([[geladeira]], [[checkout]]). Em "Finalizar pedido", o botão verde de confirmar leva a uma **tela simples "Pagamento confirmado"**, **sem nenhum dado de cartão** (nem "final 1234") e com o aviso de projeto de portfólio ([[ADR-020-aviso-de-portfolio-no-pagamento]]). Esta é a **única** tela de pagamento liberada: as telas de cartão com "Voltar" e as demais da Fase 2 (Meus pedidos, Detalhe do pedido) **continuam sem reespecificação**, esperando o Diego. Onde esta spec descreve o fim do fluxo (Pix, "Já paguei", cartão de teste), vale o que está acima até a Fase 2 ser liberada. Regra de [[pedidos-cliente]], seção "Pagamento confirmado".
 >
@@ -120,7 +123,7 @@ Funcionalidade: Pagamento só visual com Pix e cartão
 
 ### Só visual
 
-- **Nenhuma lógica de pagamento:** sem gateway (nem real, nem simulado), sem cobrança, sem webhook nem aviso de pagamento, sem aprovação automática ou tardia, sem idempotência por pagamento ([[ADR-018-pagamento-simulado]]). A API não tem rota de pagamento.
+- **Nenhuma lógica de pagamento:** sem gateway (nem real, nem simulado), sem cobrança, sem webhook nem aviso de pagamento, sem aprovação automática ou tardia, sem idempotência por pagamento ([[ADR-018-pagamento-simulado]]). Não há gateway nem cobrança: a única rota de pagamento é a simulada do cliente, `POST /me/pedidos/:id/confirmar-pagamento`, que só muda o status do pedido (sem corpo de pagamento; ver a opção A no topo e "De Aguardando pagamento a Pago").
 - **O pedido continua o mesmo:** criado "Aguardando pagamento" com reserva e validade de 30 minutos ([[checkout]]), expiração no uso e pelo cron (LB-60, já mergeado), status e estoque como em [[pedidos-cliente]] e [[admin]].
 - **Aviso de projeto sem fins lucrativos e botão "Voltar" (Diego, 16/11, [[ADR-020-aviso-de-portfolio-no-pagamento]]):** substitui a decisão de 30/10 só para as telas de pagamento. Em **toda** tela de pagamento (a etapa Pagamento do checkout com Pix ou cartão, a tela do Pix, "Pagamento em análise", "Pix expirado" e "Pedido cancelado"):
   - **Aviso**, em destaque no alto, abaixo do cabeçalho, sempre visível sem rolar e sem botão de fechar: "Este é um projeto sem fins lucrativos, feito para portfólio. Nenhum pagamento é real e nada é cobrado." (texto novo, recomendação vetável do item 2).
@@ -138,7 +141,7 @@ Funcionalidade: Pagamento só visual com Pix e cartão
 - **Uma vez só:** a segunda tentativa, ou a corrida com a expiração ou o cancelamento, responde 409 e não muda nada (regra de concorrência do [[admin]]).
 - Entra com o LB-76 (#76), item 8, antes das telas de pagamento: o resto do projeto não depende delas.
 
-### Fluxo das telas
+### Fluxo das telas [histórico: vale a opção A no topo]
 
 - **Escolha na seção "Pagamento (apenas visual)"** da página Finalizar pedido ([[checkout]]): Cartão (Débito ou Crédito), Pix ou Boleto, tudo só visual; o cartão vem pré-selecionado e as **parcelas existem só no crédito**. O boleto abre uma tela visual própria, sem código válido, com o mesmo aviso e "Voltar".
 - **Pix:** a seção "Pagamento (apenas visual)" da página Finalizar pedido só registra a escolha. Depois de "Finalizar pedido", o site abre a tela de pagamento do pedido. O QR nunca aparece antes de confirmar ([[sequencia-telas]], divergência 18 e 30).
@@ -148,14 +151,14 @@ Funcionalidade: Pagamento só visual com Pix e cartão
 - **Validade:** 30 minutos desde a criação; vencido a partir de 30:00 ([[checkout]]). A contagem usa o horário de vencimento dado pela API, não o relógio do aparelho.
 - **Retomar** (pergunta 3 de 13/11): em "Meus pedidos", o pedido "Aguardando pagamento" fica tocável e leva a esta tela, quando ela existir ([[pedidos-cliente]]).
 
-### Pix (LB-57, telas 18 e 30)
+### Pix (LB-57, telas 18 e 30) [sem tela desde 14/12, opção A]
 
 - **Tela:** imagem decorativa do QR, código de demonstração com "Copiar código", contagem "Expira em mm:ss", "Aguardando pagamento", os passos "Como pagar", o resumo (quantidade de itens, subtotal, frete e total) e "Já paguei".
 - **QR inválido:** a imagem é uma ilustração fixa do site, igual para todos os pedidos, que não é um QR legível e não paga nada. O código de demonstração também é um texto fixo do site, fora do formato do Pix, que nenhum app de banco aceita.
 - **Copiar código:** leva o texto à área de transferência e mostra o toast "Código copiado". Se o navegador recusar, o texto fica selecionado para copiar à mão.
 - **Expirado** (pergunta 2 de 13/11): ao zerar a contagem (ou ao abrir depois), a tela relê o pedido e mostra "Pix expirado", "O tempo para pagamento se esgotou." e "Refazer pedido", que leva ao checkout com a Geladeira como estava (novo pedido, nova reserva).
 
-### Cartão de teste (LB-58, tela 17)
+### Cartão de teste (LB-58, tela 17) [sem tela desde 14/12, opção A]
 
 - **Campos:** número, nome, validade e CVV, só na tela. Abaixo do número, a ajuda "Cartões de teste: 4111 1111 1111 1111 ou 4000 0000 0000 0002."
 - **Só cartões de teste:** o site aceita só esses dois números; qualquer outro mostra "Use um dos cartões de teste." e não deixa seguir. Validade no futuro e CVV de 3 dígitos, conferidos no site. Assim ninguém digita um cartão real.
@@ -170,6 +173,7 @@ Para o Back, no item 6 ou antes, se atrapalhar: a porta `PaymentGateway` da expi
 
 ## Fora de escopo
 
+- Telas de Pix, cartão e boleto, "Pagamento em análise" e "Pix expirado" (opção A, 14/12).
 - Gateway real ou simulado, cobrança, webhook, aprovação automática, troca de forma de pagamento, recusa, conta, chaves, spike LB-54, CPF e formulário seguro de terceiros ([[ADR-018-pagamento-simulado]]).
 - Código de boleto real, Pix automático, salvar cartão, assinaturas do Clube.
 - Reembolso, estorno e chargeback (não há dinheiro).
@@ -201,7 +205,7 @@ Para o Back, no item 6 ou antes, se atrapalhar: a porta `PaymentGateway` da expi
 | 2 | LB-57 (#33) | Front | `/pedido/[id]/pagamento` com QR decorativo, código, contagem, leitura do status e expirado |
 | 3 | LB-58 (#34) | Front | Campos do cartão de teste, parcelas e "Pagamento em análise" |
 
-As fatias 2 e 3 são as **últimas do projeto**, depois de todo o resto pronto; até lá o checkout leva a "Meus pedidos" ([[checkout]]). O LB-60 (#36) já está mergeado; o LB-59 (#35) e o spike LB-54 (#30) saem ([[ADR-018-pagamento-simulado]]).
+As fatias 2 e 3 (telas de Pix e de cartão) **saem do MVP pela opção A** (14/12): o checkout já leva a "Pagamento confirmado" ([[checkout]]). Só voltam se o Diego pedir. O LB-60 (#36) já está mergeado; o LB-59 (#35) e o spike LB-54 (#30) saem ([[ADR-018-pagamento-simulado]]).
 
 Candidatos a ADR: nenhum além do [[ADR-020-aviso-de-portfolio-no-pagamento]], escrito junto com esta mudança (substitui o [[ADR-018-pagamento-simulado]]).
 
