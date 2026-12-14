@@ -1,4 +1,4 @@
-// Gera o bundle único da função da Vercel (api/index.mjs). O Nest 12 é só ESM e o throttler é CJS
+// Gera o bundle único da função da Vercel (api/_bundle.mjs). O Nest 12 é só ESM e o throttler é CJS
 // (require() de ESM falha em runtime), então tudo é empacotado num arquivo e nada é carregado por
 // require depois. O esbuild não emite metadados de decorators; o SWC (devDependency) emite.
 import { build } from "esbuild";
@@ -25,7 +25,7 @@ const swcDecorators = {
 
 await build({
   entryPoints: ["src/serverless/vercel-entry.ts"],
-  outfile: "api/index.mjs",
+  outfile: "api/_bundle.mjs",
   bundle: true,
   platform: "node",
   target: "node22",
