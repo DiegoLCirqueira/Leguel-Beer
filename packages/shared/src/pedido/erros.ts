@@ -11,6 +11,8 @@ export const CODIGOS_DE_ERRO_DO_PEDIDO = [
   "TOTAL_CHANGED",
   "OUT_OF_STOCK",
   "IDEMPOTENCY_KEY_REUSED",
+  "MAPS_UNAVAILABLE",
+  "DELIVERY_SETTINGS_MISSING",
 ] as const;
 
 const simples = (code: (typeof CODIGOS_DE_ERRO_DO_PEDIDO)[number]) =>
@@ -23,6 +25,8 @@ export const erroDoPedidoSchema = z.discriminatedUnion("code", [
   simples("OUT_OF_DELIVERY_AREA"),
   simples("EMPTY_FRIDGE"),
   simples("IDEMPOTENCY_KEY_REUSED"),
+  simples("MAPS_UNAVAILABLE"),
+  simples("DELIVERY_SETTINGS_MISSING"),
   z.object({ code: z.literal("PENDING_ORDER"), message: z.string(), pedidoId: z.string().min(1) }),
   z.object({
     code: z.literal("TOTAL_CHANGED"),
