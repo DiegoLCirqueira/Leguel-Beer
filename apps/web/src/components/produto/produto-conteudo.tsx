@@ -1,7 +1,13 @@
 "use client";
 
-import { estoqueBaixo, formatPriceBRL, type CervejaDetalhe } from "@leguele/shared";
-import { Hop, Layers, Refrigerator, Truck } from "lucide-react";
+import {
+  estoqueBaixo,
+  formatPriceBRL,
+  nivelDeAmargor,
+  rotuloDoAmargor,
+  type CervejaDetalhe,
+} from "@leguele/shared";
+import { Beaker, Beer, Hop, Layers, Refrigerator, Truck } from "lucide-react";
 import Image from "next/image";
 import { useId, useState } from "react";
 import {
@@ -97,18 +103,28 @@ export function ProdutoConteudo({ cerveja }: { cerveja: CervejaDetalhe }) {
             ) : null}
             <ul
               aria-label="Ficha técnica"
-              className="mt-1 grid w-full grid-cols-3 divide-x divide-borda border-t border-borda pt-2 text-center"
+              className="mt-1 flex w-full justify-around divide-x divide-borda border-t border-borda pt-2 text-center"
             >
-              {[
-                ["Teor alcoólico", `${formatarTeor(teorAlcoolico)}%`],
-                ["IBU", String(ibu)],
-                ["Volume", `${volumeMl} ml`],
-              ].map(([rotulo, valor]) => (
-                <li key={rotulo} className="flex min-w-0 flex-col gap-0.5 px-1">
-                  <span className="text-xs leading-tight text-texto-suave">{rotulo}</span>
-                  <span className="text-sm font-semibold text-primaria">{valor}</span>
+              {nivelDeAmargor(ibu) ? (
+                <li className="flex min-w-0 flex-col items-center gap-0.5 px-1">
+                  <Hop aria-hidden="true" className="size-5 text-primaria" />
+                  <span className="text-xs leading-tight text-texto-suave">Amargor</span>
+                  <span className="text-sm font-semibold text-primaria">
+                    {rotuloDoAmargor(nivelDeAmargor(ibu)!)}
+                    <span className="sr-only">{`, IBU ${ibu}`}</span>
+                  </span>
                 </li>
-              ))}
+              ) : null}
+              <li className="flex min-w-0 flex-col items-center gap-0.5 px-1">
+                <Beer aria-hidden="true" className="size-5 text-primaria" />
+                <span className="text-xs leading-tight text-texto-suave">Teor alcoólico</span>
+                <span className="text-sm font-semibold text-primaria">{`${formatarTeor(teorAlcoolico)}%`}</span>
+              </li>
+              <li className="flex min-w-0 flex-col items-center gap-0.5 px-1">
+                <Beaker aria-hidden="true" className="size-5 text-primaria" />
+                <span className="text-xs leading-tight text-texto-suave">Volume</span>
+                <span className="text-sm font-semibold text-primaria">{`${volumeMl} ml`}</span>
+              </li>
             </ul>
           </div>
         </div>
