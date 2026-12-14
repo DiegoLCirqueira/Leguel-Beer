@@ -16,7 +16,7 @@ Em 14/12:
 - **Supabase Auth:** Site URL e redirect apontam para o site publicado.
 
 ## Ainda NÃO feito
-1. **Rota da função da API:** a API ainda não responde na Vercel. Falta a rota da função serverless (entrada pedida no ADR-002: bootstrap NestJS reaproveitado entre invocações, bundle webpack) e conferir o Root Directory `apps/api` no `leguele-api`; sem ele a Vercel não encontra o `apps/api/vercel.json` e o cron não é cadastrado. O `vercel.json` só passa a valer no primeiro deploy da API.
+1. **Primeiro deploy da API:** a rota da função está feita no PR #487 (rewrite `/(.*)` para `/api`, com a entrada serverless do ADR-002), aguardando merge e o primeiro deploy de produção pela `main`. Conferir o Root Directory `apps/api` no `leguele-api`; sem ele a Vercel não encontra o `apps/api/vercel.json` e o cron não é cadastrado. O `vercel.json` só passa a valer nesse primeiro deploy.
 2. **API_URL e WEB_ORIGIN:** definir (Production) quando a API tiver endereço, junto do `trust proxy`. Até lá o site publicado não consegue criar perfil nem pedidos.
 3. **Seed de produção:** semear o catálogo no Supabase de produção (catálogo e preços são decisão do Diego; o seed de desenvolvimento não vale para produção).
 4. **Verificação do Diego e merge dos PRs:** o Diego verifica o site publicado; só depois os PRs pendentes são mergeados, pela regra de [[ADR-006-merge-por-agentes]].
