@@ -11,8 +11,11 @@ Em 26/11:
 Em 14/12:
 - **Supabase de produção:** projeto `leguele-beer` criado (plano Free, região sa-east-1), com a Data API desligada. As 29 migrations foram aplicadas. O catálogo ainda **não** foi semeado.
 - **Vercel↔GitHub:** os projetos `leguele-web` e `leguele-api` estão ligados ao repositório.
-- **Variáveis:** cadastradas só no ambiente **Production** (nenhuma em Preview nem Development). Esta nota não lista valores, URLs de banco nem chaves.
-- **Site publicado** em https://leguele-web.vercel.app. A API ainda não foi publicada.
+- **Variáveis de Production:** cadastradas no ambiente **Production**. Esta nota não lista valores, URLs de banco nem chaves.
+- **Variáveis de Preview da `leguele-api`:** criadas só com valores de teste: `WEB_ORIGIN`, `SITE_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY` (fictícia), `MAPS_ADAPTER=local`, `DATABASE_URL` e `ADMIN_EMAIL` (fictícios). Sem `CRON_SECRET`. O Preview nunca aponta para o banco de produção ([[ADR-021]]).
+- **Produção do site** já no ar em https://leguele-web.vercel.app. A API entra em produção quando o PR #487 for mergeado.
+- **Build Command final da `leguele-api` (painel):** `cd ../.. && pnpm turbo run build --filter=@leguele/shared && pnpm --filter @leguele/api exec prisma generate && pnpm --filter @leguele/api build:vercel && mkdir -p apps/api/public && (echo 'User-agent: *'; echo 'Disallow: /') > apps/api/public/robots.txt`. O `prisma generate` é necessário porque `src/generated` não é versionado; o esbuild empacota `api/index.mjs` em `_bundle.mjs`.
+- **Validado no preview da API:** `/live` responde 200, `/docs` responde 404 e o cron sem segredo responde 401.
 - **Supabase Auth:** Site URL e redirect apontam para o site publicado.
 
 ## Ainda NÃO feito
