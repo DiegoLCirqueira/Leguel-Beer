@@ -5,6 +5,7 @@ import { Test } from "@nestjs/testing";
 import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { CommonModule } from "../../../common/common.module.js";
+import { AccountRateLimiter } from "../../../common/http/account-rate-limiter.js";
 import { AllExceptionsFilter } from "../../../common/http/all-exceptions.filter.js";
 import { PrismaModule } from "../../../common/prisma/prisma.module.js";
 import { PrismaService } from "../../../common/prisma/prisma.service.js";
@@ -80,6 +81,7 @@ describe("POST /me/pedidos/:id/confirmar-pagamento (HTTP, banco real)", () => {
 
   beforeEach(async () => {
     await resetDatabase(prisma);
+    app.get(AccountRateLimiter, { strict: false }).reset();
     await new PrismaProfileRepository(prisma).ensureRole(
       { id: tokens.adminId, email: "admin@leguele.test" },
       "admin",
@@ -220,6 +222,17 @@ describe("POST /me/pedidos/:id/confirmar-pagamento (HTTP, banco real)", () => {
     expect(response.body).toMatchObject({ code: "ORDER_EXPIRED" });
     expect(await status(orderId)).toBe("CANCELLED");
     expect((await prisma.beer.findUniqueOrThrow({ where: { id: beerId } })).stock).toBe(10);
+  });
+
+  it("a 11ª confirmação do minuto da mesma conta responde 429 e não muda o pedido", async () => {
+    for (let i = 0; i < 10; i++) expect((await confirm(orderId)).status).toBe(200);
+    const historico = await prisma.orderStatusHistory.count({ where: { orderId } });
+
+    const response = await confirm(orderId);
+
+    expect(response.status).toBe(429);
+    expect(response.body).toMatchObject({ code: "TOO_MANY_REQUESTS" });
+    expect(await prisma.orderStatusHistory.count({ where: { orderId } })).toBe(historico);
   });
 
   it("a rota do admin segue valendo para qualquer pedido", async () => {
