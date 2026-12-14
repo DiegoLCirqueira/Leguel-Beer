@@ -4,7 +4,7 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "./button";
 
-/** Herói da home (spec home-topo): chamada fixa, sem rotação, com a arte decorativa à direita. */
+/** Herói da home (spec home-topo): chamada fixa, sem rotação, com as três garrafas oficiais (Jaraguá, Carnaval e Cajupá) sobre madeira e lúpulo, à direita. */
 export function HeroiDaHome({ className }: { className?: string }) {
   return (
     <section
@@ -14,15 +14,56 @@ export function HeroiDaHome({ className }: { className?: string }) {
         className,
       )}
     >
-      <Image
-        src="/home/heroi.webp"
-        alt=""
-        width={640}
-        height={800}
-        sizes="(min-width: 448px) 224px, 50vw"
-        priority
-        className="absolute inset-y-0 right-0 -z-10 h-full w-1/2 object-cover object-center [mask-image:linear-gradient(to_right,transparent,black_35%)]"
-      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-y-0 right-0 -z-10 w-[58%] [mask-image:linear-gradient(to_right,transparent,black_35%)]"
+      >
+        <Image
+          src="/loja/fundo-barris.webp"
+          alt=""
+          width={900}
+          height={600}
+          sizes="(min-width: 448px) 260px, 58vw"
+          className="size-full object-cover object-center opacity-50"
+        />
+        <Image
+          src="/loja/folhagem-base-direita.webp"
+          alt=""
+          width={360}
+          height={333}
+          sizes="120px"
+          className="absolute -bottom-2 -right-2 w-28"
+        />
+        <div className="absolute inset-x-0 bottom-3 flex items-end justify-end pr-2">
+          <Image
+            src="/cervejas/jaragua-hazy-ipa.webp"
+            alt=""
+            width={196}
+            height={600}
+            sizes="64px"
+            priority
+            className="relative z-10 -mr-1.5 h-36 w-auto max-[359px]:h-28 drop-shadow-[0_6px_6px_var(--color-sombra)]"
+          />
+          <Image
+            src="/cervejas/leguele-carnaval.webp"
+            alt=""
+            width={117}
+            height={430}
+            sizes="64px"
+            priority
+            className="relative z-20 -mr-1.5 h-44 w-auto max-[359px]:h-36 drop-shadow-[0_6px_6px_var(--color-sombra)]"
+          />
+          <Image
+            src="/cervejas/cajupa-sour.webp"
+            alt=""
+            width={119}
+            height={391}
+            sizes="64px"
+            priority
+            className="relative z-10 h-36 w-auto max-[359px]:h-28 drop-shadow-[0_6px_6px_var(--color-sombra)]"
+          />
+        </div>
+      </div>
       <div className="flex w-[66%] flex-col items-start gap-2 p-3">
         <span className="whitespace-nowrap rounded-full border border-primaria px-2.5 py-1 text-xs font-semibold uppercase text-primaria">
           Cervejas artesanais
