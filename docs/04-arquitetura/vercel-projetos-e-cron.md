@@ -21,10 +21,10 @@ Valores de configuração (não são segredos):
 | Root Directory | `apps/api` |
 | Framework Preset | Other |
 | Install Command | `cd ../.. && pnpm install --frozen-lockfile` |
-| Build Command | `cd ../.. && pnpm turbo run build --filter=@leguele/shared` |
+| Build Command | `cd ../.. && pnpm turbo run build --filter=@leguele/shared && pnpm --filter @leguele/api build:vercel && mkdir -p apps/api/public && printf 'User-agent: *\nDisallow: /\n' > apps/api/public/robots.txt` (o trecho `public/robots.txt` só existe porque o framework Other exige uma pasta de saída) |
 | Node.js | 22.x |
 
-Como a função sobe: `apps/api/vercel.json` reescreve `/(.*)` para `/api`, a função `apps/api/api/index.ts` (o Nest é criado uma vez por instância; `/live`, `/health` e `/cron/*` passam por ela). O install roda o `postinstall` da API (`prisma generate`, gera o Prisma Client em `src/generated/prisma`, fora do git) e o build compila o `@leguele/shared` em `dist/`; o bundler da Vercel compila e empacota a função com esses dois. Não há `nest build` no deploy. Validado localmente (`apps/api/test/vercel-entry.test.ts`: a entrada real responde `/live` 200 sem banco e o cron sem segredo 401); o bundle na plataforma só se confirma no primeiro deploy.
+Como a função sobe: `apps/api/vercel.json` reescreve `/(.*)` para `/api`. A função é o bundle único `apps/api/api/index.mjs` (fora do git), gerado no build por `pnpm --filter @leguele/api build:vercel` (`scripts/build-vercel.mjs`: esbuild + SWC para os metadados de decorators, a partir de `src/serverless/vercel-entry.ts`). Empacotar tudo é obrigatório: o `@nestjs/common` 12 é só ESM e o `@nestjs/throttler` é CJS, e com `node_modules` solto a função falhava com `ERR_REQUIRE_ESM` (preview de 14/12). O Prisma Client (`prisma generate` no `postinstall`) e o `@leguele/shared` (`dist/`) entram no bundle. Validado em Node puro (`apps/api/test/vercel-bundle.test.ts`: `/live` 200 sem banco, cron sem segredo 401, produção).
 
 ### Variáveis de produção do `leguele-api` (só os nomes, sem valores)
 `DATABASE_URL`, `WEB_ORIGIN`, `ADMIN_EMAIL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SITE_URL`, `MAPS_ADAPTER` (`local`) e `CRON_SECRET` (sensível). Valores nunca entram em arquivo, log, PR ou nota.

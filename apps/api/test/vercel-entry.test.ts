@@ -23,7 +23,7 @@ describe("entrada serverless da Vercel (api/index.ts)", () => {
   });
 
   it("responde GET /live com 200, sem banco, e o cron sem segredo com 401", async () => {
-    const { default: handler } = await import("../api/index.js");
+    const { default: handler } = await import("../src/serverless/vercel-entry.js");
 
     const live = await request(handler).get("/live");
     const cron = await request(handler).get("/cron/expirar-pedidos");
