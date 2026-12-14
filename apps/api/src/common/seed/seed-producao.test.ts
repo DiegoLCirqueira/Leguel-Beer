@@ -12,6 +12,11 @@ function fakePrisma() {
       calls.push(`${name}.upsert`);
       return { id: "id" };
     }),
+    findUnique: vi.fn(async () => null),
+    create: vi.fn(async () => {
+      calls.push(`${name}.create`);
+      return { id: "id" };
+    }),
     deleteMany: vi.fn(async () => {
       calls.push(`${name}.deleteMany`);
     }),
@@ -20,6 +25,7 @@ function fakePrisma() {
     category: model("category"),
     beer: model("beer"),
     deliverySettings: model("deliverySettings"),
+    stockMovement: model("stockMovement"),
     $transaction: async (fn: (tx: unknown) => Promise<void>) => fn(client),
   };
   return { prisma: client as unknown as PrismaService, calls };
