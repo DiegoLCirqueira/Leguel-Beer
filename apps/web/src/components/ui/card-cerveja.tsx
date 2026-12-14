@@ -41,7 +41,6 @@ export function CardCerveja({ cerveja, aoAdicionar, className }: CardCervejaProp
     >
       <div className="flex flex-row gap-2">
         <div className="relative flex w-[34%] shrink-0 items-end justify-center">
-          {esgotada ? <SeloEsgotado className="absolute left-0 top-1/3 z-10" /> : null}
           <Image
             src={imagemUrl ?? IMAGEM_PADRAO}
             alt={imagemUrl ? `${nome}, ${estilo}` : ""}
@@ -52,6 +51,7 @@ export function CardCerveja({ cerveja, aoAdicionar, className }: CardCervejaProp
           />
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-1">
+          {esgotada ? <SeloEsgotado className="max-w-full self-start px-2 py-0.5 text-xs" /> : null}
           <span
             className={cn(
               "inline-block max-w-full self-start rounded-2xl px-2.5 py-0.5 text-xs font-semibold leading-tight text-texto-badge",
