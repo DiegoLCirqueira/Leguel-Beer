@@ -54,7 +54,6 @@ describe("CardCerveja", () => {
   it("a garrafa fica à esquerda e o texto à direita, na mesma linha do card", () => {
     render(<CardCerveja cerveja={cerveja({ imagemUrl: "https://exemplo.test/mare.webp" })} />);
 
-    const card = screen.getByRole("article");
     const garrafa = screen.getByRole("img", { name: "Maré Alta IPA, American IPA" });
     const titulo = screen.getByRole("heading", { level: 3 });
     expect(garrafa.compareDocumentPosition(titulo) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
