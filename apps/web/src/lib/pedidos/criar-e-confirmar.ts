@@ -31,6 +31,10 @@ export type DadosDoPedido = Omit<CriarPedidoRequest, "enderecoId"> & {
   enderecoId?: string;
 };
 
+/** Mapas fora do ar ou entrega sem configuração (503): a API não sabe o frete, e o cliente não pode agir. */
+const SEM_FRETE = new Set(["MAPS_UNAVAILABLE", "DELIVERY_SETTINGS_MISSING"]);
+const MENSAGEM_SEM_FRETE = "Não conseguimos calcular o frete agora.";
+
 /** Uma API que não responde não pode deixar a tela esperando. */
 const TEMPO_LIMITE_MS = 15000;
 
@@ -78,7 +82,7 @@ export async function criarEConfirmarPedido({
       return {
         tipo: "recusado",
         codigo: erro.data.code as Exclude<ErroDoPedido["code"], "PENDING_ORDER">,
-        mensagem: erro.data.message,
+        mensagem: SEM_FRETE.has(erro.data.code) ? MENSAGEM_SEM_FRETE : erro.data.message,
         ...("totalAtualCentavos" in erro.data
           ? { totalAtualCentavos: erro.data.totalAtualCentavos }
           : {}),
