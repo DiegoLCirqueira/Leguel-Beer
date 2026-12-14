@@ -64,7 +64,7 @@ describe("Checkbox", () => {
     expect(container.firstElementChild).not.toHaveClass("size-6");
     expect(container.firstElementChild).toHaveStyle({ width: "18px", height: "20px" });
     expect(screen.getByRole("checkbox")).not.toHaveClass("rounded-md");
-    expect(screen.getByRole("checkbox")).toHaveStyle({ borderWidth: "3px" });
+    expect(screen.getByRole("checkbox").style.borderWidth).toBe("3px");
   });
 
   it("aceita classes extras na caixa e no visto", () => {
