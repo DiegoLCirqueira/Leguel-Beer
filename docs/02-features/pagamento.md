@@ -4,7 +4,7 @@ modulo: pagamento
 card-notion: https://app.notion.com/p/3fd490a7ac7d81dd8e55ee63c71ba30d
 prioridade: P0
 criado: 2026-11-13
-atualizado: 2026-11-15
+atualizado: 2026-12-14
 issues:
   - "#33 LB-57"
   - "#34 LB-58"
@@ -50,19 +50,37 @@ tags:
 # language: pt
 Funcionalidade: Pagamento só visual com Pix e cartão
 
-  Cenário: Tela do Pix
+  Esquema do Cenário: Finalizar pedido vai direto a Pagamento confirmado (opção A, 14/12)
+    Dado que escolhi <forma> em "Pagamento (apenas visual)" e toquei em "Finalizar pedido"
+    Quando o pedido é criado e o pagamento simulado o confirma
+    Então o pedido fica "Pago" e sou levado a "Pagamento confirmado", sem tela de QR, de cartão, de boleto nem contagem de validade
+    E vejo o número do pedido, os totais e o aviso de projeto de portfólio, sem nenhum dado de cartão
+
+    Exemplos:
+      | forma  |
+      | Cartão |
+      | Pix    |
+      | Boleto |
+
+  Cenário: A confirmação simulada não conclui
+    Dado que o pedido foi criado e a confirmação do pagamento simulado falhou
+    Quando a página recebe a resposta
+    Então vejo "Seu pedido foi criado, mas o pagamento não confirmou. Veja em Meus pedidos."
+    E o pedido segue "Aguardando pagamento" até expirar ou ser confirmado
+
+  Cenário: [Sem tela desde 14/12, opção A] Tela do Pix
     Dado que finalizei em "Finalizar pedido" um pedido de R$ 162,00 com Pix
     Quando a tela de pagamento do pedido abre
     Então vejo a imagem decorativa do QR, o código de demonstração com "Copiar código" e "Expira em 30:00" contando para trás
     E nada é cobrado e o pedido continua "Aguardando pagamento"
 
-  Cenário: Pix expirado
+  Cenário: [Sem tela desde 14/12, opção A] Pix expirado
     Dado um pedido de Pix "Aguardando pagamento"
     Quando a contagem chega a zero ou abro a tela de pagamento depois da validade
     Então vejo "Pix expirado" e o botão "Refazer pedido"
     E o pedido está "Cancelado", as unidades reservadas voltaram a ficar disponíveis e a Geladeira não mudou
 
-  Esquema do Cenário: Parcelas do cartão
+  Esquema do Cenário: [Sem tela desde 14/12, opção A] Parcelas do cartão
     Dado um pedido de R$ 154,30
     Quando escolho <parcelas> no cartão
     Então vejo <resultado> antes de confirmar
@@ -74,7 +92,7 @@ Funcionalidade: Pagamento só visual com Pix e cartão
       | 3x       | "3x de R$ 54,54 (total R$ 163,62)"  |
       | 12x      | "12x de R$ 15,49 (total R$ 185,88)" |
 
-  Esquema do Cenário: Cartão de teste
+  Esquema do Cenário: [Sem tela desde 14/12, opção A] Cartão de teste
     Dado que estou na etapa Pagamento com cartão
     Quando digito o número "<numero>" e sigo até "Confirmar pedido"
     Então <resultado>
@@ -90,19 +108,10 @@ Funcionalidade: Pagamento só visual com Pix e cartão
     Então o pedido fica "Pago", a reserva vira baixa no estoque físico e sai a baixa da Geladeira
     E em até 5 segundos a tela do cliente leva a "/pedido/<id>/confirmado"
 
-  Esquema do Cenário: Aviso e botão "Voltar" em toda tela de pagamento
-    Dado que estou em <tela>
+  Cenário: Aviso e atalhos em "Pagamento confirmado"
+    Dado que estou em "Pagamento confirmado"
     Então vejo o aviso "Este é um projeto sem fins lucrativos, feito para portfólio. Nenhum pagamento é real e nada é cobrado."
-    E vejo o botão "Voltar"
-    Quando toco em "Voltar"
-    Então vou para <destino>, sem criar nem alterar pedido
-
-    Exemplos:
-      | tela                                                      | destino                                  |
-      | a etapa Pagamento do checkout, com Pix ou cartão          | a etapa Entrega do checkout              |
-      | a tela do Pix, "Aguardando pagamento"                     | "Meus pedidos", com o pedido ainda aguardando |
-      | a tela do cartão, "Pagamento em análise"                  | "Meus pedidos", com o pedido ainda aguardando |
-      | "Pix expirado" ou "Pedido cancelado"                      | "Meus pedidos"                           |
+    E vejo "Meus pedidos" e "Voltar ao catálogo"
 ```
 
 > A posse da tela de pagamento (pedido de outro cliente ou inexistente dá "não encontrada", sem dados do pedido) segue nas regras abaixo e na matriz de posse de [[qualidade-compra]].

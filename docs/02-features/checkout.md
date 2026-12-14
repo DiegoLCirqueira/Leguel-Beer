@@ -4,7 +4,7 @@ modulo: checkout
 card-notion: https://app.notion.com/p/3fd490a7ac7d8128a0c5c62279998c00
 prioridade: P0
 criado: 2026-10-28
-atualizado: 2026-11-15
+atualizado: 2026-12-14
 issues:
   - "#31 LB-55"
   - "#32 LB-56"
@@ -33,14 +33,20 @@ Funcionalidade: Checkout
   Esquema do Cenário: Finalizar pedido numa página só
     Dado que entrei na conta com 3 Maré Alta e 2 Cupuaçu Ale na Geladeira e o endereço padrão "Casa" a 5,2 km
     Quando abro "Finalizar pedido", escolho <entrega>, escolho Pix em "Pagamento (apenas visual)" e toco em "Finalizar pedido"
-    Então é criado um pedido "Aguardando pagamento" com subtotal de R$ 149,00, frete de <frete>, total de <total> e <destino>
-    E as 5 unidades ficam reservadas por 30 minutos
-    E sou levado à tela de pagamento visual do pedido (até ela existir, a "Meus pedidos")
+    Então é criado um pedido com subtotal de R$ 149,00, frete de <frete>, total de <total> e <destino>
+    E o pagamento simulado o confirma na hora: o pedido fica "Pago" e as 5 unidades saem do estoque físico e da Geladeira
+    E sou levado a "Pagamento confirmado" (/pedido/<id>/confirmado), sem tela de Pix, cartão ou boleto
 
     Exemplos:
       | entrega                        | frete     | total      | destino                         |
       | "Entrega" no endereço "Casa"   | R$ 13,00  | R$ 162,00  | o endereço "Casa" e Pix         |
       | "Retirada"                     | R$ 0,00   | R$ 149,00  | o modo "retirada" e Pix         |
+
+  Cenário: O pagamento simulado não confirma
+    Dado que o pedido foi criado, mas a confirmação do pagamento simulado falhou
+    Quando a página recebe a resposta
+    Então vejo "Seu pedido foi criado, mas o pagamento não confirmou. Veja em Meus pedidos." com o atalho para "Meus pedidos"
+    E o pedido segue "Aguardando pagamento", com a reserva e a validade de 30 minutos
 
   Cenário: Endereço fora da área de entrega
     Dado que meu endereço padrão está a 26 km de rota da cervejaria
@@ -65,7 +71,7 @@ Funcionalidade: Checkout
       | que entrei na conta com a Geladeira vazia           | sou levado à Geladeira                                                            |
       | que estou sem sessão, com 2 Maré Alta na Geladeira  | sou levado a "/entrar" e, depois de entrar, volto ao checkout com as 2 Maré Alta  |
       | que a revalidação tira a única cerveja da Geladeira | sou levado à Geladeira com o aviso da revalidação                                 |
-      | que tenho um pedido de Pix aguardando, na validade  | sou levado à tela de pagamento desse pedido (até ela existir, a "Meus pedidos") |
+      | que tenho um pedido aguardando pagamento, na validade | sou levado a "Meus pedidos", onde ele segue tocável |
 
   Cenário: Disputa pela última unidade
     Dado que a "Graviola Witbier" tem 1 unidade disponível
