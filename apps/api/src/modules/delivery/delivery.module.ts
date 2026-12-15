@@ -5,6 +5,13 @@ import { PrismaService } from "../../common/prisma/prisma.service.js";
 import { randomUUID } from "node:crypto";
 import { AddAddress } from "./application/add-address.js";
 import { DeleteAddress } from "./application/delete-address.js";
+import {
+  GetAdminDeliveryConfig,
+  UpdateDeliveryConfig,
+} from "./application/admin-delivery-config.js";
+import { SimulateShipping } from "./application/simulate-shipping.js";
+import { AdminDeliveryController } from "./presentation/admin-delivery.controller.js";
+import type { DeliverySettingsAdmin } from "./domain/delivery-settings-admin.js";
 import { QuoteShipping } from "./application/quote-shipping.js";
 import { ListAddresses } from "./application/list-addresses.js";
 import { SetDefaultAddress } from "./application/set-default-address.js";
@@ -29,13 +36,36 @@ import { GetPublicDeliveryConfig } from "./application/get-public-delivery-confi
 
 @Module({
   imports: [FridgeModule],
-  controllers: [AddressController, DeliveryConfigController],
+  controllers: [AddressController, DeliveryConfigController, AdminDeliveryController],
   exports: [QuoteShipping],
   providers: [
     {
       provide: GetPublicDeliveryConfig,
       useFactory: (settings: DeliverySettingsRepository) => new GetPublicDeliveryConfig(settings),
       inject: [DELIVERY_SETTINGS_REPOSITORY],
+    },
+    {
+      provide: GetAdminDeliveryConfig,
+      useFactory: (settings: DeliverySettingsAdmin) => new GetAdminDeliveryConfig(settings),
+      inject: [DELIVERY_SETTINGS_REPOSITORY],
+    },
+    {
+      provide: UpdateDeliveryConfig,
+      useFactory: (
+        settings: DeliverySettingsAdmin,
+        geocoder: Geocoder,
+        current: GetAdminDeliveryConfig,
+      ) => new UpdateDeliveryConfig(settings, geocoder, current),
+      inject: [DELIVERY_SETTINGS_REPOSITORY, GEOCODER, GetAdminDeliveryConfig],
+    },
+    {
+      provide: SimulateShipping,
+      useFactory: (
+        settings: DeliverySettingsRepository,
+        geocoder: Geocoder,
+        router: RouteCalculator,
+      ) => new SimulateShipping(settings, geocoder, router),
+      inject: [DELIVERY_SETTINGS_REPOSITORY, GEOCODER, ROUTE_CALCULATOR],
     },
     {
       provide: ADDRESS_REPOSITORY,

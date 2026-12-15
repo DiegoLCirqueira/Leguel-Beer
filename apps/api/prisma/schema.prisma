@@ -395,6 +395,12 @@ model DeliverySettings {
   /// Origem do frete e da área: a cervejaria.
   originLatitude           Float    @map("origin_latitude")
   originLongitude          Float    @map("origin_longitude")
+  /// Endereço da origem como o admin o editou (as coordenadas acima saem dele). Nulos enquanto só há as coordenadas do seed.
+  originZip                String?  @map("origin_zip")
+  originStreet             String?  @map("origin_street")
+  originNumber             String?  @map("origin_number")
+  originDistrict           String?  @map("origin_district")
+  originCity               String?  @map("origin_city")
   baseFeeCents             Int      @map("base_fee_cents")
   perKmFeeCents            Int      @map("per_km_fee_cents")
   /// Área de entrega: distância de rota máxima, inclusive.

@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { configuracoesDeEntregaSchema } from "./entrega.js";
+import {
+  configuracoesDeEntregaDoAdminSchema,
+  configuracoesDeEntregaSchema,
+  simulacaoDeFreteSchema,
+  simularFreteSchema,
+} from "./entrega.js";
 
 const VALIDA = {
   origem: {
@@ -69,5 +74,84 @@ describe("configuracoesDeEntregaSchema", () => {
     expect(ok({ origem: { ...VALIDA.origem, bairro: "a".repeat(81) } })).toBe(false);
     expect(ok({ origem: { ...VALIDA.origem, cidade: "a".repeat(81) } })).toBe(false);
     expect(ok({ origem: { ...VALIDA.origem, rua: "a".repeat(120) } })).toBe(true);
+  });
+});
+
+describe("configuracoesDeEntregaDoAdminSchema", () => {
+  it("aceita a origem em branco (null) enquanto o admin não a editou", () => {
+    expect(configuracoesDeEntregaDoAdminSchema.safeParse({ ...VALIDA, origem: null }).success).toBe(
+      true,
+    );
+    expect(configuracoesDeEntregaDoAdminSchema.safeParse(VALIDA).success).toBe(true);
+  });
+
+  it("mantém as faixas e recusa campo a mais", () => {
+    expect(
+      configuracoesDeEntregaDoAdminSchema.safeParse({ ...VALIDA, raioMaximoKm: 101 }).success,
+    ).toBe(false);
+    expect(configuracoesDeEntregaDoAdminSchema.safeParse({ ...VALIDA, extra: 1 }).success).toBe(
+      false,
+    );
+  });
+});
+
+describe("simularFreteSchema", () => {
+  const ENDERECO = {
+    cep: "57035-000",
+    rua: "Rua do Sol",
+    numero: "100",
+    bairro: "Farol",
+    cidade: "Maceió",
+  };
+
+  it("aceita a origem como teste ou um endereço, com o subtotal", () => {
+    expect(
+      simularFreteSchema.safeParse({ destino: { tipo: "origem" }, subtotalCentavos: 0 }).success,
+    ).toBe(true);
+    expect(
+      simularFreteSchema.safeParse({
+        destino: { tipo: "endereco", ...ENDERECO },
+        subtotalCentavos: 9_000,
+      }).success,
+    ).toBe(true);
+  });
+
+  it.each([
+    ["subtotal negativo", { destino: { tipo: "origem" }, subtotalCentavos: -1 }],
+    [
+      "subtotal acima de R$ 10.000,00",
+      { destino: { tipo: "origem" }, subtotalCentavos: 1_000_001 },
+    ],
+    ["subtotal quebrado", { destino: { tipo: "origem" }, subtotalCentavos: 10.5 }],
+    ["tipo desconhecido", { destino: { tipo: "outro" }, subtotalCentavos: 0 }],
+    [
+      "endereço sem rua",
+      { destino: { tipo: "endereco", ...ENDERECO, rua: "" }, subtotalCentavos: 0 },
+    ],
+    [
+      "origem com campo a mais",
+      { destino: { tipo: "origem", cep: "57035-000" }, subtotalCentavos: 0 },
+    ],
+  ])("recusa %s", (_nome, corpo) => {
+    expect(simularFreteSchema.safeParse(corpo).success).toBe(false);
+  });
+});
+
+describe("simulacaoDeFreteSchema", () => {
+  it("na área traz distância, frete e se é grátis; fora da área, só a distância (ou null)", () => {
+    expect(
+      simulacaoDeFreteSchema.safeParse({
+        naArea: true,
+        distanciaMetros: 5200,
+        freteCentavos: 1280,
+        gratis: false,
+      }).success,
+    ).toBe(true);
+    expect(simulacaoDeFreteSchema.safeParse({ naArea: false, distanciaMetros: null }).success).toBe(
+      true,
+    );
+    expect(simulacaoDeFreteSchema.safeParse({ naArea: true, distanciaMetros: 5200 }).success).toBe(
+      false,
+    );
   });
 });

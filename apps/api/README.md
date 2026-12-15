@@ -67,6 +67,20 @@ Exemplo (`modules/health`): `CheckHealth` (application) depende da porta `Databa
 
 Para validar a entrada, crie o DTO com `zodDto(schema)` (`common/validation/zod-dto.ts`) e use-o no `@Body()`; o pipe global devolve `VALIDATION_ERROR`. Marque controllers com `@ApiTags("<contexto>")` para o Swagger. Todo endpoint novo aparece no Swagger.
 
+## Entrega do admin (`/admin/entrega`)
+
+Só admin (sem token 401, cliente 403). Corpos e respostas seguem `admin/entrega.ts` de `@leguele/shared`; o Swagger descreve cada rota. Spec: `docs/02-features/admin.md`, "Contrato da API de entrega do admin".
+
+| Rota                          | Efeito                                                                                                                                                                                                   | Resposta                                                                                                                                                   |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /admin/entrega`          | Configurações salvas: taxa base e valor por km (centavos), raio em km, mínimo do frete grátis (centavos) e a origem como endereço (`null` até o admin editá-la)                                          | `configuracoesDeEntregaDoAdminSchema`                                                                                                                      |
+| `PUT /admin/entrega`          | Salva tudo; a API geocodifica a origem (sempre em Alagoas) e grava valores, endereço e coordenadas numa só escrita                                                                                       | o que ficou salvo; 400 faixa, CEP fora de AL ou campo a mais (inclui latitude e longitude); 422 `ADDRESS_NOT_LOCATED`; 503 `MAPS_UNAVAILABLE` (nada salvo) |
+| `POST /admin/entrega/simular` | `{ destino: { tipo: "origem" } \| { tipo: "endereco", cep, rua, numero, bairro, cidade }, subtotalCentavos }`: distância, frete ou grátis e se está na área, com as configurações salvas. Não grava nada | `simulacaoDeFreteSchema`                                                                                                                                   |
+
+- A mudança vale na próxima cotação e na criação do pedido, sem deploy; as distâncias dos endereços dos clientes são recalculadas na próxima cotação.
+- PUT e simulador: 30 por conta por minuto (429). Os logs não guardam endereço.
+- Banco: a migration `20261215120000_delivery_origin_address` só **adiciona** 5 colunas anuláveis (`origin_zip`, `origin_street`, `origin_number`, `origin_district`, `origin_city`) em `delivery_settings`. Em produção, só o Orchestrator a aplica (aviso ao Diego).
+
 ## Pedidos do admin (`/admin/pedidos`)
 
 Todas as rotas exigem `Authorization: Bearer` de uma conta admin (sem token 401, cliente 403). Corpos e respostas seguem os schemas de `@leguele/shared` (`admin/pedidos.ts`); o Swagger descreve cada rota. Spec: `docs/02-features/admin.md`, "Contrato da API de pedidos do admin".

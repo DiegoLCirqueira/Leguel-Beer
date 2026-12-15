@@ -190,6 +190,16 @@ Todas as rotas exigem o papel admin (sem token 401, cliente 403) e validam entra
 - **Simulador:** o admin informa CEP e número (ou escolhe a origem como teste) e um subtotal, e vê a distância, o frete ou "Grátis" e se está na área, com as configurações salvas. Não grava endereço.
 - A mudança vale na próxima cotação da Geladeira e na criação do pedido, sem deploy.
 
+#### Contrato da API de entrega do admin (LB-77)
+
+Todas as rotas são só do admin (`@Roles('admin')`: sem token 401, cliente 403). Corpos e respostas seguem os schemas de `@leguele/shared` (`admin/entrega.ts`).
+
+- `GET /admin/entrega`: as configurações salvas, no formato das de edição (taxa base e valor por km em centavos, raio em km inteiros, mínimo do frete grátis em centavos) e a `origem` como endereço. Enquanto a origem nunca foi editada pelo admin (valor inicial do seed, que só tem coordenadas), `origem` vem `null` e o formulário abre em branco.
+- `PUT /admin/entrega`: corpo `configuracoesDeEntregaSchema` (faixas desta spec; qualquer campo fora delas ou a mais responde 400 e nada é salvo). A API geocodifica a origem no serviço de mapas (sempre em Alagoas, como as entregas) e grava endereço e coordenadas **juntos**, numa só escrita. Serviço fora do ar: 503 `MAPS_UNAVAILABLE` com "Não conseguimos calcular o frete agora. Tente de novo em instantes." e nada é salvo. Endereço não encontrado: 422 `ADDRESS_NOT_LOCATED` e nada é salvo. Responde as configurações salvas. A mudança vale na próxima cotação e na criação do pedido (sem deploy); as distâncias dos endereços dos clientes são recalculadas na próxima cotação ([[enderecos-entrega]]).
+- `POST /admin/entrega/simular`: corpo `{ destino, subtotalCentavos }`, em que `destino` é `{ tipo: "origem" }` (a origem como teste) ou `{ tipo: "endereco", cep, rua, numero, bairro, cidade }` (os campos da origem; a tela preenche rua, bairro e cidade pela consulta de CEP que a tela de endereços já usa, pois a API não consulta CEP). Responde `{ naArea, distanciaMetros, freteCentavos?, gratis? }` com as configurações salvas; sem rota até a origem: fora da área e `distanciaMetros` nulo. **Não grava nada** (nem endereço, nem distância). Mapas fora do ar 503 `MAPS_UNAVAILABLE`; endereço não encontrado 422 `ADDRESS_NOT_LOCATED`.
+- Os dois de escrita e o simulador: 30 por conta por minuto (429). Os logs guardam só o id e o tipo do erro, nunca o endereço.
+- Banco: 5 colunas **anuláveis** novas em `delivery_settings` (CEP, rua, número, bairro e cidade da origem), em migration só aditiva; as coordenadas continuam sendo a fonte do cálculo.
+
 ### LGPD
 
 - O admin vê dados pessoais só no detalhe do pedido e só o necessário para a entrega (pergunta 5). Endereços não aparecem completos em listas ([[enderecos-entrega]]). Os logs da API não registram dados pessoais dos clientes.
