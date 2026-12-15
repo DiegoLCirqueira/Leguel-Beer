@@ -44,6 +44,8 @@ describe("layout do admin", () => {
       "page",
     );
     expect(within(nav).getByRole("link", { name: "Resumo" })).not.toHaveAttribute("aria-current");
+    expect(within(nav).getByRole("link", { name: "Produtos" })).not.toHaveAttribute("aria-current");
+    expect(within(nav).getByRole("link", { name: "Pedidos" })).not.toHaveAttribute("aria-current");
   });
 
   it("Resumo só fica ativa em /admin exato; /admin/cervejas/nova ativa Produtos", () => {
