@@ -142,6 +142,17 @@ describe("/conta/pedidos/[id]", () => {
     expect(etapas.at(-1)).toHaveAttribute("data-etapa", "cancelada");
   });
 
+  it("o aviso de portfólio (pagamento simulado) aparece só com o pedido aguardando pagamento", async () => {
+    buscar.mockResolvedValue({ tipo: "ok", pedido: pedido({ status: "aguardando-pagamento" }) });
+    const { unmount } = await abrir();
+    expect(screen.getByText(/portfólio/i)).toBeInTheDocument();
+    unmount();
+
+    buscar.mockResolvedValue({ tipo: "ok", pedido: pedido({ status: "pago" }) });
+    await abrir();
+    expect(screen.queryByText(/portfólio/i)).not.toBeInTheDocument();
+  });
+
   it("'Voltar aos pedidos' leva à lista e 'Confirmar pagamento' só existe com o pedido aguardando pagamento", async () => {
     await abrir();
     expect(screen.getByRole("link", { name: /Voltar aos pedidos/ })).toHaveAttribute(
