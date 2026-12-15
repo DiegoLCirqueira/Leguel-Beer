@@ -204,7 +204,7 @@ cobrir(DEITADO, "celular deitado", { vertical: false });
 cobrir(TABLET_E_DESKTOP, "tablet e desktop: não pode quebrar", { vertical: false });
 
 // /conta e /admin em 320 px, a menor largura, com sessão. O cliente comum em /admin vê a página não
-// encontrada; o admin do seed vê a Administração.
+// encontrada; o admin do seed vê o Painel.
 for (const altura of [568, 640]) {
   test(`/admin como cliente (página não encontrada) em 320x${altura}`, async ({
     page,

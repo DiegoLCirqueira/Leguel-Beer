@@ -1,0 +1,62 @@
+import { render, screen, within } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const { caminho } = vi.hoisted(() => ({ caminho: vi.fn() }));
+vi.mock("next/navigation", () => ({ usePathname: caminho }));
+vi.mock("@/app/sair/actions", () => ({ sairAction: vi.fn() }));
+
+import AdminLayout from "./layout";
+
+describe("layout do admin", () => {
+  beforeEach(() => caminho.mockReturnValue("/admin"));
+
+  it("tem o selo Admin, o botão Sair e o conteúdo, sem a barra da loja", () => {
+    render(
+      <AdminLayout>
+        <p>conteúdo</p>
+      </AdminLayout>,
+    );
+
+    expect(screen.getByText("Admin")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Sair" })).toBeInTheDocument();
+    expect(screen.getByText("conteúdo")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Catálogo" })).not.toBeInTheDocument();
+  });
+
+  it("as abas são Resumo, Produtos, Estoque e Pedidos, e a atual leva aria-current", () => {
+    caminho.mockReturnValue("/admin/estoque");
+    render(
+      <AdminLayout>
+        <p />
+      </AdminLayout>,
+    );
+
+    const nav = screen.getByRole("navigation", { name: "Painel do admin" });
+    const links = within(nav).getAllByRole("link");
+    expect(links.map((l) => [l.textContent, l.getAttribute("href")])).toEqual([
+      ["Resumo", "/admin"],
+      ["Produtos", "/admin/cervejas"],
+      ["Estoque", "/admin/estoque"],
+      ["Pedidos", "/admin/pedidos"],
+    ]);
+    expect(within(nav).getByRole("link", { name: "Estoque" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(within(nav).getByRole("link", { name: "Resumo" })).not.toHaveAttribute("aria-current");
+    expect(within(nav).getByRole("link", { name: "Produtos" })).not.toHaveAttribute("aria-current");
+    expect(within(nav).getByRole("link", { name: "Pedidos" })).not.toHaveAttribute("aria-current");
+  });
+
+  it("Resumo só fica ativa em /admin exato; /admin/cervejas/nova ativa Produtos", () => {
+    caminho.mockReturnValue("/admin/cervejas/nova");
+    render(
+      <AdminLayout>
+        <p />
+      </AdminLayout>,
+    );
+
+    expect(screen.getByRole("link", { name: "Produtos" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Resumo" })).not.toHaveAttribute("aria-current");
+  });
+});
