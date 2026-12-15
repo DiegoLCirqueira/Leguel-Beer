@@ -8,7 +8,7 @@ tags:
 # ADR-024: Fluxo direto a Pagamento confirmado
 
 > [!info] Status
-> **Aceito** (decisão do Diego, 14/12: "siga com o recomendado", confirmando a opção A recomendada pelo Orchestrator). Substitui o [[ADR-020-aviso-de-portfolio-no-pagamento]] **só no fluxo das telas de pagamento** (Pix, cartão e "Voltar"); o aviso de projeto sem fins lucrativos do 020 continua valendo.
+> **Aceito** (decisão do Diego: ordem do Diego ao Orchestrator na virada de 14 para 15/12/2026: "siga com o recomendado", confirmando a opção A, que era a recomendada). Substitui o [[ADR-020-aviso-de-portfolio-no-pagamento]] **só no fluxo das telas de pagamento** (Pix, cartão e "Voltar"); o aviso de projeto sem fins lucrativos do 020 continua valendo.
 
 ## Contexto
 
