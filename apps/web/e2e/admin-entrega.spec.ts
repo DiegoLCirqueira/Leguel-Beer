@@ -1,10 +1,19 @@
 import { expect, test } from "./support/maior-de-idade";
+import { guardarConfiguracoesDeEntrega } from "./support/entrega-banco";
 import { credenciaisDoAdmin, modo } from "./support/supabase-local";
 
 test.describe("Entrega do admin", () => {
   test.skip(modo === "pular", "precisa do Supabase local e da conta admin do seed");
 
-  test("o admin edita o valor por km, simula o frete e desfaz, em 360x640", async ({ page }) => {
+  // O teste regrava origem, taxa, km e raio no banco compartilhado, de que os specs de frete
+  // dependem: o afterAll restaura a linha do seed mesmo se o teste falhar.
+  let restaurar: (() => void) | undefined;
+  test.beforeAll(() => {
+    restaurar = guardarConfiguracoesDeEntrega();
+  });
+  test.afterAll(() => restaurar?.());
+
+  test("o admin edita o valor por km, simula o frete, em 360x640", async ({ page }) => {
     const admin = credenciaisDoAdmin();
     if (!admin) {
       if (process.env.CI) throw new Error("CI sem a conta admin do seed");
@@ -36,7 +45,6 @@ test.describe("Entrega do admin", () => {
     }
 
     const valorPorKm = page.getByLabel("Valor por km (R$)");
-    const anterior = await valorPorKm.inputValue();
     await valorPorKm.fill("101,00");
     await page.getByRole("button", { name: "Salvar" }).click();
     await expect(page.getByText("Informe um valor de R$ 0,00 a R$ 100,00.")).toBeVisible();
@@ -48,11 +56,6 @@ test.describe("Entrega do admin", () => {
     await page.getByLabel("Subtotal (R$)").fill("10,00");
     await page.getByRole("button", { name: "Simular" }).click();
     await expect(page.getByText(/^Frete: /)).toBeVisible();
-
-    // Desfaz o efeito: devolve o valor por km que estava salvo.
-    await valorPorKm.fill(anterior);
-    await page.getByRole("button", { name: "Salvar" }).click();
-    await expect(page.getByText("Configurações salvas.")).toBeVisible();
   });
 
   test("quem não entrou não vê a entrega", async ({ page }) => {
