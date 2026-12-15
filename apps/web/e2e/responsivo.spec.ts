@@ -75,7 +75,6 @@ const PAGINAS: Pagina[] = [
   },
   { nome: "nova senha com link inválido", caminho: "/nova-senha", precisaMaioridade: true },
   { nome: "entrar", caminho: "/entrar", precisaMaioridade: true },
-  { nome: "conta", caminho: "/conta", precisaMaioridade: true, comSessao: true },
   { nome: "termos", caminho: "/termos" },
   { nome: "privacidade", caminho: "/privacidade" },
   { nome: "entregas", caminho: "/entregas", precisaMaioridade: true },
