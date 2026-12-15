@@ -19,8 +19,8 @@ function versaoNaApi(campo: string): string | undefined {
 }
 
 describe("versão dos textos legais", () => {
-  it("a Política de Privacidade vale desde a Geladeira guardada na conta", () => {
-    expect(PRIVACIDADE_ATUALIZADA_EM).toBe("2026-11-11");
+  it("a Política de Privacidade vale desde a frase sobre a consulta de CEP (ViaCEP)", () => {
+    expect(PRIVACIDADE_ATUALIZADA_EM).toBe("2026-12-15");
   });
 
   it("os Termos seguem na data da retirada do aviso de portfólio e as Entregas na do frete grátis a partir de R$ 150", () => {
@@ -38,6 +38,14 @@ describe("versão dos textos legais", () => {
 
     expect(secao?.texto).toContain(
       "Também guardamos as cervejas e as quantidades que você coloca na Geladeira: com a conta, elas ficam salvas na conta, para a Geladeira valer em outros aparelhos, e o navegador guarda uma cópia que é apagada quando você sai da conta; sem conta, ficam só no armazenamento do navegador deste aparelho.",
+    );
+  });
+
+  it("a Política de Privacidade diz que só o CEP digitado vai ao ViaCEP e que o frete não envia o endereço a mapas", () => {
+    const secao = PRIVACIDADE.find((s) => s.titulo === "Com quem compartilhamos.");
+
+    expect(secao?.texto).toContain(
+      "serviço de consulta de CEP (ViaCEP), que recebe apenas o CEP digitado; a distância do frete é calculada no nosso servidor, sem enviar o endereço a serviços de mapas",
     );
   });
 });
