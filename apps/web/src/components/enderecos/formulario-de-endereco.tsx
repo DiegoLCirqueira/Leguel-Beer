@@ -1,7 +1,17 @@
 "use client";
 
 import { enderecoFormSchema, type EnderecoResposta } from "@leguele/shared";
-import { Building2, Hash, Home, MapPin, Navigation, Search, StickyNote, Tag } from "lucide-react";
+import {
+  Building2,
+  Check,
+  CircleCheck,
+  Hash,
+  Home,
+  MapPin,
+  Navigation,
+  Search,
+  Tag,
+} from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
 import type { ResultadoDoSalvar } from "@/app/(loja)/conta/enderecos/actions";
 import { Button, Campo } from "@/components/ui";
@@ -71,6 +81,7 @@ export function FormularioDeEndereco({
   const [avisoDoCep, setAvisoDoCep] = useState<string | undefined>();
   const [erroGeral, setErroGeral] = useState<string | undefined>();
   const [buscando, setBuscando] = useState(false);
+  const [cepEncontrado, setCepEncontrado] = useState(false);
   const [enviando, setEnviando] = useState(false);
   // O CEP da busca mais recente: resposta de um CEP já trocado é descartada.
   const cepDaBusca = useRef("");
@@ -90,6 +101,7 @@ export function FormularioDeEndereco({
     cepDaBusca.current = cep;
     setBuscando(true);
     setAvisoDoCep(undefined);
+    setCepEncontrado(false);
     let resultado: ResultadoDoCep;
     try {
       resultado = await buscarCep(cep);
@@ -99,6 +111,7 @@ export function FormularioDeEndereco({
     if (cepDaBusca.current !== cep) return;
     setBuscando(false);
     if (resultado.tipo === "ok") {
+      setCepEncontrado(true);
       setValores((atual) => ({
         ...atual,
         rua: digitados.current.has("rua") ? atual.rua : resultado.rua,
@@ -122,6 +135,7 @@ export function FormularioDeEndereco({
     mudar("cep", cep);
     setErros((atual) => ({ ...atual, cep: "" }));
     setAvisoDoCep(undefined);
+    setCepEncontrado(false);
     if (cep.length === 9) void procurar(cep);
     else {
       cepDaBusca.current = "";
@@ -158,43 +172,35 @@ export function FormularioDeEndereco({
 
   return (
     <form onSubmit={enviar} noValidate className="flex flex-col gap-3">
-      <h2 className="text-lg font-semibold text-texto">
-        {inicial ? "Editar endereço" : "Novo endereço"}
-      </h2>
-      <Campo
-        id="apelido"
-        name="apelido"
-        rotulo="Apelido"
-        icone={Tag}
-        placeholder="Casa, Trabalho..."
-        maxLength={30}
-        value={valores.apelido}
-        onChange={(e) => mudar("apelido", e.target.value)}
-        erro={erros.apelido}
-      />
+      {inicial ? <h2 className="text-lg font-semibold text-texto">Editar endereço</h2> : null}
       <div className="flex flex-col gap-1">
-        <Campo
-          id="cep"
-          name="cep"
-          rotulo="CEP"
-          icone={Search}
-          inputMode="numeric"
-          autoComplete="postal-code"
-          placeholder="00000-000"
-          value={valores.cep}
-          onChange={(e) => mudarCep(e.target.value)}
-          erro={erros.cep}
-        />
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          className="w-auto self-start"
-          disabled={buscando}
-          onClick={buscarPeloBotao}
-        >
-          Buscar CEP
-        </Button>
+        <div className="flex items-end gap-2">
+          <div className="min-w-0 flex-1">
+            <Campo
+              id="cep"
+              name="cep"
+              rotulo="CEP"
+              rotuloAcima
+              obrigatorio
+              icone={MapPin}
+              inputMode="numeric"
+              autoComplete="postal-code"
+              placeholder="00000-000"
+              value={valores.cep}
+              onChange={(e) => mudarCep(e.target.value)}
+              erro={erros.cep}
+            />
+          </div>
+          <Button
+            type="button"
+            className="min-h-12 w-auto shrink-0 gap-2 px-4"
+            disabled={buscando}
+            iconLeft={<Search aria-hidden="true" className="size-5" />}
+            onClick={buscarPeloBotao}
+          >
+            Buscar CEP
+          </Button>
+        </div>
         {buscando ? (
           <p role="status" className="px-2 text-sm text-texto-suave">
             Buscando o CEP...
@@ -203,12 +209,25 @@ export function FormularioDeEndereco({
           <p role="status" className="px-2 text-sm text-erro">
             {avisoDoCep}
           </p>
+        ) : cepEncontrado ? (
+          <div
+            role="status"
+            className="flex items-center gap-3 rounded-2xl border border-primaria/60 bg-primaria/10 px-4 py-3"
+          >
+            <CircleCheck aria-hidden="true" className="size-8 shrink-0 text-primaria" />
+            <div className="flex flex-col">
+              <p className="font-bold text-primaria">Endereço encontrado!</p>
+              <p className="text-sm text-texto">Preencha os demais campos.</p>
+            </div>
+          </div>
         ) : null}
       </div>
       <Campo
         id="rua"
         name="rua"
         rotulo="Rua"
+        rotuloAcima
+        obrigatorio
         icone={Navigation}
         autoComplete="address-line1"
         maxLength={120}
@@ -216,60 +235,100 @@ export function FormularioDeEndereco({
         onChange={(e) => digitar("rua", e.target.value)}
         erro={erros.rua}
       />
-      <Campo
-        id="numero"
-        name="numero"
-        rotulo="Número"
-        icone={Hash}
-        maxLength={10}
-        value={valores.numero}
-        onChange={(e) => mudar("numero", e.target.value)}
-        erro={erros.numero}
-      />
-      <Campo
-        id="complemento"
-        name="complemento"
-        rotulo="Complemento"
-        icone={StickyNote}
-        autoComplete="address-line2"
-        maxLength={60}
-        value={valores.complemento}
-        onChange={(e) => mudar("complemento", e.target.value)}
-        erro={erros.complemento}
-      />
+      <div className="grid grid-cols-2 gap-3">
+        <Campo
+          id="numero"
+          name="numero"
+          rotulo="Número"
+          rotuloAcima
+          obrigatorio
+          icone={Hash}
+          maxLength={10}
+          value={valores.numero}
+          onChange={(e) => mudar("numero", e.target.value)}
+          erro={erros.numero}
+        />
+        <Campo
+          id="complemento"
+          name="complemento"
+          rotulo="Complemento (opcional)"
+          rotuloAcima
+          icone={Building2}
+          autoComplete="address-line2"
+          placeholder="Ex.: Apto 101, Bloco A"
+          maxLength={60}
+          value={valores.complemento}
+          onChange={(e) => mudar("complemento", e.target.value)}
+          erro={erros.complemento}
+        />
+      </div>
       <Campo
         id="bairro"
         name="bairro"
         rotulo="Bairro"
-        icone={Home}
+        rotuloAcima
+        obrigatorio
+        icone={MapPin}
         maxLength={80}
         value={valores.bairro}
         onChange={(e) => digitar("bairro", e.target.value)}
         erro={erros.bairro}
       />
+      <div className="grid grid-cols-[1fr_6rem] gap-3">
+        <Campo
+          id="cidade"
+          name="cidade"
+          rotulo="Cidade"
+          rotuloAcima
+          obrigatorio
+          icone={Building2}
+          autoComplete="address-level2"
+          maxLength={80}
+          value={valores.cidade}
+          onChange={(e) => digitar("cidade", e.target.value)}
+          erro={erros.cidade}
+        />
+        <Campo
+          id="uf"
+          name="uf"
+          rotulo="UF"
+          rotuloAcima
+          obrigatorio
+          icone={Home}
+          value="AL"
+          readOnly
+        />
+      </div>
       <Campo
-        id="cidade"
-        name="cidade"
-        rotulo="Cidade"
-        icone={Building2}
-        autoComplete="address-level2"
-        maxLength={80}
-        value={valores.cidade}
-        onChange={(e) => digitar("cidade", e.target.value)}
-        erro={erros.cidade}
+        id="apelido"
+        name="apelido"
+        rotulo="Apelido do endereço"
+        rotuloAcima
+        icone={Tag}
+        placeholder="Casa, Trabalho..."
+        maxLength={30}
+        value={valores.apelido}
+        onChange={(e) => mudar("apelido", e.target.value)}
+        erro={erros.apelido}
       />
-      <Campo id="uf" name="uf" rotulo="UF" icone={MapPin} value="AL" readOnly />
       {erroGeral ? (
         <p role="alert" className="px-2 text-sm text-erro">
           {erroGeral}
         </p>
       ) : null}
-      <Button type="submit" loading={enviando} disabled={enviando}>
-        Salvar endereço
-      </Button>
-      <Button type="button" variant="outline" disabled={enviando} onClick={aoCancelar}>
-        Cancelar
-      </Button>
+      <div className="grid grid-cols-2 gap-3">
+        <Button type="button" variant="outline" disabled={enviando} onClick={aoCancelar}>
+          Cancelar
+        </Button>
+        <Button
+          type="submit"
+          loading={enviando}
+          disabled={enviando}
+          iconLeft={<Check aria-hidden="true" className="size-5" />}
+        >
+          Salvar endereço
+        </Button>
+      </div>
     </form>
   );
 }

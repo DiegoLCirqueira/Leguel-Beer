@@ -20,7 +20,7 @@ test.describe("Novo endereço", () => {
     await page.getByRole("button", { name: "Entrar", exact: true }).click();
     await expect(page).toHaveURL(/\/conta\/enderecos$/);
 
-    await page.getByRole("link", { name: "Adicionar novo endereço" }).click();
+    await page.getByRole("link", { name: "Adicionar endereço" }).click();
 
     await expect(page).toHaveURL(/\/conta\/enderecos\/novo$/);
     await expect(page.getByRole("heading", { name: "Novo endereço", level: 1 })).toBeVisible();
