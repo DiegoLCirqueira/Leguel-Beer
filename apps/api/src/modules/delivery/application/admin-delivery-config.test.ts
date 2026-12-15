@@ -21,12 +21,7 @@ function setup(outcome?: ConstructorParameters<typeof FakeGeocoder>[0]) {
     settings,
     geocoder,
     get: new GetAdminDeliveryConfig(settings),
-    update: new UpdateDeliveryConfig(
-      settings,
-      settings,
-      geocoder,
-      new GetAdminDeliveryConfig(settings),
-    ),
+    update: new UpdateDeliveryConfig(settings, geocoder, new GetAdminDeliveryConfig(settings)),
   };
 }
 
