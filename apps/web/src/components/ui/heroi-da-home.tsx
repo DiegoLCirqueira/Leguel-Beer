@@ -24,6 +24,7 @@ export function HeroiDaHome({ className }: { className?: string }) {
           width={900}
           height={600}
           sizes="(min-width: 448px) 260px, 58vw"
+          priority
           className="size-full object-cover object-center opacity-50"
         />
         <Image
@@ -32,6 +33,7 @@ export function HeroiDaHome({ className }: { className?: string }) {
           width={360}
           height={333}
           sizes="120px"
+          priority
           className="absolute -bottom-2 -right-2 w-28"
         />
         <div className="absolute inset-x-0 bottom-3 flex items-end justify-end pr-2">

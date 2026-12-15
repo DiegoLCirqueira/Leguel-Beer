@@ -42,4 +42,14 @@ describe("HeroiDaHome", () => {
     expect(garrafas[2]).toContain("/cervejas/cajupa-sour.webp");
     expect(origens.some((origem) => origem.includes("/home/heroi.webp"))).toBe(false);
   });
+
+  it("todas as imagens da dobra carregam já (nenhuma preguiçosa), inclusive o fundo, que é o maior item da home", () => {
+    const { container } = render(<HeroiDaHome />);
+
+    const imagens = [...container.querySelectorAll("img")];
+    expect(imagens).toHaveLength(5);
+    for (const img of imagens) {
+      expect(img.getAttribute("loading")).not.toBe("lazy");
+    }
+  });
 });
