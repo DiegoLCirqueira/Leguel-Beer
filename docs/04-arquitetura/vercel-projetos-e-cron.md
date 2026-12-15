@@ -12,7 +12,7 @@ Em 14/12:
 - **Supabase de produção:** projeto `leguele-beer` criado (plano Free, região sa-east-1), com a Data API desligada. As 29 migrations foram aplicadas. O catálogo foi semeado no mesmo dia (ver abaixo).
 - **Vercel↔GitHub:** os projetos `leguele-web` e `leguele-api` estão ligados ao repositório.
 - **Variáveis de Production:** cadastradas no ambiente **Production**. Esta nota não lista valores, URLs de banco nem chaves.
-- **Variáveis de Preview da `leguele-api`:** criadas só com valores de teste: `WEB_ORIGIN`, `SITE_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY` (fictícia), `MAPS_ADAPTER=local`, `DATABASE_URL` e `ADMIN_EMAIL` (fictícios). Sem `CRON_SECRET`. O Preview nunca aponta para o banco de produção ([[ADR-021]]).
+- **Variáveis de Preview da `leguele-api`:** criadas só com valores de teste: `WEB_ORIGIN`, `SITE_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY` (fictícia), `MAPS_ADAPTER=local`, `DATABASE_URL` e `ADMIN_EMAIL` (fictícios). Sem `CRON_SECRET`. O Preview nunca aponta para o banco de produção ([[ADR-021-merge-vira-deploy-na-vercel]]).
 - **Produção do site** já no ar em https://leguele-web.vercel.app. O PR #487 (`7af7b144`) foi mergeado em 14/12 e a API de produção está no ar em https://leguele-api.vercel.app.
 - **Variáveis de endereço (Production, desde 14/12):** `API_URL` no `leguele-web` (`https://leguele-api.vercel.app`) e `WEB_ORIGIN` no `leguele-api` (`https://leguele-web.vercel.app`); `SITE_URL` nos dois.
 - **Seed de produção:** rodou em 14/12 com 4 categorias e 16 cervejas, pelo comando explícito do #488 (`08237150`), que só cria o que falta e nunca apaga.
