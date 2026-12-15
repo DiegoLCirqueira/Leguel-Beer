@@ -9,6 +9,7 @@ import {
   Post,
   Put,
   Query,
+  UseGuards,
 } from "@nestjs/common";
 import {
   ApiBadRequestResponse,
@@ -41,6 +42,10 @@ import { ADMIN_BEER_REPOSITORY } from "../catalog.tokens.js";
 import { IssuePhotoPath } from "../application/issue-photo-path.js";
 import { PublishBeerPhoto } from "../application/publish-beer-photo.js";
 import { withAdminBeerErrors } from "./admin-beer-http-errors.js";
+import {
+  AccountRateLimit,
+  AccountRateLimitGuard,
+} from "../../../common/http/account-rate-limit.guard.js";
 
 class PublicarFotoDto extends zodDto(publicarFotoSchema) {}
 class CriarCervejaDto extends zodDto(criarCervejaSchema) {}
@@ -70,6 +75,11 @@ function toResponse(beer: AdminBeer): CervejaDoAdmin {
   });
 }
 
+/** Pedir o caminho e publicar a foto gastam o armazenamento: 30 por conta por minuto, juntos. */
+const PHOTO_LIMIT = { group: "admin-photo-upload", limit: 30, windowMs: 60_000 };
+/** Cadastrar e editar cerveja: 30 por conta por minuto, juntos. */
+const WRITE_LIMIT = { group: "admin-beer-write", limit: 30, windowMs: 60_000 };
+
 @ApiTags("admin-cervejas")
 @Roles("admin")
 @Controller("admin/cervejas")
@@ -81,6 +91,8 @@ export class AdminBeerController {
   ) {}
 
   @Post("foto/caminho")
+  @UseGuards(AccountRateLimitGuard)
+  @AccountRateLimit(PHOTO_LIMIT)
   @ApiOperation({
     summary: "Emite o caminho de envio da foto",
     description:
@@ -93,6 +105,8 @@ export class AdminBeerController {
 
   @Post(":id/foto")
   @HttpCode(200)
+  @UseGuards(AccountRateLimitGuard)
+  @AccountRateLimit(PHOTO_LIMIT)
   @ApiOperation({
     summary: "Publica a foto enviada da cerveja",
     description:
@@ -135,6 +149,8 @@ export class AdminBeerController {
   }
 
   @Post()
+  @UseGuards(AccountRateLimitGuard)
+  @AccountRateLimit(WRITE_LIMIT)
   @ApiOperation({
     summary: "Cadastra uma cerveja",
     description:
@@ -152,6 +168,8 @@ export class AdminBeerController {
   }
 
   @Put(":id")
+  @UseGuards(AccountRateLimitGuard)
+  @AccountRateLimit(WRITE_LIMIT)
   @ApiOperation({
     summary: "Edita uma cerveja",
     description:
