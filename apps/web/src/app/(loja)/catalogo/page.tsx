@@ -5,10 +5,14 @@ import { CatalogoConteudo } from "@/components/catalogo/catalogo-conteudo";
 import { CabecalhoDoCatalogo } from "@/components/catalogo/cabecalho-do-catalogo";
 import { buscarCatalogo } from "@/lib/catalogo/buscar";
 import { paraQueryString } from "@/lib/catalogo/url";
+import { metadadosDaPagina } from "@/lib/metadados";
 
-export const metadata: Metadata = {
-  title: "Catálogo | Leguelé Beer",
-};
+export const metadata: Metadata = metadadosDaPagina({
+  titulo: "Catálogo",
+  descricao:
+    "As cervejas artesanais do projeto Leguelé Beer, com estilo, teor, volume e preço. Filtre por categoria e monte sua Geladeira.",
+  caminho: "/catalogo",
+});
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 

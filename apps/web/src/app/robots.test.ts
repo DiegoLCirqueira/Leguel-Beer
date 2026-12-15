@@ -3,10 +3,7 @@ import robots from "./robots";
 
 describe("robots.txt", () => {
   it("libera o público e fecha as áreas de conta, admin, checkout e pedido", () => {
-    const regra = (Array.isArray(robots().rules) ? robots().rules[0] : robots().rules) as {
-      allow: string;
-      disallow: string[];
-    };
+    const regra = [robots().rules].flat()[0] as { allow: string; disallow: string[] };
 
     expect(regra.allow).toBe("/");
     expect(regra.disallow).toEqual(
