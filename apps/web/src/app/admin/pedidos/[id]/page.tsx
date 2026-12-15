@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { AcoesDoPedidoAdmin } from "@/components/admin/acoes-do-pedido-admin";
-import { SeloDoStatus } from "@/components/ui";
+import { AvisoDePortfolio, SeloDoStatus } from "@/components/ui";
 import { buscarPedidoDoAdmin } from "@/lib/admin/pedidos";
 import { lerTokenDeAcesso } from "@/lib/auth/servidor";
 import { dataRecenteDoPedido } from "@/lib/pedidos/data-recente";
@@ -95,6 +95,8 @@ export default async function DetalheDoPedidoAdmin({ params }: Props) {
           {formatPriceBRL(pedido.totalCentavos)}
         </dd>
       </dl>
+
+      {pedido.status === "aguardando-pagamento" ? <AvisoDePortfolio /> : null}
 
       <section aria-label="Pagamento e entrega" className={`${CAIXA} flex flex-col gap-1 text-sm`}>
         <p>

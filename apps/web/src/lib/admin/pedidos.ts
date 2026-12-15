@@ -72,7 +72,8 @@ export async function buscarPedidoDoAdmin(
 }
 
 export type ResultadoDaAcao =
-  | { tipo: "ok"; pedido: PedidoDoAdmin }
+  /** `pedido` vem quando a API devolve o pedido no formato do admin (a confirmação de pagamento devolve outro). */
+  | { tipo: "ok"; pedido?: PedidoDoAdmin }
   /** `ORDER_STATUS_CONFLICT`: outro toque ou a expiração venceu; a tela recarrega. */
   | { tipo: "conflito"; mensagem: string }
   /** 429: mais de 30 escritas por minuto. */
