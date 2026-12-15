@@ -78,7 +78,10 @@ test("exceção sem registrado, sem motivo ou sem quem reprova", () => {
   for (const campo of ["registrado", "motivo", "quem"]) {
     const { erros } = avaliar({}, [excecao({ [campo]: undefined })]);
 
-    assert.ok(erros.some((e) => e.includes(campo)), `sem ${campo}`);
+    assert.ok(
+      erros.some((e) => e.includes(campo)),
+      `sem ${campo}`,
+    );
   }
 });
 
