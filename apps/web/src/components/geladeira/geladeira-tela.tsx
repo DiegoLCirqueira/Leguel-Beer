@@ -62,6 +62,10 @@ type Props = {
 const PALCO =
   "flex min-h-0 w-full flex-1 items-center justify-center [container-type:size] lg:contents lg:[container-type:normal]";
 
+/** Sobe o toast acima da barra do resumo (3,5 rem), que fica logo acima das abas. */
+const SUBIR_ACIMA_DO_RESUMO =
+  "bottom-[calc(var(--altura-barra-loja,0px)+env(safe-area-inset-bottom,0px)+3.5rem+0.75rem)]";
+
 export function GeladeiraTela({ cotarFrete, catalogo = [] }: Props) {
   const {
     pronta,
@@ -95,11 +99,14 @@ export function GeladeiraTela({ cotarFrete, catalogo = [] }: Props) {
       .querySelector<HTMLElement>(`[data-titulo-da-prateleira="${PRATELEIRAS[0].slug}"]`)
       ?.focus();
   }, [falhouAoBuscar, buscando]);
+  // Com a barra do resumo (56 px, acima das abas) na tela, o toast sobe a altura dela: embaixo dele o
+  // "Desfazer" ficava em cima do botão Resumo e o toque nele desfazia a cerveja recém-adicionada.
+  const barraDoResumoNaTela = pronta && estado.itens.length > 0 && !larga;
   const {
     adicionarComToast,
     toast: toastDeAdicionar,
     limparAviso,
-  } = useAdicionarComToast("z-[60]");
+  } = useAdicionarComToast(barraDoResumoNaTela ? `z-[60] ${SUBIR_ACIMA_DO_RESUMO}` : "z-[60]");
   // O foco volta a um elemento que existe: a fantasma tocada some ao adicionar, então vai à faixa.
   useEffect(() => {
     if (categoriaAberta !== null || focoDaFaixa.current === null) return;
@@ -128,7 +135,7 @@ export function GeladeiraTela({ cotarFrete, catalogo = [] }: Props) {
           : undefined
       }
       aoFechar={() => setToast(null)}
-      className="z-[60]"
+      className={barraDoResumoNaTela && !sheetAberto ? `z-[60] ${SUBIR_ACIMA_DO_RESUMO}` : "z-[60]"}
     />
   ) : null;
   // Com o sheet aberto o foco fica preso nele: o toast entra no sheet para o "Desfazer" ter foco.
