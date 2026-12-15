@@ -11,15 +11,15 @@ const renderizar = (resposta: RespostaNovaSenha | void = undefined) => {
 
 async function preencher(senha = "nova-senha-123", confirmacao = "nova-senha-123") {
   await userEvent.type(screen.getByLabelText("Nova senha"), senha);
-  await userEvent.type(screen.getByLabelText("Confirmar senha"), confirmacao);
+  await userEvent.type(screen.getByLabelText("Confirmar nova senha"), confirmacao);
 }
 
 describe("NovaSenhaForm", () => {
   it("mostra os dois campos com os placeholders, o olho e o botão Salvar nova senha", () => {
     renderizar();
 
-    expect(screen.getByPlaceholderText("Digite a nova senha")).toBeInTheDocument();
-    expect(screen.getByPlaceholderText("Confirme a nova senha")).toBeInTheDocument();
+    expect(screen.getByPlaceholderText("Digite sua nova senha")).toBeInTheDocument();
+    expect(screen.getByPlaceholderText("Confirme sua nova senha")).toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: "Mostrar senha" })).toHaveLength(2);
     expect(screen.getByRole("button", { name: "Salvar nova senha" })).toBeInTheDocument();
   });
@@ -33,10 +33,10 @@ describe("NovaSenhaForm", () => {
     );
 
     await userEvent.clear(screen.getByLabelText("Nova senha"));
-    await userEvent.clear(screen.getByLabelText("Confirmar senha"));
+    await userEvent.clear(screen.getByLabelText("Confirmar nova senha"));
     await preencher("nova-senha-123", "outra-senha-123");
     await userEvent.click(screen.getByRole("button", { name: "Salvar nova senha" }));
-    expect(screen.getByLabelText("Confirmar senha")).toHaveAccessibleDescription(
+    expect(screen.getByLabelText("Confirmar nova senha")).toHaveAccessibleDescription(
       "As senhas não conferem.",
     );
     expect(salvar).not.toHaveBeenCalled();
@@ -57,7 +57,7 @@ describe("NovaSenhaForm", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Salvar nova senha" }));
 
-    expect(await screen.findByText("Este link expirou ou já foi usado.")).toBeInTheDocument();
+    expect(await screen.findByText("Link inválido ou expirado")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Pedir novo link" })).toHaveAttribute(
       "href",
       "/recuperar-senha",
@@ -116,5 +116,36 @@ describe("NovaSenhaForm", () => {
     expect(
       await screen.findByText("Não foi possível concluir agora. Tente de novo em instantes."),
     ).toBeInTheDocument();
+  });
+
+  it("o cartão de requisitos mostra só 'Mínimo de 8 caracteres', que ganha o visto com 8 ou mais", async () => {
+    renderizar();
+
+    const requisito = screen.getByText("Mínimo de 8 caracteres").closest("li");
+    expect(screen.getByText("Requisitos da senha:")).toBeInTheDocument();
+    expect(screen.queryByText(/maiúscula|minúscula|Um número/)).not.toBeInTheDocument();
+    expect(requisito).toHaveAttribute("data-atendido", "false");
+
+    await userEvent.type(screen.getByLabelText("Nova senha"), "1234567");
+    expect(requisito).toHaveAttribute("data-atendido", "false");
+    await userEvent.type(screen.getByLabelText("Nova senha"), "8");
+    expect(requisito).toHaveAttribute("data-atendido", "true");
+  });
+
+  it("link inválido mostra o cartão com o título, o texto e o botão Pedir novo link", async () => {
+    renderizar({ tipo: "link-invalido" });
+    await preencher();
+
+    await userEvent.click(screen.getByRole("button", { name: "Salvar nova senha" }));
+
+    const cartao = await screen.findByRole("alert");
+    expect(cartao).toHaveTextContent("Link inválido ou expirado");
+    expect(cartao).toHaveTextContent(
+      "O link de redefinição de senha não é mais válido. Solicite um novo link para continuar.",
+    );
+    expect(screen.getByRole("link", { name: "Pedir novo link" })).toHaveAttribute(
+      "href",
+      "/recuperar-senha",
+    );
   });
 });
