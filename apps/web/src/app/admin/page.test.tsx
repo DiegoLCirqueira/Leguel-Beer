@@ -174,6 +174,7 @@ describe("/admin (Resumo)", () => {
       tipo: "ok",
       resumo: resumo({ cervejasComEstoqueBaixo: 0, pedidosPagosAguardandoPreparo: 0 }),
     });
+    estoque.mockResolvedValue({ tipo: "ok", itens: [] });
     await abrir();
 
     expect(document.querySelector("main .text-aviso")).toBeNull();
