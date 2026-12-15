@@ -50,7 +50,11 @@ describe("FormularioDeEntrega", () => {
     await salvarForm();
     await waitFor(() =>
       expect(salvar).toHaveBeenCalledWith(
-        expect.objectContaining({ valorPorKmCentavos: 200, taxaBaseCentavos: 500, raioMaximoKm: 20 }),
+        expect.objectContaining({
+          valorPorKmCentavos: 200,
+          taxaBaseCentavos: 500,
+          raioMaximoKm: 20,
+        }),
       ),
     );
     expect(await screen.findByText("Configurações salvas.")).toBeInTheDocument();
@@ -79,7 +83,9 @@ describe("FormularioDeEntrega", () => {
     render(<FormularioDeEntrega inicial={inicial} />);
     await salvarForm();
     expect(
-      await screen.findByText("Não conseguimos calcular o frete agora. Tente de novo em instantes."),
+      await screen.findByText(
+        "Não conseguimos calcular o frete agora. Tente de novo em instantes.",
+      ),
     ).toBeInTheDocument();
     expect(atualizar).not.toHaveBeenCalled();
   });
