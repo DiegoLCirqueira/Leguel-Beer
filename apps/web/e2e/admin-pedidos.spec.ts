@@ -14,7 +14,7 @@ test.describe("Pedidos do admin", () => {
   let restaurarEstoque: (() => void) | undefined;
   test.beforeAll(() => {
     if (modo === "pular") return;
-    restaurarEstoque = guardarEstoque();
+    restaurarEstoque = guardarEstoque(["mare-alta"]);
   });
   test.afterAll(() => restaurarEstoque?.());
 
