@@ -6,6 +6,7 @@ import { reenviarAction, entrarAction } from "./actions";
 
 export const metadata: Metadata = {
   title: "Entrar | Leguelé Beer",
+  robots: { index: false },
 };
 
 type Props = {
