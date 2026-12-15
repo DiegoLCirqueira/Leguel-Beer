@@ -18,7 +18,7 @@ No preview de 14/12 a função da API na Vercel falhou com `ERR_REQUIRE_ESM`. O 
 
 - A função é **um único bundle ESM** gerado por esbuild (com SWC para os metadados de decorators), a partir de `src/serverless/vercel-entry.ts`, pelo script `build:vercel` (`apps/api/scripts/build-vercel.mjs`).
 - `apps/api/api/index.mjs` é **versionado** e só reexporta `./_bundle.mjs`. O bundle `api/_bundle.mjs` é gerado no build e fica fora do git (o `_` evita que ele vire função).
-- `prisma generate` roda **antes** do bundle (no `postinstall`), para o Prisma Client entrar no bundle junto com o `@leguele/shared` compilado.
+- `prisma generate` roda **antes** do bundle, em dois lugares: no `postinstall` do pacote e como passo explícito do Build Command do painel da Vercel (o `src/generated` não é versionado), para o Prisma Client entrar no bundle junto com o `@leguele/shared` compilado.
 - Detalhes de projeto, Build Command e rota: [[vercel-projetos-e-cron]].
 
 ## Por quê
