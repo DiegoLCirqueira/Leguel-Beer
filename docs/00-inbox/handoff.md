@@ -19,7 +19,7 @@ Sobrescrito pelo Orchestrator ao fim de cada ordem. A próxima conversa começa 
 - **Portais do Maestri:** "Leguelé iPhone 390" = localhost (o dev roda do worktree `leguele-audit-main`, branch `main`); "Leguelé Android" = site publicado.
 - **Fluxo de pagamento** ([[ADR-024-fluxo-direto-a-pagamento-confirmado]]): "Finalizar pedido" vai direto a "Pagamento confirmado" ([[checkout]], [[pagamento]]).
 
-## Leva de 15/12 a 16/12 (#523 a #541), na `main`
+## Leva de 15/12 a 16/12 (#523 a #541), na `main` (exceto #528, #529 e #541, ainda abertos)
 
 Admin: Painel compacto (#523), estados vazios (#525), listas do Resumo (#537) e a11y (#540). Cliente: esqueleto de Conta e Pedidos (#528), editar endereço (#538), Dados pessoais (#539), páginas de erro (#541). API: limites por conta e inventário de rotas (#524), cobertura (#526), log sem query e aviso 401/403/429 (#533). Dependências (#534, exceção de `minimatch` até 2027-01-15). Docs: backup (#530), observabilidade (#531), runbook (#535), reconciliação de specs (#527), decisões de conta e endereços (#532), lista de telas (#536). Detalhes e decisões vetáveis em [[2026-12-15]]. **ADR proposto:** [[ADR-025-limites-de-requisicao-em-memoria-por-instancia]].
 
