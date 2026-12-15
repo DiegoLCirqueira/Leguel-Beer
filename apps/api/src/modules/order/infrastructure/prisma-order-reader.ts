@@ -6,12 +6,54 @@ import type {
   OrderReader,
 } from "../domain/order-reader.js";
 import type { PrismaService } from "../../../common/prisma/prisma.service.js";
+import type { Prisma } from "../../../generated/prisma/client.js";
 import { paymentOf } from "./payment-of.js";
 import { STATUS_BY_ROW } from "./prisma-order-repository.js";
 
 const ROW_BY_STATUS = Object.fromEntries(
   Object.entries(STATUS_BY_ROW).map(([row, status]) => [status, row]),
 ) as Record<StatusDoPedido, keyof typeof STATUS_BY_ROW>;
+
+type DetailSource = Prisma.OrderGetPayload<{ include: { items: true; statusHistory: true } }>;
+
+/** O pedido no formato de leitura (usado pelo cliente e pelo admin); só traz status e data no histórico. */
+export function orderDetailRowOf(row: DetailSource): OrderDetailRow {
+  return {
+    id: row.id,
+    number: row.number,
+    status: STATUS_BY_ROW[row.status],
+    createdAt: row.createdAt,
+    expiresAt: row.expiresAt,
+    mode: row.deliveryMode === "PICKUP" ? "retirada" : "entrega",
+    payment: paymentOf(row),
+    items: row.items.map((item) => ({
+      beerId: item.beerId,
+      name: item.name,
+      priceCents: item.unitPriceCents,
+      quantity: item.quantity,
+    })),
+    subtotalCents: row.subtotalCents,
+    shippingCents: row.shippingCents,
+    totalCents: row.totalCents,
+    shipTo:
+      row.shipZip === null
+        ? null
+        : {
+            zip: row.shipZip,
+            street: row.shipStreet ?? "",
+            number: row.shipNumber ?? "",
+            complement: row.shipComplement,
+            district: row.shipDistrict ?? "",
+            city: row.shipCity ?? "",
+            state: row.shipState ?? "",
+          },
+    // Só o status e a data: o motivo e quem mudou são internos.
+    history: row.statusHistory.map((change) => ({
+      status: STATUS_BY_ROW[change.toStatus],
+      at: change.createdAt,
+    })),
+  };
+}
 
 export class PrismaOrderReader implements OrderReader {
   constructor(private readonly prisma: PrismaService) {}
@@ -70,41 +112,7 @@ export class PrismaOrderReader implements OrderReader {
       },
     });
     if (!row) return null;
-    return {
-      id: row.id,
-      number: row.number,
-      status: STATUS_BY_ROW[row.status],
-      createdAt: row.createdAt,
-      expiresAt: row.expiresAt,
-      mode: row.deliveryMode === "PICKUP" ? "retirada" : "entrega",
-      payment: paymentOf(row),
-      items: row.items.map((item) => ({
-        beerId: item.beerId,
-        name: item.name,
-        priceCents: item.unitPriceCents,
-        quantity: item.quantity,
-      })),
-      subtotalCents: row.subtotalCents,
-      shippingCents: row.shippingCents,
-      totalCents: row.totalCents,
-      shipTo:
-        row.shipZip === null
-          ? null
-          : {
-              zip: row.shipZip,
-              street: row.shipStreet ?? "",
-              number: row.shipNumber ?? "",
-              complement: row.shipComplement,
-              district: row.shipDistrict ?? "",
-              city: row.shipCity ?? "",
-              state: row.shipState ?? "",
-            },
-      // Só o status e a data: o motivo e quem mudou são internos.
-      history: row.statusHistory.map((change) => ({
-        status: STATUS_BY_ROW[change.toStatus],
-        at: change.createdAt,
-      })),
-    };
+    return orderDetailRowOf(row);
   }
 
   async findDueOwnedIds(ownerId: string, at: Date, limit: number): Promise<string[]> {
