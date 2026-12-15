@@ -150,19 +150,30 @@ export async function enviarFotoDaCerveja(
     if (!lido.success) return { tipo: "erro" };
     const { caminho } = lido.data;
 
-    const envio = await fetch(`${supabase}/storage/v1/object/cervejas-envio/${caminho}`, {
-      method: "POST",
-      cache: "no-store",
-      signal: AbortSignal.timeout(TEMPO_LIMITE_MS),
-      headers: {
-        Authorization: `Bearer ${token}`,
-        apikey: anon,
-        "Content-Type": "image/webp",
-        "x-upsert": "false",
-      },
-      body: bytes as unknown as BodyInit,
-    });
-    if (!envio.ok) return { tipo: "erro" };
+    const indisponivel: ResultadoDaFoto = {
+      tipo: "recusado",
+      mensagem: "Envio de fotos indisponível no momento. Tente de novo mais tarde.",
+    };
+    // Em produção o bucket pode ainda não existir (migration das fotos): isso não pode quebrar a tela.
+    let envio: Response;
+    try {
+      envio = await fetch(`${supabase}/storage/v1/object/cervejas-envio/${caminho}`, {
+        method: "POST",
+        cache: "no-store",
+        signal: AbortSignal.timeout(TEMPO_LIMITE_MS),
+        headers: {
+          Authorization: `Bearer ${token}`,
+          apikey: anon,
+          "Content-Type": "image/webp",
+          "x-upsert": "false",
+        },
+        body: bytes as unknown as BodyInit,
+      });
+    } catch {
+      return indisponivel;
+    }
+    if (envio.status === 401 || envio.status === 403) return { tipo: "sem-sessao" };
+    if (!envio.ok) return indisponivel;
 
     const publicacao = await pedir(`/admin/cervejas/${id}/foto`, token, {
       method: "POST",
