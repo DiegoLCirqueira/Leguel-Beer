@@ -1,24 +1,23 @@
 "use client";
 
-import { estoqueBaixo, formatPriceBRL, type CervejaDetalhe } from "@leguele/shared";
-import { Hop, Layers, Refrigerator, Truck } from "lucide-react";
+import {
+  estoqueBaixo,
+  formatPriceBRL,
+  nivelDeAmargor,
+  rotuloDoAmargor,
+  type CervejaDetalhe,
+} from "@leguele/shared";
+import { ArrowRight, Beaker, Beer, Hop, Layers, Refrigerator, Truck } from "lucide-react";
 import Image from "next/image";
 import { useId, useState } from "react";
-import {
-  BarraFixa,
-  BlocoDePreco,
-  Button,
-  SeloEsgotado,
-  Stepper,
-  StyleBadge,
-} from "@/components/ui";
+import { BlocoDePreco, Button, SeloEsgotado, Stepper, StyleBadge } from "@/components/ui";
 import { useAdicionarComToast } from "@/components/geladeira/use-adicionar-com-toast";
 import { IMAGEM_PADRAO, formatarTeor } from "@/lib/catalogo/formato";
 
 const avisoDeEstoque = (n: number) =>
   n === 1 ? "Última unidade em estoque!" : `Últimas ${n} unidades em estoque!`;
 
-/** Página de produto: ficha, preço com desconto, aviso de estoque, quantidade e o botão fixo. */
+/** Página de produto: ficha, preço com desconto, aviso de estoque, quantidade e o botão de adicionar. */
 export function ProdutoConteudo({ cerveja }: { cerveja: CervejaDetalhe }) {
   const idMotivo = useId();
   const [quantidade, setQuantidade] = useState(1);
@@ -97,18 +96,28 @@ export function ProdutoConteudo({ cerveja }: { cerveja: CervejaDetalhe }) {
             ) : null}
             <ul
               aria-label="Ficha técnica"
-              className="mt-1 grid w-full grid-cols-3 divide-x divide-borda border-t border-borda pt-2 text-center"
+              className="mt-1 flex w-full justify-around divide-x divide-borda border-t border-borda pt-2 text-center"
             >
-              {[
-                ["Teor alcoólico", `${formatarTeor(teorAlcoolico)}%`],
-                ["IBU", String(ibu)],
-                ["Volume", `${volumeMl} ml`],
-              ].map(([rotulo, valor]) => (
-                <li key={rotulo} className="flex min-w-0 flex-col gap-0.5 px-1">
-                  <span className="text-xs leading-tight text-texto-suave">{rotulo}</span>
-                  <span className="text-sm font-semibold text-primaria">{valor}</span>
+              {nivelDeAmargor(ibu) ? (
+                <li className="flex min-w-0 flex-col items-center gap-0.5 px-1">
+                  <Hop aria-hidden="true" className="size-5 text-primaria" />
+                  <span className="text-xs leading-tight text-texto-suave">Amargor</span>
+                  <span className="text-sm font-semibold text-primaria">
+                    {rotuloDoAmargor(nivelDeAmargor(ibu)!)}
+                    <span className="sr-only">{`, IBU ${ibu}`}</span>
+                  </span>
                 </li>
-              ))}
+              ) : null}
+              <li className="flex min-w-0 flex-col items-center gap-0.5 px-1">
+                <Beer aria-hidden="true" className="size-5 text-primaria" />
+                <span className="text-xs leading-tight text-texto-suave">Teor alcoólico</span>
+                <span className="text-sm font-semibold text-primaria">{`${formatarTeor(teorAlcoolico)}%`}</span>
+              </li>
+              <li className="flex min-w-0 flex-col items-center gap-0.5 px-1">
+                <Beaker aria-hidden="true" className="size-5 text-primaria" />
+                <span className="text-xs leading-tight text-texto-suave">Volume</span>
+                <span className="text-sm font-semibold text-primaria">{`${volumeMl}\u00a0ml`}</span>
+              </li>
             </ul>
           </div>
         </div>
@@ -176,26 +185,27 @@ export function ProdutoConteudo({ cerveja }: { cerveja: CervejaDetalhe }) {
             {avisoDeEstoque(quantidadeDisponivel)}
           </p>
         ) : null}
-        <p className="flex items-center gap-3 rounded-2xl border border-borda px-4 py-3 text-texto">
-          <Truck aria-hidden="true" className="size-6 shrink-0 text-primaria" />
-          Frete grátis em compras a partir de R$ 150,00
-        </p>
-      </main>
-      <BarraFixa className="bottom-[calc(var(--altura-abas)+env(safe-area-inset-bottom,0px))] pb-0">
         <Button
           disabled={esgotada}
           onClick={() => adicionarComToast(cerveja, quantidade)}
           aria-describedby={esgotada ? idMotivo : undefined}
           iconLeft={<Refrigerator aria-hidden="true" className="size-5" />}
+          iconRight={
+            <ArrowRight data-testid="seta-adicionar" aria-hidden="true" className="size-5" />
+          }
         >
-          Adicionar à geladeira
+          Adicionar ao pedido
         </Button>
         {esgotada ? (
           <span id={idMotivo} className="sr-only">
             Cerveja esgotada.
           </span>
         ) : null}
-      </BarraFixa>
+        <p className="flex items-center gap-3 rounded-2xl border border-borda px-4 py-3 text-texto">
+          <Truck aria-hidden="true" className="size-6 shrink-0 text-primaria" />
+          Frete grátis em compras a partir de R$ 150,00
+        </p>
+      </main>
       {toast}
     </>
   );

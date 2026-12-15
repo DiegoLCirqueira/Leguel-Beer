@@ -54,7 +54,7 @@ test("a esgotada mostra o selo, sem seletor, e o botão fica desabilitado", asyn
 
   await expect(page.getByText("Esgotado", { exact: true })).toBeVisible();
   await expect(page.getByRole("group", { name: /Quantidade/ })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Adicionar à geladeira" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Adicionar ao pedido" })).toBeDisabled();
 });
 
 test("slug que não existe mostra Cerveja não encontrada e Ver catálogo leva ao catálogo", async ({
@@ -85,16 +85,17 @@ test("o seletor sobe de 1 até a quantidade e o botão fixo fica no pé da tela,
   await expect(
     page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Produtos" }),
   ).toHaveAttribute("aria-current", "page");
-  const botao = await page.getByRole("button", { name: "Adicionar à geladeira" }).boundingBox();
-  expect((botao?.y ?? 0) + (botao?.height ?? 0)).toBeLessThanOrEqual(844);
-  const abas = await page.getByRole("navigation", { name: "Principal" }).boundingBox();
-  // O botão fixo fica logo acima das abas (a altura delas é medida, não repetida aqui).
-  expect((botao?.y ?? 0) + (botao?.height ?? 0)).toBeLessThanOrEqual((abas?.y ?? 0) + 1);
-  expect(botao?.y ?? 0).toBeGreaterThan((abas?.y ?? 0) - 100);
-
+  // O botão está no fluxo da página (abaixo do card de preço): rolando até o fim, nem ele nem a
+  // linha de frete ficam escondidos pelas abas flutuantes.
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-  const frete = await page.getByText("Frete grátis em compras a partir de R$ 150,00").boundingBox();
-  expect((frete?.y ?? 0) + (frete?.height ?? 0)).toBeLessThanOrEqual(botao?.y ?? 0);
+  const botao = (await page.getByRole("button", { name: "Adicionar ao pedido" }).boundingBox())!;
+  const abas = (await page.getByRole("navigation", { name: "Principal" }).boundingBox())!;
+  const frete = (await page
+    .getByText("Frete grátis em compras a partir de R$ 150,00")
+    .boundingBox())!;
+  expect(botao.y + botao.height).toBeLessThanOrEqual(abas.y + 1);
+  expect(frete.y + frete.height).toBeLessThanOrEqual(abas.y + 1);
+  expect(botao.y + botao.height).toBeLessThanOrEqual(frete.y);
 });
 
 test("o card do catálogo abre a página da cerveja", async ({ page }) => {
@@ -112,7 +113,7 @@ test("o card do catálogo abre a página da cerveja", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1, name: "Maré Alta" })).toBeVisible();
 });
 
-test("em 195x422 (zoom de 200%) não há rolagem horizontal e o botão fixo segue à vista", async ({
+test("em 195x422 (zoom de 200%) não há rolagem horizontal e o botão de adicionar é alcançável", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 195, height: 422 });
@@ -125,9 +126,9 @@ test("em 195x422 (zoom de 200%) não há rolagem horizontal e o botão fixo segu
   );
 
   expect(excesso).toBeLessThanOrEqual(0);
-  await expect(page.getByRole("button", { name: "Adicionar à geladeira" })).toBeInViewport({
-    ratio: 1,
-  });
+  const botao = page.getByRole("button", { name: "Adicionar ao pedido" });
+  await botao.scrollIntoViewIfNeeded();
+  await expect(botao).toBeInViewport({ ratio: 1 });
 });
 
 test("/catalogo/destaques não é cerveja: mostra Cerveja não encontrada, não erro", async ({
@@ -251,12 +252,10 @@ for (const tamanho of [
     expect(garrafa.height).toBeGreaterThanOrEqual(tamanho.height * 0.3);
     expect(garrafa.x + garrafa.width).toBeLessThanOrEqual(titulo.x + 1);
 
-    // Rolando até o fim, o card de preço fica acima da barra do botão, não escondido por ela.
+    // O card de preço vem antes do botão, que está no fluxo da página.
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     const card = (await page.getByRole("group", { name: "Quantidade e preço" }).boundingBox())!;
-    const botao = (await page
-      .getByRole("button", { name: "Adicionar à geladeira" })
-      .boundingBox())!;
+    const botao = (await page.getByRole("button", { name: "Adicionar ao pedido" }).boundingBox())!;
     expect(card.y + card.height).toBeLessThanOrEqual(botao.y);
   });
 }

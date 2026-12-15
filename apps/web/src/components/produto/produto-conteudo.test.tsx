@@ -61,9 +61,11 @@ describe("ProdutoConteudo", () => {
     const ficha = screen.getByRole("list", { name: "Ficha técnica" });
     expect(within(ficha).getByText("Teor alcoólico")).toBeInTheDocument();
     expect(within(ficha).getByText("6,5%")).toBeInTheDocument();
-    expect(within(ficha).getByText("IBU")).toBeInTheDocument();
-    expect(within(ficha).getByText("65")).toBeInTheDocument();
+    expect(within(ficha).getByText("Amargor")).toBeInTheDocument();
+    expect(within(ficha).getByText("Alto")).toBeVisible();
     expect(within(ficha).getByText("330 ml")).toBeInTheDocument();
+    // Espaço que não quebra: "330" e "ml" nunca ficam em linhas diferentes em tela estreita.
+    expect(ficha.textContent).toContain("330\u00a0ml");
     expect(screen.getAllByText(/R\$\s*32,00/).length).toBeGreaterThan(0);
     expect(screen.getByText(/R\$\s*36,90/)).toBeInTheDocument();
     expect(screen.getByText("-13%")).toBeInTheDocument();
@@ -109,6 +111,25 @@ describe("ProdutoConteudo", () => {
     expect(screen.queryByRole("region", { name: "Notas de Sabor" })).not.toBeInTheDocument();
   });
 
+  it.each([
+    [20, "Baixo"],
+    [26, "Médio"],
+    [46, "Alto"],
+  ])("IBU %i aparece como Amargor %s, com o IBU no texto de leitor de tela", (ibu, nivel) => {
+    render(<ProdutoConteudo cerveja={cerveja({ ibu })} />);
+
+    const item = screen.getByText("Amargor").closest("li")!;
+    expect(item).toHaveTextContent(`Amargor${nivel}, IBU ${ibu}`);
+    expect(within(item).getByText(`, IBU ${ibu}`)).toHaveClass("sr-only");
+  });
+
+  it("sem IBU o indicador de Amargor não aparece", () => {
+    render(<ProdutoConteudo cerveja={cerveja({ ibu: null as never })} />);
+
+    expect(screen.queryByText("Amargor")).not.toBeInTheDocument();
+    expect(screen.getByText("Teor alcoólico")).toBeInTheDocument();
+  });
+
   it("sem descrição a seção não aparece", () => {
     render(<ProdutoConteudo cerveja={cerveja({ descricao: null })} />);
 
@@ -152,13 +173,13 @@ describe("ProdutoConteudo", () => {
     );
   });
 
-  it("escolher 3 e tocar em 'Adicionar à geladeira' põe 3 unidades e mostra o toast com 'Desfazer'", async () => {
+  it("escolher 3 e tocar em 'Adicionar ao pedido' põe 3 unidades e mostra o toast com 'Desfazer'", async () => {
     render(<ProdutoConteudo cerveja={cerveja({ quantidadeDisponivel: 5 })} />);
 
     const mais = screen.getByRole("button", { name: "Aumentar quantidade" });
     await userEvent.click(mais);
     await userEvent.click(mais);
-    await userEvent.click(screen.getByRole("button", { name: "Adicionar à geladeira" }));
+    await userEvent.click(screen.getByRole("button", { name: "Adicionar ao pedido" }));
 
     expect(screen.getByTestId("contador")).toHaveTextContent("3");
     expect(textosDeStatus()).toContain("Maré Alta foi para a geladeira");
@@ -166,11 +187,22 @@ describe("ProdutoConteudo", () => {
     expect(screen.getByTestId("contador")).toHaveTextContent("0");
   });
 
+  it("o botão 'Adicionar ao pedido' fica no fluxo da página, abaixo do card de quantidade e preço, e não numa barra fixa", () => {
+    render(<ProdutoConteudo cerveja={cerveja()} />);
+
+    const card = screen.getByRole("group", { name: "Quantidade e preço" });
+    const botao = screen.getByRole("button", { name: "Adicionar ao pedido" });
+    expect(card.compareDocumentPosition(botao) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(botao.closest(".fixed")).toBeNull();
+    expect(botao.closest("main")).not.toBeNull();
+    expect(within(botao).getByTestId("seta-adicionar")).toBeInTheDocument();
+  });
+
   it("passando do disponível mostra 'Só temos N unidades' e nada muda", async () => {
     render(<ProdutoConteudo cerveja={cerveja({ quantidadeDisponivel: 2 })} />);
 
     await userEvent.click(screen.getByRole("button", { name: "Aumentar quantidade" }));
-    const botao = screen.getByRole("button", { name: "Adicionar à geladeira" });
+    const botao = screen.getByRole("button", { name: "Adicionar ao pedido" });
     await userEvent.click(botao);
     await userEvent.click(botao);
 
@@ -183,7 +215,7 @@ describe("ProdutoConteudo", () => {
 
     expect(screen.getByText("Esgotado")).toBeInTheDocument();
     expect(screen.queryByRole("group", { name: /Quantidade/ })).not.toBeInTheDocument();
-    const botao = screen.getByRole("button", { name: "Adicionar à geladeira" });
+    const botao = screen.getByRole("button", { name: "Adicionar ao pedido" });
     expect(botao).toBeDisabled();
     expect(botao).toHaveAccessibleDescription("Cerveja esgotada.");
   });
@@ -210,7 +242,7 @@ describe("ProdutoConteudo", () => {
     const mais = screen.getByRole("button", { name: "Aumentar quantidade" });
     await userEvent.click(mais);
     await userEvent.click(mais);
-    await userEvent.click(screen.getByRole("button", { name: "Adicionar à geladeira" }));
+    await userEvent.click(screen.getByRole("button", { name: "Adicionar ao pedido" }));
 
     expect(screen.getByTestId("contador")).toHaveTextContent("3");
     expect(textosDeStatus()).toContain("Só temos 5 unidades");

@@ -85,7 +85,7 @@ test.describe("convidado", () => {
     const mais = page.getByRole("button", { name: "Aumentar quantidade" });
     await mais.click();
     await mais.click();
-    await page.getByRole("button", { name: "Adicionar à geladeira" }).click();
+    await page.getByRole("button", { name: "Adicionar ao pedido" }).click();
 
     await expect(
       page.getByRole("status").filter({ hasText: "Maré Alta foi para a geladeira" }),
