@@ -1,5 +1,5 @@
 import { cruise } from "dependency-cruiser";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -15,7 +15,7 @@ describe("regra de camadas: dependências só para dentro", () => {
   let workdir: string;
 
   beforeAll(() => {
-    workdir = mkdtempSync(join(tmpdir(), "leguele-layers-"));
+    workdir = mkdtempSync(join(realpathSync(tmpdir()), "leguele-layers-"));
     for (const layer of LAYERS) {
       mkdirSync(join(workdir, MODULE_DIR, layer), { recursive: true });
       writeFileSync(join(workdir, MODULE_DIR, layer, "alvo.ts"), "export const alvo = 1;\n");
