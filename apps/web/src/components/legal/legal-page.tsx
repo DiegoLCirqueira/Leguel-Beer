@@ -34,9 +34,9 @@ export function LegalPage({
       <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-6 pb-12 pt-4 text-texto">
         <BotaoVoltarLegal />
         <header className="flex flex-col items-center gap-3 text-center">
-          <div className="flex items-center justify-center gap-3 text-primaria">
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-primaria">
             {icone}
-            <h1 className="font-titulo text-balance text-4xl leading-tight text-texto">
+            <h1 className="font-titulo min-w-0 text-balance text-3xl leading-tight text-texto [overflow-wrap:anywhere] min-[360px]:text-4xl">
               {palavras.length > 0 ? `${palavras.join(" ")} ` : ""}
               <span className="text-primaria">{ultima}</span>
             </h1>
