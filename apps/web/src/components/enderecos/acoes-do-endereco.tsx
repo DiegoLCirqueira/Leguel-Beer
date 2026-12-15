@@ -1,10 +1,11 @@
 "use client";
 
-import { Trash2 } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import { excluirEnderecoAction, tornarPadraoAction } from "@/app/(loja)/conta/enderecos/actions";
 import type { ResultadoDaAcao } from "@/app/(loja)/conta/enderecos/actions";
-import { Button } from "@/components/ui";
+import { Button, buttonVariants } from "@/components/ui";
 import { ID_TITULO_ENDERECOS } from "@/lib/enderecos/ids";
 
 const AVISOS: Record<Exclude<ResultadoDaAcao["tipo"], "ok">, string> = {
@@ -15,7 +16,7 @@ const AVISOS: Record<Exclude<ResultadoDaAcao["tipo"], "ok">, string> = {
 
 type Props = { id: string; nome: string; padrao: boolean };
 
-/** "Tornar padrão" e "Excluir" de um endereço. A lista se atualiza pela ação do servidor. */
+/** "Editar", "Excluir" e "Tornar principal" de um endereço. A lista se atualiza pela ação do servidor. */
 export function AcoesDoEndereco({ id, nome, padrao }: Props) {
   const [ocupado, iniciar] = useTransition();
   const [aviso, setAviso] = useState<string | null>(null);
@@ -31,6 +32,17 @@ export function AcoesDoEndereco({ id, nome, padrao }: Props) {
 
   return (
     <div className="flex flex-col items-center gap-2">
+      <Link
+        href={`/conta/enderecos/${id}/editar`}
+        aria-label={`Editar: ${nome}`}
+        className={buttonVariants({
+          variant: "outline",
+          size: "sm",
+          className: "size-11 w-11 px-0",
+        })}
+      >
+        <Pencil aria-hidden="true" className="size-5" />
+      </Link>
       <Button
         variant="ghost"
         className="size-11 w-11 border-erro px-0 text-erro hover:border-erro hover:bg-erro/10"
@@ -44,11 +56,11 @@ export function AcoesDoEndereco({ id, nome, padrao }: Props) {
         <button
           type="button"
           disabled={ocupado}
-          aria-label={`Tornar padrão: ${nome}`}
+          aria-label={`Tornar principal: ${nome}`}
           className="inline-flex min-h-11 items-center text-xs font-semibold text-primaria underline underline-offset-2 disabled:opacity-60"
           onClick={() => executar(tornarPadraoAction)}
         >
-          Tornar padrão
+          Tornar principal
         </button>
       )}
       {aviso ? (
