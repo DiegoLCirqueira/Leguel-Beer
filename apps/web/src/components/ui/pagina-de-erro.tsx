@@ -19,7 +19,9 @@ export function PaginaDeErro({ icone: Icone, titulo, texto, acao }: Props) {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col items-center justify-center gap-4 px-6 py-10 text-center text-texto">
       <Icone aria-hidden="true" className="size-14 text-primaria" />
-      <TituloComFaiscas>{titulo}</TituloComFaiscas>
+      <div className="w-full max-[359px]:[&_svg]:hidden [&_h1_span]:[overflow-wrap:anywhere]">
+        <TituloComFaiscas>{titulo}</TituloComFaiscas>
+      </div>
       <FioComLupulo />
       {texto ? <p className="text-texto-suave">{texto}</p> : null}
       <div className="flex w-full flex-col gap-3">
