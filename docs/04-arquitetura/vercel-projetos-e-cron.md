@@ -46,6 +46,8 @@ Como a função sobe: `apps/api/vercel.json` reescreve `/(.*)` para `/api`. A fu
 
 **Regra:** só a `main` faz build. `apps/web/vercel.json` (novo) e `apps/api/vercel.json` declaram `ignoreCommand`: `bash -c 'if [ "$VERCEL_GIT_COMMIT_REF" = "main" ]; then exit 1; else exit 0; fi'`. Pela documentação, saída 0 ignora o build e saída 1 deixa o build seguir; branch diferente de `main` sai com 0.
 
+**Segunda trava (`git.deploymentEnabled`):** os dois `vercel.json` também levam `{"git":{"deploymentEnabled":{"*":false,"main":true}}}`, que a Vercel documenta com glob de branch ([changelog](https://vercel.com/changelog/granular-branch-matching-for-git-configuration-in-vercel-json), [Git configuration](https://vercel.com/docs/project-configuration/git-configuration)) e que impede a criação do deploy das outras branches. O `ignoreCommand` fica como segunda proteção. **Não verificado em produção:** que `main: true` vence o `*: false`. Plano: confirmar no primeiro deploy da `main` depois deste PR; se a `main` deixar de fazer deploy, reverter só a chave `git`.
+
 **Ressalva:** a documentação não diz se um deploy ignorado ainda conta no limite diário; relatos de terceiros dizem que a contagem acontece na criação, antes do `ignoreCommand`. Esta regra poupa build e o ambiente de preview, mas pode não zerar a contagem; confira o painel de uso depois de alguns pushes. Os previews nunca usaram o banco de produção ([[ADR-021-merge-vira-deploy-na-vercel]]); esta regra só reforça isso. Para validar uma branch use o CI do GitHub, não o preview.
 
 ## Como conferir ou girar o segredo
