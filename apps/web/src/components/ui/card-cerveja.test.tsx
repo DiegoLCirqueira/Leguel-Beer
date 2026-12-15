@@ -71,10 +71,20 @@ describe("CardCerveja", () => {
     expect(titulo.compareDocumentPosition(linha) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it("o estilo longo não é cortado com reticências: a pílula quebra de linha", () => {
-    render(<CardCerveja cerveja={cerveja({ estilo: "Juicy Hazy IPA" })} />);
+  it("o estilo longo fica numa linha só, com reticências, e o texto inteiro vai no title", () => {
+    const longo = "Red Ale (hibisco e frutas vermelhas)";
+    render(<CardCerveja cerveja={cerveja({ estilo: longo })} />);
 
-    expect(screen.getByText("Juicy Hazy IPA")).not.toHaveClass("truncate");
+    const pilula = screen.getByText(longo);
+    expect(pilula).toHaveClass("truncate");
+    expect(pilula).toHaveAttribute("title", longo);
+  });
+
+  it("o estilo é menor em telas estreitas (11 px) e volta a 12 px a partir de 390 px", () => {
+    render(<CardCerveja cerveja={cerveja()} />);
+
+    const pilula = screen.getByText("American IPA");
+    expect(pilula).toHaveClass("text-[11px]", "min-[390px]:text-xs");
   });
 
   it("com imagem da cerveja descreve a garrafa; sem imagem usa a imagem padrão, decorativa", () => {
