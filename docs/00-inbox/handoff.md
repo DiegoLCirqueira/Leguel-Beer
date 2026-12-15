@@ -19,6 +19,10 @@ Sobrescrito pelo Orchestrator ao fim de cada ordem. A próxima conversa começa 
 - **Portais do Maestri:** "Leguelé iPhone 390" = localhost (o dev roda do worktree `leguele-audit-main`, branch `main`); "Leguelé Android" = site publicado.
 - **Fluxo de pagamento** ([[ADR-024-fluxo-direto-a-pagamento-confirmado]]): "Finalizar pedido" vai direto a "Pagamento confirmado" ([[checkout]], [[pagamento]]).
 
+## Leva de 15/12 a 16/12 (#523 a #541), na `main`
+
+Admin: Painel compacto (#523), estados vazios (#525), listas do Resumo (#537) e a11y (#540). Cliente: esqueleto de Conta e Pedidos (#528), editar endereço (#538), Dados pessoais (#539), páginas de erro (#541). API: limites por conta e inventário de rotas (#524), cobertura (#526), log sem query e aviso 401/403/429 (#533). Dependências (#534, exceção de `minimatch` até 2027-01-15). Docs: backup (#530), observabilidade (#531), runbook (#535), reconciliação de specs (#527), decisões de conta e endereços (#532), lista de telas (#536). Detalhes e decisões vetáveis em [[2026-12-15]]. **ADR proposto:** [[ADR-025-limites-de-requisicao-em-memoria-por-instancia]].
+
 ## Estado
 
 - **Previews só da `main` (#512) e deploy de produção:** funcionaram; a `main` voltou a deployar (web e API OK) depois do limite diário da Vercel ([[vercel-projetos-e-cron]], [[licoes-aprendidas]]).
@@ -28,15 +32,22 @@ Sobrescrito pelo Orchestrator ao fim de cada ordem. A próxima conversa começa 
 - **Terminais de agentes** que voltam com `claude --continue` ou depois de `/clear` perdem as aprovações por SHA: reenviar o briefing e reconfirmar ([[licoes-aprendidas]]).
 - **Branches locais não publicadas:** `refactor/components-ui-g2` e `wip/leguele-fup3` (obsoletas); `feat/api-buckets-da-foto` (#412 antigo) fechada e preservada.
 
+- **#529 (índices da fila de pedidos) não mergeado:** depende da migration `20261216120000`, que o Diego precisa autorizar; a migration vai **antes** do merge.
+- **`pnpm audit` no CI:** branch `ci/pnpm-audit` sem PR; o push foi recusado (token sem escopo `workflow`).
+
 ## Próximo
 
 1. Diego preenche a origem do frete em `/admin/entrega`; depois conferir uma cotação de frete em produção.
-2. Telas novas só depois de o Diego validar as existentes; spec nova só quando o Front ou o Back pedirem.
-3. Limpeza final: revogar o token do GitHub e apagar os segredos temporários.
+2. Diego autoriza a migration do #529; então mergear o #529.
+3. Sair do impasse do token `workflow` para o `pnpm audit` no CI (e a rotina mensal de auditoria, [[auditoria-de-dependencias]]).
+4. Telas novas só depois de o Diego validar as existentes; spec nova só quando o Front ou o Back pedirem.
+5. Limpeza final: revogar o token do GitHub e apagar os segredos temporários.
 
 ## Pendências do Diego
 
 - **Preencher a origem do frete em `/admin/entrega`**; olhar as telas; aceitar os plugins do Obsidian na primeira abertura.
+- **Autorizar a migration `20261216120000`** (#529) e dar um token com escopo `workflow` (ou outro caminho) para o `pnpm audit` no CI.
+- **Chapéu do avatar** (imagem da marca) e **backup** (plano, onde guardar os dumps, cadência), em [[decisoes-pendentes-conta-enderecos]] e [[backup-e-restauracao-supabase]].
 - Fotos dos rótulos de marcas de terceiros (LB-124), quando tiver.
 
 ## Regras permanentes (da ordem do redesign, seguem valendo)
