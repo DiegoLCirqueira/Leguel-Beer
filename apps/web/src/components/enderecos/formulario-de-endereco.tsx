@@ -10,7 +10,6 @@ import {
   MapPin,
   Navigation,
   Search,
-  StickyNote,
   Tag,
 } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
