@@ -35,6 +35,9 @@
   --color-sucesso: #6fd98a;
   --color-erro: #ff8a80;
   --color-aviso: #f5b74a;
+  /* Selos de status do pedido que não cabem em sucesso, erro e aviso (Em preparo e Saiu para entrega) */
+  --color-status-preparo: #f0d24a;
+  --color-status-entrega: #6db6ff;
 
   --font-titulo: var(--font-kaushan), cursive;
   --font-texto: var(--font-figtree), system-ui, -apple-system, "Segoe UI", sans-serif;

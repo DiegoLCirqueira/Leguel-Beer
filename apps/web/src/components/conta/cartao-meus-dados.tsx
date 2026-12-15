@@ -1,0 +1,53 @@
+import type { PerfilResponse } from "@leguele/shared";
+import { CalendarDays, IdCard, Mail, Phone, UserRound, type LucideIcon } from "lucide-react";
+import { mascararTelefone } from "@/lib/mascara-telefone";
+
+const dataBr = (iso: string) => iso.split("-").reverse().join("/");
+
+function Linha({ Icone, rotulo, valor }: { Icone: LucideIcon; rotulo: string; valor?: string }) {
+  return (
+    <div className="grid grid-cols-[1.5rem_1fr_1.2fr] items-center gap-3 border-t border-borda py-2.5 first:border-t-0">
+      <Icone aria-hidden="true" className="size-5 text-texto" />
+      <dt className="text-sm text-texto-suave">{rotulo}</dt>
+      <dd className="break-words text-sm text-texto">{valor}</dd>
+    </div>
+  );
+}
+
+/** Cartão "Meus dados" da Conta: só leitura, com os dados reais do perfil. */
+export function CartaoMeusDados({ perfil }: { perfil: PerfilResponse | null }) {
+  return (
+    <section
+      aria-labelledby="titulo-meus-dados"
+      className="rounded-3xl border-2 border-primaria/80 bg-superficie/60 p-4"
+    >
+      <h2
+        id="titulo-meus-dados"
+        className="mb-2 flex items-center gap-3 text-lg font-bold text-texto"
+      >
+        <IdCard aria-hidden="true" className="size-7 text-primaria" />
+        Meus dados
+      </h2>
+      {perfil ? (
+        <dl>
+          <Linha Icone={UserRound} rotulo="Nome" valor={perfil.nome} />
+          <Linha Icone={Mail} rotulo="E-mail" valor={perfil.email} />
+          <Linha
+            Icone={CalendarDays}
+            rotulo="Data de nascimento"
+            valor={perfil.dataNascimento ? dataBr(perfil.dataNascimento) : undefined}
+          />
+          <Linha
+            Icone={Phone}
+            rotulo="Telefone (opcional)"
+            valor={perfil.telefone ? mascararTelefone(perfil.telefone) : undefined}
+          />
+        </dl>
+      ) : (
+        <p role="alert" className="text-sm text-texto-suave">
+          Não foi possível carregar seus dados agora.
+        </p>
+      )}
+    </section>
+  );
+}

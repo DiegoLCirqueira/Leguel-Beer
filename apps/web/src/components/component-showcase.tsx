@@ -33,6 +33,7 @@ import {
   ProdutoHeader,
   Stepper,
   Skeleton,
+  SeloDoStatus,
   StyleBadge,
   Toast,
   TotaisDoResumo,
@@ -53,6 +54,8 @@ const swatches = [
   { name: "sucesso", className: "bg-sucesso" },
   { name: "erro", className: "bg-erro" },
   { name: "aviso", className: "bg-aviso" },
+  { name: "status-preparo", className: "bg-status-preparo" },
+  { name: "status-entrega", className: "bg-status-entrega" },
 ];
 
 const enderecoExemplo: EnderecoResposta = {
@@ -340,6 +343,22 @@ export function ComponentShowcase() {
             aoFechar={() => setToastAberto(false)}
           />
         ) : null}
+      </Section>
+      <Section title="Selo do status do pedido">
+        <div className="flex flex-wrap gap-2">
+          {(
+            [
+              "aguardando-pagamento",
+              "pago",
+              "em-preparo",
+              "saiu-para-entrega",
+              "entregue",
+              "cancelado",
+            ] as const
+          ).map((status) => (
+            <SeloDoStatus key={status} status={status} />
+          ))}
+        </div>
       </Section>
       <Section title="Badges de estilo">
         <div className="flex flex-wrap gap-2">
