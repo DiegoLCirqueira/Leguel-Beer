@@ -1,10 +1,19 @@
 import { expect, test } from "./support/maior-de-idade";
 import { inserirEndereco } from "./support/enderecos-banco";
+import { guardarEstoque } from "./support/estoque-banco";
 import { criarContaConfirmada, emailUnico, modo } from "./support/supabase-local";
 
 const apiUrl = process.env.API_URL ?? "http://localhost:3333";
 
 test.describe("Finalizar pedido", () => {
+  // Cada pedido pago tira unidades do estoque: o afterAll devolve o que havia, mesmo se um teste falhar.
+  let restaurarEstoque: (() => void) | undefined;
+  test.beforeAll(() => {
+    if (modo === "pular") return;
+    restaurarEstoque = guardarEstoque();
+  });
+  test.afterAll(() => restaurarEstoque?.());
+
   test.skip(modo === "pular", "precisa do Supabase local");
   test.beforeEach(() => {
     if (modo === "falhar") throw new Error("CI sem Supabase local para testar o checkout");
