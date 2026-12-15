@@ -37,7 +37,9 @@ describe("/admin (Resumo)", () => {
   it("mostra o título Painel e o apoio", async () => {
     await abrir();
 
-    expect(screen.getByRole("heading", { level: 1, name: "Painel" })).toBeInTheDocument();
+    const titulo = screen.getByRole("heading", { level: 1, name: "Painel" });
+    expect(titulo).toBeInTheDocument();
+    expect(titulo.className).toContain("text-2xl");
     expect(screen.getByText("Gestão da sua cervejaria")).toBeInTheDocument();
   });
 
@@ -78,13 +80,46 @@ describe("/admin (Resumo)", () => {
     );
   });
 
-  it("tem o link Configurações de entrega no fim", async () => {
+  it("Configurações de entrega é um atalho em cartão, com apoio, no fim", async () => {
     await abrir();
 
-    expect(screen.getByRole("link", { name: "Configurações de entrega" })).toHaveAttribute(
-      "href",
-      "/admin/entrega",
+    const atalho = screen.getByRole("link", { name: /Configurações de entrega/ });
+    expect(atalho).toHaveAttribute("href", "/admin/entrega");
+    expect(atalho).toHaveTextContent("Origem, frete e raio de entrega");
+    expect(atalho.className).toContain("border-2");
+  });
+
+  it("os quatro cartões ficam numa grade 2x2 desde o celular", async () => {
+    await abrir();
+
+    const grade = screen.getByRole("group", { name: "Pedidos de hoje" }).parentElement;
+    expect(grade?.className).toContain("grid-cols-2");
+    expect(grade?.className).not.toContain("grid-cols-1");
+  });
+
+  it("só os alertas ganham destaque: sem estoque baixo nem pendentes, nada fica em âmbar", async () => {
+    buscar.mockResolvedValue({
+      tipo: "ok",
+      resumo: resumo({ cervejasComEstoqueBaixo: 0, pedidosPagosAguardandoPreparo: 0 }),
+    });
+    await abrir();
+
+    expect(document.querySelector("main .text-aviso")).toBeNull();
+  });
+
+  it("com estoque baixo e pendentes, os dois cartões de alerta ficam em âmbar", async () => {
+    await abrir();
+
+    expect(screen.getByRole("link", { name: /Estoque baixo/ }).className).toContain("border-aviso");
+    expect(screen.getByRole("group", { name: "Pedidos pendentes" }).className).toContain(
+      "border-aviso",
     );
+  });
+
+  it("Ver pedidos é um botão preenchido", async () => {
+    await abrir();
+
+    expect(screen.getByRole("link", { name: /Ver pedidos/ }).className).toContain("bg-primaria");
   });
 
   it("erro ao carregar mostra o aviso e Tentar de novo", async () => {
