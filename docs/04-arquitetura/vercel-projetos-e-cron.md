@@ -9,7 +9,7 @@ Em 26/11:
 - Cron diário declarado em `apps/api/vercel.json`: `GET /cron/expirar-pedidos` às 07:00 UTC (Hobby: no máximo 1 vez por dia, precisão de ±59 min). A Vercel envia `Authorization: Bearer <CRON_SECRET>` sozinha, e o `CronController` (`apps/api/src/modules/order/presentation/cron.controller.ts`) compara com o segredo em tempo constante.
 
 Em 14/12:
-- **Supabase de produção:** projeto `leguele-beer` criado (plano Free, região sa-east-1), com a Data API desligada. As 29 migrations foram aplicadas. O catálogo foi semeado no mesmo dia (ver abaixo).
+- **Supabase de produção:** projeto `leguele-beer` criado (plano Free, região sa-east-1), com a Data API desligada. As 28 migrations foram aplicadas. O catálogo foi semeado no mesmo dia (ver abaixo).
 - **Vercel↔GitHub:** os projetos `leguele-web` e `leguele-api` estão ligados ao repositório.
 - **Variáveis de Production:** cadastradas no ambiente **Production**. Esta nota não lista valores, URLs de banco nem chaves.
 - **Variáveis de Preview da `leguele-api`:** criadas só com valores de teste: `WEB_ORIGIN`, `SITE_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY` (fictícia), `MAPS_ADAPTER=local`, `DATABASE_URL` e `ADMIN_EMAIL` (fictícios). Sem `CRON_SECRET`. O Preview nunca aponta para o banco de produção ([[ADR-021-merge-vira-deploy-na-vercel]]).
