@@ -102,6 +102,14 @@ describe("/dev/tokens", () => {
     expect(screen.getByRole("heading", { name: "Cerveja não encontrada" })).toBeInTheDocument();
   });
 
+  it("mostra a página de erro (404/500) na vitrine, para conferir a identidade", () => {
+    render(<DevTokens />);
+
+    const exemplo = screen.getByTestId("exemplo-pagina-de-erro");
+    expect(within(exemplo).getByText("Página não encontrada")).toBeInTheDocument();
+    expect(within(exemplo).getByRole("link", { name: "Voltar ao início" })).toBeInTheDocument();
+  });
+
   it("em produção não existe", () => {
     vi.stubEnv("NODE_ENV", "production");
 
