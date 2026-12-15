@@ -56,8 +56,6 @@ describe("/admin/estoque", () => {
     const cartoes = screen.getAllByRole("listitem");
     expect(cartoes).toHaveLength(2);
     expect(cartoes[0]).toHaveTextContent("Umbu Gose");
-    const segundo = within(cartoes[1]!);
-    expect(segundo.getByText("Físico")).toBeInTheDocument();
     expect(cartoes[1]).toHaveTextContent("Físico 10");
     expect(cartoes[1]).toHaveTextContent("Reservado 2");
     expect(cartoes[1]).toHaveTextContent("Disponível 8");

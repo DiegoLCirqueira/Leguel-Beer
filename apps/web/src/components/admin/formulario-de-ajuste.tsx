@@ -1,0 +1,125 @@
+"use client";
+
+import { ajusteDeEstoqueSchema } from "@leguele/shared";
+import { useRouter } from "next/navigation";
+import { useState, type FormEvent } from "react";
+import { ajustarEstoqueAction } from "@/app/admin/estoque/[cervejaId]/actions";
+import { Button } from "@/components/ui";
+
+const CAMPO =
+  "min-h-11 w-full rounded-xl border-2 border-borda bg-fundo/60 px-3 text-texto outline-none focus-visible:border-primaria";
+
+/** Ajuste de estoque: Entrada soma, Perda subtrai e Correção soma ou subtrai (quantidade com sinal). */
+export function FormularioDeAjuste({ cervejaId }: { cervejaId: string }) {
+  const roteador = useRouter();
+  const [tipo, setTipo] = useState<"entrada" | "perda" | "correcao">("entrada");
+  const [quantidade, setQuantidade] = useState("");
+  const [motivo, setMotivo] = useState("");
+  const [erroQuantidade, setErroQuantidade] = useState("");
+  const [erroMotivo, setErroMotivo] = useState("");
+  const [recusa, setRecusa] = useState("");
+  const [enviando, setEnviando] = useState(false);
+
+  async function enviar(evento: FormEvent) {
+    evento.preventDefault();
+    if (enviando) return;
+    setRecusa("");
+    const numero = Number(quantidade.trim());
+    const motivoLimpo = motivo.trim();
+    const quantidadeOk = quantidade.trim() !== "" && Number.isInteger(numero) && numero !== 0;
+    setErroQuantidade(quantidadeOk ? "" : "Informe uma quantidade inteira diferente de zero.");
+    const precisaMotivo = tipo !== "entrada";
+    setErroMotivo(precisaMotivo && !motivoLimpo ? "Informe o motivo." : "");
+    if (!quantidadeOk || (precisaMotivo && !motivoLimpo)) return;
+    const ajuste = ajusteDeEstoqueSchema.safeParse({
+      tipo,
+      quantidade: numero,
+      motivo: motivoLimpo || "Produção",
+    });
+    if (!ajuste.success) {
+      setErroQuantidade("Confira a quantidade e o motivo.");
+      return;
+    }
+    setEnviando(true);
+    try {
+      const resultado = await ajustarEstoqueAction(cervejaId, ajuste.data);
+      if (resultado.tipo === "ok") {
+        setQuantidade("");
+        setMotivo("");
+        roteador.refresh();
+      } else if (resultado.tipo === "recusado") {
+        setRecusa(resultado.mensagem);
+      } else {
+        setRecusa("Não foi possível registrar o ajuste. Tente de novo.");
+      }
+    } catch {
+      setRecusa("Não foi possível registrar o ajuste. Tente de novo.");
+    } finally {
+      setEnviando(false);
+    }
+  }
+
+  return (
+    <form
+      onSubmit={enviar}
+      noValidate
+      className="flex flex-col gap-3 rounded-2xl border-2 border-primaria/70 bg-superficie/60 p-4"
+    >
+      <div className="flex flex-col gap-1">
+        <label htmlFor="tipo-do-ajuste" className="text-sm font-semibold">
+          Tipo
+        </label>
+        <select
+          id="tipo-do-ajuste"
+          value={tipo}
+          onChange={(e) => setTipo(e.target.value as typeof tipo)}
+          className={CAMPO}
+        >
+          <option value="entrada">Entrada</option>
+          <option value="perda">Perda</option>
+          <option value="correcao">Correção</option>
+        </select>
+      </div>
+      <div className="flex flex-col gap-1">
+        <label htmlFor="quantidade-do-ajuste" className="text-sm font-semibold">
+          Quantidade
+        </label>
+        <input
+          id="quantidade-do-ajuste"
+          inputMode="numeric"
+          autoComplete="off"
+          value={quantidade}
+          onChange={(e) => setQuantidade(e.target.value)}
+          aria-invalid={erroQuantidade ? true : undefined}
+          className={CAMPO}
+        />
+        {erroQuantidade ? <p className="text-sm text-erro">{erroQuantidade}</p> : null}
+      </div>
+      <div className="flex flex-col gap-1">
+        <label htmlFor="motivo-do-ajuste" className="text-sm font-semibold">
+          Motivo
+          {tipo === "entrada" ? <span className="text-texto-suave"> (opcional)</span> : null}
+        </label>
+        <input
+          id="motivo-do-ajuste"
+          maxLength={80}
+          autoComplete="off"
+          placeholder={tipo === "entrada" ? "Produção" : ""}
+          value={motivo}
+          onChange={(e) => setMotivo(e.target.value)}
+          aria-invalid={erroMotivo ? true : undefined}
+          className={CAMPO}
+        />
+        {erroMotivo ? <p className="text-sm text-erro">{erroMotivo}</p> : null}
+      </div>
+      {recusa ? (
+        <p role="alert" className="text-sm text-erro">
+          {recusa}
+        </p>
+      ) : null}
+      <Button type="submit" disabled={enviando}>
+        Registrar ajuste
+      </Button>
+    </form>
+  );
+}
