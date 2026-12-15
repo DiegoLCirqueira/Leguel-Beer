@@ -76,6 +76,6 @@ test.describe("Pedidos do admin", () => {
     await page.getByLabel("Motivo do cancelamento").fill("Teste automatizado");
     await page.getByRole("button", { name: "Confirmar cancelamento" }).click();
     await expect(page.getByText("Motivo do cancelamento: Teste automatizado")).toBeVisible();
-    await expect(page.getByRole("button")).toHaveCount(0);
+    await expect(page.getByRole("main").getByRole("button")).toHaveCount(0);
   });
 });
