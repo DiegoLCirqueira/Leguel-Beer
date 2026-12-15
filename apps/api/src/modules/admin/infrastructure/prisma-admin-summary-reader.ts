@@ -12,7 +12,8 @@ export class PrismaAdminSummaryReader implements AdminSummaryReader {
   async read(at: Date): Promise<AdminSummary> {
     const items = await this.stock.list(at);
     const paid = await this.prisma.order.count({ where: { status: "PAID" } });
-    // "Hoje" é o dia de Maceió (America/Maceio), não o do servidor: a comparação é feita no banco.
+    // "Hoje" é o dia de Maceió (America/Maceio), não o do servidor: a faixa do dia é calculada no banco e,
+    // por ser uma faixa em created_at (e não uma função da coluna), usa o índice.
     const [today] = await this.prisma.$queryRaw<{ orders: bigint; revenue: bigint }[]>`
       SELECT
         COUNT(*) AS orders,
@@ -20,8 +21,10 @@ export class PrismaAdminSummaryReader implements AdminSummaryReader {
           WHERE status IN ('PAID', 'PREPARING', 'OUT_FOR_DELIVERY', 'DELIVERED')
         ), 0) AS revenue
       FROM orders
-      WHERE (created_at AT TIME ZONE 'America/Maceio')::date
-        = (${at}::timestamptz AT TIME ZONE 'America/Maceio')::date`;
+      WHERE created_at >= date_trunc('day', ${at}::timestamptz AT TIME ZONE 'America/Maceio')
+          AT TIME ZONE 'America/Maceio'
+        AND created_at < (date_trunc('day', ${at}::timestamptz AT TIME ZONE 'America/Maceio')
+          + interval '1 day') AT TIME ZONE 'America/Maceio'`;
     return {
       lowStockBeers: items.filter((item) => item.low).length,
       paidOrdersAwaitingPreparation: paid,

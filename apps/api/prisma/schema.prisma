@@ -192,6 +192,9 @@ model Order {
 
   @@index([profileId, createdAt(sort: Desc)])
   @@index([status, expiresAt])
+  /// Fila do admin: por status e sem filtro, do mais novo ao mais antigo, e a faixa do dia.
+  @@index([status, createdAt(sort: Desc), id(sort: Desc)])
+  @@index([createdAt(sort: Desc), id(sort: Desc)])
   @@map("orders")
 }
 

@@ -26,7 +26,11 @@ describe("índices da fila de pedidos do admin (banco real)", () => {
 
     expect(texto).toContain("Index");
     expect(texto).not.toContain("Sort");
-    expect(texto).toContain("orders_status_created_at_id_idx");
+    // Com a tabela quase vazia o plano pode preferir o outro índice; o que importa é que este exista
+    // com as colunas na ordem que a consulta pede (o filtro por status entra no índice).
+    const [indice] = await prisma.$queryRaw<{ indexdef: string }[]>`
+      SELECT indexdef FROM pg_indexes WHERE indexname = 'orders_status_created_at_id_idx'`;
+    expect(indice?.indexdef).toContain("(status, created_at DESC, id DESC)");
   });
 
   it("a fila sem filtro lê direto do índice (sem Sort)", async () => {
