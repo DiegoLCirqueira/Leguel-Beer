@@ -1,8 +1,15 @@
+import { Map as MapIcon, MapPin, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AcoesDoEndereco } from "@/components/enderecos/acoes-do-endereco";
-import { Button, buttonVariants, CartaoDeEndereco } from "@/components/ui";
+import {
+  Button,
+  buttonVariants,
+  CartaoDeEndereco,
+  FioComLupulo,
+  TituloComFaiscas,
+} from "@/components/ui";
 import { lerTokenDeAcesso } from "@/lib/auth/servidor";
 import { buscarEnderecos } from "@/lib/enderecos/buscar";
 import { ID_TITULO_ENDERECOS } from "@/lib/enderecos/ids";
@@ -22,14 +29,20 @@ export default async function MeusEnderecos() {
   const resultado = await buscarEnderecos(token);
   if (resultado.tipo === "sem-sessao") redirect(IR_ENTRAR);
 
+  const enderecos = resultado.tipo === "ok" ? resultado.enderecos : [];
+
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 pb-6 pt-2 text-texto">
-      <div>
-        <h1 id={ID_TITULO_ENDERECOS} tabIndex={-1} className="font-titulo text-4xl">
-          Meus endereços
-        </h1>
-        <p className="text-sm text-texto-suave">Gerencie seus endereços de entrega</p>
-      </div>
+      <header className="flex flex-col items-center gap-3 text-center">
+        {/* O foco volta para cá depois de excluir (ver AcoesDoEndereco). */}
+        <div id={ID_TITULO_ENDERECOS} tabIndex={-1} className="outline-none">
+          <TituloComFaiscas>
+            Meus <span className="text-primaria">Endereços</span>
+          </TituloComFaiscas>
+        </div>
+        <p>Gerencie os endereços de entrega dos seus pedidos.</p>
+        <FioComLupulo />
+      </header>
       {resultado.tipo === "erro" ? (
         <div role="alert" className="flex flex-col items-center gap-3 py-8 text-center">
           <p>Não foi possível carregar seus endereços agora.</p>
@@ -40,37 +53,59 @@ export default async function MeusEnderecos() {
             Tentar de novo
           </Link>
         </div>
-      ) : resultado.enderecos.length === 0 ? (
-        <p>Você ainda não tem endereço salvo.</p>
-      ) : (
-        <ul className="flex flex-col gap-3">
-          {resultado.enderecos.map((endereco) => (
-            <CartaoDeEndereco
-              key={endereco.id}
-              endereco={endereco}
-              acoes={
-                <AcoesDoEndereco
-                  id={endereco.id}
-                  nome={endereco.apelido ?? "Endereço"}
-                  padrao={endereco.padrao}
-                />
-              }
-            />
-          ))}
-        </ul>
-      )}
-      {resultado.tipo === "ok" ? (
-        resultado.enderecos.length >= LIMITE_DE_ENDERECOS ? (
-          <div className="flex flex-col gap-1">
-            <Button disabled>Adicionar novo endereço</Button>
-            <p className="text-sm text-texto-suave">Você pode guardar até 5 endereços.</p>
-          </div>
-        ) : (
-          <Link href="/conta/enderecos/novo" className={buttonVariants({ variant: "primary" })}>
-            Adicionar novo endereço
+      ) : enderecos.length === 0 ? (
+        <section
+          aria-labelledby="titulo-sem-enderecos"
+          className="flex flex-col items-center gap-3 rounded-3xl border border-primaria/50 bg-superficie/50 p-6 text-center"
+        >
+          <span aria-hidden="true" className="relative flex h-20 items-end justify-center">
+            <MapIcon className="size-16 text-primaria/60" strokeWidth={1.5} />
+            <MapPin className="absolute -top-1 size-10 text-primaria" strokeWidth={2} />
+          </span>
+          <h2 id="titulo-sem-enderecos" className="text-xl font-bold">
+            Nenhum endereço cadastrado
+          </h2>
+          <p>Adicione um endereço para agilizar seus próximos pedidos.</p>
+          <Link
+            href="/conta/enderecos/novo"
+            className={buttonVariants({ variant: "outline", size: "sm", className: "gap-2 px-6" })}
+          >
+            <Plus aria-hidden="true" className="size-5" />
+            Adicionar endereço
           </Link>
-        )
-      ) : null}
+        </section>
+      ) : (
+        <>
+          <ul className="flex flex-col gap-3">
+            {enderecos.map((endereco) => (
+              <CartaoDeEndereco
+                key={endereco.id}
+                endereco={endereco}
+                acoes={
+                  <AcoesDoEndereco
+                    id={endereco.id}
+                    nome={endereco.apelido ?? "Endereço"}
+                    padrao={endereco.padrao}
+                  />
+                }
+              />
+            ))}
+          </ul>
+          {enderecos.length >= LIMITE_DE_ENDERECOS ? (
+            <div className="flex flex-col gap-1">
+              <Button disabled iconLeft={<Plus aria-hidden="true" className="size-5" />}>
+                Adicionar endereço
+              </Button>
+              <p className="text-sm text-texto-suave">Você pode guardar até 5 endereços.</p>
+            </div>
+          ) : (
+            <Link href="/conta/enderecos/novo" className={buttonVariants({ variant: "primary" })}>
+              <Plus aria-hidden="true" className="size-5" />
+              Adicionar endereço
+            </Link>
+          )}
+        </>
+      )}
     </main>
   );
 }

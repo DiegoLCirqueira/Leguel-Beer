@@ -23,7 +23,7 @@ test.describe("Meus endereços: excluir", () => {
 
     await page.getByRole("button", { name: "Excluir: Casa" }).click();
 
-    await expect(page.getByText("Você ainda não tem endereço salvo.")).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Meus endereços" })).toBeFocused();
+    await expect(page.getByText("Nenhum endereço cadastrado")).toBeVisible();
+    await expect(page.locator("#titulo-meus-enderecos")).toBeFocused();
   });
 });

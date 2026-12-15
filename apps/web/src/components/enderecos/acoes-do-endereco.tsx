@@ -30,34 +30,29 @@ export function AcoesDoEndereco({ id, nome, padrao }: Props) {
   };
 
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap gap-2">
-        {padrao ? null : (
-          <Button
-            size="sm"
-            variant="outline"
-            className="w-auto"
-            disabled={ocupado}
-            aria-label={`Tornar padrão: ${nome}`}
-            onClick={() => executar(tornarPadraoAction)}
-          >
-            Tornar padrão
-          </Button>
-        )}
-        <Button
-          size="sm"
-          variant="ghost"
-          className="w-auto"
+    <div className="flex flex-col items-center gap-2">
+      <Button
+        variant="ghost"
+        className="size-11 w-11 border-erro px-0 text-erro hover:border-erro hover:bg-erro/10"
+        disabled={ocupado}
+        aria-label={`Excluir: ${nome}`}
+        onClick={() => executar(excluirEnderecoAction, true)}
+      >
+        <Trash2 aria-hidden="true" className="size-5" />
+      </Button>
+      {padrao ? null : (
+        <button
+          type="button"
           disabled={ocupado}
-          aria-label={`Excluir: ${nome}`}
-          iconLeft={<Trash2 aria-hidden="true" className="size-4" />}
-          onClick={() => executar(excluirEnderecoAction, true)}
+          aria-label={`Tornar padrão: ${nome}`}
+          className="inline-flex min-h-11 items-center text-xs font-semibold text-primaria underline underline-offset-2 disabled:opacity-60"
+          onClick={() => executar(tornarPadraoAction)}
         >
-          Excluir
-        </Button>
-      </div>
+          Tornar padrão
+        </button>
+      )}
       {aviso ? (
-        <p role="alert" className="text-sm text-erro">
+        <p role="alert" className="max-w-28 text-xs text-erro">
           {aviso}
         </p>
       ) : null}
