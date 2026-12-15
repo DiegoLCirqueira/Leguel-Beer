@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { confirmarPagamentoDoPedidoAction } from "@/app/(loja)/conta/pedidos/[id]/actions";
-import { Button, buttonVariants, SeloDoStatus } from "@/components/ui";
+import { AvisoDePortfolio, Button, buttonVariants, SeloDoStatus } from "@/components/ui";
 import { dataRecenteDoPedido } from "@/lib/pedidos/data-recente";
 import { EtapasDoPedido } from "./etapas-do-pedido";
 
@@ -89,6 +89,7 @@ export function DetalheDoPedidoConteudo({ pedido }: { pedido: PedidoDoCliente })
         </dl>
       </section>
 
+      {pedido.status === "aguardando-pagamento" ? <AvisoDePortfolio /> : null}
       <div className="grid grid-cols-2 gap-3">
         <section aria-label="Forma de pagamento" className={`${CAIXA} flex gap-2 p-3 text-sm`}>
           <CreditCard aria-hidden="true" className="size-6 shrink-0 text-primaria" />
