@@ -13,7 +13,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
+import { PedidosRecentes } from "@/components/admin/pedidos-recentes";
+import { ProdutosDoResumo } from "@/components/admin/produtos-do-resumo";
 import { buscarResumoDoAdmin } from "@/lib/admin/buscar-resumo";
+import { listarCervejasDoAdmin } from "@/lib/admin/cervejas";
+import { buscarEstoque } from "@/lib/admin/estoque";
+import { listarFilaDoAdmin } from "@/lib/admin/pedidos";
+import { montarProdutosDoResumo } from "@/lib/admin/produtos-do-resumo";
 import { lerTokenDeAcesso } from "@/lib/auth/servidor";
 
 export const metadata: Metadata = {
@@ -64,7 +70,12 @@ function Rotulo({
 export default async function Admin() {
   const token = await lerTokenDeAcesso();
   if (!token) redirect("/entrar?retorno=%2Fadmin");
-  const resultado = await buscarResumoDoAdmin(token);
+  const [resultado, estoque, cervejas, fila] = await Promise.all([
+    buscarResumoDoAdmin(token),
+    buscarEstoque(token),
+    listarCervejasDoAdmin(token, { estado: "ativas" }),
+    listarFilaDoAdmin(token, {}),
+  ]);
   if (resultado.tipo === "sem-sessao") redirect("/entrar?retorno=%2Fadmin");
 
   return (
@@ -86,6 +97,21 @@ export default async function Admin() {
         </div>
       ) : (
         <ResumoDoPainel resumo={resultado.resumo} />
+      )}
+
+      {estoque.tipo === "ok" && cervejas.tipo === "ok" ? (
+        <ProdutosDoResumo linhas={montarProdutosDoResumo(estoque.itens, cervejas.cervejas)} />
+      ) : (
+        <p role="alert" className="text-center text-sm">
+          Não foi possível carregar os produtos.
+        </p>
+      )}
+      {fila.tipo === "ok" ? (
+        <PedidosRecentes pedidos={fila.pedidos} />
+      ) : (
+        <p role="alert" className="text-center text-sm">
+          Não foi possível carregar os pedidos recentes.
+        </p>
       )}
 
       <Link
