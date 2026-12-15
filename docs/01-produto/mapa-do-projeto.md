@@ -43,6 +43,7 @@ Nota de entrada do vault da Leguelé Beer: por onde começar e onde está cada c
 - [[geladeira]]: o carrinho em prateleiras por categoria, com resumo, revalidação no servidor e persistência no navegador e na conta (LB-124, LB-47, LB-49, LB-50, LB-51, LB-52).
 - [[dados-pessoais]]: editar o perfil com data de nascimento, maioridade no pedido e login ao finalizar (LB-29, LB-20, LB-31).
 - [[enderecos-entrega]]: endereços com busca por CEP, área de entrega e frete por distância com frete grátis (LB-30, LB-62, LB-63, LB-64, LB-66).
+- [[decisoes-pendentes-conta-enderecos]]: sete pontos de produto da conta e dos endereços (editar endereço, principal, apelido, UF, fora da área, dados pessoais, chapéu do avatar), cada um com recomendação e alternativa.
 - [[checkout]]: Entrega → Pagamento → Revisão, com Pix e cartão.
 - [[pedidos-cliente]]: tela simples "Pagamento confirmado" e "Meus pedidos" com filtro por status (LB-61, LB-67; e-mail LB-81 em aberto).
 - [[admin]]: área admin com cervejas e foto, estoque com mínimo, pedidos e status, e regras de entrega (LB-72, LB-73, LB-75, LB-76, LB-77).
