@@ -67,6 +67,24 @@ Exemplo (`modules/health`): `CheckHealth` (application) depende da porta `Databa
 
 Para validar a entrada, crie o DTO com `zodDto(schema)` (`common/validation/zod-dto.ts`) e use-o no `@Body()`; o pipe global devolve `VALIDATION_ERROR`. Marque controllers com `@ApiTags("<contexto>")` para o Swagger. Todo endpoint novo aparece no Swagger.
 
+## Pedidos do admin (`/admin/pedidos`)
+
+Todas as rotas exigem `Authorization: Bearer` de uma conta admin (sem token 401, cliente 403). Corpos e respostas seguem os schemas de `@leguele/shared` (`admin/pedidos.ts`); o Swagger descreve cada rota. Spec: `docs/02-features/admin.md`, "Contrato da API de pedidos do admin".
+
+| Rota                                            | Efeito                                                                                                                                            | Resposta                                                    |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `GET /admin/pedidos?status=&cursor=&limite=`    | Fila de todos os clientes, do mais recente ao mais antigo; só id, número, status, data, total e bairro (sem nome, telefone nem endereço completo) | `filaDePedidosDoAdminSchema`; status ou cursor inválido 400 |
+| `GET /admin/pedidos/:id`                        | Detalhe com itens, valores, histórico, endereço, cliente mínimo (nome e telefone) e motivo do cancelamento                                        | `pedidoDoAdminSchema`; 404 inexistente                      |
+| `POST /admin/pedidos/:id/iniciar-preparo`       | Pago → Em preparo                                                                                                                                 | pedido atualizado                                           |
+| `POST /admin/pedidos/:id/saiu-para-entrega`     | Em preparo → Saiu para entrega                                                                                                                    | pedido atualizado                                           |
+| `POST /admin/pedidos/:id/marcar-como-entregue`  | Saiu para entrega → Entregue                                                                                                                      | pedido atualizado                                           |
+| `POST /admin/pedidos/:id/cancelar` `{ motivo }` | Cancela de aguardando, pago ou em preparo; motivo de 1 a 120 caracteres, interno                                                                  | pedido cancelado                                            |
+| `POST /admin/pedidos/:id/confirmar-pagamento`   | Pagamento simulado (já existia)                                                                                                                   | `confirmacaoDoPagamentoSchema`                              |
+
+- Fora da ordem (ou perdendo uma corrida) responde 409 `ORDER_STATUS_CONFLICT`; nada muda.
+- Cancelar em aguardando libera a reserva (sem movimento de estoque); em pago ou em preparo devolve o físico e grava o movimento `CANCELLATION`. A Geladeira do cliente não é restaurada.
+- Escritas: 30 por conta por minuto (429). Os logs guardam só o id e o tipo do erro.
+
 ## Cron de expiração de pedidos
 
 `GET /cron/expirar-pedidos` cancela os pedidos aguardando pagamento vencidos (até 100 por disparo; o resto sai no disparo seguinte). A rota é pública e só aceita `Authorization: Bearer <CRON_SECRET>`.
