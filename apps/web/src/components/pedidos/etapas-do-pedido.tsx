@@ -1,0 +1,86 @@
+import {
+  ROTULO_DO_STATUS,
+  STATUS_DO_PEDIDO,
+  type PedidoDoCliente,
+  type StatusDoPedido,
+} from "@leguele/shared";
+import { Check, ChefHat, Clock, Truck, X, type LucideIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+const ICONE: Record<StatusDoPedido, LucideIcon> = {
+  "aguardando-pagamento": Clock,
+  pago: Check,
+  "em-preparo": ChefHat,
+  "saiu-para-entrega": Truck,
+  entregue: Check,
+  cancelado: X,
+};
+
+const FLUXO = STATUS_DO_PEDIDO.filter((s) => s !== "cancelado");
+
+type Etapa = { status: StatusDoPedido; estado: "concluida" | "atual" | "futura" | "cancelada" };
+
+function etapasDo(pedido: Pick<PedidoDoCliente, "status" | "historico">): Etapa[] {
+  if (pedido.status === "cancelado") {
+    const chegou = FLUXO.filter((s) => pedido.historico.some((h) => h.status === s));
+    const alcancadas = chegou.length > 0 ? chegou : [FLUXO[0]!];
+    return [
+      ...alcancadas.map((status): Etapa => ({ status, estado: "concluida" })),
+      { status: "cancelado", estado: "cancelada" },
+    ];
+  }
+  const atual = FLUXO.indexOf(pedido.status);
+  return FLUXO.map((status, i): Etapa => ({
+    status,
+    estado: i < atual ? "concluida" : i === atual ? "atual" : "futura",
+  }));
+}
+
+/** As etapas do pedido em linha: concluídas em verde, a atual em destaque e as por vir apagadas. */
+export function EtapasDoPedido({
+  pedido,
+}: {
+  pedido: Pick<PedidoDoCliente, "status" | "historico">;
+}) {
+  const etapas = etapasDo(pedido);
+  return (
+    <ol aria-label="Andamento do pedido" className="flex items-start justify-between gap-1">
+      {etapas.map(({ status, estado }) => {
+        const Icone = estado === "concluida" ? Check : ICONE[status];
+        return (
+          <li
+            key={status}
+            data-etapa={estado}
+            {...(estado === "atual" ? { "aria-current": "step" as const } : {})}
+            className="flex min-w-0 flex-1 flex-col items-center gap-1 text-center text-xs"
+          >
+            <span
+              aria-hidden="true"
+              className={cn(
+                "flex items-center justify-center rounded-full border-2",
+                estado === "atual"
+                  ? "size-11 border-primaria bg-primaria/20 text-primaria"
+                  : "size-9",
+                estado === "concluida" && "border-primaria bg-primaria text-fundo",
+                estado === "futura" && "border-borda text-texto-suave",
+                estado === "cancelada" && "border-erro bg-erro/20 text-erro",
+              )}
+            >
+              <Icone className="size-5" />
+            </span>
+            <span
+              className={cn(
+                "break-words font-semibold",
+                estado === "atual" && "text-primaria",
+                estado === "futura" && "text-texto-suave",
+                estado === "cancelada" && "text-erro",
+              )}
+            >
+              {ROTULO_DO_STATUS[status]}
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
