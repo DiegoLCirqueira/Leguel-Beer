@@ -38,7 +38,8 @@ describe("/conta/enderecos/novo", () => {
   it("mostra o formulário 'Novo endereço' e Cancelar volta para a lista", async () => {
     render(await NovoEndereco());
 
-    expect(screen.getByRole("heading", { level: 1, name: "Novo endereço" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Novo Endereço" })).toBeInTheDocument();
+    expect(screen.getByText("Cadastre um endereço para receber seus pedidos.")).toBeInTheDocument();
     expect(screen.getByLabelText("CEP")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Cancelar" }));
     expect(empurrar).toHaveBeenCalledWith("/conta/enderecos");

@@ -37,7 +37,15 @@ describe("FormularioDeEndereco", () => {
   it("tem os campos do endereço, com a UF fixa em AL", () => {
     abrir();
 
-    for (const rotulo of ["Apelido", "CEP", "Rua", "Número", "Complemento", "Bairro", "Cidade"]) {
+    for (const rotulo of [
+      "Apelido do endereço",
+      "CEP",
+      "Rua",
+      "Número",
+      "Complemento (opcional)",
+      "Bairro",
+      "Cidade",
+    ]) {
       expect(screen.getByLabelText(rotulo)).toBeInTheDocument();
     }
     expect(screen.getByLabelText("UF")).toHaveValue("AL");
@@ -115,7 +123,7 @@ describe("FormularioDeEndereco", () => {
 
   it("salva com os dados preenchidos e avisa a tela", async () => {
     abrir();
-    await userEvent.type(screen.getByLabelText("Apelido"), "Casa");
+    await userEvent.type(screen.getByLabelText("Apelido do endereço"), "Casa");
     await userEvent.type(screen.getByLabelText("CEP"), "57035000");
     await userEvent.type(screen.getByLabelText("Número"), "100");
 
@@ -195,5 +203,49 @@ describe("FormularioDeEndereco", () => {
     await userEvent.click(screen.getByRole("button", { name: "Buscar CEP" }));
 
     expect(buscarCep).toHaveBeenCalledWith("57035-000");
+  });
+
+  it("CEP encontrado mostra o aviso 'Endereço encontrado!' e ele some ao mudar o CEP", async () => {
+    abrir();
+
+    await userEvent.type(screen.getByLabelText("CEP"), "57035000");
+
+    const aviso = await screen.findByRole("status");
+    expect(aviso).toHaveTextContent("Endereço encontrado!");
+    expect(aviso).toHaveTextContent("Preencha os demais campos.");
+    await userEvent.type(screen.getByLabelText("CEP"), "{backspace}");
+    expect(screen.queryByText("Endereço encontrado!")).not.toBeInTheDocument();
+  });
+
+  it("CEP não encontrado não mostra o aviso de endereço encontrado", async () => {
+    buscarCep.mockResolvedValue({ tipo: "nao-encontrado" });
+    abrir();
+
+    await userEvent.type(screen.getByLabelText("CEP"), "57999999");
+
+    expect(await screen.findByText("CEP não encontrado.")).toBeInTheDocument();
+    expect(screen.queryByText("Endereço encontrado!")).not.toBeInTheDocument();
+  });
+
+  it("'Buscar CEP' tem a lupa e os campos obrigatórios têm asterisco", () => {
+    const { container } = abrir();
+
+    const buscar = screen.getByRole("button", { name: "Buscar CEP" });
+    expect(buscar.querySelector("svg")).not.toBeNull();
+    expect(screen.getByLabelText("Rua")).toBeRequired();
+    expect(screen.getByLabelText("Complemento (opcional)")).not.toBeRequired();
+    expect(container.querySelectorAll('[aria-hidden="true"]').length).toBeGreaterThan(0);
+  });
+
+  it("Cancelar vem antes de Salvar endereço, lado a lado", () => {
+    abrir();
+
+    const cancelar = screen.getByRole("button", { name: "Cancelar" });
+    const salvarBotao = screen.getByRole("button", { name: "Salvar endereço" });
+
+    expect(
+      cancelar.compareDocumentPosition(salvarBotao) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(cancelar.parentElement).toBe(salvarBotao.parentElement);
   });
 });
