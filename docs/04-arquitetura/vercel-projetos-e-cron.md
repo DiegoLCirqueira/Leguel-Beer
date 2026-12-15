@@ -54,6 +54,8 @@ Como a função sobe: `apps/api/vercel.json` reescreve `/(.*)` para `/api`. A fu
 
 **Ressalva:** a documentação não diz se um deploy ignorado ainda conta no limite diário; relatos de terceiros dizem que a contagem acontece na criação, antes do `ignoreCommand`. Esta regra poupa build e o ambiente de preview, mas pode não zerar a contagem; confira o painel de uso depois de alguns pushes. Os previews nunca usaram o banco de produção ([[ADR-021-merge-vira-deploy-na-vercel]]); esta regra só reforça isso. Para validar uma branch use o CI do GitHub, não o preview.
 
+**Pular o build quando a mudança não toca o projeto (16/12):** em 16/12 a Vercel recusou os deploys da `main` ("Deployment rate limited", Hobby: 100 por dia) depois de cerca de 30 merges, cada um gerando um deploy do site e um da API. O `ignoreCommand` dos dois `vercel.json` agora chama `scripts/vercel-ignore-build.sh web|api`, que compara o commit com `VERCEL_GIT_PREVIOUS_SHA` (o último deploy **construído** da branch, então uma mudança ignorada entra na conta do próximo diff) e só ignora quando **todo** arquivo alterado é inofensivo para o projeto: `docs/`, `.github/`, `.claude/`, `supabase/`, `scripts/` da raiz, `*.md`, testes (`*.test.*`, `*.spec.*`) e `e2e/`, ou o código do outro app (`apps/api/` não rebuilda o site e `apps/web/` não rebuilda a API). `packages/`, o lockfile, qualquer arquivo da raiz que não esteja na lista e arquivo desconhecido **constroem**; SHA ausente (primeiro deploy), SHA fora do clone, diff vazio ou erro do `git diff` também constroem (na dúvida, constrói). O teste `scripts/vercel-ignore-build.test.sh` roda no CI pelo passo `pnpm arch` (que encadeia `pnpm test:scripts`): o token de push do Orchestrator não tem o escopo `workflow`, então o PR não pôde mexer no `ci.yml`. **Ressalva herdada:** se a Vercel contar o deploy na criação, antes do `ignoreCommand`, o pulo poupa build mas não zera a contagem; conferir no painel de uso depois dos primeiros merges só de docs.
+
 ## Como conferir ou girar o segredo
 - Ver que existe (sem mostrar o valor): `vercel env ls production` com o projeto `leguele-api` vinculado.
 - Girar: `printf %s "$(openssl rand -hex 32)" | vercel env add CRON_SECRET production --sensitive --force` e fazer novo deploy; nunca colar o valor em chat, log, commit, PR ou nota.
@@ -64,3 +66,15 @@ Como a função sobe: `apps/api/vercel.json` reescreve `/(.*)` para `/api`. A fu
 - Variáveis de Production: removê-las com `vercel env rm <NOME> production`, sem nunca mostrar o valor.
 - Projetos: `vercel project rm leguele-web` e `vercel project rm leguele-api`.
 - Este PR: reverter o commit (só altera esta nota).
+
+
+## Política de merges em lote e orçamento de deploys (16/12)
+
+Motivo: o Hobby limita a **100 deploys por dia**, e cada merge de código na `main` cria um deploy do site e outro da API (cerca de 50 merges por dia, e em 16/12 o limite estourou com cerca de 30 merges: "Deployment rate limited", nova tentativa em 24 horas). Com o limite estourado, a produção segue no ar com o último deploy bom; só não sobe código novo.
+
+- **Orçamento:** meta de no máximo **25 merges por dia que toquem código**; ao chegar a **60 deploys** no painel Usage da Vercel, parar os merges não urgentes; reservar **15 deploys para hotfix** de produção.
+- **Docs, daily e handoff:** **um** PR de docs por dia, no fim do ciclo, nunca um por tarefa. Merge só de docs é ignorado pelo `ignoreCommand` acima (se a Vercel contar a criação do deploy, ele ainda gasta limite; conferir no painel).
+- **Código:** PRs aprovados esperam e entram em **lote por tema** (por exemplo, os PRs do admin juntos), em sequência curta depois de todos verdes. Cada push na `main` ainda cria deploy, então o ganho vem de ter menos PRs: juntar PRs pequenos do mesmo tema.
+- **Hotfix** de produção fura a fila e usa a reserva.
+- **Com "rate limited":** não mergear nada até o aviso liberar; juntar tudo num lote só e mergear depois.
+- **Registro:** anotar na daily quantos deploys foram feitos no dia (contador do painel Usage).
