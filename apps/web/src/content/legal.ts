@@ -3,7 +3,7 @@ import type { SecaoLegal } from "@/components/legal/legal-page";
 // Data da versão de cada texto legal (AAAA-MM-DD). Atualize a do texto que mudar, junto com a versão
 // correspondente em apps/api/src/modules/account/domain/legal-versions.ts.
 export const TERMOS_ATUALIZADO_EM = "2026-10-31";
-export const PRIVACIDADE_ATUALIZADA_EM = "2026-11-11";
+export const PRIVACIDADE_ATUALIZADA_EM = "2026-12-15";
 export const ENTREGAS_ATUALIZADO_EM = "2026-11-14";
 
 export const TERMOS: SecaoLegal[] = [
@@ -52,7 +52,7 @@ export const PRIVACIDADE: SecaoLegal[] = [
   {
     titulo: "Com quem compartilhamos.",
     texto:
-      "Com os serviços que hospedam o site, o banco de dados, a autenticação e o envio de e-mails, só na medida necessária para o site funcionar. Não vendemos nem cedemos dados a terceiros.",
+      "Com os serviços que hospedam o site, o banco de dados, a autenticação e o envio de e-mails, só na medida necessária para o site funcionar. Também com o serviço de consulta de CEP (ViaCEP), que recebe apenas o CEP digitado; a distância do frete é calculada no nosso servidor, sem enviar o endereço a serviços de mapas. Não vendemos nem cedemos dados a terceiros.",
   },
   {
     titulo: "Cookies.",
