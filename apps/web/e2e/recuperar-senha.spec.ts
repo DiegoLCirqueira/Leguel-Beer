@@ -26,13 +26,13 @@ test.use({ viewport: { width: 360, height: 780 } });
 async function pedirLink(page: Page, email: string) {
   await page.goto("/recuperar-senha");
   await page.getByLabel("E-mail").fill(email);
-  await page.getByRole("button", { name: "Enviar link" }).click();
+  await page.getByRole("button", { name: "Enviar link de recuperação" }).click();
   await expect(page.getByText(AVISO_ENVIO)).toBeVisible();
 }
 
 async function novaSenha(page: Page, senha: string, confirmacao = senha) {
-  await page.getByLabel("Nova senha").fill(senha);
-  await page.getByLabel("Confirmar senha").fill(confirmacao);
+  await page.getByLabel("Nova senha", { exact: true }).fill(senha);
+  await page.getByLabel("Confirmar nova senha").fill(confirmacao);
   await page.getByRole("button", { name: "Salvar nova senha" }).click();
 }
 
@@ -145,7 +145,7 @@ test("link já usado mostra o aviso e Pedir novo link leva a Recuperar senha", a
   await page.goto(link);
   await novaSenha(page, "outra-senha-789");
 
-  await expect(page.getByText("Este link expirou ou já foi usado.")).toBeVisible();
+  await expect(page.getByText("Link inválido ou expirado")).toBeVisible();
   await page.getByRole("link", { name: "Pedir novo link" }).click();
   await expect(page).toHaveURL(/\/recuperar-senha$/);
 });
@@ -168,13 +168,13 @@ test("link substituído por um pedido novo mostra o aviso de link que não vale 
 
   await page.goto(primeiro);
   await novaSenha(page, SENHA_NOVA);
-  await expect(page.getByText("Este link expirou ou já foi usado.")).toBeVisible();
+  await expect(page.getByText("Link inválido ou expirado")).toBeVisible();
 });
 
 test("link sem token mostra direto o aviso de link que não vale mais", async ({ page }) => {
   await page.goto("/nova-senha");
 
-  await expect(page.getByText("Este link expirou ou já foi usado.")).toBeVisible();
+  await expect(page.getByText("Link inválido ou expirado")).toBeVisible();
   await expect(page.getByRole("link", { name: "Pedir novo link" })).toBeVisible();
 });
 

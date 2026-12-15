@@ -11,45 +11,33 @@ const renderizar = (resultado: ResultadoPedido = { tipo: "enviado" }) => {
 };
 
 describe("RecuperarSenhaForm", () => {
-  it("mostra o campo, o botão, os três avisos do Figma e o voltar para o login", () => {
+  it("mostra o campo com asterisco, o botão com o envio e o 'Lembrou sua senha? Entrar'", () => {
     renderizar();
 
     expect(screen.getByLabelText("E-mail")).toHaveAttribute(
       "placeholder",
-      "Digite seu e-mail cadastrado",
+      "Ex.: seuemail@email.com",
     );
-    expect(screen.getByRole("button", { name: "Enviar link" })).toBeInTheDocument();
-    expect(screen.getByText("Verifique sua caixa de entrada")).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        "Enviaremos um link seguro para redefinir sua senha. Não se esqueça de checar a pasta de spam, se necessário.",
-      ),
-    ).toBeInTheDocument();
-    expect(screen.getByText("O link tem validade")).toBeInTheDocument();
-    expect(
-      screen.getByText("O link expira em 1 hora por questões de segurança."),
-    ).toBeInTheDocument();
-    expect(screen.getByText("Precisa de ajuda?")).toBeInTheDocument();
-    expect(
-      screen.getByText("Se não receber o e-mail, entre em contato com nosso suporte."),
-    ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Voltar para o login" })).toHaveAttribute(
-      "href",
-      "/entrar",
-    );
+    expect(screen.getByLabelText("E-mail")).toBeRequired();
+    expect(screen.getByRole("button", { name: "Enviar link de recuperação" })).toBeInTheDocument();
+    expect(screen.getByText("Lembrou sua senha?")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Entrar" })).toHaveAttribute("href", "/entrar");
+    expect(screen.queryByRole("link", { name: "Voltar para o login" })).toBeNull();
   });
 
-  it("nosso suporte é texto, sem link", () => {
+  it("não mostra os avisos de caixa de entrada, validade e suporte (saíram do design)", () => {
     renderizar();
 
-    expect(screen.queryByRole("link", { name: /suporte/i })).toBeNull();
+    expect(screen.queryByText("Verifique sua caixa de entrada")).toBeNull();
+    expect(screen.queryByText("O link tem validade")).toBeNull();
+    expect(screen.queryByText("Precisa de ajuda?")).toBeNull();
   });
 
   it("e-mail inválido mostra a mensagem junto do campo, foca nele e não envia", async () => {
     const pedir = renderizar();
     await userEvent.type(screen.getByLabelText("E-mail"), "ana@");
 
-    await userEvent.click(screen.getByRole("button", { name: "Enviar link" }));
+    await userEvent.click(screen.getByRole("button", { name: "Enviar link de recuperação" }));
 
     expect(screen.getByLabelText("E-mail")).toHaveAccessibleDescription(
       "Informe um e-mail válido.",
@@ -62,21 +50,21 @@ describe("RecuperarSenhaForm", () => {
     const pedir = renderizar();
     await userEvent.type(screen.getByLabelText("E-mail"), "ana@exemplo.com");
 
-    await userEvent.click(screen.getByRole("button", { name: "Enviar link" }));
+    await userEvent.click(screen.getByRole("button", { name: "Enviar link de recuperação" }));
 
     expect(pedir).toHaveBeenCalledWith({ email: "ana@exemplo.com" });
-    expect(
-      await screen.findByText(
-        "Se houver uma conta com esse e-mail, você vai receber o link em instantes.",
-      ),
-    ).toBeInTheDocument();
+    const cartao = await screen.findByRole("status");
+    expect(cartao).toHaveTextContent("E-mail enviado!");
+    expect(cartao).toHaveTextContent(
+      "Se houver uma conta com esse e-mail, você vai receber o link em instantes. Verifique sua caixa de entrada e também o spam.",
+    );
   });
 
   it("o erro inesperado mostra o aviso sem apagar o e-mail", async () => {
     renderizar({ tipo: "erro" });
     await userEvent.type(screen.getByLabelText("E-mail"), "ana@exemplo.com");
 
-    await userEvent.click(screen.getByRole("button", { name: "Enviar link" }));
+    await userEvent.click(screen.getByRole("button", { name: "Enviar link de recuperação" }));
 
     expect(
       await screen.findByText("Não foi possível concluir agora. Tente de novo em instantes."),

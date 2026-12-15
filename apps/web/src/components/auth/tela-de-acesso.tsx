@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
+import { FioComLupulo, TituloComFaiscas } from "@/components/ui";
 import { BotaoVoltar } from "./botao-voltar";
 
 type Props = {
@@ -9,6 +10,8 @@ type Props = {
   voltarHref?: string;
   /** Centraliza o conteúdo na altura da tela, repartindo o espaço livre em cima e embaixo. */
   centralizado?: boolean;
+  /** Título com faíscas, texto centralizado e fio com o lúpulo (Recuperar e Nova Senha); /entrar não usa. */
+  comFaiscas?: boolean;
   children: ReactNode;
 };
 
@@ -18,6 +21,7 @@ export function TelaDeAcesso({
   subtitulo,
   voltarHref = "/entrar",
   centralizado = false,
+  comFaiscas = false,
   children,
 }: Props) {
   return (
@@ -59,10 +63,20 @@ export function TelaDeAcesso({
             priority
             className="mx-auto w-36"
           />
-          <header className="flex flex-col gap-3">
-            <h1 className="font-titulo text-balance text-4xl leading-tight text-texto">{titulo}</h1>
-            {subtitulo ? <p className="text-texto">{subtitulo}</p> : null}
-          </header>
+          {comFaiscas ? (
+            <header className="flex flex-col items-center gap-3 text-center">
+              <TituloComFaiscas>{titulo}</TituloComFaiscas>
+              {subtitulo ? <p className="text-texto">{subtitulo}</p> : null}
+              <FioComLupulo />
+            </header>
+          ) : (
+            <header className="flex flex-col gap-3">
+              <h1 className="font-titulo text-balance text-4xl leading-tight text-texto">
+                {titulo}
+              </h1>
+              {subtitulo ? <p className="text-texto">{subtitulo}</p> : null}
+            </header>
+          )}
           {children}
         </div>
       </main>

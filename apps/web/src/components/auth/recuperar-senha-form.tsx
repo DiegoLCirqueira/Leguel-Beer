@@ -1,37 +1,15 @@
 "use client";
 
 import { recuperarSenhaSchema } from "@leguele/shared";
-import { ArrowLeft, ArrowRight, Clock, Mail, ShieldCheck } from "lucide-react";
+import { Mail, MailCheck, Send } from "lucide-react";
 import Link from "next/link";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useState, type FormEvent } from "react";
 import { Button, Campo } from "@/components/ui";
 import type { ResultadoPedido } from "@/lib/auth/recuperar-senha";
 
 type Props = { pedir: (entrada: { email: string }) => Promise<ResultadoPedido> };
 
 type Aviso = { tipo: "enviado" } | { tipo: "erro" };
-
-function Aviso({
-  icone,
-  titulo,
-  children,
-}: {
-  icone: ReactNode;
-  titulo: string;
-  children: string;
-}) {
-  return (
-    <li className="flex gap-3 py-2 first:pt-0 last:pb-0">
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-primaria text-primaria">
-        {icone}
-      </span>
-      <div className="flex flex-col gap-0.5 text-sm">
-        <p className="font-semibold text-texto">{titulo}</p>
-        <p className="text-texto-suave">{children}</p>
-      </div>
-    </li>
-  );
-}
 
 export function RecuperarSenhaForm({ pedir }: Props) {
   const [email, setEmail] = useState("");
@@ -62,14 +40,16 @@ export function RecuperarSenhaForm({ pedir }: Props) {
   }
 
   return (
-    <form onSubmit={enviar} noValidate className="flex flex-col gap-2">
+    <form onSubmit={enviar} noValidate className="flex flex-col gap-4">
       <Campo
         id="email"
         name="email"
         rotulo="E-mail"
+        rotuloAcima
+        obrigatorio
         icone={Mail}
         type="email"
-        placeholder="Digite seu e-mail cadastrado"
+        placeholder="Ex.: seuemail@email.com"
         autoComplete="email"
         spellCheck={false}
         value={email}
@@ -77,29 +57,28 @@ export function RecuperarSenhaForm({ pedir }: Props) {
         erro={erro}
       />
 
-      <ul className="divide-y divide-borda rounded-2xl border border-borda bg-superficie/70 px-4 py-3">
-        <Aviso
-          icone={<Mail aria-hidden="true" className="size-5" />}
-          titulo="Verifique sua caixa de entrada"
-        >
-          Enviaremos um link seguro para redefinir sua senha. Não se esqueça de checar a pasta de
-          spam, se necessário.
-        </Aviso>
-        <Aviso icone={<Clock aria-hidden="true" className="size-5" />} titulo="O link tem validade">
-          O link expira em 1 hora por questões de segurança.
-        </Aviso>
-        <Aviso
-          icone={<ShieldCheck aria-hidden="true" className="size-5" />}
-          titulo="Precisa de ajuda?"
-        >
-          Se não receber o e-mail, entre em contato com nosso suporte.
-        </Aviso>
-      </ul>
+      <Button
+        type="submit"
+        loading={enviando}
+        iconLeft={<Send aria-hidden="true" className="size-5" />}
+      >
+        Enviar link de recuperação
+      </Button>
 
       {aviso?.tipo === "enviado" ? (
-        <p role="status" className="text-center text-sm text-sucesso">
-          Se houver uma conta com esse e-mail, você vai receber o link em instantes.
-        </p>
+        <div
+          role="status"
+          className="flex items-center gap-4 rounded-2xl border border-primaria/50 bg-superficie/70 px-4 py-4"
+        >
+          <MailCheck aria-hidden="true" className="size-14 shrink-0 text-primaria" />
+          <div className="flex flex-col gap-1 border-l border-primaria/60 pl-4">
+            <p className="text-lg font-bold text-primaria">E-mail enviado!</p>
+            <p className="text-sm text-texto">
+              Se houver uma conta com esse e-mail, você vai receber o link em instantes. Verifique
+              sua caixa de entrada e também o spam.
+            </p>
+          </div>
+        </div>
       ) : null}
       {aviso?.tipo === "erro" ? (
         <p role="alert" className="text-center text-sm text-erro">
@@ -107,21 +86,13 @@ export function RecuperarSenhaForm({ pedir }: Props) {
         </p>
       ) : null}
 
-      <Button
-        type="submit"
-        loading={enviando}
-        iconRight={<ArrowRight aria-hidden="true" className="size-5" />}
-      >
-        Enviar link
-      </Button>
-
-      <div className="flex justify-center pt-2">
+      <div className="flex flex-wrap items-center justify-center gap-x-2 text-texto">
+        <p>Lembrou sua senha?</p>
         <Link
           href="/entrar"
-          className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primaria underline underline-offset-2"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center font-semibold text-primaria underline underline-offset-2"
         >
-          <ArrowLeft aria-hidden="true" className="size-4" />
-          Voltar para o login
+          Entrar
         </Link>
       </div>
     </form>

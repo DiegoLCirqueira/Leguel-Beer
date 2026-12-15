@@ -21,11 +21,13 @@ export default async function NovaSenha({ searchParams }: Props) {
   return (
     <TelaDeAcesso
       centralizado
+      comFaiscas
       titulo={
         <>
-          Nova <span className="text-primaria">senha</span>
+          Nova <span className="text-primaria">Senha</span>
         </>
       }
+      subtitulo="Defina uma nova senha para continuar acessando sua conta."
     >
       {linkPossivel ? (
         <NovaSenhaForm salvar={novaSenhaAction.bind(null, tokenHash ?? "", type ?? "")} />

@@ -9,7 +9,7 @@ const screens = [
   { name: "criar conta", path: "/criar-conta", title: "Criar conta" },
   { name: "maioridade", path: "/maioridade", title: "Você tem 18 anos ou mais?" },
   { name: "acesso negado", path: "/maioridade", title: "Acesso não permitido" },
-  { name: "recuperar senha", path: "/recuperar-senha", title: "Recuperar senha" },
+  { name: "recuperar senha", path: "/recuperar-senha", title: "Recuperar Senha" },
 ];
 
 async function openScreen(page: Page, screen: (typeof screens)[number]) {
