@@ -143,7 +143,10 @@ describe("FormularioDeDadosPessoais", () => {
   });
 
   it("erro por campo vindo do servidor aparece junto ao campo", async () => {
-    salvar.mockResolvedValue({ tipo: "invalido", erros: { telefone: "Informe um telefone com DDD." } });
+    salvar.mockResolvedValue({
+      tipo: "invalido",
+      erros: { telefone: "Informe um telefone com DDD." },
+    });
     abrir();
 
     await enviar();

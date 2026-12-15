@@ -35,9 +35,7 @@ describe("/conta/dados-pessoais", () => {
   it("sem sessão leva a entrar e volta para dados pessoais", async () => {
     lerToken.mockResolvedValue(undefined);
 
-    await expect(abrir()).rejects.toThrow(
-      "REDIRECT:/entrar?retorno=%2Fconta%2Fdados-pessoais",
-    );
+    await expect(abrir()).rejects.toThrow("REDIRECT:/entrar?retorno=%2Fconta%2Fdados-pessoais");
   });
 
   it("API respondendo 401 também leva a entrar", async () => {
