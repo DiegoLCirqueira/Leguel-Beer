@@ -53,7 +53,7 @@ export default async function EditarProduto({ params }: Props) {
       >
         ← Produtos
       </Link>
-      <h1 className="break-words text-center font-titulo text-3xl leading-tight">{cerveja.nome}</h1>
+      <h1 className="break-words text-center font-titulo text-2xl leading-tight">{cerveja.nome}</h1>
       <p className="text-center text-sm text-texto-suave">
         Endereço: {cerveja.slug} (fixo) · Estoque físico: {cerveja.estoqueFisico} (muda em{" "}
         <Link href="/admin/estoque" className="underline">

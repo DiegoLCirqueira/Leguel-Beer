@@ -26,12 +26,12 @@ export function AbasDoAdmin() {
                 href={href}
                 {...(atual ? { "aria-current": "page" as const } : {})}
                 className={cn(
-                  "flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-xs font-semibold min-[360px]:flex-row min-[360px]:gap-1.5 min-[360px]:text-sm",
+                  "flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-xs font-semibold",
                   atual ? "bg-primaria text-fundo" : "text-texto",
                 )}
               >
                 <Icone aria-hidden="true" className="size-5 shrink-0" />
-                <span className="truncate">{rotulo}</span>
+                <span>{rotulo}</span>
               </Link>
             </li>
           );

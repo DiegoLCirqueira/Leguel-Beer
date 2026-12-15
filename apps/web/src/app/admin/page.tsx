@@ -2,7 +2,7 @@ import { formatPriceBRL } from "@leguele/shared";
 import {
   AlertTriangle,
   ArrowRight,
-  BarChart3,
+  ChevronRight,
   Boxes,
   ClipboardList,
   Coins,
@@ -21,14 +21,42 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-const CARTAO =
-  "flex min-h-24 items-center gap-3 rounded-2xl border-2 border-primaria/70 bg-superficie/60 p-3";
+/** Cartão do resumo: compacto, com o destaque âmbar só quando é um alerta com algo a fazer. */
+const cartao = (alerta = false) =>
+  `flex flex-col gap-1 rounded-2xl border-2 p-3 ${
+    alerta ? "border-aviso bg-aviso/10" : "border-primaria/70 bg-superficie/60"
+  }`;
 
-function Cartao({ titulo, children }: { titulo: string; children: ReactNode }) {
+function Cartao({
+  titulo,
+  alerta = false,
+  children,
+}: {
+  titulo: string;
+  alerta?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <div role="group" aria-label={titulo} className={CARTAO}>
+    <div role="group" aria-label={titulo} className={cartao(alerta)}>
       {children}
     </div>
+  );
+}
+
+function Rotulo({
+  icone,
+  children,
+  alerta = false,
+}: {
+  icone: ReactNode;
+  children: ReactNode;
+  alerta?: boolean;
+}) {
+  return (
+    <p className={`flex items-center gap-1.5 text-sm font-semibold ${alerta ? "text-aviso" : ""}`}>
+      {icone}
+      {children}
+    </p>
   );
 }
 
@@ -41,12 +69,9 @@ export default async function Admin() {
 
   return (
     <main className="flex flex-col gap-4">
-      <header className="flex flex-col items-center gap-1 text-center">
-        <h1 className="flex items-center gap-2 font-titulo text-4xl leading-tight">
-          <BarChart3 aria-hidden="true" className="size-8 text-primaria" />
-          Painel
-        </h1>
-        <p>Gestão da sua cervejaria</p>
+      <header className="flex flex-col items-center text-center">
+        <h1 className="font-titulo text-2xl leading-tight">Painel</h1>
+        <p className="text-sm text-texto-suave">Gestão da sua cervejaria</p>
       </header>
 
       {resultado.tipo === "erro" ? (
@@ -65,10 +90,14 @@ export default async function Admin() {
 
       <Link
         href="/admin/entrega"
-        className="inline-flex min-h-11 items-center justify-center gap-2 font-semibold text-primaria underline underline-offset-2"
+        className="flex min-h-14 items-center gap-3 rounded-2xl border-2 border-primaria/70 bg-superficie/60 p-3"
       >
-        <Settings aria-hidden="true" className="size-5" />
-        Configurações de entrega
+        <Settings aria-hidden="true" className="size-6 shrink-0 text-primaria" />
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold">Configurações de entrega</span>
+          <span className="block text-sm text-texto-suave">Origem, frete e raio de entrega</span>
+        </span>
+        <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-primaria" />
       </Link>
     </main>
   );
@@ -85,46 +114,60 @@ function ResumoDoPainel({
   };
 }) {
   const baixo = resumo.cervejasComEstoqueBaixo;
+  const pendentes = resumo.pedidosPagosAguardandoPreparo;
+  const icone = "size-5 shrink-0";
   return (
-    <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2">
+    <div className="grid grid-cols-2 gap-3">
       <Cartao titulo="Pedidos de hoje">
-        <ClipboardList aria-hidden="true" className="size-9 shrink-0 text-primaria" />
-        <div className="min-w-0">
-          <p className="font-semibold">Pedidos de hoje</p>
-          <p className="text-3xl font-bold">{resumo.pedidosDeHoje}</p>
-        </div>
+        <Rotulo icone={<ClipboardList aria-hidden="true" className={`${icone} text-primaria`} />}>
+          Pedidos de hoje
+        </Rotulo>
+        <p className="text-2xl font-bold">{resumo.pedidosDeHoje}</p>
       </Cartao>
       <Cartao titulo="Faturamento hoje">
-        <Coins aria-hidden="true" className="size-9 shrink-0 text-primaria" />
-        <div className="min-w-0">
-          <p className="font-semibold">Faturamento hoje</p>
-          <p className="break-words text-2xl font-bold">{formatPriceBRL(resumo.faturamentoHoje)}</p>
-        </div>
+        <Rotulo icone={<Coins aria-hidden="true" className={`${icone} text-primaria`} />}>
+          Faturamento hoje
+        </Rotulo>
+        <p className="break-words text-xl font-bold">{formatPriceBRL(resumo.faturamentoHoje)}</p>
       </Cartao>
-      <Link href="/admin/estoque" className={CARTAO}>
-        <Boxes aria-hidden="true" className="size-9 shrink-0 text-primaria" />
-        <span className="min-w-0 flex-1">
-          <span className="block font-semibold">Estoque baixo</span>
-          <span className="block text-2xl font-bold text-aviso">
-            {baixo} {baixo === 1 ? "produto" : "produtos"}
-          </span>
+      <Link href="/admin/estoque" className={cartao(baixo > 0)}>
+        <Rotulo
+          alerta={baixo > 0}
+          icone={
+            baixo > 0 ? (
+              <AlertTriangle aria-hidden="true" className={icone} />
+            ) : (
+              <Boxes aria-hidden="true" className={`${icone} text-primaria`} />
+            )
+          }
+        >
+          Estoque baixo
+        </Rotulo>
+        <span className={`text-2xl font-bold ${baixo > 0 ? "text-aviso" : ""}`}>
+          {baixo} {baixo === 1 ? "produto" : "produtos"}
         </span>
-        {baixo > 0 ? <AlertTriangle aria-hidden="true" className="size-6 text-aviso" /> : null}
       </Link>
-      <Cartao titulo="Pedidos pendentes">
-        <Hourglass aria-hidden="true" className="size-9 shrink-0 text-aviso" />
-        <div className="min-w-0 flex-1">
-          <p className="font-semibold">Pedidos pendentes</p>
-          <p className="text-3xl font-bold text-aviso">{resumo.pedidosPagosAguardandoPreparo}</p>
-          <p className="text-xs text-texto-suave">pagos aguardando preparo</p>
-          <Link
-            href="/admin/pedidos?status=pago"
-            className="mt-1 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-primaria"
-          >
-            Ver pedidos
-            <ArrowRight aria-hidden="true" className="size-4" />
-          </Link>
-        </div>
+      <Cartao titulo="Pedidos pendentes" alerta={pendentes > 0}>
+        <Rotulo
+          alerta={pendentes > 0}
+          icone={
+            <Hourglass
+              aria-hidden="true"
+              className={`${icone} ${pendentes > 0 ? "" : "text-primaria"}`}
+            />
+          }
+        >
+          Pedidos pendentes
+        </Rotulo>
+        <p className={`text-2xl font-bold ${pendentes > 0 ? "text-aviso" : ""}`}>{pendentes}</p>
+        <p className="text-xs text-texto-suave">pagos aguardando preparo</p>
+        <Link
+          href="/admin/pedidos?status=pago"
+          className="mt-1 inline-flex min-h-11 items-center justify-center gap-1 rounded-xl bg-primaria px-3 text-sm font-semibold text-fundo"
+        >
+          Ver pedidos
+          <ArrowRight aria-hidden="true" className="size-4" />
+        </Link>
       </Cartao>
     </div>
   );
