@@ -1,4 +1,4 @@
-import { Controller, HttpCode, Param, ParseUUIDPipe, Post } from "@nestjs/common";
+import { Controller, HttpCode, Param, ParseUUIDPipe, Post, UseGuards } from "@nestjs/common";
 import {
   ApiBadRequestResponse,
   ApiConflictResponse,
@@ -8,10 +8,17 @@ import {
   ApiTags,
 } from "@nestjs/swagger";
 import { confirmacaoDoPagamentoSchema, type ConfirmacaoDoPagamento } from "@leguele/shared";
+import {
+  AccountRateLimit,
+  AccountRateLimitGuard,
+} from "../../../common/http/account-rate-limit.guard.js";
 import type { AuthorizedUser } from "../../account/application/authorize-request.js";
 import { Authenticated, CurrentUser } from "../../account/presentation/access.decorators.js";
 import { ConfirmPayment } from "../application/confirm-payment.js";
 import { withOrderErrors } from "./order-http-errors.js";
+
+/** Confirmar pagamento é idempotente, mas mexe em estoque e e-mail: 10 por conta por minuto. */
+const CONFIRM_LIMIT = { group: "order-confirm", limit: 10, windowMs: 60_000 };
 
 /** O pedido é sempre o da conta do token: pedido de outro cliente responde o mesmo 404 de um id inexistente. */
 @ApiTags("pedidos")
@@ -22,6 +29,8 @@ export class CustomerPaymentController {
 
   @Post(":id/confirmar-pagamento")
   @HttpCode(200)
+  @UseGuards(AccountRateLimitGuard)
+  @AccountRateLimit(CONFIRM_LIMIT)
   @ApiOperation({
     summary: "Confirma o pagamento simulado do próprio pedido",
     description:

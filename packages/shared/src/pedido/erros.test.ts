@@ -6,8 +6,10 @@ describe("erros de criar o pedido", () => {
     expect([...CODIGOS_DE_ERRO_DO_PEDIDO].sort()).toEqual([
       "ADDRESS_REQUIRED",
       "BIRTH_DATE_REQUIRED",
+      "DELIVERY_SETTINGS_MISSING",
       "EMPTY_FRIDGE",
       "IDEMPOTENCY_KEY_REUSED",
+      "MAPS_UNAVAILABLE",
       "OUT_OF_DELIVERY_AREA",
       "OUT_OF_STOCK",
       "PENDING_ORDER",
@@ -23,6 +25,8 @@ describe("erros de criar o pedido", () => {
     "OUT_OF_DELIVERY_AREA",
     "EMPTY_FRIDGE",
     "IDEMPOTENCY_KEY_REUSED",
+    "MAPS_UNAVAILABLE",
+    "DELIVERY_SETTINGS_MISSING",
   ])("%s leva só code e message", (code) => {
     const corpo = { code, message: "texto" };
 
