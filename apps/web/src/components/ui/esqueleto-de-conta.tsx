@@ -16,7 +16,7 @@ export function EsqueletoDeConta({ aviso, linhas = 3, elemento: Elemento = "main
       <p role="status" className="sr-only">
         {aviso}
       </p>
-      <Skeleton className="mx-auto h-10 w-56" />
+      <Skeleton className="mx-auto h-10 w-56 max-w-full" />
       {Array.from({ length: linhas }, (_, i) => (
         <Skeleton key={i} className="h-20 rounded-2xl" />
       ))}

@@ -13,6 +13,8 @@ describe("carregamento de /conta/dados-pessoais", () => {
     const { container } = render(<CarregandoDadosPessoais />);
 
     expect(screen.getByRole("main")).toHaveClass("max-w-md");
-    expect(container.querySelectorAll("[aria-hidden="true"].animate-pulse").length).toBeGreaterThan(0);
+    expect(container.querySelectorAll('[aria-hidden="true"].animate-pulse').length).toBeGreaterThan(
+      0,
+    );
   });
 });
