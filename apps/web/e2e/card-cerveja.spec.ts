@@ -42,16 +42,35 @@ for (const medida of [
   });
 }
 
-test("o selo Esgotado fica dentro do card e não cobre o nome nem o botão", async ({ page }) => {
+test("o selo Esgotado fica dentro do card e não cobre o estilo, o nome nem o botão", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/dev/tokens");
   const card = page.getByRole("article").filter({ hasText: "Cupuaçu Ale" });
   await card.scrollIntoViewIfNeeded();
 
+  const caixaCard = await card.boundingBox();
   const selo = await card.getByText("Esgotado").boundingBox();
+  const estilo = await card.locator("span.rounded-2xl").first().boundingBox();
   const nome = await card.getByRole("heading").boundingBox();
   const botao = await card.getByRole("button", { name: "Adicionar" }).boundingBox();
 
-  expect((selo?.y ?? 0) + (selo?.height ?? 0)).toBeLessThanOrEqual(nome?.y ?? 0);
-  expect((selo?.y ?? 0) + (selo?.height ?? 0)).toBeLessThanOrEqual(botao?.y ?? 0);
+  type Caixa = { x: number; y: number; width: number; height: number } | null;
+  const cobre = (a: Caixa, b: Caixa) =>
+    !!a &&
+    !!b &&
+    a.x < b.x + b.width &&
+    b.x < a.x + a.width &&
+    a.y < b.y + b.height &&
+    b.y < a.y + a.height;
+
+  expect(selo, "selo visível").not.toBeNull();
+  expect((selo?.x ?? 0) >= (caixaCard?.x ?? 0) - 1).toBe(true);
+  expect((selo?.x ?? 0) + (selo?.width ?? 0)).toBeLessThanOrEqual(
+    (caixaCard?.x ?? 0) + (caixaCard?.width ?? 0) + 1,
+  );
+  expect(cobre(selo, estilo), "selo sobre o estilo").toBe(false);
+  expect(cobre(selo, nome), "selo sobre o nome").toBe(false);
+  expect(cobre(selo, botao), "selo sobre o botão").toBe(false);
 });

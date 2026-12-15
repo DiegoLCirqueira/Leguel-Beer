@@ -166,7 +166,10 @@ test("Voltar do produto devolve o catálogo com o filtro de categoria que estava
   await page.getByRole("link", { name: "Voltar" }).click();
 
   await expect(page).toHaveURL(/\/catalogo\?categoria=ipa$/);
-  await expect(page.getByRole("button", { name: /^IPAs/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: "IPA", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
 });
 
 test("Voltar volta à home para quem abriu a cerveja pelos destaques", async ({
