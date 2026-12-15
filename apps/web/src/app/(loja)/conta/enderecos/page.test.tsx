@@ -55,7 +55,9 @@ describe("/conta/enderecos", () => {
 
     expect(screen.getByRole("button", { name: "Excluir: Casa" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Excluir: Trabalho" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Tornar principal: Casa" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Tornar principal: Casa" }),
+    ).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Tornar principal: Trabalho" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Editar: Casa" })).toHaveAttribute(
       "href",
@@ -114,14 +116,18 @@ describe("/conta/enderecos", () => {
   it("sem sessão, manda para entrar e voltar para os endereços", async () => {
     lerToken.mockResolvedValue(undefined);
 
-    await expect(MeusEnderecos({ searchParams: Promise.resolve({}) })).rejects.toThrow("REDIRECT:/entrar?retorno=%2Fconta%2Fenderecos");
+    await expect(MeusEnderecos({ searchParams: Promise.resolve({}) })).rejects.toThrow(
+      "REDIRECT:/entrar?retorno=%2Fconta%2Fenderecos",
+    );
     expect(buscar).not.toHaveBeenCalled();
   });
 
   it("sessão recusada pela API também manda para entrar", async () => {
     buscar.mockResolvedValue({ tipo: "sem-sessao" });
 
-    await expect(MeusEnderecos({ searchParams: Promise.resolve({}) })).rejects.toThrow("REDIRECT:/entrar?retorno=%2Fconta%2Fenderecos");
+    await expect(MeusEnderecos({ searchParams: Promise.resolve({}) })).rejects.toThrow(
+      "REDIRECT:/entrar?retorno=%2Fconta%2Fenderecos",
+    );
   });
 
   it("tem o link 'Adicionar novo endereço' para o formulário", async () => {

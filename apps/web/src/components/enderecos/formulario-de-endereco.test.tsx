@@ -8,10 +8,7 @@ const salvar = vi.fn();
 const aoSalvar = vi.fn();
 const aoCancelar = vi.fn();
 
-const abrir = (
-  inicial?: Parameters<typeof FormularioDeEndereco>[0]["inicial"],
-  primeiro = false,
-) =>
+const abrir = (inicial?: Parameters<typeof FormularioDeEndereco>[0]["inicial"], primeiro = false) =>
   render(
     <FormularioDeEndereco
       buscarCep={buscarCep}
@@ -192,7 +189,7 @@ describe("FormularioDeEndereco", () => {
       expect(campo.getAttribute("list")).toBe(container.querySelector("datalist")?.id);
     });
 
-    it("aceita digitação livre e permite limpar, e vazio vai sem apelido", async () => {
+    it("aceita digitação livre e permite limpar; vazio vai em branco e a API o descarta", async () => {
       abrir();
       const campo = screen.getByRole("combobox", { name: "Apelido do endereço" });
       await userEvent.clear(campo);
@@ -206,7 +203,7 @@ describe("FormularioDeEndereco", () => {
       await userEvent.click(screen.getByRole("button", { name: "Salvar endereço" }));
 
       await waitFor(() => expect(salvar).toHaveBeenCalled());
-      expect(salvar.mock.calls[0]?.[0].apelido).toBeUndefined();
+      expect(salvar.mock.calls[0]?.[0].apelido).toBe("");
     });
 
     it("em edição mostra o apelido guardado, sem forçar Casa", () => {
@@ -220,7 +217,9 @@ describe("FormularioDeEndereco", () => {
     it("o primeiro endereço vem marcado", () => {
       abrir(undefined, true);
 
-      expect(screen.getByRole("checkbox", { name: "Definir como endereço principal" })).toBeChecked();
+      expect(
+        screen.getByRole("checkbox", { name: "Definir como endereço principal" }),
+      ).toBeChecked();
     });
 
     it("do segundo em diante vem desmarcado, e marcar manda principal: true", async () => {

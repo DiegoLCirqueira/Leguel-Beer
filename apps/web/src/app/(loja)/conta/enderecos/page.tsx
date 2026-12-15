@@ -1,4 +1,4 @@
-import { Map as MapIcon, MapPin, Plus } from "lucide-react";
+import { Map as MapIcon, MapPin, Plus, Truck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -23,7 +23,11 @@ const LIMITE_DE_ENDERECOS = 5;
 const IR_ENTRAR = "/entrar?retorno=%2Fconta%2Fenderecos";
 
 /** Meus endereços (tela 20): a lista vem da API com o token da sessão; quem autoriza é a API. */
-export default async function MeusEnderecos() {
+type Props = { searchParams: Promise<{ aviso?: string | string[] }> };
+
+export default async function MeusEnderecos({ searchParams }: Props) {
+  const { aviso } = await searchParams;
+  const foraDaArea = aviso === "fora-da-area";
   const token = await lerTokenDeAcesso();
   if (!token) redirect(IR_ENTRAR);
   const resultado = await buscarEnderecos(token);
@@ -43,6 +47,18 @@ export default async function MeusEnderecos() {
         <p>Gerencie os endereços de entrega dos seus pedidos.</p>
         <FioComLupulo />
       </header>
+      {foraDaArea ? (
+        <div
+          role="status"
+          className="flex items-center gap-3 rounded-2xl border border-aviso bg-aviso/10 px-4 py-3 text-aviso"
+        >
+          <Truck aria-hidden="true" className="size-8 shrink-0" />
+          <p className="text-sm">
+            <span className="block font-bold">Endereço fora da área de entrega.</span>
+            No momento, ainda não atendemos esta região. Escolha outro endereço.
+          </p>
+        </div>
+      ) : null}
       {resultado.tipo === "erro" ? (
         <div role="alert" className="flex flex-col items-center gap-3 py-8 text-center">
           <p>Não foi possível carregar seus endereços agora.</p>

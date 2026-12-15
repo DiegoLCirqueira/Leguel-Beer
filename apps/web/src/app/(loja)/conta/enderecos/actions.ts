@@ -1,6 +1,6 @@
 "use server";
 
-import { enderecoFormSchema } from "@leguele/shared";
+import { enderecoFormSchema, enderecoRespostaSchema } from "@leguele/shared";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { consultarCep, type ResultadoDoCep } from "@/lib/enderecos/cep";
@@ -54,12 +54,14 @@ export async function excluirEnderecoAction(id: string): Promise<ResultadoDaAcao
 }
 
 export type ResultadoDoSalvar =
-  | { tipo: "ok" }
+  /** `foraDaArea`: a API calculou a área ao salvar; a tela avisa na lista (o site nunca calcula). */
+  | { tipo: "ok"; foraDaArea: boolean }
   | { tipo: "sem-sessao" }
   | { tipo: "invalido"; erros: Record<string, string> }
   | { tipo: "erro"; mensagem: string };
 
 const FALHA_AO_SALVAR = "Não foi possível salvar agora. Tente de novo.";
+const SALVO_SEM_PRINCIPAL = "O endereço foi salvo, mas não foi possível torná-lo o principal.";
 
 /** Corpo de erro da API ({ code, message }); as mensagens de endereço e de mapas são para o cliente. */
 async function mensagemDaApi(resposta: Response): Promise<string | undefined> {
@@ -88,6 +90,7 @@ async function mensagemDaApi(resposta: Response): Promise<string | undefined> {
 export async function salvarEnderecoAction(
   entrada: unknown,
   id?: string,
+  principal = false,
 ): Promise<ResultadoDoSalvar> {
   const valido = enderecoFormSchema.safeParse(entrada);
   if (!valido.success) {
@@ -116,11 +119,20 @@ export async function salvarEnderecoAction(
     if (!resposta.ok) {
       return { tipo: "erro", mensagem: (await mensagemDaApi(resposta)) ?? FALHA_AO_SALVAR };
     }
+    const salvo = enderecoRespostaSchema.safeParse(await resposta.json().catch(() => undefined));
+    // "Definir como endereço principal": a API troca o padrão em outra rota, depois de salvar.
+    if (principal && salvo.success && !salvo.data.padrao) {
+      const troca = await chamar("POST", salvo.data.id, "/padrao");
+      if (troca.tipo !== "ok") {
+        revalidatePath("/conta/enderecos");
+        return { tipo: "erro", mensagem: SALVO_SEM_PRINCIPAL };
+      }
+    }
+    revalidatePath("/conta/enderecos");
+    return { tipo: "ok", foraDaArea: salvo.success ? salvo.data.foraDaArea : false };
   } catch {
     return { tipo: "erro", mensagem: FALHA_AO_SALVAR };
   }
-  revalidatePath("/conta/enderecos");
-  return { tipo: "ok" };
 }
 
 /** Busca de CEP para o formulário. Só quem tem sessão consulta (não vira buscador aberto de CEP). */
