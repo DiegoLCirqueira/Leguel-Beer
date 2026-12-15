@@ -27,6 +27,9 @@ function describeForLog(exception: unknown): Record<string, unknown> {
   };
 }
 
+/** 401, 403 e 429 viram aviso no log; 400 e 404 são ruído do uso normal. */
+const WATCHED_STATUS = new Set([401, 403, 429]);
+
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
   constructor(private readonly logger: AppLogger) {}
@@ -37,12 +40,23 @@ export class AllExceptionsFilter implements ExceptionFilter {
     const res = http.getResponse<Response>();
     const { status, body } = toErrorResponse(exception);
 
+    // Só o caminho: a query string traz busca e cursor, que podem ter dado pessoal.
+    const path = req.originalUrl.split("?")[0];
     if (status >= 500) {
       this.logger.error("Erro não tratado", {
         requestId: req.header(REQUEST_ID_HEADER),
         method: req.method,
-        path: req.originalUrl,
+        path,
         error: describeForLog(exception),
+      });
+    } else if (WATCHED_STATUS.has(status)) {
+      // Sinal de abuso ou de erro de configuração (token recusado, papel errado, limite estourado):
+      // sem usuário, token, corpo nem query.
+      this.logger.warn("Requisição recusada", {
+        requestId: req.header(REQUEST_ID_HEADER),
+        method: req.method,
+        path,
+        status,
       });
     }
     res.status(status).json(body);
