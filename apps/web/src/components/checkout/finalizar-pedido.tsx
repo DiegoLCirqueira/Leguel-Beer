@@ -203,7 +203,9 @@ export function FinalizarPedido({ enderecos, cotarFrete, finalizar }: Props) {
         resultado.codigo === "BIRTH_DATE_REQUIRED" || resultado.codigo === "UNDERAGE";
       return setProblema({
         texto: resultado.mensagem,
-        ...(dadosPessoais ? { ir: { href: "/conta", rotulo: "Dados pessoais" } } : {}),
+        ...(dadosPessoais
+          ? { ir: { href: "/conta/dados-pessoais?retorno=%2Fcheckout", rotulo: "Dados pessoais" } }
+          : {}),
       });
     }
     if (resultado.tipo === "nao-confirmado") {

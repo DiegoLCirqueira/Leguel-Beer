@@ -14,16 +14,19 @@ import {
 } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
 import type { ResultadoDoSalvar } from "@/app/(loja)/conta/enderecos/actions";
-import { Button, Campo } from "@/components/ui";
+import { Button, Campo, Checkbox } from "@/components/ui";
 import type { ResultadoDoCep } from "@/lib/enderecos/cep";
 
 export type FormularioProps = {
   buscarCep: (cep: string) => Promise<ResultadoDoCep>;
-  salvar: (entrada: unknown) => Promise<ResultadoDoSalvar>;
-  aoSalvar: () => void;
+  salvar: (entrada: unknown, opcoes: { principal: boolean }) => Promise<ResultadoDoSalvar>;
+  /** Recebe o que a lista deve avisar: fora da área, ou salvo sem ter virado o principal. */
+  aoSalvar: (resultado: { foraDaArea: boolean; principalFalhou: boolean }) => void;
   aoCancelar: () => void;
   /** Endereço em edição; sem ele, o formulário é de um endereço novo. */
   inicial?: EnderecoResposta;
+  /** O primeiro endereço da conta: a caixa "Definir como endereço principal" já vem marcada. */
+  primeiro?: boolean;
 };
 
 type Valores = {
@@ -49,7 +52,8 @@ function mascararCep(valor: string): string {
 }
 
 const valoresIniciais = (inicial?: EnderecoResposta): Valores => ({
-  apelido: inicial?.apelido ?? "",
+  // Endereço novo já vem como "Casa"; em edição vale o que está guardado (pode estar vazio).
+  apelido: inicial ? (inicial.apelido ?? "") : "Casa",
   cep: inicial ? mascararCep(inicial.cep) : "",
   rua: inicial?.rua ?? "",
   numero: inicial?.numero ?? "",
@@ -75,7 +79,10 @@ export function FormularioDeEndereco({
   aoSalvar,
   aoCancelar,
   inicial,
+  primeiro = false,
 }: FormularioProps) {
+  const jaPrincipal = inicial?.padrao === true;
+  const [principal, setPrincipal] = useState(jaPrincipal || primeiro);
   const [valores, setValores] = useState<Valores>(() => valoresIniciais(inicial));
   const [erros, setErros] = useState<Record<string, string>>({});
   const [avisoDoCep, setAvisoDoCep] = useState<string | undefined>();
@@ -157,9 +164,13 @@ export function FormularioDeEndereco({
     setErros({});
     setEnviando(true);
     try {
-      const resultado = await salvar(entrada);
-      if (resultado.tipo === "ok") aoSalvar();
-      else if (resultado.tipo === "invalido") setErros(resultado.erros);
+      const resultado = await salvar(entrada, { principal });
+      if (resultado.tipo === "ok") {
+        aoSalvar({
+          foraDaArea: resultado.foraDaArea,
+          principalFalhou: resultado.principalFalhou === true,
+        });
+      } else if (resultado.tipo === "invalido") setErros(resultado.erros);
       else if (resultado.tipo === "sem-sessao") {
         setErroGeral("Sua sessão acabou. Entre de novo para continuar.");
       } else setErroGeral(resultado.mensagem);
@@ -172,7 +183,6 @@ export function FormularioDeEndereco({
 
   return (
     <form onSubmit={enviar} noValidate className="flex flex-col gap-3">
-      {inicial ? <h2 className="text-lg font-semibold text-texto">Editar endereço</h2> : null}
       <div className="flex flex-col gap-1">
         <div className="flex items-end gap-2">
           <div className="min-w-0 flex-1">
@@ -307,10 +317,33 @@ export function FormularioDeEndereco({
         icone={Tag}
         placeholder="Casa, Trabalho..."
         maxLength={30}
+        list="sugestoes-de-apelido"
+        autoComplete="off"
         value={valores.apelido}
         onChange={(e) => mudar("apelido", e.target.value)}
         erro={erros.apelido}
       />
+      <datalist id="sugestoes-de-apelido">
+        <option value="Casa" />
+        <option value="Trabalho" />
+      </datalist>
+      <div className="flex items-start gap-3 px-1">
+        <Checkbox
+          id="principal"
+          checked={principal}
+          disabled={jaPrincipal}
+          aria-describedby="principal-apoio"
+          onChange={(e) => setPrincipal(e.target.checked)}
+        />
+        <div className="flex flex-col">
+          <label htmlFor="principal" className="font-semibold">
+            Definir como endereço principal
+          </label>
+          <span id="principal-apoio" className="text-sm text-texto-suave">
+            Este será o seu endereço padrão de entrega.
+          </span>
+        </div>
+      </div>
       {erroGeral ? (
         <p role="alert" className="px-2 text-sm text-erro">
           {erroGeral}

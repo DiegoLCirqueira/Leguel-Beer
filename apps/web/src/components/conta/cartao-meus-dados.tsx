@@ -1,5 +1,15 @@
 import type { PerfilResponse } from "@leguele/shared";
-import { CalendarDays, IdCard, Mail, Phone, UserRound, type LucideIcon } from "lucide-react";
+import {
+  CalendarDays,
+  IdCard,
+  Mail,
+  Pencil,
+  Phone,
+  UserRound,
+  type LucideIcon,
+} from "lucide-react";
+import { buttonVariants } from "@/components/ui";
+import Link from "next/link";
 import { mascararTelefone } from "@/lib/mascara-telefone";
 
 const dataBr = (iso: string) => iso.split("-").reverse().join("/");
@@ -21,13 +31,19 @@ export function CartaoMeusDados({ perfil }: { perfil: PerfilResponse | null }) {
       aria-labelledby="titulo-meus-dados"
       className="rounded-3xl border-2 border-primaria/80 bg-superficie/60 p-4"
     >
-      <h2
-        id="titulo-meus-dados"
-        className="mb-2 flex items-center gap-3 text-lg font-bold text-texto"
-      >
-        <IdCard aria-hidden="true" className="size-7 text-primaria" />
-        Meus dados
-      </h2>
+      <div className="mb-2 flex items-center justify-between gap-3">
+        <h2 id="titulo-meus-dados" className="flex items-center gap-3 text-lg font-bold text-texto">
+          <IdCard aria-hidden="true" className="size-7 text-primaria" />
+          Meus dados
+        </h2>
+        <Link
+          href="/conta/dados-pessoais"
+          className={buttonVariants({ variant: "outline", size: "sm", className: "w-auto gap-2" })}
+        >
+          <Pencil aria-hidden="true" className="size-4" />
+          Editar
+        </Link>
+      </div>
       {perfil ? (
         <dl>
           <Linha Icone={UserRound} rotulo="Nome" valor={perfil.nome} />

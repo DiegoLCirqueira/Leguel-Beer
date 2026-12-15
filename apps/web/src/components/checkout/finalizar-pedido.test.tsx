@@ -343,7 +343,10 @@ describe("FinalizarPedido: respostas da API", () => {
     );
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Informe sua data de nascimento");
-    expect(screen.getByRole("link", { name: "Dados pessoais" })).toHaveAttribute("href", "/conta");
+    expect(screen.getByRole("link", { name: "Dados pessoais" })).toHaveAttribute(
+      "href",
+      "/conta/dados-pessoais?retorno=%2Fcheckout",
+    );
   });
 
   it("Geladeira vazia na API leva de volta à Geladeira", async () => {
