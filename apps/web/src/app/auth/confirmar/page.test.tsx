@@ -18,9 +18,7 @@ describe("/auth/confirmar (GET)", () => {
   it("só mostra o botão Confirmar minha conta, sem gastar o token: quem confirma é o POST", async () => {
     await abrir({ token_hash: "hash-1", type: "signup" });
 
-    expect(
-      screen.getByRole("heading", { level: 1, name: "Confirmar minha conta" }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Confirmar e-mail" })).toBeInTheDocument();
     const botao = screen.getByRole("button", { name: "Confirmar minha conta" });
     expect(botao).toHaveAttribute("type", "submit");
     const formulario = botao.closest("form");
@@ -28,8 +26,9 @@ describe("/auth/confirmar (GET)", () => {
     expect(formulario?.querySelector('input[name="token_hash"]')).toHaveValue("hash-1");
     expect(formulario?.querySelector('input[name="type"]')).toHaveValue("signup");
     expect(
-      screen.getByText("Toque no botão abaixo para ativar sua conta na Leguelé Beer."),
+      screen.getByText("Clique no botão abaixo para confirmar seu e-mail."),
     ).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Leguelé Beer" })).toBeInTheDocument();
   });
 
   it("não mostra o rodapé do site", async () => {
