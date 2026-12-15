@@ -1,0 +1,24 @@
+import { expect, test } from "./support/maior-de-idade";
+
+test.describe("404 do site", () => {
+  test("rota que não existe mostra a página do site, com status 404 e saída para o início, em 360x640", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 640 });
+
+    const resposta = await page.goto("/uma-rota-que-nao-existe");
+
+    expect(resposta?.status()).toBe(404);
+    await expect(page).toHaveTitle("Página não encontrada | Leguelé Beer");
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Página não encontrada" }),
+    ).toBeVisible();
+    const sobra = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(sobra).toBeLessThanOrEqual(0);
+
+    await page.getByRole("link", { name: "Voltar ao início" }).click();
+    await expect(page).toHaveURL(/\/$/);
+  });
+});
