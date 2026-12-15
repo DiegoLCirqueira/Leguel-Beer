@@ -90,7 +90,14 @@ test.describe("Acessibilidade do admin e da conta (axe e teclado, 360x640)", () 
     await expect(page).toHaveURL(/\/conta$/);
 
     const todas: string[] = [];
-    for (const tela of ["/conta", "/conta/enderecos", "/conta/enderecos/novo", "/conta/pedidos"]) {
+    for (const tela of [
+      "/conta",
+      "/conta/dados-pessoais",
+      "/conta/enderecos",
+      "/conta/enderecos/novo",
+      "/conta/pedidos",
+      "/uma-rota-que-nao-existe",
+    ]) {
       await page.goto(tela);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       for (const v of await violacoes(page)) todas.push(`${tela} → ${v}`);
