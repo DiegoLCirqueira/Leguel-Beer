@@ -24,8 +24,22 @@ describe("HeroiDaHome", () => {
   it("a arte é decorativa (alt vazio) e não entra na leitura", () => {
     const { container } = render(<HeroiDaHome />);
 
-    const imagem = container.querySelector("img");
-    expect(imagem).not.toBeNull();
-    expect(imagem).toHaveAttribute("alt", "");
+    const imagens = container.querySelectorAll("img");
+    expect(imagens.length).toBeGreaterThan(0);
+    imagens.forEach((imagem) => expect(imagem).toHaveAttribute("alt", ""));
+  });
+
+  it("mostra as três garrafas oficiais (Jaraguá, Carnaval e Cajupá), nessa ordem, e não a arte genérica", () => {
+    const { container } = render(<HeroiDaHome />);
+
+    const origens = [...container.querySelectorAll("img")].map((imagem) =>
+      decodeURIComponent(imagem.getAttribute("src") ?? ""),
+    );
+    const garrafas = origens.filter((origem) => origem.includes("/cervejas/"));
+    expect(garrafas).toHaveLength(3);
+    expect(garrafas[0]).toContain("/cervejas/jaragua-hazy-ipa.webp");
+    expect(garrafas[1]).toContain("/cervejas/leguele-carnaval.webp");
+    expect(garrafas[2]).toContain("/cervejas/cajupa-sour.webp");
+    expect(origens.some((origem) => origem.includes("/home/heroi.webp"))).toBe(false);
   });
 });
