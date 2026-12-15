@@ -227,4 +227,19 @@ describe("/admin/pedidos/[id]", () => {
       expect(screen.getByRole("alert")).toHaveTextContent("Não foi possível concluir a ação"),
     );
   });
+
+  it("o aviso de portfólio aparece só enquanto aguarda o pagamento, acima de Confirmar pagamento", async () => {
+    buscar.mockResolvedValue({ tipo: "ok", pedido: pedido({ status: "aguardando-pagamento" }) });
+    const { unmount } = await abrir();
+    const aviso = screen.getByText(/portf[óo]lio/i);
+    const confirmar = screen.getByRole("button", { name: "Confirmar pagamento" });
+    expect(
+      aviso.compareDocumentPosition(confirmar) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    unmount();
+
+    buscar.mockResolvedValue({ tipo: "ok", pedido: pedido({ status: "pago" }) });
+    await abrir();
+    expect(screen.queryByText(/portf[óo]lio/i)).not.toBeInTheDocument();
+  });
 });
