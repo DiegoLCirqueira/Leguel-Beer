@@ -8,7 +8,10 @@ const salvar = vi.fn();
 const aoSalvar = vi.fn();
 const aoCancelar = vi.fn();
 
-const abrir = (inicial?: Parameters<typeof FormularioDeEndereco>[0]["inicial"]) =>
+const abrir = (
+  inicial?: Parameters<typeof FormularioDeEndereco>[0]["inicial"],
+  primeiro = false,
+) =>
   render(
     <FormularioDeEndereco
       buscarCep={buscarCep}
@@ -16,8 +19,22 @@ const abrir = (inicial?: Parameters<typeof FormularioDeEndereco>[0]["inicial"]) 
       aoSalvar={aoSalvar}
       aoCancelar={aoCancelar}
       inicial={inicial}
+      primeiro={primeiro}
     />,
   );
+
+const existente = {
+  id: "e1",
+  apelido: "Trabalho",
+  cep: "57035000",
+  rua: "Avenida Fernandes Lima",
+  numero: "100",
+  bairro: "Farol",
+  cidade: "Maceió",
+  uf: "AL",
+  padrao: false,
+  foraDaArea: false,
+} as const;
 
 const achado = {
   tipo: "ok",
@@ -123,22 +140,123 @@ describe("FormularioDeEndereco", () => {
 
   it("salva com os dados preenchidos e avisa a tela", async () => {
     abrir();
-    await userEvent.type(screen.getByLabelText("Apelido do endereço"), "Casa");
     await userEvent.type(screen.getByLabelText("CEP"), "57035000");
     await userEvent.type(screen.getByLabelText("Número"), "100");
 
     await userEvent.click(screen.getByRole("button", { name: "Salvar endereço" }));
 
     await waitFor(() => expect(aoSalvar).toHaveBeenCalled());
-    expect(salvar).toHaveBeenCalledWith({
-      apelido: "Casa",
-      cep: "57035-000",
-      rua: "Avenida Fernandes Lima",
-      numero: "100",
-      complemento: "",
-      bairro: "Farol",
-      cidade: "Maceió",
-      uf: "AL",
+    expect(salvar).toHaveBeenCalledWith(
+      {
+        apelido: "Casa",
+        cep: "57035-000",
+        rua: "Avenida Fernandes Lima",
+        numero: "100",
+        complemento: "",
+        bairro: "Farol",
+        cidade: "Maceió",
+        uf: "AL",
+      },
+      { principal: false },
+    );
+  });
+
+  it("avisa a tela se o endereço salvo ficou fora da área", async () => {
+    salvar.mockResolvedValue({ tipo: "ok", foraDaArea: true });
+    abrir();
+    await userEvent.type(screen.getByLabelText("CEP"), "57035000");
+    await userEvent.type(screen.getByLabelText("Número"), "100");
+
+    await userEvent.click(screen.getByRole("button", { name: "Salvar endereço" }));
+
+    await waitFor(() => expect(aoSalvar).toHaveBeenCalledWith({ foraDaArea: true }));
+  });
+
+  it("o formulário não mostra aviso de fora da área antes de salvar", async () => {
+    abrir();
+    await userEvent.type(screen.getByLabelText("CEP"), "57035000");
+
+    expect(screen.queryByText(/fora da área/i)).not.toBeInTheDocument();
+  });
+
+  describe("apelido", () => {
+    it("em endereço novo vem como Casa, com Casa e Trabalho como sugestões e nome acessível", () => {
+      const { container } = abrir();
+
+      const campo = screen.getByRole("combobox", { name: "Apelido do endereço" });
+      expect(campo).toHaveValue("Casa");
+      const opcoes = [...container.querySelectorAll("datalist option")].map((o) =>
+        o.getAttribute("value"),
+      );
+      expect(opcoes).toEqual(["Casa", "Trabalho"]);
+      expect(campo.getAttribute("list")).toBe(container.querySelector("datalist")?.id);
+    });
+
+    it("aceita digitação livre e permite limpar, e vazio vai sem apelido", async () => {
+      abrir();
+      const campo = screen.getByRole("combobox", { name: "Apelido do endereço" });
+      await userEvent.clear(campo);
+      expect(campo).toHaveValue("");
+      await userEvent.type(campo, "Casa da praia");
+      expect(campo).toHaveValue("Casa da praia");
+      await userEvent.clear(campo);
+      await userEvent.type(screen.getByLabelText("CEP"), "57035000");
+      await userEvent.type(screen.getByLabelText("Número"), "100");
+
+      await userEvent.click(screen.getByRole("button", { name: "Salvar endereço" }));
+
+      await waitFor(() => expect(salvar).toHaveBeenCalled());
+      expect(salvar.mock.calls[0]?.[0].apelido).toBeUndefined();
+    });
+
+    it("em edição mostra o apelido guardado, sem forçar Casa", () => {
+      abrir({ ...existente, apelido: undefined });
+
+      expect(screen.getByRole("combobox", { name: "Apelido do endereço" })).toHaveValue("");
+    });
+  });
+
+  describe("Definir como endereço principal", () => {
+    it("o primeiro endereço vem marcado", () => {
+      abrir(undefined, true);
+
+      expect(screen.getByRole("checkbox", { name: "Definir como endereço principal" })).toBeChecked();
+    });
+
+    it("do segundo em diante vem desmarcado, e marcar manda principal: true", async () => {
+      abrir();
+      const caixa = screen.getByRole("checkbox", { name: "Definir como endereço principal" });
+      expect(caixa).not.toBeChecked();
+      await userEvent.click(caixa);
+      await userEvent.type(screen.getByLabelText("CEP"), "57035000");
+      await userEvent.type(screen.getByLabelText("Número"), "100");
+
+      await userEvent.click(screen.getByRole("button", { name: "Salvar endereço" }));
+
+      await waitFor(() => expect(salvar).toHaveBeenCalled());
+      expect(salvar.mock.calls[0]?.[1]).toEqual({ principal: true });
+    });
+
+    it("editando o que já é principal, vem marcada e não pode ser desmarcada", () => {
+      abrir({ ...existente, padrao: true });
+
+      const caixa = screen.getByRole("checkbox", { name: "Definir como endereço principal" });
+      expect(caixa).toBeChecked();
+      expect(caixa).toBeDisabled();
+    });
+
+    it("editando outro endereço, vem desmarcada", () => {
+      abrir(existente);
+
+      expect(
+        screen.getByRole("checkbox", { name: "Definir como endereço principal" }),
+      ).not.toBeChecked();
+    });
+
+    it("explica o efeito", () => {
+      abrir();
+
+      expect(screen.getByText("Este será o seu endereço padrão de entrega.")).toBeInTheDocument();
     });
   });
 

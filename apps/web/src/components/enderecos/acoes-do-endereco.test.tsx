@@ -17,18 +17,18 @@ describe("AcoesDoEndereco", () => {
     excluir.mockReset().mockResolvedValue({ tipo: "ok" });
   });
 
-  it("'Tornar padrão' chama a ação com o id do endereço", async () => {
+  it("'Tornar principal' chama a ação com o id do endereço", async () => {
     render(<AcoesDoEndereco id="e1" nome="Trabalho" padrao={false} />);
 
-    await userEvent.click(screen.getByRole("button", { name: "Tornar padrão: Trabalho" }));
+    await userEvent.click(screen.getByRole("button", { name: "Tornar principal: Trabalho" }));
 
     expect(tornarPadrao).toHaveBeenCalledWith("e1");
   });
 
-  it("no endereço padrão não há 'Tornar padrão'", () => {
+  it("no endereço padrão não há 'Tornar principal'", () => {
     render(<AcoesDoEndereco id="e1" nome="Casa" padrao />);
 
-    expect(screen.queryByRole("button", { name: /Tornar padrão/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Tornar principal/ })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Excluir: Casa" })).toBeInTheDocument();
   });
 
@@ -58,7 +58,7 @@ describe("AcoesDoEndereco", () => {
     tornarPadrao.mockResolvedValue({ tipo: "nao-encontrado" });
     render(<AcoesDoEndereco id="e1" nome="Trabalho" padrao={false} />);
 
-    await userEvent.click(screen.getByRole("button", { name: "Tornar padrão: Trabalho" }));
+    await userEvent.click(screen.getByRole("button", { name: "Tornar principal: Trabalho" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Este endereço não existe mais.");
   });
@@ -68,9 +68,9 @@ describe("AcoesDoEndereco", () => {
     tornarPadrao.mockReturnValue(new Promise((resolve) => (concluir = resolve)));
     render(<AcoesDoEndereco id="e1" nome="Trabalho" padrao={false} />);
 
-    await userEvent.click(screen.getByRole("button", { name: "Tornar padrão: Trabalho" }));
+    await userEvent.click(screen.getByRole("button", { name: "Tornar principal: Trabalho" }));
 
-    expect(screen.getByRole("button", { name: "Tornar padrão: Trabalho" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Tornar principal: Trabalho" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Excluir: Trabalho" })).toBeDisabled();
     concluir({ tipo: "ok" });
     await waitFor(() =>

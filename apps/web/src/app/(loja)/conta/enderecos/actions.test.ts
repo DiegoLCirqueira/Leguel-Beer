@@ -126,8 +126,72 @@ describe("Server Actions dos endereços", () => {
         cidade: "Maceió",
         uf: "AL",
       });
-      expect(resultado).toEqual({ tipo: "ok" });
+      expect(resultado).toEqual({ tipo: "ok", foraDaArea: false });
       expect(revalidar).toHaveBeenCalledWith("/conta/enderecos");
+    });
+
+    const resposta = (extra = {}) =>
+      new Response(
+        JSON.stringify({
+          id: ID,
+          cep: "57035000",
+          rua: "Avenida Fernandes Lima",
+          numero: "100",
+          bairro: "Farol",
+          cidade: "Maceió",
+          uf: "AL",
+          padrao: false,
+          foraDaArea: false,
+          ...extra,
+        }),
+        { status: 201 },
+      );
+
+    it("devolve se o endereço ficou fora da área, para o aviso depois de salvar", async () => {
+      fetchFalso.mockResolvedValue(resposta({ foraDaArea: true }));
+
+      expect(await salvarEnderecoAction(form)).toEqual({ tipo: "ok", foraDaArea: true });
+    });
+
+    it("com principal, depois de salvar chama POST /padrao do id devolvido", async () => {
+      fetchFalso
+        .mockResolvedValueOnce(resposta())
+        .mockResolvedValueOnce(new Response(null, { status: 204 }));
+
+      const resultado = await salvarEnderecoAction(form, undefined, true);
+
+      expect(fetchFalso).toHaveBeenCalledTimes(2);
+      const [url, init] = fetchFalso.mock.calls[1] as [string, RequestInit];
+      expect(url).toBe(`http://api.test/me/enderecos/${ID}/padrao`);
+      expect(init.method).toBe("POST");
+      expect(resultado).toEqual({ tipo: "ok", foraDaArea: false });
+    });
+
+    it("com principal, mas o endereço já é o padrão, não chama /padrao", async () => {
+      fetchFalso.mockResolvedValue(resposta({ padrao: true }));
+
+      await salvarEnderecoAction(form, ID, true);
+
+      expect(fetchFalso).toHaveBeenCalledTimes(1);
+    });
+
+    it("sem principal, não chama /padrao", async () => {
+      fetchFalso.mockResolvedValue(resposta());
+
+      await salvarEnderecoAction(form, ID, false);
+
+      expect(fetchFalso).toHaveBeenCalledTimes(1);
+    });
+
+    it("se o /padrao falha, avisa que salvou mas não ficou principal", async () => {
+      fetchFalso
+        .mockResolvedValueOnce(resposta())
+        .mockResolvedValueOnce(new Response(null, { status: 500 }));
+
+      expect(await salvarEnderecoAction(form, ID, true)).toEqual({
+        tipo: "erro",
+        mensagem: "O endereço foi salvo, mas não foi possível torná-lo o principal.",
+      });
     });
 
     it("edição: PUT /me/enderecos/:id", async () => {

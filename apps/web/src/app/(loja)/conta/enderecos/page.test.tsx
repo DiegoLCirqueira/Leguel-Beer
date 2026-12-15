@@ -36,7 +36,7 @@ describe("/conta/enderecos", () => {
   });
 
   it("lista os endereços da conta com o título e o subtítulo", async () => {
-    render(await MeusEnderecos());
+    render(await MeusEnderecos({ searchParams: Promise.resolve({}) }));
 
     expect(screen.getByRole("heading", { level: 1, name: "Meus Endereços" })).toBeInTheDocument();
     expect(
@@ -46,22 +46,46 @@ describe("/conta/enderecos", () => {
     expect(buscar).toHaveBeenCalledWith("token-1");
   });
 
-  it("cada endereço traz Excluir e, se não é o padrão, Tornar padrão", async () => {
+  it("cada endereço traz Editar, Excluir e, se não é o principal, Tornar principal", async () => {
     buscar.mockResolvedValue({
       tipo: "ok",
       enderecos: [casa, { ...casa, id: "e2", apelido: "Trabalho", padrao: false }],
     });
-    render(await MeusEnderecos());
+    render(await MeusEnderecos({ searchParams: Promise.resolve({}) }));
 
     expect(screen.getByRole("button", { name: "Excluir: Casa" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Excluir: Trabalho" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Tornar padrão: Casa" })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Tornar padrão: Trabalho" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Tornar principal: Casa" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Tornar principal: Trabalho" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Editar: Casa" })).toHaveAttribute(
+      "href",
+      "/conta/enderecos/e1/editar",
+    );
+    expect(screen.getByRole("link", { name: "Editar: Trabalho" })).toHaveAttribute(
+      "href",
+      "/conta/enderecos/e2/editar",
+    );
+  });
+
+  it("depois de salvar um endereço fora da área, mostra o aviso âmbar com o texto do desenho", async () => {
+    render(await MeusEnderecos({ searchParams: Promise.resolve({ aviso: "fora-da-area" }) }));
+
+    const aviso = screen.getByRole("status");
+    expect(aviso).toHaveTextContent("Endereço fora da área de entrega.");
+    expect(aviso).toHaveTextContent(
+      "No momento, ainda não atendemos esta região. Escolha outro endereço.",
+    );
+  });
+
+  it("sem o parâmetro de aviso, não há aviso de fora da área", async () => {
+    render(await MeusEnderecos({ searchParams: Promise.resolve({ aviso: "qualquer" }) }));
+
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 
   it("sem endereço salvo, mostra o estado vazio com um só botão Adicionar endereço", async () => {
     buscar.mockResolvedValue({ tipo: "ok", enderecos: [] });
-    render(await MeusEnderecos());
+    render(await MeusEnderecos({ searchParams: Promise.resolve({}) }));
 
     expect(
       screen.getByRole("heading", { level: 2, name: "Nenhum endereço cadastrado" }),
@@ -76,7 +100,7 @@ describe("/conta/enderecos", () => {
 
   it("com a API fora do ar, mostra o erro e 'Tentar de novo' para /conta/enderecos", async () => {
     buscar.mockResolvedValue({ tipo: "erro" });
-    render(await MeusEnderecos());
+    render(await MeusEnderecos({ searchParams: Promise.resolve({}) }));
 
     expect(screen.getByRole("alert")).toHaveTextContent(
       "Não foi possível carregar seus endereços agora.",
@@ -90,18 +114,18 @@ describe("/conta/enderecos", () => {
   it("sem sessão, manda para entrar e voltar para os endereços", async () => {
     lerToken.mockResolvedValue(undefined);
 
-    await expect(MeusEnderecos()).rejects.toThrow("REDIRECT:/entrar?retorno=%2Fconta%2Fenderecos");
+    await expect(MeusEnderecos({ searchParams: Promise.resolve({}) })).rejects.toThrow("REDIRECT:/entrar?retorno=%2Fconta%2Fenderecos");
     expect(buscar).not.toHaveBeenCalled();
   });
 
   it("sessão recusada pela API também manda para entrar", async () => {
     buscar.mockResolvedValue({ tipo: "sem-sessao" });
 
-    await expect(MeusEnderecos()).rejects.toThrow("REDIRECT:/entrar?retorno=%2Fconta%2Fenderecos");
+    await expect(MeusEnderecos({ searchParams: Promise.resolve({}) })).rejects.toThrow("REDIRECT:/entrar?retorno=%2Fconta%2Fenderecos");
   });
 
   it("tem o link 'Adicionar novo endereço' para o formulário", async () => {
-    render(await MeusEnderecos());
+    render(await MeusEnderecos({ searchParams: Promise.resolve({}) }));
 
     expect(screen.getByRole("link", { name: "Adicionar endereço" })).toHaveAttribute(
       "href",
@@ -115,7 +139,7 @@ describe("/conta/enderecos", () => {
       enderecos: ["a", "b", "c", "d", "e"].map((id) => ({ ...casa, id, padrao: id === "a" })),
     });
 
-    render(await MeusEnderecos());
+    render(await MeusEnderecos({ searchParams: Promise.resolve({}) }));
 
     expect(screen.queryByRole("link", { name: "Adicionar endereço" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Adicionar endereço" })).toBeDisabled();
