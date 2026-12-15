@@ -38,8 +38,10 @@ describe("/conta/enderecos", () => {
   it("lista os endereços da conta com o título e o subtítulo", async () => {
     render(await MeusEnderecos());
 
-    expect(screen.getByRole("heading", { level: 1, name: "Meus endereços" })).toBeInTheDocument();
-    expect(screen.getByText("Gerencie seus endereços de entrega")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Meus Endereços" })).toBeInTheDocument();
+    expect(
+      screen.getByText("Gerencie os endereços de entrega dos seus pedidos."),
+    ).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Casa" })).toBeInTheDocument();
     expect(buscar).toHaveBeenCalledWith("token-1");
   });
@@ -57,11 +59,19 @@ describe("/conta/enderecos", () => {
     expect(screen.getByRole("button", { name: "Tornar padrão: Trabalho" })).toBeInTheDocument();
   });
 
-  it("sem endereço salvo, mostra 'Você ainda não tem endereço salvo.'", async () => {
+  it("sem endereço salvo, mostra o estado vazio com um só botão Adicionar endereço", async () => {
     buscar.mockResolvedValue({ tipo: "ok", enderecos: [] });
     render(await MeusEnderecos());
 
-    expect(screen.getByText("Você ainda não tem endereço salvo.")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Nenhum endereço cadastrado" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Adicione um endereço para agilizar seus próximos pedidos."),
+    ).toBeInTheDocument();
+    const botoes = screen.getAllByRole("link", { name: "Adicionar endereço" });
+    expect(botoes).toHaveLength(1);
+    expect(botoes[0]).toHaveAttribute("href", "/conta/enderecos/novo");
   });
 
   it("com a API fora do ar, mostra o erro e 'Tentar de novo' para /conta/enderecos", async () => {
@@ -93,7 +103,7 @@ describe("/conta/enderecos", () => {
   it("tem o link 'Adicionar novo endereço' para o formulário", async () => {
     render(await MeusEnderecos());
 
-    expect(screen.getByRole("link", { name: "Adicionar novo endereço" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Adicionar endereço" })).toHaveAttribute(
       "href",
       "/conta/enderecos/novo",
     );
@@ -107,8 +117,8 @@ describe("/conta/enderecos", () => {
 
     render(await MeusEnderecos());
 
-    expect(screen.queryByRole("link", { name: "Adicionar novo endereço" })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Adicionar novo endereço" })).toBeDisabled();
+    expect(screen.queryByRole("link", { name: "Adicionar endereço" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Adicionar endereço" })).toBeDisabled();
     expect(screen.getByText("Você pode guardar até 5 endereços.")).toBeInTheDocument();
   });
 });

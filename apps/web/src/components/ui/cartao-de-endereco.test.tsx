@@ -22,8 +22,8 @@ describe("CartaoDeEndereco", () => {
 
     expect(screen.getByRole("heading", { name: "Casa" })).toBeInTheDocument();
     expect(screen.getByText("Avenida Fernandes Lima, 100")).toBeInTheDocument();
-    expect(screen.getByText("Farol — Maceió/AL")).toBeInTheDocument();
-    expect(screen.getByText("CEP 57035-000")).toBeInTheDocument();
+    expect(screen.getByText("Farol, Maceió – AL")).toBeInTheDocument();
+    expect(screen.getByText("CEP: 57035-000")).toBeInTheDocument();
   });
 
   it("sem apelido, o título é 'Endereço'", () => {
@@ -32,12 +32,21 @@ describe("CartaoDeEndereco", () => {
     expect(screen.getByRole("heading", { name: "Endereço" })).toBeInTheDocument();
   });
 
-  it("mostra o selo 'Padrão' só no endereço padrão", () => {
+  it("mostra o selo 'Principal' (e não 'Padrão') só no endereço principal", () => {
     const { rerender } = render(<CartaoDeEndereco endereco={casa} />);
-    expect(screen.queryByText("Padrão")).not.toBeInTheDocument();
+    expect(screen.queryByText("Principal")).not.toBeInTheDocument();
 
     rerender(<CartaoDeEndereco endereco={{ ...casa, padrao: true }} />);
-    expect(screen.getByText("Padrão")).toBeInTheDocument();
+    expect(screen.getByText("Principal")).toBeInTheDocument();
+    expect(screen.queryByText("Padrão")).not.toBeInTheDocument();
+  });
+
+  it("as ações ficam à direita, separadas do endereço por um fio", () => {
+    render(<CartaoDeEndereco endereco={casa} acoes={<button type="button">Excluir</button>} />);
+
+    const lateral = screen.getByRole("button", { name: "Excluir" }).closest("[data-acoes]");
+    expect(lateral).not.toBeNull();
+    expect(lateral).toHaveClass("border-l");
   });
 
   it("mostra o selo 'Fora da área' só quando o endereço está fora da área", () => {
