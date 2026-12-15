@@ -368,6 +368,36 @@ describe("GeladeiraTela", () => {
       expect(screen.queryByText("R$ 13,00")).not.toBeInTheDocument();
     });
 
+    it("uma nova referência da ação de cotar (re-render do servidor) não cota de novo: sem laço", async () => {
+      telaLarga();
+      guardar([{ cerveja: mare, quantidade: 2 }]);
+      localStorage.setItem(CHAVE_DA_CONTA, "1");
+      const conta: ContaDaGeladeira = {
+        buscar: async () => ({ tipo: "ok", resposta: daConta(2) }),
+        enviar: async () => ({ tipo: "ok", resposta: daConta(2) }),
+        validar: async () => ({ tipo: "erro" }),
+      };
+      const primeira = vi.fn().mockResolvedValue({ tipo: "sem-endereco" });
+      const tela = (cotar: () => Promise<ResultadoDoFrete>) => (
+        <GeladeiraProvider conta={conta}>
+          <GeladeiraTela cotarFrete={cotar} />
+        </GeladeiraProvider>
+      );
+      const { rerender } = render(tela(primeira));
+      await waitFor(() => expect(primeira).toHaveBeenCalledTimes(2));
+
+      // Cada execução da Server Action re-renderiza a página e a prop chega como outra função.
+      const nova = vi.fn().mockResolvedValue({ tipo: "sem-endereco" });
+      const outra = vi.fn().mockResolvedValue({ tipo: "sem-endereco" });
+      rerender(tela(nova));
+      rerender(tela(outra));
+      await new Promise((r) => setTimeout(r, 50));
+
+      expect(nova).not.toHaveBeenCalled();
+      expect(outra).not.toHaveBeenCalled();
+      expect(primeira).toHaveBeenCalledTimes(2);
+    });
+
     it("cota de novo quando o envio da Geladeira para a conta termina, não antes", async () => {
       telaLarga();
       guardar([{ cerveja: mare, quantidade: 2 }]);
