@@ -1,4 +1,12 @@
-import { Body, Controller, Get, Module, Post, type INestApplication } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Get,
+  HttpException,
+  Module,
+  Post,
+  type INestApplication,
+} from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import request from "supertest";
 import { z } from "zod";
@@ -23,6 +31,11 @@ class ExemploController {
   falhar(): never {
     throw new Error("select * from usuarios falhou: senha=123");
   }
+
+  @Get("limite")
+  limitar(): never {
+    throw new HttpException("Too Many Requests", 429);
+  }
 }
 
 @Module({ controllers: [ExemploController] })
@@ -35,6 +48,9 @@ class FakeLogger {
   }
   error(message: string, context?: Record<string, unknown>): void {
     this.entries.push({ level: "error", message, context });
+  }
+  warn(message: string, context?: Record<string, unknown>): void {
+    this.entries.push({ level: "warn", message, context });
   }
 }
 
@@ -114,5 +130,43 @@ describe("erros padronizados via HTTP", () => {
 
     expect(response.status).toBe(404);
     expect(response.body).toEqual({ code: "NOT_FOUND", message: "Recurso não encontrado." });
+  });
+  it("o log de erro grava só o caminho: a query string (busca, cursor) não entra", async () => {
+    await request(app.getHttpServer()).get("/exemplo/erro?busca=ana@leguele.test&cursor=abc");
+
+    const logged = logger.entries.find((e) => e.level === "error");
+    expect(logged?.context).toMatchObject({ method: "GET", path: "/exemplo/erro" });
+    expect(JSON.stringify(logger.entries)).not.toContain("ana@leguele.test");
+  });
+
+  it.each([
+    ["401 sem token", "/admin/resumo?busca=ana@leguele.test", 401],
+    ["429 do limite", "/exemplo/limite?busca=ana@leguele.test", 429],
+  ])(
+    "registra %s como aviso só com método, rota sem query, status e id",
+    async (_nome, path, status) => {
+      const response = await request(app.getHttpServer())
+        .get(path)
+        .set("Authorization", status === 401 ? "Bearer segredo.do.token" : "");
+
+      const warned = logger.entries.filter((e) => e.level === "warn");
+      expect(warned).toHaveLength(1);
+      expect(warned[0]?.context).toEqual({
+        requestId: response.headers["x-request-id"],
+        method: "GET",
+        path: path.split("?")[0],
+        status,
+      });
+      const todo = JSON.stringify(logger.entries);
+      expect(todo).not.toContain("ana@leguele.test");
+      expect(todo).not.toContain("segredo.do.token");
+    },
+  );
+
+  it("erro de validação (400) e rota inexistente (404) não geram aviso", async () => {
+    await request(app.getHttpServer()).post("/exemplo/validacao").send({ quantidade: "x" });
+    await request(app.getHttpServer()).get("/nao-existe");
+
+    expect(logger.entries.filter((e) => e.level === "warn")).toEqual([]);
   });
 });
