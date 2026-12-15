@@ -5,6 +5,7 @@ import { Test } from "@nestjs/testing";
 import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { CommonModule } from "../../../common/common.module.js";
+import { AccountRateLimiter } from "../../../common/http/account-rate-limiter.js";
 import { AllExceptionsFilter } from "../../../common/http/all-exceptions.filter.js";
 import { PrismaModule } from "../../../common/prisma/prisma.module.js";
 import { PrismaService } from "../../../common/prisma/prisma.service.js";
@@ -79,6 +80,7 @@ describe("POST /admin/pedidos/:id/confirmar-pagamento (HTTP, banco real)", () =>
 
   beforeEach(async () => {
     await resetDatabase(prisma);
+    app.get(AccountRateLimiter, { strict: false }).reset();
     await new PrismaProfileRepository(prisma).ensureRole(
       { id: tokens.adminId, email: "admin@leguele.test" },
       "admin",
@@ -175,5 +177,16 @@ describe("POST /admin/pedidos/:id/confirmar-pagamento (HTTP, banco real)", () =>
 
     expect(inexistente.status).toBe(404);
     expect(malformado.status).toBe(400);
+  });
+  it("confirmar pagamento passa de 30 por minuto por conta: 429 antes de mexer no pedido", async () => {
+    const unknown = "0b8f3c1e-5a3d-4f6e-9a7b-1c2d3e4f5a6b";
+    for (let i = 0; i < 30; i++) await confirm(unknown);
+
+    const blocked = await confirm(orderId);
+
+    expect(blocked.status).toBe(429);
+    expect((await prisma.order.findUniqueOrThrow({ where: { id: orderId } })).status).toBe(
+      "AWAITING_PAYMENT",
+    );
   });
 });
