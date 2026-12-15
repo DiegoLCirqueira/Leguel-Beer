@@ -3,7 +3,7 @@ import { buscarEntrega, salvarEntrega, simularEntrega } from "./entrega";
 
 vi.mock("@/lib/auth/config", () => ({ urlDaApi: () => "http://api.test" }));
 
-const origem = { cep: "57035-000", rua: "Rua A", numero: "10", bairro: "Centro", cidade: "Maceió" };
+const origem = { cep: "57035000", rua: "Rua A", numero: "10", bairro: "Centro", cidade: "Maceió" };
 const configuracoes = {
   origem,
   taxaBaseCentavos: 500,
