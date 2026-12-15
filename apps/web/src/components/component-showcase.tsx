@@ -86,6 +86,16 @@ const cervejaExemplo: CervejaCard = {
   cadastradaEm: "2026-10-01T10:00:00.000Z",
 };
 
+/** O estilo mais longo do seed: a pílula fica numa linha, com reticências. */
+const cervejaEstiloLongo: CervejaCard = {
+  ...cervejaExemplo,
+  id: "3",
+  slug: "avermelhou",
+  nome: "Avermelhou",
+  estilo: "Red Ale (hibisco e frutas vermelhas)",
+  categoria: { slug: "malt", nome: "Malt", ordem: 3 },
+};
+
 const cervejaEsgotada: CervejaCard = {
   ...cervejaExemplo,
   id: "2",
@@ -227,6 +237,7 @@ export function ComponentShowcase() {
         <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
           <CardCerveja cerveja={cervejaExemplo} />
           <CardCerveja cerveja={cervejaEsgotada} />
+          <CardCerveja cerveja={cervejaEstiloLongo} />
         </div>
         <Stepper
           valor={quantidade}

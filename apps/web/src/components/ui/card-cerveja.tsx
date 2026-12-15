@@ -53,8 +53,9 @@ export function CardCerveja({ cerveja, aoAdicionar, className }: CardCervejaProp
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           {esgotada ? <SeloEsgotado className="max-w-full self-start px-2 py-0.5 text-xs" /> : null}
           <span
+            title={estilo}
             className={cn(
-              "inline-block max-w-full self-start rounded-2xl px-2.5 py-0.5 text-xs font-semibold leading-tight text-texto-badge",
+              "inline-block max-w-full self-start truncate rounded-2xl px-2.5 py-0.5 text-[11px] font-semibold leading-tight text-texto-badge min-[390px]:text-xs",
               seloDaCategoria(categoria.slug).fundo,
             )}
           >

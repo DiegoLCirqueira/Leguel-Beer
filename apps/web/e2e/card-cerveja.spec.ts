@@ -14,7 +14,7 @@ for (const medida of [
     await page.goto("/dev/tokens");
 
     const cards = page.getByRole("article");
-    expect(await cards.count()).toBe(2);
+    expect(await cards.count()).toBe(3);
     for (const card of await cards.all()) {
       await card.scrollIntoViewIfNeeded();
       const caixa = await card.boundingBox();
