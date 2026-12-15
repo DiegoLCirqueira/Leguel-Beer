@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function Privacidade() {
   return (
     <LegalPage
-      apoio="Entenda como coletamos, usamos, armazenamos e protegemos os seus dados."
+      apoio="Entenda quais dados coletamos e para que os usamos."
       icone={<ShieldCheck aria-hidden="true" className="size-12" />}
       titulo="Política de Privacidade"
       atualizadoEm={PRIVACIDADE_ATUALIZADA_EM}

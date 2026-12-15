@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function Termos() {
   return (
     <LegalPage
-      apoio="Confira nossos termos e condições de uso para continuar utilizando o app."
+      apoio="Confira os termos de uso deste site."
       icone={<FileText aria-hidden="true" className="size-12" />}
       titulo="Termos de Uso"
       atualizadoEm={TERMOS_ATUALIZADO_EM}

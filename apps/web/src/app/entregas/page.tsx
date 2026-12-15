@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function Entregas() {
   return (
     <LegalPage
-      apoio="Saiba onde entregamos, prazos, valores e como funciona a entrega da sua cerveja."
+      apoio="Veja a área de entrega, o frete e como a entrega funcionaria."
       icone={<Truck aria-hidden="true" className="size-12" />}
       titulo="Entregas"
       atualizadoEm={ENTREGAS_ATUALIZADO_EM}
