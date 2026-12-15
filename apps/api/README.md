@@ -26,8 +26,15 @@ HAVING b.stock <> COALESCE(SUM(m.quantity), 0);
 -- Rode a consulta de conferência de novo: não deve acusar a cerveja. Então COMMIT; senão ROLLBACK.
 ```
 
-
 A Data API (PostgREST) do Supabase fica desligada (`[api] enabled = false` em `supabase/config.toml`); o banco é acessado só pela API.
+
+### Seed de produção (explícito)
+
+`db:seed` e o `seedCatalog` recusam banco não local (e o `seedCatalog` apaga cervejas fora do seed); **não os use em produção**. Para popular o catálogo de produção há um comando próprio, `pnpm --filter @leguele/api db:seed:producao`:
+
+- Exige `CONFIRMO_SEED_PRODUCAO=sim` e `DATABASE_URL` de host do pooler do Supabase (`*.pooler.supabase.com`); host local ou outro é recusado. Ele não lê o `.env`: passe as duas variáveis na linha do comando (`CONFIRMO_SEED_PRODUCAO=sim DATABASE_URL=... pnpm --filter @leguele/api db:seed:producao`).
+- Só **cria o que falta** (4 categorias, 16 cervejas de `SEED_CATEGORIES` e a configuração de entrega); cada cerveja nova com estoque ganha o movimento "Saldo inicial", mantendo `estoque = soma dos movimentos`. O que já existe (estoque, preço, ativo, textos) **não é alterado**, então é seguro rodar de novo depois que o admin mexeu. **Nunca apaga** e não toca em admin nem em contas.
+- Imprime só contagens, nunca a URL. A origem da entrega é a fictícia em Jaraguá: ajuste pelo admin antes de vender.
 
 ### Banco de teste
 
