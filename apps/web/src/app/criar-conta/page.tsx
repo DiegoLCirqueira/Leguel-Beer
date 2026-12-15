@@ -7,6 +7,7 @@ import { criarContaAction } from "./actions";
 
 export const metadata: Metadata = {
   title: "Criar conta | Leguelé Beer",
+  robots: { index: false },
 };
 
 export default function CriarConta() {
