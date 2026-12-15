@@ -74,3 +74,26 @@ test("o selo Esgotado fica dentro do card e não cobre o estilo, o nome nem o bo
   expect(cobre(selo, nome), "selo sobre o nome").toBe(false);
   expect(cobre(selo, botao), "selo sobre o botão").toBe(false);
 });
+
+for (const largura of [320, 360, 390]) {
+  test(`o estilo mais longo do seed fica em uma linha dentro do card em ${largura}x700`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: largura, height: 700 });
+    await page.goto("/catalogo");
+    const card = page.getByRole("article").filter({ hasText: "Avermelhou" });
+    await card.scrollIntoViewIfNeeded();
+    const pilula = card.getByText("Red Ale (hibisco e frutas vermelhas)");
+    const caixaDoCard = (await card.boundingBox())!;
+    const caixa = (await pilula.boundingBox())!;
+
+    // Uma linha: 11-12 px de texto com folga de padding cabem em até 24 px de altura.
+    expect(caixa.height, "pílula em mais de uma linha").toBeLessThanOrEqual(24);
+    expect(caixa.x + caixa.width, "pílula passa da borda do card").toBeLessThanOrEqual(
+      caixaDoCard.x + caixaDoCard.width,
+    );
+    const cortado = await pilula.evaluate((el) => el.scrollWidth > el.clientWidth);
+    if (cortado)
+      await expect(pilula).toHaveAttribute("title", "Red Ale (hibisco e frutas vermelhas)");
+  });
+}
