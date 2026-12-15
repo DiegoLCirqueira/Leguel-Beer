@@ -1,5 +1,5 @@
 ---
-status: rascunho
+status: pronto
 modulo: conta
 criado: 2026-12-15
 tags:
@@ -11,7 +11,10 @@ tags:
 > [!info] Origem
 > Ordem do Orchestrator de 15/12/2026: sete pontos de produto que o código na `main` ainda não cumpre ou que a spec deixou em aberto, vindos da reconciliação ([[conta]], [[dados-pessoais]], [[enderecos-entrega]]). Cada ponto traz **recomendação do Spec** e **alternativa**; o Orchestrator aplica a recomendação como decisão vetável. O ponto 7 é de marca e fica com o Diego (item 2 de "Decisões que são do Diego" no CLAUDE.md).
 
-Estado real da `main` em 15/12: a API de endereços já tem `PUT /me/enderecos/:id`, `POST :id/padrao` e `DELETE`; a de perfil, leitura e `PUT`. Faltam só telas.
+> [!success] Aplicadas em 16/12
+> Os pontos 1 a 6 foram implementados com a **recomendação** (#538: pontos 1 a 5; #539: ponto 6). Só o ponto 7 (chapéu do avatar) segue com o Diego. O texto abaixo guarda o raciocínio e as alternativas.
+
+Estado real da `main` em 15/12 (antes dessas entregas): a API de endereços já tem `PUT /me/enderecos/:id`, `POST :id/padrao` e `DELETE`; a de perfil, leitura e `PUT`. Faltam só telas.
 
 ## 1. Editar endereço
 

@@ -52,8 +52,8 @@ Funcionalidade: Dados pessoais
       | acao                                         | campo              | mensagem                              |
       | deixo o nome completo vazio                  | Nome completo      | Informe seu nome completo.            |
       | escrevo o telefone "(82) 1234" (preenchido)  | Telefone           | Informe um telefone com DDD.          |
-      | escrevo a data de nascimento "31/02/1990"    | Data de nascimento | Informe uma data válida.              |
-      | escrevo a data de nascimento de amanhã       | Data de nascimento | Informe uma data válida.              |
+      | escrevo a data de nascimento "31/02/1990"    | Data de nascimento | Informe uma data de nascimento válida. |
+      | escrevo a data de nascimento de amanhã       | Data de nascimento | Informe uma data de nascimento válida. |
 
   Esquema do Cenário: Maioridade conferida ao criar o pedido
     Dado que hoje é 12/11/2026 no horário de Maceió
@@ -131,7 +131,7 @@ Funcionalidade: Dados pessoais
 - Tela de perfil completa (tela 12, "Minha conta"): este item só acrescenta em `/conta` o link "Dados pessoais" e o link "Meus endereços" ([[enderecos-entrega]]).
 
 > [!warning] Reconciliado com o código em 15/12: **sem tela**
-> A rota `/conta/dados-pessoais` e o botão "Editar" do cartão "Meus dados" em [[conta]] **não foram implementados**; o perfil é só lido em `/conta`. A API de perfil (leitura e `PUT`) já existe. Proposta de recomendação e alternativa em a nota "decisoes-pendentes-conta-enderecos" (item 2 da ordem, em PR próprio).
+> **Implementada no #539 (16/12):** a rota `/conta/dados-pessoais`, o "Editar" do cartão "Meus dados" ([[conta]]) e o retorno ao checkout. Vetáveis do #539: (a) a mensagem de data inválida é a do contrato compartilhado, **"Informe uma data de nascimento válida."**, e a spec passa a dizer o mesmo; (b) depois de salvar na Conta, a pessoa fica na tela com o aviso "Perfil atualizado", exceto vindo do checkout, que volta a `/checkout`. Decisão registrada em [[decisoes-pendentes-conta-enderecos]], ponto 6.
 
 ## Referência visual
 
@@ -201,7 +201,7 @@ Recomendações aplicadas pelo Spec em 12/11; qualquer uma pode ser vetada.
 - **Data a partir de 01/01/1900** e não futura.
 - **Menor de idade pode salvar a data:** o bloqueio é no pedido, com a mensagem do card. Guardar a data de menor foi confirmado pelo Diego (segunda rodada de 12/11, pergunta 2).
 - **Nascido em 29/02** completa 18 anos em 01/03 nos anos não bissextos (regra conservadora).
-- **Textos novos:** "Informe uma data válida.", "Informe sua data de nascimento para finalizar a compra." e "Perfil atualizado" (este do card).
+- **Textos novos:** "Informe uma data de nascimento válida.", "Informe sua data de nascimento para finalizar a compra." e "Perfil atualizado" (este do card).
 
 ## Tickets propostos
 
