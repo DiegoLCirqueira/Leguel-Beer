@@ -25,7 +25,7 @@ test.describe("Produtos do admin", () => {
     await page.getByRole("searchbox", { name: "Buscar por nome" }).fill("Maré");
     await page.getByRole("searchbox", { name: "Buscar por nome" }).press("Enter");
     await expect(page).toHaveURL(/busca=Mar/);
-    await page.getByRole("listitem").first().getByRole("link").click();
+    await page.getByRole("main").getByRole("listitem").first().getByRole("link").click();
 
     await expect(page).toHaveURL(/\/admin\/cervejas\/[0-9a-f-]{36}$/);
     await expect(page.getByLabel(/^Nome/)).toHaveValue(/Maré/);
