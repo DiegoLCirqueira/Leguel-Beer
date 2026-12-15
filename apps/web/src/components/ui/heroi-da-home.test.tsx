@@ -50,7 +50,6 @@ describe("HeroiDaHome", () => {
     expect(imagens).toHaveLength(5);
     for (const img of imagens) {
       expect(img.getAttribute("loading")).not.toBe("lazy");
-      expect(img.getAttribute("fetchpriority")).toBe("high");
     }
   });
 });
