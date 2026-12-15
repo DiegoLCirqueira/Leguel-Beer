@@ -174,4 +174,44 @@ describe("enviarFotoDaCerveja", () => {
     expect(await enviarFotoDaCerveja("tok", ID, webp, {})).toEqual({ tipo: "erro" });
     expect(fetch).not.toHaveBeenCalled();
   });
+
+  describe("falhas do armazenamento", () => {
+    const caminho = "11111111-1111-4111-8111-111111111111.webp";
+    const aposStorage = (statusDoStorage: number | "rede") =>
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(async (url: string) => {
+          if (url.endsWith("/foto/caminho"))
+            return {
+              ok: true,
+              status: 201,
+              json: async () => ({ caminho, expiraEm: "2026-11-01T12:10:00.000Z" }),
+            };
+          if (url.includes("/storage/v1/object/")) {
+            if (statusDoStorage === "rede") throw new Error("rede");
+            return { ok: false, status: statusDoStorage, json: async () => ({}) };
+          }
+          return { ok: true, status: 200, json: async () => cerveja };
+        }),
+      );
+    const bytes = new Uint8Array(20);
+    bytes.set([0x52, 0x49, 0x46, 0x46, 12, 0, 0, 0, 0x57, 0x45, 0x42, 0x50], 0);
+    const ambiente = { SUPABASE_URL: "http://supa.test", SUPABASE_ANON_KEY: "anon" };
+
+    it.each([401, 403])("storage %i (sessão sem permissão) vira sem-sessao", async (status) => {
+      aposStorage(status);
+      expect(await enviarFotoDaCerveja("tok", ID, bytes, ambiente)).toEqual({ tipo: "sem-sessao" });
+    });
+
+    it.each([404, 500, 503, "rede" as const])(
+      "storage %s (bucket ausente ou fora do ar) vira aviso de envio indisponível",
+      async (falha) => {
+        aposStorage(falha);
+        expect(await enviarFotoDaCerveja("tok", ID, bytes, ambiente)).toEqual({
+          tipo: "recusado",
+          mensagem: "Envio de fotos indisponível no momento. Tente de novo mais tarde.",
+        });
+      },
+    );
+  });
 });
