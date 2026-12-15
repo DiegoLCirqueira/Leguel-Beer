@@ -27,7 +27,9 @@ type Props = { searchParams: Promise<{ aviso?: string | string[] }> };
 
 export default async function MeusEnderecos({ searchParams }: Props) {
   const { aviso } = await searchParams;
-  const foraDaArea = aviso === "fora-da-area";
+  const avisos = Array.isArray(aviso) ? aviso : aviso ? [aviso] : [];
+  const foraDaArea = avisos.includes("fora-da-area");
+  const principalFalhou = avisos.includes("principal-falhou");
   const token = await lerTokenDeAcesso();
   if (!token) redirect(IR_ENTRAR);
   const resultado = await buscarEnderecos(token);
@@ -47,6 +49,15 @@ export default async function MeusEnderecos({ searchParams }: Props) {
         <p>Gerencie os endereços de entrega dos seus pedidos.</p>
         <FioComLupulo />
       </header>
+      {principalFalhou ? (
+        <p
+          role="status"
+          className="rounded-2xl border border-aviso bg-aviso/10 px-4 py-3 text-sm text-aviso"
+        >
+          O endereço foi salvo, mas não foi possível torná-lo o principal. Use Tornar principal no
+          cartão.
+        </p>
+      ) : null}
       {foraDaArea ? (
         <div
           role="status"

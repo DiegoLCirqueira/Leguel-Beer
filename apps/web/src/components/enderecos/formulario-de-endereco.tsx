@@ -20,8 +20,8 @@ import type { ResultadoDoCep } from "@/lib/enderecos/cep";
 export type FormularioProps = {
   buscarCep: (cep: string) => Promise<ResultadoDoCep>;
   salvar: (entrada: unknown, opcoes: { principal: boolean }) => Promise<ResultadoDoSalvar>;
-  /** Recebe se a API calculou o endereço como fora da área, para a lista avisar. */
-  aoSalvar: (resultado: { foraDaArea: boolean }) => void;
+  /** Recebe o que a lista deve avisar: fora da área, ou salvo sem ter virado o principal. */
+  aoSalvar: (resultado: { foraDaArea: boolean; principalFalhou: boolean }) => void;
   aoCancelar: () => void;
   /** Endereço em edição; sem ele, o formulário é de um endereço novo. */
   inicial?: EnderecoResposta;
@@ -165,8 +165,12 @@ export function FormularioDeEndereco({
     setEnviando(true);
     try {
       const resultado = await salvar(entrada, { principal });
-      if (resultado.tipo === "ok") aoSalvar({ foraDaArea: resultado.foraDaArea });
-      else if (resultado.tipo === "invalido") setErros(resultado.erros);
+      if (resultado.tipo === "ok") {
+        aoSalvar({
+          foraDaArea: resultado.foraDaArea,
+          principalFalhou: resultado.principalFalhou === true,
+        });
+      } else if (resultado.tipo === "invalido") setErros(resultado.erros);
       else if (resultado.tipo === "sem-sessao") {
         setErroGeral("Sua sessão acabou. Entre de novo para continuar.");
       } else setErroGeral(resultado.mensagem);

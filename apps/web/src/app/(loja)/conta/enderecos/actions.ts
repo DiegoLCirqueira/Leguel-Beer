@@ -55,13 +55,12 @@ export async function excluirEnderecoAction(id: string): Promise<ResultadoDaAcao
 
 export type ResultadoDoSalvar =
   /** `foraDaArea`: a API calculou a área ao salvar; a tela avisa na lista (o site nunca calcula). */
-  | { tipo: "ok"; foraDaArea: boolean }
+  | { tipo: "ok"; foraDaArea: boolean; principalFalhou?: true }
   | { tipo: "sem-sessao" }
   | { tipo: "invalido"; erros: Record<string, string> }
   | { tipo: "erro"; mensagem: string };
 
 const FALHA_AO_SALVAR = "Não foi possível salvar agora. Tente de novo.";
-const SALVO_SEM_PRINCIPAL = "O endereço foi salvo, mas não foi possível torná-lo o principal.";
 
 /** Corpo de erro da API ({ code, message }); as mensagens de endereço e de mapas são para o cliente. */
 async function mensagemDaApi(resposta: Response): Promise<string | undefined> {
@@ -120,16 +119,19 @@ export async function salvarEnderecoAction(
       return { tipo: "erro", mensagem: (await mensagemDaApi(resposta)) ?? FALHA_AO_SALVAR };
     }
     const salvo = enderecoRespostaSchema.safeParse(await resposta.json().catch(() => undefined));
-    // "Definir como endereço principal": a API troca o padrão em outra rota, depois de salvar.
+    // "Definir como endereço principal": a API troca o padrão em outra rota, depois de salvar. Se só
+    // essa troca falha, o endereço JÁ existe: devolve ok com `principalFalhou` para a tela sair do
+    // formulário (outro Salvar criaria o endereço de novo) e avisar na lista.
+    let principalFalhou = false;
     if (principal && salvo.success && !salvo.data.padrao) {
-      const troca = await chamar("POST", salvo.data.id, "/padrao");
-      if (troca.tipo !== "ok") {
-        revalidatePath("/conta/enderecos");
-        return { tipo: "erro", mensagem: SALVO_SEM_PRINCIPAL };
-      }
+      principalFalhou = (await chamar("POST", salvo.data.id, "/padrao")).tipo !== "ok";
     }
     revalidatePath("/conta/enderecos");
-    return { tipo: "ok", foraDaArea: salvo.success ? salvo.data.foraDaArea : false };
+    return {
+      tipo: "ok",
+      foraDaArea: salvo.success ? salvo.data.foraDaArea : false,
+      ...(principalFalhou ? { principalFalhou: true as const } : {}),
+    };
   } catch {
     return { tipo: "erro", mensagem: FALHA_AO_SALVAR };
   }
