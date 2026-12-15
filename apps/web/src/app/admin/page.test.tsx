@@ -2,7 +2,16 @@ import type { ResumoDoAdmin } from "@leguele/shared";
 import { render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { lerToken, buscar } = vi.hoisted(() => ({ lerToken: vi.fn(), buscar: vi.fn() }));
+const { lerToken, buscar, estoque, cervejas, fila } = vi.hoisted(() => ({
+  lerToken: vi.fn(),
+  buscar: vi.fn(),
+  estoque: vi.fn(),
+  cervejas: vi.fn(),
+  fila: vi.fn(),
+}));
+vi.mock("@/lib/admin/estoque", () => ({ buscarEstoque: estoque }));
+vi.mock("@/lib/admin/cervejas", () => ({ listarCervejasDoAdmin: cervejas }));
+vi.mock("@/lib/admin/pedidos", () => ({ listarFilaDoAdmin: fila }));
 vi.mock("@/lib/auth/servidor", () => ({ lerTokenDeAcesso: lerToken }));
 vi.mock("@/lib/admin/buscar-resumo", () => ({ buscarResumoDoAdmin: buscar }));
 vi.mock("next/navigation", () => ({
@@ -26,6 +35,69 @@ describe("/admin (Resumo)", () => {
   beforeEach(() => {
     lerToken.mockResolvedValue("tok");
     buscar.mockResolvedValue({ tipo: "ok", resumo: resumo() });
+    estoque.mockResolvedValue({
+      tipo: "ok",
+      itens: [
+        {
+          cervejaId: "c1",
+          nome: "Maré Alta",
+          fisico: 4,
+          reservado: 0,
+          disponivel: 4,
+          minimo: 5,
+          baixo: true,
+        },
+      ],
+    });
+    cervejas.mockResolvedValue({
+      tipo: "ok",
+      cervejas: [
+        {
+          id: "c1",
+          nome: "Maré Alta",
+          estilo: "IPA",
+          volumeMl: 355,
+          precoCentavos: 2490,
+          imagemUrl: null,
+          ativa: true,
+          categoria: { slug: "hop", nome: "Hop" },
+        },
+      ],
+    });
+    fila.mockResolvedValue({
+      tipo: "ok",
+      pedidos: [
+        {
+          id: "p1",
+          numero: "#LB0001",
+          status: "pago",
+          criadoEm: "2026-12-10T15:42:00.000Z",
+          totalCentavos: 8990,
+          bairro: null,
+        },
+      ],
+      proximoCursor: null,
+    });
+  });
+
+  it("mostra as listas Produtos e Pedidos recentes com a API existente", async () => {
+    await abrir();
+
+    expect(screen.getByRole("heading", { level: 2, name: "Produtos" })).toBeInTheDocument();
+    expect(screen.getByText("Estoque: 4 un")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "Pedidos recentes" })).toBeInTheDocument();
+    expect(screen.getByText("#LB0001")).toBeInTheDocument();
+    expect(cervejas).toHaveBeenCalledWith("tok", { estado: "ativas" });
+    expect(fila).toHaveBeenCalledWith("tok", {});
+  });
+
+  it("se uma lista falha, só ela mostra o aviso e o resto do Resumo segue", async () => {
+    fila.mockResolvedValue({ tipo: "erro" });
+    await abrir();
+
+    expect(screen.getByText("Não foi possível carregar os pedidos recentes.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "Produtos" })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Pedidos de hoje" })).toBeInTheDocument();
   });
 
   it("sem sessão leva a entrar e volta ao admin", async () => {
