@@ -172,6 +172,16 @@ Funcionalidade: Admin
 - Cada mudança de status grava quem, quando e o status anterior (histórico do pedido, base do LB-68).
 - O cliente vê o novo status em "Meus pedidos" na próxima abertura ([[pedidos-cliente]]).
 
+#### Contrato da API de pedidos do admin (LB-76)
+
+Todas as rotas exigem o papel admin (sem token 401, cliente 403) e validam entrada e saída pelos schemas de `packages/shared/src/admin/pedidos.ts`.
+
+- `GET /admin/pedidos?status=&cursor=&limite=` (a consulta é a de [[pedidos-cliente]]: `status` de um dos seis, `cursor` opaco, `limite` até 20): todos os pedidos, do mais recente ao mais antigo, desempate pelo id. Cada linha traz só `id`, `numero`, `status`, `criadoEm`, `totalCentavos` e `bairro` (nulo na retirada): **nunca nome, telefone nem endereço completo**. Devolve `proximoCursor` (nulo na última página).
+- `GET /admin/pedidos/:id`: itens como gravados, valores, forma de pagamento, modo, histórico de status (do mais antigo ao mais recente), o **cliente mínimo** (`nome` e `telefone`, este se houver), o endereço completo guardado no pedido (ausente na retirada) e o `motivoDoCancelamento` (só o admin vê). Id fora do formato 400; inexistente 404.
+- Transições (todas `POST`, sem corpo, respondem o detalhe atualizado): `/admin/pedidos/:id/iniciar-preparo` (Pago → Em preparo), `/admin/pedidos/:id/saiu-para-entrega` (Em preparo → Saiu para entrega) e `/admin/pedidos/:id/marcar-como-entregue` (Saiu para entrega → Entregue). Qualquer outro status de origem, ou perder a corrida, responde 409 `ORDER_STATUS_CONFLICT` sem mudar nada. Cada mudança grava quem (o admin), quando e o status anterior no histórico do pedido. A confirmação de pagamento segue em `POST /admin/pedidos/:id/confirmar-pagamento`.
+- `POST /admin/pedidos/:id/cancelar` com `{ "motivo": "..." }` (1 a 120 caracteres, sem espaços nas pontas): só de Aguardando pagamento, Pago e Em preparo (os demais 409 `ORDER_STATUS_CONFLICT`); motivo vazio ou acima de 120 é 400. Em Aguardando pagamento libera a reserva e descarta as baixas pendentes da Geladeira, sem movimento de estoque. Em Pago e Em preparo devolve ao estoque físico as unidades de cada item e grava um movimento `CANCELLATION` (quantidade positiva, saldo depois, número do pedido), tudo na mesma transação do novo status e do histórico. A Geladeira do cliente não é restaurada (a baixa dela já aconteceu e a spec não pede o contrário). O motivo fica no pedido e só aparece para o admin.
+- Rate limit por conta nas escritas (30 por minuto por admin). Os logs das rotas de pedidos só registram o id do pedido e o tipo do erro, nunca dado pessoal.
+
 ### Entrega (LB-77, tela 23)
 
 - **Tela** `/admin/entrega`: as configurações de entrega de [[enderecos-entrega]]: origem, taxa base, valor por km, raio máximo e mínimo do frete grátis (pergunta 6). Sem tempo de preparo, horário de funcionamento nem WhatsApp.
