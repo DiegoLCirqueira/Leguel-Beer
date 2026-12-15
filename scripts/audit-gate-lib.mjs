@@ -36,3 +36,18 @@ export function avaliarAuditoria({ advisories, excecoes, hoje }) {
   }
   return { erros, excecoesNoPrazo: noPrazo.size };
 }
+
+const objeto = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
+
+/**
+ * A saída de `pnpm audit --json` só vale se for o relatório completo (`advisories` e `metadata`, sem
+ * `error`). Qualquer outra forma (erro do registro, limite de consultas, corpo parcial) devolve o motivo,
+ * e a porta falha em vez de tratar a ausência de avisos como auditoria limpa.
+ */
+export function problemaNaSaida(saida) {
+  if (!objeto(saida)) return "a saída não é um objeto JSON";
+  if ("error" in saida) return `o pnpm devolveu erro: ${JSON.stringify(saida.error)}`;
+  if (!objeto(saida.advisories)) return 'a saída não tem "advisories"';
+  if (!objeto(saida.metadata)) return 'a saída não tem "metadata"';
+  return null;
+}

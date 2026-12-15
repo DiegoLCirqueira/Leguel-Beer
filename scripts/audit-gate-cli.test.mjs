@@ -48,6 +48,8 @@ test("falha aberta fechada: JSON de erro do registro não passa em silêncio (ex
   for (const erro of [
     { error: { code: "ERR_PNPM_AUDIT_BAD_RESPONSE", message: "429 Too Many Requests" } },
     { error: "registro fora do ar" },
+    // Erro junto de um corpo que parece completo: o erro vale mais que a ausência de avisos.
+    { error: { code: "ERR_PNPM_AUDIT_BAD_RESPONSE" }, advisories: {}, metadata },
     { code: "ERR_PNPM_FETCH_503" },
     {},
     { advisories: {} },
