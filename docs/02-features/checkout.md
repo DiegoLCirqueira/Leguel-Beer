@@ -220,7 +220,7 @@ Recomendações aplicadas pelo Spec em 13/11, pela regra do Diego ("sempre vá p
 - **Frete já na Entrega**, pelo endereço selecionado.
 - **Outro endereço só para este pedido:** selecionar na Entrega não troca o padrão.
 - **"Adicionar novo endereço"** passa por "Meus endereços" e volta à Entrega.
-- **Pix pré-selecionado, sem o selo "Recomendado".**
+- **Cartão pré-selecionado, sem o selo "Recomendado"** (reconciliado em 15/12: o código abre em Cartão e lembra a última escolha do aparelho; a versão antiga dizia Pix).
 - **Quantidades alteráveis na página** (design do Diego, 28/11; substitui "Revisão sem alterar quantidades").
 - **Total visto no corpo:** total diferente na hora de criar o pedido responde 409 e mostra os avisos na página, sem criar o pedido.
 - **Itens vindos da Geladeira da conta**, não do corpo.

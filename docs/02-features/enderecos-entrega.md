@@ -125,6 +125,9 @@ Funcionalidade: Endereços e entrega
 - **Posse:** a API só lê, altera e exclui endereços do cliente da sessão; endereço de outro cliente responde 404, como se não existisse.
 - **"Usar minha localização"** (tela 20) fica fora do MVP. Ver "Decisões do Diego", pergunta 7.
 
+> [!warning] Reconciliado com o código em 15/12: o que difere desta spec
+> Na `main` existem a lista `/conta/enderecos`, o formulário de **novo** endereço e a API completa (`PUT /me/enderecos/:id`, `POST :id/padrao`, `DELETE`). Divergências: (1) **não há tela de editar endereço** (o formulário aceita valores iniciais, mas nenhuma rota o usa), logo a caixa "Definir como endereço principal" do editar não existe; (2) a **lista tem o botão "Tornar padrão"** (e "Excluir") no cartão, que esta spec mandava sair; o selo diz "Principal"; (3) o **apelido** é um campo de texto livre, vazio por padrão, sem "Casa" pré-selecionado nem sugestões; (4) a **UF** é um campo somente leitura com "AL", não um select; (5) o aviso de **fora da área** aparece como selo na lista e na Geladeira/checkout; confirme no Front a mensagem exata ao salvar. Decisões em [[decisoes-pendentes-conta-enderecos]].
+
 ### Área de entrega (LB-64)
 
 - **Área de entrega:** endereços a até 25 km de distância de rota da cervejaria (inclusive). Acima disso, o endereço está fora da área.

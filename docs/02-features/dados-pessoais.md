@@ -130,6 +130,9 @@ Funcionalidade: Dados pessoais
 - Favoritos do convidado (cenário 2 do LB-31; favoritos são Pós-MVP).
 - Tela de perfil completa (tela 12, "Minha conta"): este item só acrescenta em `/conta` o link "Dados pessoais" e o link "Meus endereços" ([[enderecos-entrega]]).
 
+> [!warning] Reconciliado com o código em 15/12: **sem tela**
+> A rota `/conta/dados-pessoais` e o botão "Editar" do cartão "Meus dados" em [[conta]] **não foram implementados**; o perfil é só lido em `/conta`. A API de perfil (leitura e `PUT`) já existe. Proposta de recomendação e alternativa em [[decisoes-pendentes-conta-enderecos]].
+
 ## Referência visual
 
 Tela 19 (Dados pessoais), normalizada ao padrão aprovado (regra da revisão em [[sequencia-telas]]): título "Dados pessoais" com ícone, texto "Revise e edite suas informações pessoais.", campos com ícone no `Campo`, botão primário "Salvar alterações" e link "Cancelar". Sem barra de status, foto de perfil, gênero nem o selo "Mantenha seu perfil sempre atualizado!".
