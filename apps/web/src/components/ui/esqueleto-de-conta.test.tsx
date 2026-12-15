@@ -19,6 +19,17 @@ describe("EsqueletoDeConta", () => {
     expect(container.firstElementChild?.tagName).toBe("DIV");
   });
 
+  it("a altura das linhas muda para campos de formulário ou para a Geladeira", () => {
+    const { container } = render(<EsqueletoDeConta aviso="x" linhas={2} alturaDaLinha="h-14" />);
+
+    const blocos = container.querySelectorAll('[aria-hidden="true"].animate-pulse');
+    // o título mantém a sua altura; só as linhas mudam
+    expect(blocos[0]).toHaveClass("h-10");
+    expect(blocos[1]).toHaveClass("h-14");
+    expect(blocos[2]).toHaveClass("h-14");
+    expect(blocos[1]).not.toHaveClass("h-20");
+  });
+
   it("o título nunca passa da largura da tela: tem largura máxima de 100%", () => {
     const { container } = render(<EsqueletoDeConta aviso="x" />);
 
