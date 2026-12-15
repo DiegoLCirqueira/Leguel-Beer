@@ -24,10 +24,10 @@ export function SiteFooter() {
           {LINKS.map(({ href, rotulo }, indice) => (
             <li key={href} className="flex items-center">
               {indice > 0 ? <span aria-hidden="true">·</span> : null}
-              {/* Visual de 12 px; a área de toque de 24 px (WCAG 2.5.8) vem do padding. */}
+              {/* Visual de 12 px; o toque de 44 px vem do ::after, que estende a área sem mudar o layout. */}
               <Link
                 href={href}
-                className="inline-flex min-h-6 items-center px-2 underline underline-offset-2 hover:text-texto focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primaria"
+                className="relative inline-flex min-h-6 items-center px-2 underline after:absolute after:inset-x-0 after:-inset-y-2.5 underline-offset-2 hover:text-texto focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primaria"
               >
                 {rotulo}
               </Link>

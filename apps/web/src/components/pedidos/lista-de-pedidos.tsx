@@ -69,7 +69,7 @@ export function ListaDePedidos({ status, pedidos: inicial, proximoCursor: cursor
                   : "/conta/pedidos",
               )
             }
-            className="min-h-8 w-full appearance-none bg-transparent pr-8 font-semibold text-texto outline-none"
+            className="-my-1.5 min-h-11 w-full appearance-none bg-transparent pr-8 font-semibold text-texto outline-none"
           >
             <option value="">Todos os pedidos</option>
             {STATUS_DO_PEDIDO.map((valor) => (
