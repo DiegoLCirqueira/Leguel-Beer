@@ -16,10 +16,10 @@ const dataBr = (iso: string) => iso.split("-").reverse().join("/");
 
 function Linha({ Icone, rotulo, valor }: { Icone: LucideIcon; rotulo: string; valor?: string }) {
   return (
-    <div className="grid grid-cols-[1.5rem_1fr_1.2fr] items-center gap-3 border-t border-borda py-2.5 first:border-t-0">
+    <div className="grid grid-cols-[1.5rem_minmax(4.5rem,1fr)_minmax(0,1.2fr)] items-center gap-3 border-t border-borda py-2.5 first:border-t-0">
       <Icone aria-hidden="true" className="size-5 text-texto" />
       <dt className="text-sm text-texto-suave">{rotulo}</dt>
-      <dd className="break-words text-sm text-texto">{valor}</dd>
+      <dd className="text-sm text-texto [overflow-wrap:anywhere]">{valor}</dd>
     </div>
   );
 }
