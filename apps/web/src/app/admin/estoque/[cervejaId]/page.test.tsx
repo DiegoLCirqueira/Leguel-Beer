@@ -50,8 +50,13 @@ const mov = (extra: Partial<MovimentoDeEstoque>) =>
     ...extra,
   }) as MovimentoDeEstoque;
 
-const abrir = async () =>
-  render(await AjusteDoEstoque({ params: Promise.resolve({ cervejaId: ID }) }));
+const abrir = async (consulta: { tipo?: string; quantidade?: string } = {}) =>
+  render(
+    await AjusteDoEstoque({
+      params: Promise.resolve({ cervejaId: ID }),
+      searchParams: Promise.resolve(consulta),
+    }),
+  );
 
 describe("/admin/estoque/[cervejaId]", () => {
   beforeEach(() => {
@@ -74,6 +79,28 @@ describe("/admin/estoque/[cervejaId]", () => {
     });
     ajustar.mockReset();
     atualizar.mockReset();
+  });
+
+  it("vindo do Resumo, o ajuste abre preenchido com Perda de 1 unidade, a confirmar", async () => {
+    await abrir({ tipo: "perda", quantidade: "1" });
+
+    expect(screen.getByLabelText("Tipo")).toHaveValue("perda");
+    expect(screen.getByLabelText("Quantidade")).toHaveValue("1");
+    expect(ajustar).not.toHaveBeenCalled();
+  });
+
+  it("com Entrada de 1, o motivo segue opcional", async () => {
+    await abrir({ tipo: "entrada", quantidade: "1" });
+
+    expect(screen.getByLabelText("Tipo")).toHaveValue("entrada");
+    expect(screen.getByLabelText("Quantidade")).toHaveValue("1");
+  });
+
+  it("tipo ou quantidade inválidos na URL são ignorados", async () => {
+    await abrir({ tipo: "venda", quantidade: "abc" });
+
+    expect(screen.getByLabelText("Tipo")).toHaveValue("entrada");
+    expect(screen.getByLabelText("Quantidade")).toHaveValue("");
   });
 
   it("sem sessão vai a entrar; cerveja que não está no estoque dá 404", async () => {
