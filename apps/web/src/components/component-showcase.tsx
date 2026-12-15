@@ -26,6 +26,7 @@ import {
   CategoryChips,
   IconeDaCategoria,
   DivisorOu,
+  EsqueletoDeConta,
   EstadoVazio,
   LinhaDoPedido,
   LinhaDoResumo,
@@ -335,6 +336,9 @@ export function ComponentShowcase() {
           <Skeleton className="h-32 w-full" />
           <Skeleton className="h-4 w-2/3" />
           <Skeleton className="h-4 w-1/2" />
+        </div>
+        <div data-testid="exemplo-esqueleto-de-conta">
+          <EsqueletoDeConta aviso="Carregando seus pedidos" linhas={2} elemento="div" />
         </div>
         <div data-testid="exemplo-estado-vazio">
           <EstadoVazio
