@@ -24,4 +24,12 @@ describe("/entregas", () => {
     expect(screen.getByText("Não há retirada no local.")).toBeInTheDocument();
     expect(screen.queryByRole("contentinfo")).not.toBeInTheDocument();
   });
+
+  it("a frase de apoio é neutra e não contradiz o texto legal", () => {
+    render(<Entregas />);
+
+    expect(
+      screen.getByText("Veja a área de entrega, o frete e como a entrega funcionaria."),
+    ).toBeInTheDocument();
+  });
 });

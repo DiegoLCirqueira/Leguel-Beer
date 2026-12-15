@@ -24,4 +24,10 @@ describe("/termos", () => {
     expect(screen.queryByText(/portfólio/i)).not.toBeInTheDocument();
     expect(screen.getByRole("contentinfo")).toBeInTheDocument();
   });
+
+  it("a frase de apoio é neutra e não contradiz o texto legal", () => {
+    render(<Termos />);
+
+    expect(screen.getByText("Confira os termos de uso deste site.")).toBeInTheDocument();
+  });
 });
