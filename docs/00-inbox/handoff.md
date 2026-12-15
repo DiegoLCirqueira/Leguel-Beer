@@ -14,11 +14,13 @@ Sobrescrito pelo Orchestrator ao fim de cada ordem. A próxima conversa começa 
 - **Telas 1 a 10 do redesign na `main`** (#498 a #506 e o Painel do Admin, #513); correções pedidas pelo Diego: #502 (botão Resumo coberto pelo "Desfazer"), #503 (rótulo de estilo), #507 (laço infinito da cotação de frete na Geladeira). Detalhes em [[2026-12-15]].
 - **Admin na `main`:** API de pedidos (#508) e telas Painel (#513), Estoque (#514), Produtos (#515) e Pedidos (#516) ([[admin]], [[acompanhar-pedido]]).
 - **Dupla verificação, sem o Codex** ([[ADR-023-dupla-verificacao-sem-o-codex]]): gates locais do autor, Reviewer, revisão cruzada de outra disciplina e gates do Orchestrator no resultado do merge. Briefing dos agentes: `~/leguele/BRIEFING-AGENTES.md`.
+- **Mergeados em 14 e 15/12:** #482 a #516 (ver [[2026-12-15]]).
+- **Portais do Maestri:** "Leguelé iPhone 390" = localhost (o dev roda do worktree `leguele-audit-main`, branch `main`); "Leguelé Android" = site publicado.
 - **Fluxo de pagamento** ([[ADR-024-fluxo-direto-a-pagamento-confirmado]]): "Finalizar pedido" vai direto a "Pagamento confirmado" ([[checkout]], [[pagamento]]).
 
 ## Estado
 
-- **Previews só da `main` (#512):** branch de PR não gera deploy; ver [[licoes-aprendidas]] (limite do plano Hobby).
+- **Previews só da `main` (#512):** branch de PR não gera deploy; a API confirmou deploy da `main`; o web ainda precisa ser confirmado no primeiro deploy quando o limite liberar (se a `main` deixar de deployar, reverter só a chave `git`); ver [[licoes-aprendidas]] (limite do plano Hobby).
 - **Deploy de produção bloqueado até o limite de deploys da Vercel liberar** (efeito dos previews de branch antes do #512). Não forçar redeploys.
 - **API de Entrega do admin (PR 2) pronta e revisada** (Reviewer e revisão cruzada aprovaram o SHA `caa04ef7`), em `~/leguele/leguele-b2-entrega-admin`, branch `feat/api-admin-entrega`, **não publicada**. Só sobe depois das migrations de produção abaixo; qualquer commit novo exige as duas revisões de novo.
 - **Migrations de produção aguardando o Diego** (ação dele, política de autonomia item 5): `20261201140000` (fotos das cervejas, #496: 2 buckets, schema `app_guard`, 4 políticas) e `20261215120000_delivery_origin_address` (5 colunas anuláveis em `delivery_settings`, só aditiva). Produção tem 28 migrations aplicadas. A migration vai **antes** do merge do código que depende dela (o Prisma novo contra o banco antigo quebra a cotação do frete). Antes das fotos, a API de produção precisa de `SUPABASE_URL` e `SUPABASE_ANON_KEY` (ver `apps/api/README.md`) e depois conferir com as 2 queries do README.
