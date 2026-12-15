@@ -1,8 +1,9 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
-const RAIZ = new URL("../../modules", import.meta.url).pathname;
+const RAIZ = fileURLToPath(new URL("../../modules", import.meta.url));
 
 function arquivos(pasta: string): string[] {
   return readdirSync(pasta).flatMap((nome) => {
