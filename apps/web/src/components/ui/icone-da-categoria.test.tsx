@@ -8,9 +8,9 @@ const icone = (slug: string) =>
 describe("IconeDaCategoria", () => {
   it("cada categoria do MVP tem o seu ícone, decorativo", () => {
     expect(icone("ipa")).toHaveClass("lucide-hop");
-    expect(icone("frutas")).toHaveClass("lucide-citrus");
+    expect(icone("frutas")).toHaveClass("lucide-apple");
     expect(icone("malt")).toHaveClass("lucide-wheat");
-    expect(icone("lager")).toHaveClass("lucide-snowflake");
+    expect(icone("lager")).toHaveClass("lucide-mountain");
     expect(icone("ipa")).toHaveAttribute("aria-hidden", "true");
   });
 
