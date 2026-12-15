@@ -49,11 +49,11 @@ Sobrescrito pelo Orchestrator ao fim de cada ordem. A próxima conversa começa 
 - **Navegação decidida em 1/12:** barra flutuante em pílula com 3 abas (Início, Produtos, Geladeira com contador no selo), sem "Finalizar pedido"; cabeçalho com perfil de contorno lima à esquerda, logo menor e **sem ícone da Geladeira** (o `header_variacao_a.png` só vale pela navegação). Fluxo: adicionar produto → Geladeira → Resumo → Finalizar compra → pagar.
 - **Fase 2 liberada só para:** Resumo da Geladeira, "Pagamento confirmado" ([[pagamento]], [[pedidos-cliente]]), Conta rica ([[conta]]), Meus pedidos e Detalhe do pedido ([[acompanhar-pedido]]). O resto da Fase 2 (cartão com "Voltar" etc.) segue sem spec.
 - **Pagamento simulado:** nenhum valor é cobrado nem dado de cartão existe (sem "final 1234"); o pedido vira "Pago" pela rota do cliente (posse 404; Pago = 200 idempotente; outros status e vencido = 409), já na API (#465).
-- **Código:** ver "Estado em 1/12" em [[lista-telas-redesign]] (de 1/12; Produto, Finalizar pedido e Pagamento confirmado já estão feitos); as demais telas redesenhadas seguem a lista de lá.
+- **Código:** ver "Estado em 1/12" em [[lista-telas-redesign]] (de 1/12; Finalizar pedido e Pagamento confirmado já estão na `main`; Produto, ícones e Catálogo aguardam o Diego nos PRs #479 a #481); as demais telas redesenhadas seguem a lista de lá.
 
 ## Próximo (da ordem do redesign, continua depois de o Diego validar as telas)
 
-1. Front: seguir a lista de [[lista-telas-redesign]]. Já estão na `main` Produto, Finalizar pedido e Pagamento confirmado (#476 e #478; #479 a #481 aguardam o Diego); faltam Conta rica, Meus pedidos, Detalhe e as demais, só depois de o Diego validar as existentes.
+1. Front: seguir a lista de [[lista-telas-redesign]]. Já estão na `main` Finalizar pedido e Pagamento confirmado (#476 e #478); a tela nova de Produto (#479), os ícones (#480) e o Catálogo (#481) aguardam o Diego; faltam Conta rica, Meus pedidos, Detalhe e as demais, só depois de o Diego validar as existentes.
 2. Spec: specs novas quando o Front ou o Back pedirem; reconciliar o que divergir da implementação.
 3. Orchestrator: daily de cada dia e lições do dia (as de 30/11 e 1/12 já existem); Notion e issues.
 Confirmar com o Diego a ordem das telas restantes (Catálogo e Início contra a lista do redesign) antes de abrir telas novas.
