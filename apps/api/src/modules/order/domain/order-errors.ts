@@ -89,3 +89,11 @@ export class OrderExpiredError extends Error {
     this.name = "OrderExpiredError";
   }
 }
+
+/** O pedido não está no status que a ação do admin espera (ação inválida para o status ou corrida perdida). */
+export class OrderStatusConflictError extends Error {
+  constructor() {
+    super("O pedido não está mais no status esperado para esta ação.");
+    this.name = "OrderStatusConflictError";
+  }
+}

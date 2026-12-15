@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CodedHttpError } from "../../../common/errors/coded-http-error.js";
 import { MapsUnavailableError } from "../../delivery/domain/maps.js";
-import { OutOfStockError } from "../domain/order-errors.js";
+import { OrderStatusConflictError, OutOfStockError } from "../domain/order-errors.js";
 import { withOrderErrors } from "./order-http-errors.js";
 
 describe("withOrderErrors", () => {
@@ -44,5 +44,18 @@ describe("withOrderErrors", () => {
 
     await expect(withOrderErrors(() => Promise.reject(unknown))).rejects.toBe(unknown);
     await expect(withOrderErrors(() => Promise.resolve(42))).resolves.toBe(42);
+  });
+
+  it("traduz OrderStatusConflictError em 409 ORDER_STATUS_CONFLICT", async () => {
+    const thrown = await withOrderErrors(() =>
+      Promise.reject(new OrderStatusConflictError()),
+    ).catch((e: unknown) => e);
+
+    expect(thrown).toBeInstanceOf(CodedHttpError);
+    expect(thrown).toMatchObject({
+      status: 409,
+      code: "ORDER_STATUS_CONFLICT",
+      message: "O pedido não está mais no status esperado para esta ação.",
+    });
   });
 });
