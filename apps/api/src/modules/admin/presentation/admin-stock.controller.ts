@@ -1,4 +1,14 @@
-import { Body, Controller, Get, Inject, Param, ParseUUIDPipe, Post, Query } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Get,
+  Inject,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Query,
+  UseGuards,
+} from "@nestjs/common";
 import {
   ApiBadRequestResponse,
   ApiCreatedResponse,
@@ -19,6 +29,10 @@ import {
   type ListaDoEstoque,
   type MovimentoDeEstoque,
 } from "@leguele/shared";
+import {
+  AccountRateLimit,
+  AccountRateLimitGuard,
+} from "../../../common/http/account-rate-limit.guard.js";
 import { NotFoundError } from "../../../common/errors/not-found-error.js";
 import { ValidationError } from "../../../common/errors/validation-error.js";
 import { zodDto } from "../../../common/validation/zod-dto.js";
@@ -47,6 +61,9 @@ function toResponse(movement: StockMovement): MovimentoDeEstoque {
     criadoEm: movement.createdAt.toISOString(),
   });
 }
+
+/** Ajustar o estoque grava no banco: 30 por conta por minuto. */
+const WRITE_LIMIT = { group: "admin-stock-write", limit: 30, windowMs: 60_000 };
 
 @ApiTags("admin-estoque")
 @Roles("admin")
@@ -103,6 +120,8 @@ export class AdminStockController {
   }
 
   @Post(":cervejaId/ajustes")
+  @UseGuards(AccountRateLimitGuard)
+  @AccountRateLimit(WRITE_LIMIT)
   @ApiOperation({
     summary: "Ajusta o estoque físico da cerveja",
     description:
