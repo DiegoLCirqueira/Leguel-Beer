@@ -89,6 +89,7 @@ describe("/admin/pedidos", () => {
     listar.mockResolvedValue({ tipo: "ok", pedidos: [], proximoCursor: null });
     const { unmount } = await abrir({ status: "cancelado" });
     expect(screen.getByText("Nenhum pedido com este status.")).toBeInTheDocument();
+    expect(screen.getByText("Escolha outro filtro para ver os demais.")).toBeInTheDocument();
     unmount();
     listar.mockResolvedValue({ tipo: "erro" });
     await abrir();

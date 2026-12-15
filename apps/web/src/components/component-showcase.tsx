@@ -1,7 +1,7 @@
 "use client";
 
 import type { CervejaCard, EnderecoResposta } from "@leguele/shared";
-import { ArrowRight, Link2, Lock, UserRound } from "lucide-react";
+import { ArrowRight, Inbox, Link2, Lock, UserRound } from "lucide-react";
 import { useState } from "react";
 import type { ItemLocal } from "@/lib/geladeira/estado";
 import {
@@ -26,6 +26,7 @@ import {
   CategoryChips,
   IconeDaCategoria,
   DivisorOu,
+  EstadoVazio,
   LinhaDoPedido,
   LinhaDoResumo,
   LojaHeader,
@@ -334,6 +335,13 @@ export function ComponentShowcase() {
           <Skeleton className="h-32 w-full" />
           <Skeleton className="h-4 w-2/3" />
           <Skeleton className="h-4 w-1/2" />
+        </div>
+        <div data-testid="exemplo-estado-vazio">
+          <EstadoVazio
+            icone={Inbox}
+            titulo="Nenhum pedido ainda."
+            texto="Os pedidos da loja aparecem aqui."
+          />
         </div>
         <BottomSheet
           aberto={sheetAberto}

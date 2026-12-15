@@ -7,12 +7,12 @@ import {
   type PedidoDaFilaDoAdmin,
   type StatusDoPedido,
 } from "@leguele/shared";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, ClipboardList } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { carregarMaisFilaAction } from "@/app/admin/pedidos/actions";
-import { Button, SeloDoStatus } from "@/components/ui";
+import { Button, EstadoVazio, SeloDoStatus } from "@/components/ui";
 import { dataRecenteDoPedido } from "@/lib/pedidos/data-recente";
 
 type Props = {
@@ -82,9 +82,15 @@ export function FilaDePedidos({ status, pedidos: inicial, proximoCursor: cursorI
       </div>
 
       {pedidos.length === 0 ? (
-        <p className="py-6 text-center text-texto-suave">
-          {status ? "Nenhum pedido com este status." : "Nenhum pedido ainda."}
-        </p>
+        <EstadoVazio
+          icone={ClipboardList}
+          titulo={status ? "Nenhum pedido com este status." : "Nenhum pedido ainda."}
+          texto={
+            status
+              ? "Escolha outro filtro para ver os demais."
+              : "Os pedidos da loja aparecem aqui."
+          }
+        />
       ) : (
         <ul className="flex flex-col gap-2">
           {pedidos.map((p) => (

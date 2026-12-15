@@ -97,6 +97,20 @@ describe("FormularioDeEntrega", () => {
     expect(await screen.findByText(/Não encontramos esse endereço/)).toBeInTheDocument();
   });
 
+  it("enquanto salva, o botão mostra o carregamento e fica ocupado", async () => {
+    let liberar: (v: unknown) => void = () => undefined;
+    salvar.mockReturnValue(new Promise((r) => (liberar = r)));
+    render(<FormularioDeEntrega inicial={inicial} />);
+    fireEvent.submit(screen.getByRole("form", { name: "Configurações de entrega" }));
+
+    const botao = await screen.findByRole("button", { name: /Salvar/ });
+    expect(botao).toHaveAttribute("aria-busy", "true");
+    expect(botao).toBeDisabled();
+    expect(screen.getByRole("status")).toHaveTextContent("Carregando");
+    liberar({ tipo: "ok" });
+    await waitFor(() => expect(screen.getByRole("button", { name: "Salvar" })).toBeEnabled());
+  });
+
   it("dois toques seguidos salvam uma vez só", async () => {
     let liberar: (v: unknown) => void = () => undefined;
     salvar.mockReturnValue(new Promise((r) => (liberar = r)));

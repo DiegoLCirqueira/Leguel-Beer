@@ -181,7 +181,7 @@ export function FormularioDeEntrega({ inicial }: { inicial: ConfiguracoesDeEntre
           {aviso.texto}
         </p>
       ) : null}
-      <Button type="submit" disabled={enviando}>
+      <Button type="submit" loading={enviando}>
         Salvar
       </Button>
     </form>

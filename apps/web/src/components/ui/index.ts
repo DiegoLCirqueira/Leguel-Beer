@@ -31,6 +31,7 @@ export { PrateleiraDaGeladeira } from "./prateleira-da-geladeira";
 export { ProdutoHeader } from "./produto-header";
 export { SeloEsgotado } from "./selo-esgotado";
 export { Stepper } from "./stepper";
+export { EstadoVazio } from "./estado-vazio";
 export { Skeleton } from "./skeleton";
 export { SeloDoStatus } from "./selo-do-status";
 export { StyleBadge } from "./style-badge";

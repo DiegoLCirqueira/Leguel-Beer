@@ -103,6 +103,7 @@ describe("/admin/estoque/[cervejaId]", () => {
     await abrir();
 
     expect(screen.getByText("Nenhum movimento ainda.")).toBeInTheDocument();
+    expect(screen.getByText("Entradas, perdas e correções aparecem aqui.")).toBeInTheDocument();
   });
 
   it("Entrada sem motivo manda Produção como motivo padrão e atualiza a tela", async () => {

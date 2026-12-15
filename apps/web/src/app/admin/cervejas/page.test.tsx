@@ -93,6 +93,20 @@ describe("/admin/cervejas (Produtos)", () => {
     expect(listar).toHaveBeenLastCalledWith("tok", { estado: "todas" });
   });
 
+  it("lista vazia sem filtro orienta a cadastrar; com filtro oferece Limpar filtros", async () => {
+    listar.mockResolvedValue({ tipo: "ok", cervejas: [] });
+    const { unmount } = await abrir();
+    expect(screen.getByText("Cadastre o primeiro no botão Novo produto.")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Limpar filtros" })).toBeNull();
+    unmount();
+
+    await abrir({ busca: "xyz" });
+    expect(screen.getByRole("link", { name: "Limpar filtros" })).toHaveAttribute(
+      "href",
+      "/admin/cervejas",
+    );
+  });
+
   it("sem resultado e erro mostram os avisos", async () => {
     listar.mockResolvedValue({ tipo: "ok", cervejas: [] });
     const { unmount } = await abrir();

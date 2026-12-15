@@ -121,7 +121,7 @@ export function FormularioDeAjuste({ cervejaId }: { cervejaId: string }) {
           {recusa}
         </p>
       ) : null}
-      <Button type="submit" disabled={enviando}>
+      <Button type="submit" loading={enviando}>
         Registrar ajuste
       </Button>
     </form>
