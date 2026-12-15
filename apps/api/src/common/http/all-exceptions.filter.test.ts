@@ -17,7 +17,7 @@ function executar(excecao: unknown) {
     warn: (mensagem: string, contexto: Record<string, unknown>) =>
       registros.push({ nivel: "warn", mensagem, contexto }),
   } as unknown as AppLogger;
-  let resposta: { status?: number; corpo?: unknown } = {};
+  const resposta: { status?: number; corpo?: unknown } = {};
   const res = {
     status(codigo: number) {
       resposta.status = codigo;
