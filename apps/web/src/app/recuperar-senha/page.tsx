@@ -11,12 +11,13 @@ export default function RecuperarSenha() {
   return (
     <TelaDeAcesso
       centralizado
+      comFaiscas
       titulo={
         <>
-          Recuperar <span className="text-primaria">senha</span>
+          Recuperar <span className="text-primaria">Senha</span>
         </>
       }
-      subtitulo="Digite seu e-mail e enviaremos um link para você redefinir sua senha."
+      subtitulo="Informe seu e-mail para receber um link de redefinição de senha."
     >
       <RecuperarSenhaForm pedir={pedirRecuperacaoAction} />
     </TelaDeAcesso>
