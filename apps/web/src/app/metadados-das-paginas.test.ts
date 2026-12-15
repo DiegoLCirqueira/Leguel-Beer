@@ -15,6 +15,10 @@ vi.mock("@/app/geladeira/actions", () => ({
 import { metadata as catalogo } from "./(loja)/catalogo/page";
 import { metadata as geladeira } from "./(loja)/geladeira/page";
 import { metadata as home } from "./(loja)/page";
+import { metadata as boasVindas } from "./boas-vindas/page";
+import { metadata as criarConta } from "./criar-conta/page";
+import { metadata as entrar } from "./entrar/page";
+import { metadata as recuperarSenha } from "./recuperar-senha/page";
 import { metadata as privacidade } from "./privacidade/page";
 import { metadata as termos } from "./termos/page";
 
@@ -37,5 +41,14 @@ describe("metadados das páginas públicas", () => {
     for (const m of [home, catalogo, geladeira, termos, privacidade]) {
       expect(String(m.description)).not.toMatch(/compre|frete grátis|entregamos|loja oficial/i);
     }
+  });
+
+  it.each([
+    ["entrar", entrar],
+    ["criar conta", criarConta],
+    ["recuperar senha", recuperarSenha],
+    ["boas-vindas", boasVindas],
+  ])("%s é formulário público sem conteúdo: noindex", (_nome, m) => {
+    expect(m.robots).toEqual({ index: false });
   });
 });

@@ -7,7 +7,19 @@ describe("robots.txt", () => {
 
     expect(regra.allow).toBe("/");
     expect(regra.disallow).toEqual(
-      expect.arrayContaining(["/admin", "/conta", "/checkout", "/pedido", "/auth"]),
+      expect.arrayContaining([
+        "/admin",
+        "/conta",
+        "/checkout",
+        "/pedido",
+        "/auth",
+        "/entrar",
+        "/criar-conta",
+        "/recuperar-senha",
+        "/nova-senha",
+        "/boas-vindas",
+        "/maioridade",
+      ]),
     );
   });
 });
