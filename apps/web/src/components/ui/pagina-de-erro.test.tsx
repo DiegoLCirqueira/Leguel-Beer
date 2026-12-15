@@ -36,4 +36,13 @@ describe("PaginaDeErro", () => {
     ];
     expect(tentar.compareDocumentPosition(voltar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
+
+  it("o título cabe em telas estreitas: quebra a palavra e esconde as faíscas abaixo de 360 px", () => {
+    const { container } = render(<PaginaDeErro icone={SearchX} titulo="Página não encontrada" />);
+
+    // Em 195 px o título vazava 19 px na vitrine (E2E card-cerveja).
+    const titulo = container.querySelector("h1")?.parentElement;
+    expect(titulo?.className).toContain("max-[359px]:[&_svg]:hidden");
+    expect(titulo?.className).toContain("[&_h1_span]:[overflow-wrap:anywhere]");
+  });
 });
