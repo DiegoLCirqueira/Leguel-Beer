@@ -30,7 +30,7 @@ export default async function Entrega() {
         <ArrowLeft aria-hidden="true" className="size-5" />
         Resumo
       </Link>
-      <h1 className="text-center font-titulo text-3xl leading-tight">Configurações de entrega</h1>
+      <h1 className="text-center font-titulo text-2xl leading-tight">Configurações de entrega</h1>
       {resultado.tipo === "erro" ? (
         <div role="alert" className="flex flex-col items-center gap-3 py-8 text-center">
           <p>Não foi possível carregar as configurações.</p>

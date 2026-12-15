@@ -46,7 +46,7 @@ export default async function AjusteDoEstoque({ params }: Props) {
         <ArrowLeft aria-hidden="true" className="size-5" />
         Estoque
       </Link>
-      <h1 className="break-words text-center font-titulo text-3xl leading-tight">
+      <h1 className="break-words text-center font-titulo text-2xl leading-tight">
         {item?.nome ?? "Ajuste de estoque"}
       </h1>
       {item ? (

@@ -57,7 +57,7 @@ export default async function DetalheDoPedidoAdmin({ params }: Props) {
         <ArrowLeft aria-hidden="true" className="size-5" />
         Pedidos
       </Link>
-      <h1 className="text-center font-titulo text-3xl leading-tight">Pedido {pedido.numero}</h1>
+      <h1 className="text-center font-titulo text-2xl leading-tight">Pedido {pedido.numero}</h1>
       <div className={`${CAIXA} flex items-center justify-between gap-2`}>
         <span className="text-sm">{dataRecenteDoPedido(pedido.criadoEm)}</span>
         <SeloDoStatus status={pedido.status} />
