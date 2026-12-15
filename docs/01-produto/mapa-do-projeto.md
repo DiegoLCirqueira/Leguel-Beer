@@ -75,6 +75,7 @@ Nota de entrada do vault da Leguelé Beer: por onde começar e onde está cada c
 - [[ADR-021-merge-vira-deploy-na-vercel]] (aceito pelo Diego em 26/11): merge na `main` vira deploy na Vercel (Hobby), dois projetos `leguele-web` e `leguele-api`, preview por PR; o aceite autoriza os deploys por merge, inclusive o primeiro; a ligação ao GitHub, o Supabase de produção e as chaves são do Diego.
 - [[ADR-022-funcao-serverless-empacotada-com-esbuild]] (14/12, PR #487): a função da API na Vercel é um bundle único com esbuild (`api/index.mjs` versionado reexporta `api/_bundle.mjs`), por causa do `ERR_REQUIRE_ESM`.
 - [[ADR-023-dupla-verificacao-sem-o-codex]] (ordem do Diego, 14/12): dupla verificação independente antes do merge; substitui na prática a auditoria final do Codex.
+- [[ADR-024-fluxo-direto-a-pagamento-confirmado]] (aceito pelo Diego em 14/12): "Finalizar pedido" vai direto a "Pagamento confirmado", sem telas de Pix, cartão e boleto; substitui o ADR-020 só no fluxo das telas.
 
 ## Arquitetura
 

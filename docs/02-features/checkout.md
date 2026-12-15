@@ -4,7 +4,7 @@ modulo: checkout
 card-notion: https://app.notion.com/p/3fd490a7ac7d8128a0c5c62279998c00
 prioridade: P0
 criado: 2026-10-28
-atualizado: 2026-11-15
+atualizado: 2026-12-14
 issues:
   - "#31 LB-55"
   - "#32 LB-56"
@@ -33,14 +33,20 @@ Funcionalidade: Checkout
   Esquema do Cenário: Finalizar pedido numa página só
     Dado que entrei na conta com 3 Maré Alta e 2 Cupuaçu Ale na Geladeira e o endereço padrão "Casa" a 5,2 km
     Quando abro "Finalizar pedido", escolho <entrega>, escolho Pix em "Pagamento (apenas visual)" e toco em "Finalizar pedido"
-    Então é criado um pedido "Aguardando pagamento" com subtotal de R$ 149,00, frete de <frete>, total de <total> e <destino>
-    E as 5 unidades ficam reservadas por 30 minutos
-    E sou levado à tela de pagamento visual do pedido (até ela existir, a "Meus pedidos")
+    Então é criado um pedido com subtotal de R$ 149,00, frete de <frete>, total de <total> e <destino>
+    E o pagamento simulado o confirma na hora: o pedido fica "Pago" e as 5 unidades saem do estoque físico e da Geladeira
+    E sou levado a "Pagamento confirmado" (/pedido/<id>/confirmado), sem tela de Pix, cartão ou boleto
 
     Exemplos:
       | entrega                        | frete     | total      | destino                         |
       | "Entrega" no endereço "Casa"   | R$ 13,00  | R$ 162,00  | o endereço "Casa" e Pix         |
       | "Retirada"                     | R$ 0,00   | R$ 149,00  | o modo "retirada" e Pix         |
+
+  Cenário: O pagamento simulado não confirma
+    Dado que o pedido foi criado, mas a confirmação do pagamento simulado falhou
+    Quando a página recebe a resposta
+    Então vejo "Seu pedido foi criado, mas o pagamento não confirmou. Veja em Meus pedidos." com o atalho para "Meus pedidos"
+    E o pedido segue "Aguardando pagamento", com a reserva e a validade de 30 minutos
 
   Cenário: Endereço fora da área de entrega
     Dado que meu endereço padrão está a 26 km de rota da cervejaria
@@ -65,7 +71,7 @@ Funcionalidade: Checkout
       | que entrei na conta com a Geladeira vazia           | sou levado à Geladeira                                                            |
       | que estou sem sessão, com 2 Maré Alta na Geladeira  | sou levado a "/entrar" e, depois de entrar, volto ao checkout com as 2 Maré Alta  |
       | que a revalidação tira a única cerveja da Geladeira | sou levado à Geladeira com o aviso da revalidação                                 |
-      | que tenho um pedido de Pix aguardando, na validade  | sou levado à tela de pagamento desse pedido (até ela existir, a "Meus pedidos") |
+      | que tenho um pedido aguardando pagamento, na validade | sou levado a "Meus pedidos", onde ele segue tocável |
 
   Cenário: Disputa pela última unidade
     Dado que a "Graviola Witbier" tem 1 unidade disponível
@@ -97,15 +103,18 @@ Funcionalidade: Checkout
 > - **Seção "Seu pedido"** (cartão com selo "N itens"): cada cerveja com miniatura (garrafa sobre lúpulo), nome, "estilo · volume", preço unitário em verde-limão, o **stepper − N +** e o total da linha; a barra de madeira embaixo mostra "Subtotal (N itens)" e o valor grande em verde-limão. **Conflito:** a Revisão antiga dizia "sem alterar quantidades"; agora o stepper altera a Geladeira ao vivo, com o mesmo limite de quantidade e o aviso "Só temos N unidades" da [[geladeira]]; "−" em 1 unidade remove a cerveja com "Desfazer"; Geladeira vazia mostra o estado vazio com "Voltar à Geladeira". Mudar a quantidade recalcula subtotal, frete e total.
 > - **Seção "Entrega ou retirada"**: duas opções de rádio: **"Entrega" ("Receba no seu endereço")**, pré-selecionada, e **"Retirada"** (o design mostra o subtítulo "Retire em nossa fábrica", que **não vale**: ver a regra abaixo). Com Entrega, uma linha mostra o endereço selecionado (o padrão; tocar leva a "Meus endereços" e volta com a escolha, [[enderecos-entrega]]) com a seta; fora da área, sem endereço e mapas fora do ar seguem como estão na "Etapa Entrega". Com Retirada, a linha do endereço some e o **frete é R$ 0,00**. **A Retirada é só um rótulo do design** (decisão do Diego, 29/11: não existe fábrica): a spec **não promete local nem horário de retirada**, não mostra endereço, não tem subtítulo de local (o cartão mostra só "Retirada") e nenhum texto, seed ou e-mail cita fábrica. A linha "Frete" e o "Total" aparecem logo abaixo da barra de madeira (o design não os mostra; recomendação vetável): na entrega, o frete do endereço; na retirada, "Retirada · Grátis".
 > - **Seção "Pagamento (apenas visual)"**: três cartões de rádio, com o **aviso curto "Projeto sem fins lucrativos: nada é cobrado."** logo abaixo do título da seção (decisão do Orchestrator, vetável; não cria ADR novo, vale o [[ADR-020-aviso-de-portfolio-no-pagamento]]): **Cartão** ("Débito ou Crédito"), pré-selecionado, **Pix** ("Aprovação na hora") e **Boleto** ("Até 1 dia útil"). O aviso de projeto sem fins lucrativos e o "Voltar" continuam nas telas de pagamento que se abrem depois ([[pagamento]], [[ADR-020-aviso-de-portfolio-no-pagamento]]); nada é cobrado. **Conflito:** a spec dizia "só Pix e cartão de crédito, sem débito e boleto, com Pix pré-selecionado": vale o design (Cartão pré-selecionado, rótulo "Débito ou Crédito" e Boleto, parcelas só no crédito), tudo **só visual**.
-> - **Botão "Finalizar pedido ✓ >"** (verde-limão, largura toda) no fim da página, no lugar de "Confirmar pedido"; faz o que o antigo "Confirmar pedido" fazia (maioridade, revalidação, criar o pedido com chave de idempotência, desabilitado com carregamento enquanto a API responde) e leva à tela visual do método escolhido ([[pagamento]]; o boleto mostra uma tela visual própria, sem código válido, com o mesmo aviso e "Voltar").
+> - **Botão "Finalizar pedido ✓ >"** (verde-limão, largura toda) no fim da página, no lugar de "Confirmar pedido"; faz o que o antigo "Confirmar pedido" fazia (maioridade, revalidação, criar o pedido com chave de idempotência, desabilitado com carregamento enquanto a API responde) e, criado, o confirma pelo pagamento simulado e leva a "Pagamento confirmado" ([[pagamento]]; Cartão, Pix e Boleto são só o rótulo da escolha, sem tela própria, ver a opção A abaixo).
 > - **Rota:** `/checkout` é a página única; as rotas `/checkout/entrega|pagamento|revisao` deixam de existir (redirecionam para `/checkout`). O estado (entrega ou retirada, endereço, método) fica guardado na aba como antes.
 > - **O que muda para o Back:** (1) o corpo de criar o pedido ganha o modo de entrega (`entrega` ou `retirada`), com `enderecoId` só na entrega e frete zero na retirada; o pedido guarda o modo e, na retirada, a marca de "retirada" no lugar do endereço copiado ([[pedidos-cliente]], [[acompanhar-pedido]] mostram só "Retirada"); (2) a forma de pagamento aceita `boleto` além de `pix` e `cartao`, só como rótulo (sem código, sem cobrança, o admin confirma como nos outros, [[pagamento]]); (3) os totais e o `TOTAL_CHANGED` seguem iguais. **Para o Front:** trocar as telas e os E2E das três rotas por esta página.
+
+> [!important] Opção A (decisão do Diego: ordem do Diego ao Orchestrator na virada de 14 para 15/12/2026: "siga com o recomendado"; a recomendada era a A; [[ADR-024-fluxo-direto-a-pagamento-confirmado]]): "Finalizar pedido" vai direto a "Pagamento confirmado"
+> O pagamento é só visual ([[ADR-020-aviso-de-portfolio-no-pagamento]], que mantém o [[ADR-018-pagamento-simulado]]). Por isso "Finalizar pedido" faz duas chamadas seguidas: cria o pedido (`POST /me/pedidos`) e, criado, o confirma pela rota simulada do cliente (`POST /me/pedidos/:id/confirmar-pagamento`, [[pagamento]]). O pedido nasce "Aguardando pagamento" e vira "Pago" na hora, e o site abre `/pedido/<id>/confirmado`. **Não há tela de Pix, de cartão nem de boleto**, nem contagem de validade na tela. Só se a confirmação falhar o pedido fica "Aguardando pagamento", e a página mostra "Seu pedido foi criado, mas o pagamento não confirmou. Veja em Meus pedidos." (se o pedido venceu: "Seu pedido expirou e foi cancelado. Faça um novo pedido.").
 
 ### Página Finalizar pedido (LB-55)
 
 - **Rota:** `/checkout` é a página única (design do Diego, ver o aviso acima); não há mais etapas em rotas separadas. Com a barra inferior da loja ([[layout-loja]]).
 - **Conta:** exigida; sem sessão, vai a `/entrar` e volta ao checkout com a Geladeira ([[dados-pessoais]], LB-31). Não há etapa de identificação.
-- **Pedido pendente ao entrar:** se o cliente já tem um pedido "Aguardando pagamento" dentro da validade, abrir a página leva direto à tela de pagamento dele ([[pagamento]]); a criação do pedido confere de novo (`PENDING_ORDER`).
+- **Pedido pendente ao entrar:** se o cliente já tem um pedido "Aguardando pagamento" dentro da validade, abrir a página leva a "Meus pedidos", onde ele segue tocável ([[pedidos-cliente]]); como o pagamento simulado confirma na hora, só fica pendente o pedido cuja confirmação falhou; a criação do pedido confere de novo (`PENDING_ORDER`).
 - **Revalidação ao entrar:** ao abrir a página, o site revalida a Geladeira na API ([[geladeira]], LB-52). Os ajustes viram avisos no topo; se a Geladeira ficar vazia (ou já estiver), a página mostra o estado vazio com "Voltar à Geladeira".
 - **Estado preservado:** modo de entrega, endereço e método de pagamento ficam guardados na aba e ao recarregar. Dados de cartão não existem nesta página.
 - **Entrega** (tela 29 e [[enderecos-entrega]]): mostra o endereço selecionado (o padrão, pré-selecionado); tocar leva a "Meus endereços" e volta com a escolha, só para este pedido (o padrão não muda). A API cota o frete ("Grátis" a partir de R$ 150,00) e diz se está na área. **Fora da área:** "Ainda não entregamos neste endereço", com "Alterar endereço" e "Voltar ao catálogo", e "Finalizar pedido" desabilitado. **Mapas fora do ar:** "Não conseguimos calcular o frete agora. Tente de novo em instantes." e "Finalizar pedido" desabilitado até a cotação dar certo. **Sem endereço salvo:** "Cadastre um endereço para continuar." e o botão "Adicionar endereço". Sem prazo de entrega (LB-65 fora do MVP) e sem "Preferências de entrega".
@@ -121,16 +130,16 @@ Funcionalidade: Checkout
 - **Numa transação**, nesta ordem (a reserva de pedido vencido já não conta no disponível, então a criação não expira pedidos: isso fica com a leitura e o cron, [[pagamento]]):
   1. confere a maioridade (422 `UNDERAGE` ou `BIRTH_DATE_REQUIRED`, [[dados-pessoais]]);
   2. já dentro da mesma serialização por cliente do passo 3 (a trava ou a restrição vale desde este passo, para que dois toques com a mesma chave recebam a resposta repetida e não 409 `PENDING_ORDER`), busca a chave de idempotência do cliente: se a mesma chave já criou um pedido com o mesmo corpo, repete a resposta guardada (status e corpo) e para aqui, sem conferir o pendente (o pedido dessa chave não vira `PENDING_ORDER` para ela mesma); com outro corpo, responde 422 `IDEMPOTENCY_KEY_REUSED` ("Idempotência");
-  3. confere que o cliente não tem outro pedido "Aguardando pagamento" dentro da validade; se tiver, responde 409 `PENDING_ORDER` com o id dele, e o site leva à tela de pagamento desse pedido. Esta conferência e a criação são serializadas por cliente (trava por cliente ou restrição única no banco, a escolha é do Back): duas criações simultâneas do mesmo cliente, mesmo com chaves de idempotência diferentes (duas abas), criam exatamente um pedido; a outra recebe 409 `PENDING_ORDER` com o id desse pedido, sem segunda reserva;
+  3. confere que o cliente não tem outro pedido "Aguardando pagamento" dentro da validade; se tiver, responde 409 `PENDING_ORDER` com o id dele, e o site leva a "Meus pedidos". Esta conferência e a criação são serializadas por cliente (trava por cliente ou restrição única no banco, a escolha é do Back): duas criações simultâneas do mesmo cliente, mesmo com chaves de idempotência diferentes (duas abas), criam exatamente um pedido; a outra recebe 409 `PENDING_ORDER` com o id desse pedido, sem segunda reserva;
   4. **só na entrega:** confere que o `enderecoId` veio (422 se faltar), é do cliente (404) e está na área (422 `OUT_OF_DELIVERY_AREA`, [[enderecos-entrega]]); **na retirada pula este passo** (sem endereço, sem área, sem mapas);
   5. revalida a Geladeira; vazia, responde 422 `EMPTY_FRIDGE`;
   6. calcula subtotal, frete e total com a regra compartilhada (**frete R$ 0,00 só quando o modo é `retirada`**; na entrega, o frete do endereço; nunca o valor do corpo); total diferente do total visto responde 409 `TOTAL_CHANGED` com os avisos da revalidação e o total novo, e nada é criado;
   7. trava as cervejas do pedido em ordem fixa (pelo id da cerveja) e confere a quantidade disponível de cada uma; faltando alguma, responde 409 `OUT_OF_STOCK` com as cervejas que faltam, e nada é criado;
   8. cria o pedido "Aguardando pagamento" com o número "#LB" ([[pedidos-cliente]]), a validade de 30 minutos ([[pagamento]]), a forma de pagamento, a cópia dos itens (nome, preço e quantidade), o modo e, na entrega, a cópia do endereço (os campos naquele momento; editar ou excluir o endereço depois não muda o pedido), a cópia do nome e do telefone do perfil (para a entrega e o histórico; a cópia de dados pessoais está pendente, ver "Dados pessoais no pedido"), subtotal, frete e total;
   9. cria as reservas (uma por cerveja) e as baixas pendentes da Geladeira ([[pedidos-cliente]]).
-- **Depois de criado,** não há cobrança ([[ADR-018-pagamento-simulado]]): o pedido fica "Aguardando pagamento" até o admin confirmar o pagamento, expirar ou ser cancelado ([[pagamento]], [[admin]]).
+- **Depois de criado,** não há cobrança ([[ADR-018-pagamento-simulado]], [[ADR-020-aviso-de-portfolio-no-pagamento]]): o site confirma o pagamento simulado na hora, pela rota do cliente, e o pedido vira "Pago". Se a confirmação falhar, o pedido fica "Aguardando pagamento" até o cliente ou o admin confirmar, expirar ou ser cancelado ([[pagamento]], [[admin]]).
 - **Ajuste gravado mesmo sem pedido:** em `TOTAL_CHANGED` e `OUT_OF_STOCK`, os ajustes da revalidação (preço novo, cerveja que saiu, quantidade reduzida) são gravados na Geladeira da conta, como a revalidação já faz ([[geladeira]]), mesmo com o pedido não criado.
-- **Respostas no site:** `TOTAL_CHANGED` e `OUT_OF_STOCK` voltam à página com os avisos da revalidação, com os mesmos textos da [[geladeira]] ("O preço de Maré Alta mudou", "Graviola Witbier não está mais disponível", "A quantidade de Maré Alta foi ajustada para 1"), e a Geladeira já ajustada; `PENDING_ORDER` leva à tela de pagamento do pedido pendente (até ela existir, a "Meus pedidos"); `OUT_OF_DELIVERY_AREA` mostra o aviso de fora da área na seção Entrega; `UNDERAGE` mostra "Venda proibida para menores de 18 anos."; `BIRTH_DATE_REQUIRED` leva a "Dados pessoais".
+- **Respostas no site:** `TOTAL_CHANGED` e `OUT_OF_STOCK` voltam à página com os avisos da revalidação, com os mesmos textos da [[geladeira]] ("O preço de Maré Alta mudou", "Graviola Witbier não está mais disponível", "A quantidade de Maré Alta foi ajustada para 1"), e a Geladeira já ajustada; `PENDING_ORDER` leva a "Meus pedidos"; `OUT_OF_DELIVERY_AREA` mostra o aviso de fora da área na seção Entrega; `UNDERAGE` mostra "Venda proibida para menores de 18 anos."; `BIRTH_DATE_REQUIRED` leva a "Dados pessoais".
 - Os logs da criação registram o id do pedido e o código do erro; nunca o endereço, a data de nascimento nem dados do cartão.
 
 ### Idempotência (LB-56)
@@ -144,7 +153,7 @@ Funcionalidade: Checkout
 
 - **Quantidade disponível** = estoque físico menos as unidades reservadas em pedidos "Aguardando pagamento" ainda dentro da validade ([[GLOSSARY]]). A reserva de um pedido vencido não conta, mesmo antes de o pedido ser cancelado.
 - O catálogo, a página de produto, a Geladeira e a criação do pedido usam a mesma regra: uma cerveja com tudo reservado aparece como esgotada ([[catalogo]]: selo "Esgotado", "Adicionar" desabilitado, no fim das listas).
-- Ao confirmar o pagamento (ação do admin, [[pagamento]]), a reserva vira baixa no estoque físico; ao cancelar ou expirar, a reserva é liberada ([[pagamento]], [[admin]]).
+- Ao confirmar o pagamento (na hora, pela rota do cliente, ou pela ação do admin; [[pagamento]]), a reserva vira baixa no estoque físico; ao cancelar ou expirar, a reserva é liberada ([[pagamento]], [[admin]]).
 
 ### Dados pessoais no pedido (LGPD)
 
@@ -159,7 +168,7 @@ Funcionalidade: Checkout
 
 ## Fora de escopo
 
-- Telas de pagamento (Pix e cartão, só visuais): [[pagamento]]. Cobrança, gateway e webhook não existem ([[ADR-018-pagamento-simulado]]). Confirmação e "Meus pedidos": [[pedidos-cliente]].
+- Telas de Pix, cartão e boleto: não existem desde a opção A (14/12); o pagamento simulado e a tela "Pagamento confirmado" estão em [[pagamento]]. Cobrança, gateway e webhook não existem ([[ADR-018-pagamento-simulado]]). Confirmação e "Meus pedidos": [[pedidos-cliente]].
 - Cupom e desconto de assinante (MVP+ e Pós-MVP). Boleto e Retirada existem **só como rótulo do design** (sem código de boleto, sem local de retirada).
 - Prazo de entrega (LB-65), "Preferências de entrega" e agendamento.
 - "Avise-me quando chegar".
@@ -182,7 +191,7 @@ Funcionalidade: Checkout
 - **Idempotência** (HTTP, Supertest e banco real): mesma chave e mesmo corpo repetem status e corpo da criação; outro corpo com a mesma chave 422; a chave de A não vale para B; sem token 401; um `TOTAL_CHANGED` não guarda a chave, e a nova tentativa com chave nova e o total novo cria o pedido; o registro guardado tem o hash do corpo. No site: chave nova depois de 409 ou 422 e quando o total visto muda; mesma chave só na falha de rede.
 - **Disponível** (integração): reservas válidas descontam, vencidas não; o catálogo mostra esgotada com tudo reservado.
 - **Telas** (componente): fora da área com "Finalizar pedido" desabilitado, sem endereço, avisos da revalidação, sem data de nascimento, "Finalizar pedido" desabilitado enquanto envia, respostas 409 com os avisos na página.
-- **E2E** (celular, 360 × 640): fluxo completo com Pix até a tela de pagamento; fora da área; Geladeira vazia; convidado vai a `/entrar` e volta; total mudado (o teste muda o preço pela API de teste entre abrir a página e finalizar); retirada sem endereço cadastrado finaliza com frete zero.
+- **E2E** (celular, 360 × 640): fluxo completo (Cartão, Pix e Boleto) até "Pagamento confirmado"; fora da área; Geladeira vazia; convidado vai a `/entrar` e volta; total mudado (o teste muda o preço pela API de teste entre abrir a página e finalizar); retirada sem endereço cadastrado finaliza com frete zero.
 
 ## Fatias, com dono e ordem
 
@@ -217,12 +226,12 @@ Recomendações aplicadas pelo Spec em 13/11, pela regra do Diego ("sempre vá p
 - **Itens vindos da Geladeira da conta**, não do corpo.
 - **Cópia do endereço no pedido.**
 - **Chave de idempotência** gerada ao abrir a página, trocada a cada mudança e depois de toda resposta que não criou pedido; a API guarda só a do pedido criado, por 24 horas, com o hash do corpo; outro corpo com a mesma chave, 422.
-- **Um pedido "Aguardando pagamento" por cliente:** abrir o checkout ou confirmar com um pendente válido leva à tela de pagamento dele; duas abas não criam dois.
+- **Um pedido "Aguardando pagamento" por cliente:** abrir o checkout ou confirmar com um pendente válido leva a "Meus pedidos"; duas abas não criam dois.
 - **Nome e telefone copiados no pedido**, junto com o endereço; texto novo da Política sobre os dados dos pedidos, sem novo aceite. **Aprovado pelo Diego** em 16/11 (LGPD, item 7).
 - **Criação do pedido sem expirar pedidos** (a reserva vencida já não conta).
 - **Avisos com os textos da revalidação da Geladeira**, sem textos novos para preço e esgotada.
 - **Reserva vencida não conta** na quantidade disponível, mesmo antes do cancelamento.
-- **Até as telas de pagamento existirem (por último), o checkout leva a "Meus pedidos"** em vez da tela de pagamento (15/11).
+- **"Finalizar pedido" vai direto a "Pagamento confirmado"** (opção A, decisão do Diego, ordem do Diego ao Orchestrator na virada de 14 para 15/12/2026: "siga com o recomendado", [[ADR-024-fluxo-direto-a-pagamento-confirmado]]): cria o pedido e o confirma pelo pagamento simulado, sem tela de Pix, cartão ou boleto. Substitui o "leva a Meus pedidos até as telas de pagamento existirem" (15/11).
 - **Textos novos:** "Finalizar pedido", "Seu pedido", "Entrega ou retirada", "Pagamento (apenas visual)", "Cadastre um endereço para continuar." e "Adicionar endereço".
 
 ## Tickets propostos

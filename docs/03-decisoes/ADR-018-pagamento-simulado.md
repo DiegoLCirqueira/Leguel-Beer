@@ -8,7 +8,7 @@ tags:
 # ADR-018: Pagamento simulado, só visual
 
 > [!info] Status
-> **Substituído** em 16/11 pelo [[ADR-020-aviso-de-portfolio-no-pagamento]], que mantém tudo e acrescenta o aviso de projeto sem fins lucrativos e o botão "Voltar" nas telas de pagamento. Era: aceito (decisão do Diego, 15/11), substituindo o [[ADR-004-mercado-pago]].
+> **Substituído** em 16/11 pelo [[ADR-020-aviso-de-portfolio-no-pagamento]] (e, no fluxo das telas de pagamento, em 14/12 pelo [[ADR-024-fluxo-direto-a-pagamento-confirmado]]), o ADR-020 mantém o pagamento só visual e o aviso de projeto sem fins lucrativos; o ADR-024 muda o fluxo das telas. Era: aceito (decisão do Diego, 15/11), substituindo o [[ADR-004-mercado-pago]].
 
 ## Contexto
 

@@ -8,7 +8,7 @@ tags:
 # ADR-020: Pagamento só visual, com aviso de projeto sem fins lucrativos
 
 > [!info] Status
-> **Aceito** (decisão do Diego, 16/11). Substitui o [[ADR-018-pagamento-simulado]], que dizia "sem aviso de portfólio" nas telas de pagamento.
+> **Aceito** (decisão do Diego, 16/11). **Substituído em parte em 14/12 pelo [[ADR-024-fluxo-direto-a-pagamento-confirmado]]**: o que diz sobre as telas de pagamento (Pix, cartão e "Voltar") não vale mais; o pagamento só visual e o aviso de projeto sem fins lucrativos continuam valendo. Substitui o [[ADR-018-pagamento-simulado]], que dizia "sem aviso de portfólio" nas telas de pagamento.
 
 ## Contexto
 
