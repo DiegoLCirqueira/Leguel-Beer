@@ -10,10 +10,17 @@ const CAMPO =
   "min-h-11 w-full rounded-xl border-2 border-borda bg-fundo/60 px-3 text-texto outline-none focus-visible:border-primaria";
 
 /** Ajuste de estoque: Entrada soma, Perda subtrai e Correção soma ou subtrai (quantidade com sinal). */
-export function FormularioDeAjuste({ cervejaId }: { cervejaId: string }) {
+export function FormularioDeAjuste({
+  cervejaId,
+  inicial,
+}: {
+  cervejaId: string;
+  /** Preenchimento vindo do ajuste rápido do Resumo; o ajuste só vale depois de confirmar. */
+  inicial?: { tipo: "entrada" | "perda" | "correcao"; quantidade: string };
+}) {
   const roteador = useRouter();
-  const [tipo, setTipo] = useState<"entrada" | "perda" | "correcao">("entrada");
-  const [quantidade, setQuantidade] = useState("");
+  const [tipo, setTipo] = useState<"entrada" | "perda" | "correcao">(inicial?.tipo ?? "entrada");
+  const [quantidade, setQuantidade] = useState(inicial?.quantidade ?? "");
   const [motivo, setMotivo] = useState("");
   const [erroQuantidade, setErroQuantidade] = useState("");
   const [erroMotivo, setErroMotivo] = useState("");
