@@ -24,7 +24,7 @@ export default async function NovoProduto() {
       >
         ← Produtos
       </Link>
-      <h1 className="text-center font-titulo text-3xl leading-tight">Novo produto</h1>
+      <h1 className="text-center font-titulo text-2xl leading-tight">Novo produto</h1>
       <FormularioDeCerveja categorias={categorias} />
     </main>
   );

@@ -48,6 +48,18 @@ describe("layout do admin", () => {
     expect(within(nav).getByRole("link", { name: "Pedidos" })).not.toHaveAttribute("aria-current");
   });
 
+  it("os rótulos das abas aparecem inteiros, sem reticências, com o ícone acima do texto", () => {
+    render(<AdminLayout>x</AdminLayout>);
+
+    const nav = screen.getByRole("navigation", { name: "Painel do admin" });
+    for (const rotulo of ["Resumo", "Produtos", "Estoque", "Pedidos"]) {
+      const link = within(nav).getByRole("link", { name: rotulo });
+      expect(link.className).toContain("flex-col");
+      expect(link.className).not.toContain("flex-row");
+      expect(within(link).getByText(rotulo).className).not.toContain("truncate");
+    }
+  });
+
   it("Resumo só fica ativa em /admin exato; /admin/cervejas/nova ativa Produtos", () => {
     caminho.mockReturnValue("/admin/cervejas/nova");
     render(

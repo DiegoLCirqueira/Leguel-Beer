@@ -187,6 +187,8 @@ export class AdminOrderController {
 
   @Post(":id/confirmar-pagamento")
   @HttpCode(200)
+  @UseGuards(AccountRateLimitGuard)
+  @AccountRateLimit(WRITE_LIMIT)
   @ApiOperation({
     summary: "Confirma o pagamento de um pedido aguardando pagamento",
     description:

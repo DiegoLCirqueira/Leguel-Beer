@@ -21,7 +21,7 @@ export default async function Estoque() {
 
   return (
     <main className="flex flex-col gap-4">
-      <h1 className="text-center font-titulo text-4xl leading-tight">Estoque</h1>
+      <h1 className="text-center font-titulo text-2xl leading-tight">Estoque</h1>
       {resultado.tipo === "erro" ? (
         <div role="alert" className="flex flex-col items-center gap-3 py-8 text-center">
           <p>Não foi possível carregar o estoque.</p>

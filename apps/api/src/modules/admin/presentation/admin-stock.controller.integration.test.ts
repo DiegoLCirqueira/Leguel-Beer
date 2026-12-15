@@ -9,6 +9,7 @@ import { Test } from "@nestjs/testing";
 import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { CommonModule } from "../../../common/common.module.js";
+import { AccountRateLimiter } from "../../../common/http/account-rate-limiter.js";
 import { AllExceptionsFilter } from "../../../common/http/all-exceptions.filter.js";
 import { PrismaModule } from "../../../common/prisma/prisma.module.js";
 import { PrismaService } from "../../../common/prisma/prisma.service.js";
@@ -46,6 +47,7 @@ describe("/admin/estoque (HTTP, banco real)", () => {
 
   beforeEach(async () => {
     await resetDatabase(prisma);
+    app.get(AccountRateLimiter, { strict: false }).reset();
     await prisma.profile.create({
       data: { id: tokens.adminId, email: "admin@leguele.test", role: "ADMIN" },
     });
@@ -210,5 +212,19 @@ describe("/admin/estoque (HTTP, banco real)", () => {
     expect(new Set([...first.movimentos, ...second.movimentos].map((m) => m.id)).size).toBe(21);
     expect((await send("get", `/admin/estoque/${beerId}/movimentos?cursor=lixo`)).status).toBe(400);
     expect((await send("get", `/admin/estoque/${beerId}/movimentos?limite=51`)).status).toBe(400);
+  });
+  it("ajustar estoque passa de 30 por minuto por conta: 429 sem gravar; ler não gasta a cota", async () => {
+    const body = { tipo: "entrada", quantidade: 1 };
+    for (let i = 0; i < 30; i++) {
+      await send("post", `/admin/estoque/${beerId}/ajustes`, { body });
+    }
+    const before = (await prisma.beer.findUniqueOrThrow({ where: { id: beerId } })).stock;
+
+    const blocked = await send("post", `/admin/estoque/${beerId}/ajustes`, { body });
+
+    expect(blocked.status).toBe(429);
+    expect(blocked.body).toMatchObject({ code: "TOO_MANY_REQUESTS" });
+    expect((await prisma.beer.findUniqueOrThrow({ where: { id: beerId } })).stock).toBe(before);
+    expect((await send("get", "/admin/estoque")).status).toBe(200);
   });
 });

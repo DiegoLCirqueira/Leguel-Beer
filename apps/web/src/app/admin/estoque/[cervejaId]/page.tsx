@@ -1,8 +1,9 @@
 import { dataDoPedido } from "@leguele/shared";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, History } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { EstadoVazio } from "@/components/ui";
 import { FormularioDeAjuste } from "@/components/admin/formulario-de-ajuste";
 import { buscarEstoque, buscarHistoricoDoEstoque } from "@/lib/admin/estoque";
 import { lerTokenDeAcesso } from "@/lib/auth/servidor";
@@ -46,7 +47,7 @@ export default async function AjusteDoEstoque({ params }: Props) {
         <ArrowLeft aria-hidden="true" className="size-5" />
         Estoque
       </Link>
-      <h1 className="break-words text-center font-titulo text-3xl leading-tight">
+      <h1 className="break-words text-center font-titulo text-2xl leading-tight">
         {item?.nome ?? "Ajuste de estoque"}
       </h1>
       {item ? (
@@ -60,7 +61,11 @@ export default async function AjusteDoEstoque({ params }: Props) {
       {historico.tipo === "erro" ? (
         <p role="alert">Não foi possível carregar o histórico.</p>
       ) : historico.movimentos.length === 0 ? (
-        <p className="text-texto-suave">Nenhum movimento ainda.</p>
+        <EstadoVazio
+          icone={History}
+          titulo="Nenhum movimento ainda."
+          texto="Entradas, perdas e correções aparecem aqui."
+        />
       ) : (
         <ul className="flex flex-col gap-2">
           {historico.movimentos.map((m) => (
