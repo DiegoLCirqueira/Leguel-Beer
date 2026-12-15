@@ -5,6 +5,7 @@ import {
   ApiCreatedResponse,
   ApiHeader,
   ApiOperation,
+  ApiServiceUnavailableResponse,
   ApiTags,
   ApiUnprocessableEntityResponse,
 } from "@nestjs/swagger";
@@ -44,7 +45,7 @@ export class OrderController {
   @ApiOperation({
     summary: "Cria o pedido da Geladeira da conta",
     description:
-      "Exige o cabeçalho `Idempotency-Key`. Itens, preços e frete vêm da Geladeira revalidada pela API; o corpo traz só o endereço, a forma de pagamento (Pix, ou cartão com as parcelas) e o total que o cliente viu. A mesma chave com o mesmo corpo repete a resposta; com outro corpo responde 422 `IDEMPOTENCY_KEY_REUSED`.",
+      "Exige o cabeçalho `Idempotency-Key` (16 a 128 letras, números, `_` ou `-`). Itens, preços e frete vêm da Geladeira revalidada pela API; o corpo traz só `modo` (`entrega` ou `retirada`; ausente vale entrega), `enderecoId` (obrigatório na entrega; na retirada é ignorado e o frete é zero), `pagamento` (`pix`, `boleto` ou `cartao` com `parcelas` de 1 a 12; só rótulo, nada é cobrado) e `totalVistoCentavos`, o total que o cliente viu. A mesma chave com o mesmo corpo repete a resposta; com outro corpo responde 422 `IDEMPOTENCY_KEY_REUSED`. Limite de 10 criações por conta por minuto (429).",
   })
   @ApiHeader({ name: "Idempotency-Key", required: true })
   @ApiCreatedResponse({ description: "Pedido criado (formato `pedidoCriadoSchema`)." })
@@ -52,7 +53,11 @@ export class OrderController {
   @ApiConflictResponse({ description: "PENDING_ORDER, TOTAL_CHANGED ou OUT_OF_STOCK." })
   @ApiUnprocessableEntityResponse({
     description:
-      "UNDERAGE, BIRTH_DATE_REQUIRED, OUT_OF_DELIVERY_AREA, EMPTY_FRIDGE ou IDEMPOTENCY_KEY_REUSED.",
+      "UNDERAGE, BIRTH_DATE_REQUIRED, ADDRESS_REQUIRED (entrega sem `enderecoId`), OUT_OF_DELIVERY_AREA, EMPTY_FRIDGE ou IDEMPOTENCY_KEY_REUSED.",
+  })
+  @ApiServiceUnavailableResponse({
+    description:
+      "Só na entrega, sem calcular o frete: MAPS_UNAVAILABLE (mapas fora do ar) ou DELIVERY_SETTINGS_MISSING (sem as configurações de entrega). Nada é criado.",
   })
   async create(
     @CurrentUser() user: AuthorizedUser,
