@@ -1,6 +1,6 @@
 # Vercel: projetos e cron diário (LB-8, parcial)
 
-Registro do que foi criado na Vercel (plano Hobby, gratuito) em 26/11/2026 e do estado de produção em 14/12/2026, por ordem do Diego. Decisão de hospedagem: [[ADR-002-hospedagem-api]]. Esta nota não guarda valores, URLs de banco nem chaves.
+Registro do que foi criado na Vercel (plano Hobby, gratuito) em 26/11/2026 e do estado de produção em 14 e 15/12/2026, por ordem do Diego. Decisão de hospedagem: [[ADR-002-hospedagem-api]]. Esta nota não guarda valores, URLs de banco nem chaves.
 
 ## Feito
 Em 26/11:
@@ -9,7 +9,7 @@ Em 26/11:
 - Cron diário declarado em `apps/api/vercel.json`: `GET /cron/expirar-pedidos` às 07:00 UTC (Hobby: no máximo 1 vez por dia, precisão de ±59 min). A Vercel envia `Authorization: Bearer <CRON_SECRET>` sozinha, e o `CronController` (`apps/api/src/modules/order/presentation/cron.controller.ts`) compara com o segredo em tempo constante.
 
 Em 14/12:
-- **Supabase de produção:** projeto `leguele-beer` criado (plano Free, região sa-east-1), com a Data API desligada. As 28 migrations foram aplicadas. O catálogo foi semeado no mesmo dia (ver abaixo).
+- **Supabase de produção:** projeto `leguele-beer` criado (plano Free, região sa-east-1), com a Data API desligada. As 28 migrations foram aplicadas; em 15/12 entraram `photo_storage_policies` e `delivery_origin_address`, com autorização do Diego, e a produção passou a ter **29 migrations**. O catálogo foi semeado no mesmo dia (ver abaixo).
 - **Vercel↔GitHub:** os projetos `leguele-web` e `leguele-api` estão ligados ao repositório.
 - **Variáveis de Production:** cadastradas no ambiente **Production**. Esta nota não lista valores, URLs de banco nem chaves.
 - **Variáveis de Preview da `leguele-api`:** criadas só com valores de teste: `WEB_ORIGIN`, `SITE_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY` (fictícia), `MAPS_ADAPTER=local`, `DATABASE_URL` e `ADMIN_EMAIL` (fictícios). Sem `CRON_SECRET`. O Preview nunca aponta para o banco de produção ([[ADR-021-merge-vira-deploy-na-vercel]]).
@@ -20,10 +20,14 @@ Em 14/12:
 - **Validado no preview da API:** `/live` responde 200, `/docs` responde 404 e o cron sem segredo responde 401.
 - **Supabase Auth:** Site URL e redirect apontam para o site publicado.
 
+Em 15/12 (noite):
+- **Conta admin de produção** criada pelo Diego pelo site, com e-mail confirmado ([[ADR-014-admin-so-com-email-confirmado]]).
+- **Deploy de produção da `main` voltou** depois do limite diário da Vercel: web e API OK, `/admin/entrega` no ar. Os previews só da `main` funcionaram.
+
 ## Ainda NÃO feito
-1. **Conta admin:** criar pelo site, com e-mail confirmado ([[ADR-014-admin-so-com-email-confirmado]]); só o Diego.
+1. **Origem do frete:** o Diego preenche em `/admin/entrega` (sem ela o frete de produção não cota).
 2. **Variáveis de Preview do `leguele-web`:** não existem; por isso os previews do site falham de propósito.
-3. **Token temporário do GitHub:** revogar.
+3. **Token temporário do GitHub:** revogar (e apagar os segredos temporários da sessão) quando não houver mais merges.
 
 ## Configuração do `leguele-api` no painel (já feita)
 Valores de configuração (não são segredos):
@@ -46,7 +50,7 @@ Como a função sobe: `apps/api/vercel.json` reescreve `/(.*)` para `/api`. A fu
 
 **Regra:** só a `main` faz build. `apps/web/vercel.json` (novo) e `apps/api/vercel.json` declaram `ignoreCommand`: `bash -c 'if [ "$VERCEL_GIT_COMMIT_REF" = "main" ]; then exit 1; else exit 0; fi'`. Pela documentação, saída 0 ignora o build e saída 1 deixa o build seguir; branch diferente de `main` sai com 0.
 
-**Segunda trava (`git.deploymentEnabled`):** os dois `vercel.json` também levam `{"git":{"deploymentEnabled":{"**":false,"main":true}}}`, que a Vercel documenta com glob de branch ([changelog](https://vercel.com/changelog/granular-branch-matching-for-git-configuration-in-vercel-json), [Git configuration](https://vercel.com/docs/project-configuration/git-configuration)) e que impede a criação do deploy das outras branches. A Vercel casa o nome da branch com minimatch, e o `*` não casa `/`: `feat/x`, `fix/x` e `ci/x` escapariam. Por isso a regra geral é `**`, que casa qualquer nome, com ou sem barra. O nome `main` casa as duas regras (`**` e `main`) e a regra `true` vence. O `ignoreCommand` fica como segunda proteção. **Não verificado em produção:** que `main: true` vence o `**: false`. Plano: confirmar no primeiro deploy da `main` depois deste PR; se a `main` deixar de fazer deploy, reverter só a chave `git`.
+**Segunda trava (`git.deploymentEnabled`):** os dois `vercel.json` também levam `{"git":{"deploymentEnabled":{"**":false,"main":true}}}`, que a Vercel documenta com glob de branch ([changelog](https://vercel.com/changelog/granular-branch-matching-for-git-configuration-in-vercel-json), [Git configuration](https://vercel.com/docs/project-configuration/git-configuration)) e que impede a criação do deploy das outras branches. A Vercel casa o nome da branch com minimatch, e o `*` não casa `/`: `feat/x`, `fix/x` e `ci/x` escapariam. Por isso a regra geral é `**`, que casa qualquer nome, com ou sem barra. O nome `main` casa as duas regras (`**` e `main`) e a regra `true` vence. O `ignoreCommand` fica como segunda proteção. **Verificado em 15/12 (noite):** a `main` voltou a fazer deploy (web e API) com essa regra, então `main: true` vence o `**: false`.
 
 **Ressalva:** a documentação não diz se um deploy ignorado ainda conta no limite diário; relatos de terceiros dizem que a contagem acontece na criação, antes do `ignoreCommand`. Esta regra poupa build e o ambiente de preview, mas pode não zerar a contagem; confira o painel de uso depois de alguns pushes. Os previews nunca usaram o banco de produção ([[ADR-021-merge-vira-deploy-na-vercel]]); esta regra só reforça isso. Para validar uma branch use o CI do GitHub, não o preview.
 

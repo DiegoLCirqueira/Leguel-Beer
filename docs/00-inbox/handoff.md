@@ -10,9 +10,10 @@ Sobrescrito pelo Orchestrator ao fim de cada ordem. A próxima conversa começa 
 ## Última ordem: telas 1 a 10, Admin e produção (15/12, noite)
 
 - **Máquina nova (Mac):** repo principal em `~/leguele/lb-data-priv/Código` (branch `main`, só leitura), worktrees irmãos em `~/leguele/`, imagens em `~/leguele/lb-data-priv/Imagens`. Node 22 em `~/.local/node/bin`, Docker no ar (Supabase local). **O dev local (`pnpm dev`, web 3000 e API 3333) roda do worktree `leguele-audit-main`.** O vault do Obsidian é a pasta `docs/` (config em `docs/.obsidian`, não editar).
-- **Produção no ar na Vercel:** site `leguele-web.vercel.app` e API `leguele-api.vercel.app` (Hobby, [[vercel-projetos-e-cron]], [[ADR-021-merge-vira-deploy-na-vercel]], [[ADR-022-funcao-serverless-empacotada-com-esbuild]]). Supabase `leguele-beer` (Free, sa-east-1) com catálogo semeado por `db:seed:producao`; **a conta admin não é semeada na nuvem** (o Diego cria pelo site, ADR-014).
+- **Produção no ar na Vercel:** site `leguele-web.vercel.app` e API `leguele-api.vercel.app` (Hobby, [[vercel-projetos-e-cron]], [[ADR-021-merge-vira-deploy-na-vercel]], [[ADR-022-funcao-serverless-empacotada-com-esbuild]]). Supabase `leguele-beer` (Free, sa-east-1) com catálogo semeado por `db:seed:producao`; **a conta admin não é semeada na nuvem** (o Diego a criou pelo site em 15/12, ADR-014). Produção com **29 migrations**.
 - **Telas 1 a 10 do redesign na `main`** (#498 a #506 e o Painel do Admin, #513); correções pedidas pelo Diego: #502 (botão Resumo coberto pelo "Desfazer"), #503 (rótulo de estilo), #507 (laço infinito da cotação de frete na Geladeira). Detalhes em [[2026-12-15]].
-- **Admin na `main`:** API de pedidos (#508) e telas Painel (#513), Estoque (#514), Produtos (#515) e Pedidos (#516) ([[admin]], [[acompanhar-pedido]]).
+- **Admin na `main`:** API de pedidos (#508) e telas Painel (#513), Estoque (#514), Produtos (#515) e Pedidos (#516); **Entrega** com a API (#519) e a tela `/admin/entrega` (#521), no ar em produção ([[admin]], [[acompanhar-pedido]]).
+- **Privacidade (#520):** só o CEP digitado vai ao ViaCEP e o frete é calculado no nosso servidor, sem enviar o endereço a serviços de mapas; versão de aceite `2026-12-15` ([[termos-privacidade]]).
 - **Dupla verificação, sem o Codex** ([[ADR-023-dupla-verificacao-sem-o-codex]]): gates locais do autor, Reviewer, revisão cruzada de outra disciplina e gates do Orchestrator no resultado do merge. Briefing dos agentes: `~/leguele/BRIEFING-AGENTES.md`.
 - **Mergeados em 14 e 15/12:** a lista de PRs está na [[2026-12-14]] e na [[2026-12-15]].
 - **Portais do Maestri:** "Leguelé iPhone 390" = localhost (o dev roda do worktree `leguele-audit-main`, branch `main`); "Leguelé Android" = site publicado.
@@ -20,31 +21,28 @@ Sobrescrito pelo Orchestrator ao fim de cada ordem. A próxima conversa começa 
 
 ## Estado
 
-- **Previews só da `main` (#512):** branch de PR não gera deploy; a API confirmou deploy da `main`; o web ainda precisa ser confirmado no primeiro deploy quando o limite liberar (se a `main` deixar de deployar, reverter só a chave `git`); ver [[licoes-aprendidas]] (limite do plano Hobby).
-- **Deploy de produção bloqueado até o limite de deploys da Vercel liberar** (efeito dos previews de branch antes do #512). Não forçar redeploys.
-- **API de Entrega do admin (PR 2) pronta e revisada** (Reviewer e revisão cruzada aprovaram o SHA `caa04ef7`), em `~/leguele/leguele-b2-entrega-admin`, branch `feat/api-admin-entrega`, **não publicada**. Só sobe depois das migrations de produção abaixo; qualquer commit novo exige as duas revisões de novo.
-- **Migrations de produção aguardando o Diego** (ação dele, política de autonomia item 5): `20261201140000` (fotos das cervejas, #496: 2 buckets, schema `app_guard`, 4 políticas) e `20261215120000_delivery_origin_address` (5 colunas anuláveis em `delivery_settings`, só aditiva). Produção tem 28 migrations aplicadas. A migration vai **antes** do merge do código que depende dela (o Prisma novo contra o banco antigo quebra a cotação do frete). Antes das fotos, a API de produção precisa de `SUPABASE_URL` e `SUPABASE_ANON_KEY` (ver `apps/api/README.md`) e depois conferir com as 2 queries do README.
+- **Previews só da `main` (#512) e deploy de produção:** funcionaram; a `main` voltou a deployar (web e API OK) depois do limite diário da Vercel ([[vercel-projetos-e-cron]], [[licoes-aprendidas]]).
+- **Migrations de produção aplicadas** (Orchestrator, com autorização do Diego): `photo_storage_policies` e `delivery_origin_address`; produção com 29 migrations. A migration vai **antes** do merge do código que depende dela (o Prisma novo contra o banco antigo quebra a cotação do frete).
+- **Entrega do admin mergeada** (#519, #521). O E2E da tela restaura `delivery_settings` no `afterAll` ([[licoes-aprendidas]]).
 - **Segredos:** token temporário do GitHub e arquivos do banco de produção só no diretório de rascunho da sessão; revogar e apagar quando não houver mais merges.
 - **Terminais de agentes** que voltam com `claude --continue` ou depois de `/clear` perdem as aprovações por SHA: reenviar o briefing e reconfirmar ([[licoes-aprendidas]]).
 - **Branches locais não publicadas:** `refactor/components-ui-g2` e `wip/leguele-fup3` (obsoletas); `feat/api-buckets-da-foto` (#412 antigo) fechada e preservada.
 
 ## Próximo
 
-1. Diego libera as migrations de produção; então o Orchestrator manda publicar a API de Entrega (revisões de novo se mudar o commit) e a tela de Entrega do admin.
-2. Quando o limite de deploys liberar, conferir o deploy de produção da `main`.
-3. Telas novas só depois de o Diego validar as existentes; spec nova só quando o Front ou o Back pedirem.
-4. Limpeza final: revogar o token do GitHub e apagar os segredos temporários.
+1. Diego preenche a origem do frete em `/admin/entrega`; depois conferir uma cotação de frete em produção.
+2. Telas novas só depois de o Diego validar as existentes; spec nova só quando o Front ou o Back pedirem.
+3. Limpeza final: revogar o token do GitHub e apagar os segredos temporários.
 
 ## Pendências do Diego
 
-- Liberar as migrations de produção (acima); olhar as telas; criar a conta admin pelo site; aceitar os plugins do Obsidian na primeira abertura.
-- Política de Privacidade cita "serviços de mapas" (texto legal, decisão dele).
+- **Preencher a origem do frete em `/admin/entrega`**; olhar as telas; aceitar os plugins do Obsidian na primeira abertura.
 - Fotos dos rótulos de marcas de terceiros (LB-124), quando tiver.
 
 ## Regras permanentes (da ordem do redesign, seguem valendo)
 
 - Cada PR em worktree próprio a partir da `origin/main`; PR que é base de outro não apaga a branch no merge (lição do #483, [[licoes-aprendidas]]); sem atribuição a IA; `git push origin <branch>`, nunca `git push HEAD`.
-- Texto legal (`legal.ts`, Termos, Privacidade, Entregas) **intocado**; as pendências legais estão no fim de [[checklist-specs-vs-design]].
+- Texto legal (`legal.ts`, Termos, Privacidade, Entregas) **intocado**, salvo ordem do Diego (a frase do ViaCEP entrou no #520); as pendências legais estão no fim de [[checklist-specs-vs-design]].
 - O stash `obsidian` e `docs/.obsidian` são do Diego; nunca adicionar.
 - Cabeçalho e barra: aguardar as variações do GPT para qualquer ajuste visual novo.
 
@@ -58,14 +56,14 @@ Sobrescrito pelo Orchestrator ao fim de cada ordem. A próxima conversa começa 
 
 ## Próximo (da ordem do redesign)
 
-1. Front: as telas 1 a 10 e o Admin (Painel, Estoque, Produtos e Pedidos) já estão na `main`; a Entrega do admin espera as migrations de produção (ver "Próximo" acima). O resto da [[lista-telas-redesign]] só avança depois de o Diego conferir as telas existentes.
+1. Front: as telas 1 a 10 e o Admin (Painel, Estoque, Produtos, Pedidos e Entrega) já estão na `main`. O resto da [[lista-telas-redesign]] só avança depois de o Diego conferir as telas existentes.
 2. Spec: specs novas quando o Front ou o Back pedirem; reconciliar o que divergir da implementação.
 3. Orchestrator: daily de cada dia e lições do dia; Notion e issues.
 Confirmar com o Diego a ordem das telas restantes antes de abrir telas novas.
 
 ## Pendências antigas do Diego (seguem abertas)
 
-- **Texto legal** (Termos item 3, Privacidade item 1, "Retirada" nos Termos/Entregas, "R$ 150" fixo em Entregas).
+- **Texto legal** (Termos item 3, Privacidade item 1 (o trecho de CEP e mapas foi resolvido no #520), "Retirada" nos Termos/Entregas, "R$ 150" fixo em Entregas).
 - **Logo e arte** (logo do cabeçalho e arte de acesso).
 - **Piso de 9 px** de fonte (regra de tamanho mínimo).
 - **Moldura da Geladeira** (arte e proporção).
