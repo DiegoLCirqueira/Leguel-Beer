@@ -6,6 +6,7 @@ import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { CommonModule } from "../../../common/common.module.js";
 import { AllExceptionsFilter } from "../../../common/http/all-exceptions.filter.js";
+import { AccountRateLimiter } from "../../../common/http/account-rate-limiter.js";
 import { PrismaModule } from "../../../common/prisma/prisma.module.js";
 import { PrismaService } from "../../../common/prisma/prisma.service.js";
 import { resetDatabase } from "../../../common/testing/database.js";
@@ -56,6 +57,7 @@ describe("POST /admin/pedidos/:id/{iniciar-preparo,saiu-para-entrega,marcar-como
 
   beforeEach(async () => {
     await resetDatabase(prisma);
+    app.get(AccountRateLimiter, { strict: false }).reset();
     seq = 0;
     await new PrismaProfileRepository(prisma).ensureRole(
       { id: tokens.adminId, email: "admin@leguele.test" },
@@ -89,7 +91,8 @@ describe("POST /admin/pedidos/:id/{iniciar-preparo,saiu-para-entrega,marcar-como
 
   async function createOrder(status: Status): Promise<string> {
     seq += 1;
-    const expiresAt = new Date(Date.now() + 20 * 60_000);
+    const createdAt = new Date();
+    const expiresAt = new Date(createdAt.getTime() + 30 * 60_000);
     const awaiting = status === "AWAITING_PAYMENT";
     return (
       await prisma.order.create({
@@ -101,6 +104,7 @@ describe("POST /admin/pedidos/:id/{iniciar-preparo,saiu-para-entrega,marcar-como
           subtotalCents: 6400,
           shippingCents: 0,
           totalCents: 6400,
+          createdAt,
           expiresAt,
           customerName: "Ana Souza",
           customerPhone: "82999990000",

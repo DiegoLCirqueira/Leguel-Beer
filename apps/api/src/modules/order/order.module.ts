@@ -15,6 +15,8 @@ import { ExpireOrder } from "./application/expire-order.js";
 import { ConfirmPayment } from "./application/confirm-payment.js";
 import { SendConfirmationEmail } from "./application/send-confirmation-email.js";
 import { CreateOrder } from "./application/create-order.js";
+import { AdvanceOrder } from "./application/advance-order.js";
+import { CancelOrder } from "./application/cancel-order.js";
 import { GetAdminOrder } from "./application/get-admin-order.js";
 import { ListAdminOrders } from "./application/list-admin-orders.js";
 import { PrismaAdminOrderReader } from "./infrastructure/prisma-admin-order-reader.js";
@@ -99,6 +101,23 @@ function newOrderNumber(): string {
       provide: GetAdminOrder,
       useFactory: (prisma: PrismaService) => new GetAdminOrder(new PrismaAdminOrderReader(prisma)),
       inject: [PrismaService],
+    },
+    {
+      provide: AdvanceOrder,
+      useFactory: (prisma: PrismaService, details: GetAdminOrder) =>
+        new AdvanceOrder(
+          new PrismaAdminOrderReader(prisma),
+          new PrismaOrderRepository(prisma),
+          details,
+          () => new Date(),
+        ),
+      inject: [PrismaService, GetAdminOrder],
+    },
+    {
+      provide: CancelOrder,
+      useFactory: (prisma: PrismaService, details: GetAdminOrder) =>
+        new CancelOrder(new PrismaOrderRepository(prisma), details, () => new Date()),
+      inject: [PrismaService, GetAdminOrder],
     },
     {
       provide: ListMyOrders,
