@@ -1,7 +1,12 @@
 import type { Page } from "@playwright/test";
 import { test as semConfirmacao } from "@playwright/test";
 import { expect, test } from "./support/maior-de-idade";
-import { credenciaisDoAdmin, modo } from "./support/supabase-local";
+import {
+  credenciaisDoAdmin,
+  criarContaConfirmada,
+  emailUnico,
+  modo,
+} from "./support/supabase-local";
 
 type Formato = { w: number; h: number };
 
@@ -43,8 +48,6 @@ type Pagina = {
   // Páginas feitas para caber na altura da tela, sem rolagem vertical (celular em pé).
   semRolagemVertical?: boolean;
   precisaMaioridade?: boolean;
-  // Abre com a sessão de uma pessoa que entrou (cookies de sessão com token ainda válido).
-  comSessao?: boolean;
   abrir?: (page: Page) => Promise<void>;
 };
 
@@ -80,9 +83,9 @@ const PAGINAS: Pagina[] = [
   { nome: "entregas", caminho: "/entregas", precisaMaioridade: true },
 ];
 
-// Cookies de uma sessão com token de acesso ainda válido, só para o proxy deixar abrir /conta.
+// Cookies de uma sessão com token de acesso ainda válido, só para o proxy deixar abrir /admin.
 // O token é FALSO de propósito (sem assinatura, sem usuário no Supabase): serve apenas ao teste de
-// layout, que mede a página e não chama a API com ele. Quem autoriza de verdade é a API.
+// layout, que mede a página e não chama a API com ele (não serve a páginas que leem dados da conta). Quem autoriza de verdade é a API.
 async function entrarComSessao(page: Page, baseURL: string | undefined) {
   const token = `cab.${Buffer.from(
     JSON.stringify({ exp: Math.floor(Date.now() / 1000) + 3000 }),
@@ -170,9 +173,8 @@ function cobrir(formatos: Formato[], rotulo: string, { vertical }: { vertical: b
         pagina.precisaMaioridade || pagina.nome === "termos" || pagina.nome === "privacidade"
           ? test
           : semConfirmacao;
-      teste(`${pagina.nome} em ${w}x${h} (${rotulo})`, async ({ page, baseURL }) => {
+      teste(`${pagina.nome} em ${w}x${h} (${rotulo})`, async ({ page }) => {
         await page.setViewportSize({ width: w, height: h });
-        if (pagina.comSessao) await entrarComSessao(page, baseURL);
         await page.goto(pagina.caminho);
         await pagina.abrir?.(page);
         await esperarEstavel(page);
@@ -241,4 +243,31 @@ for (const altura of [568, 640]) {
     expect(medidas.excessoX, "rolagem horizontal").toBeLessThanOrEqual(0);
     expect(medidas.foraDaLargura, "controles fora da largura da tela").toEqual([]);
   });
+}
+
+// /conta e Meus pedidos em 320 px com a sessão REAL de uma conta criada no Supabase local: as páginas
+// leem perfil e pedidos na API, então um token falso não basta.
+for (const caminho of ["/conta", "/conta/pedidos"]) {
+  for (const altura of [568, 640]) {
+    test(`${caminho} com sessão real em 320x${altura}`, async ({ page }) => {
+      test.skip(modo === "pular", "precisa do Supabase local");
+      if (modo === "falhar") throw new Error("CI sem Supabase local para medir a página da conta");
+      const email = emailUnico("responsivo-conta");
+      const senha = "senha-segura-123";
+      await criarContaConfirmada(email, senha);
+      await page.setViewportSize({ width: 320, height: altura });
+      await page.goto(`/entrar?retorno=${encodeURIComponent(caminho)}`);
+      await page.getByLabel("E-mail").fill(email);
+      await page.getByLabel("Senha", { exact: true }).fill(senha);
+      await page.getByRole("button", { name: "Entrar", exact: true }).click();
+      await expect(page).toHaveURL(new RegExp(`${caminho}$`));
+      await esperarEstavel(page);
+
+      const medidas = await medir(page);
+
+      expect(medidas.excessoX, "rolagem horizontal").toBeLessThanOrEqual(0);
+      expect(medidas.foraDaLargura, "controles fora da largura da tela").toEqual([]);
+      expect(medidas.sobrepostos, "controles um por cima do outro").toEqual([]);
+    });
+  }
 }
