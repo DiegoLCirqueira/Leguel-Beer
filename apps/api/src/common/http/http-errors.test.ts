@@ -131,6 +131,52 @@ describe("erros padronizados via HTTP", () => {
     expect(response.status).toBe(404);
     expect(response.body).toEqual({ code: "NOT_FOUND", message: "Recurso não encontrado." });
   });
+  it.each([
+    [
+      "JSON quebrado no corpo",
+      () =>
+        request(app.getHttpServer())
+          .post("/exemplo/validacao")
+          .set("content-type", "application/json")
+          .send("{ruim"),
+      400,
+      "BAD_REQUEST",
+    ],
+    [
+      "corpo maior que o limite",
+      () =>
+        request(app.getHttpServer())
+          .post("/exemplo/validacao")
+          .set("content-type", "application/json")
+          .send(JSON.stringify({ quantidade: 1, lixo: "x".repeat(300_000) })),
+      413,
+      "HTTP_ERROR",
+    ],
+    [
+      "URL com escape inválido",
+      () => request(app.getHttpServer()).get("/catalogo/%E0%A4%A"),
+      400,
+      "BAD_REQUEST",
+    ],
+    [
+      "método que a rota não tem",
+      () => request(app.getHttpServer()).delete("/catalogo"),
+      404,
+      "NOT_FOUND",
+    ],
+  ])(
+    "%s: o mesmo formato { code, message } em português, sem stack nem texto do parser",
+    async (_caso, enviar, status, code) => {
+      const resposta = await enviar();
+
+      expect(resposta.status).toBe(status);
+      expect(Object.keys(resposta.body).sort()).toEqual(["code", "message"]);
+      expect(resposta.body.code).toBe(code);
+      expect(resposta.body.message).toMatch(/\.$/);
+      expect(resposta.body.message).not.toMatch(/JSON|Unexpected|position|body-parser|at \S+:\d+/i);
+    },
+  );
+
   it("o log de erro grava só o caminho: a query string (busca, cursor) não entra", async () => {
     await request(app.getHttpServer()).get("/exemplo/erro?busca=ana@leguele.test&cursor=abc");
 
