@@ -36,4 +36,29 @@ describe("LegalPage", () => {
     const titulo = screen.getByRole("heading", { level: 1, name: "Termos de Uso" });
     expect(voltar.compareDocumentPosition(titulo) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
+
+  it("mostra o texto de apoio, o ícone da página e a última palavra do título em verde", () => {
+    render(
+      <LegalPage
+        titulo="Termos de Uso"
+        apoio="Confira nossos termos."
+        icone={<svg data-testid="icone" />}
+        atualizadoEm="2026-10-30"
+        secoes={secoes}
+      />,
+    );
+
+    expect(screen.getByText("Confira nossos termos.")).toBeInTheDocument();
+    expect(screen.getByTestId("icone")).toBeInTheDocument();
+    expect(screen.getByText("Uso")).toHaveClass("text-primaria");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Termos de Uso");
+  });
+
+  it("cada seção fica num cartão com borda, sem mudar o texto", () => {
+    render(<LegalPage titulo="Entregas" atualizadoEm="2026-10-30" secoes={secoes} />);
+
+    const secao = screen.getByText("Texto da primeira.").closest("section");
+    expect(secao).toHaveClass("border-2");
+    expect(secao).toHaveTextContent("1. Primeira.Texto da primeira.");
+  });
 });

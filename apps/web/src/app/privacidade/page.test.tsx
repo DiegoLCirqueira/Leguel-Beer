@@ -17,4 +17,12 @@ describe("/privacidade", () => {
     expect(screen.getByText(/Lei Geral de Proteção de Dados \(LGPD\)/)).toBeInTheDocument();
     expect(screen.getByRole("contentinfo")).toBeInTheDocument();
   });
+
+  it("a frase de apoio é neutra e não contradiz o texto legal", () => {
+    render(<Privacidade />);
+
+    expect(
+      screen.getByText("Entenda quais dados coletamos e para que os usamos."),
+    ).toBeInTheDocument();
+  });
 });
