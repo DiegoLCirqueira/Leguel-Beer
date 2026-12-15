@@ -166,7 +166,23 @@ describe("FormularioDeEndereco", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Salvar endereço" }));
 
-    await waitFor(() => expect(aoSalvar).toHaveBeenCalledWith({ foraDaArea: true }));
+    await waitFor(() =>
+      expect(aoSalvar).toHaveBeenCalledWith({ foraDaArea: true, principalFalhou: false }),
+    );
+  });
+
+  it("se o endereço foi salvo mas não ficou principal, avisa a tela em vez de manter o formulário", async () => {
+    salvar.mockResolvedValue({ tipo: "ok", foraDaArea: false, principalFalhou: true });
+    abrir();
+    await userEvent.type(screen.getByLabelText("CEP"), "57035000");
+    await userEvent.type(screen.getByLabelText("Número"), "100");
+
+    await userEvent.click(screen.getByRole("button", { name: "Salvar endereço" }));
+
+    await waitFor(() =>
+      expect(aoSalvar).toHaveBeenCalledWith({ foraDaArea: false, principalFalhou: true }),
+    );
+    expect(salvar).toHaveBeenCalledTimes(1);
   });
 
   it("o formulário não mostra aviso de fora da área antes de salvar", async () => {

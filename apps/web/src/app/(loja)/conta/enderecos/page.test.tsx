@@ -79,6 +79,24 @@ describe("/conta/enderecos", () => {
     );
   });
 
+  it("endereço salvo sem virar principal mostra o aviso e aponta Tornar principal", async () => {
+    render(await MeusEnderecos({ searchParams: Promise.resolve({ aviso: "principal-falhou" }) }));
+
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "O endereço foi salvo, mas não foi possível torná-lo o principal. Use Tornar principal no cartão.",
+    );
+  });
+
+  it("os dois avisos podem aparecer juntos", async () => {
+    render(
+      await MeusEnderecos({
+        searchParams: Promise.resolve({ aviso: ["fora-da-area", "principal-falhou"] }),
+      }),
+    );
+
+    expect(screen.getAllByRole("status")).toHaveLength(2);
+  });
+
   it("sem o parâmetro de aviso, não há aviso de fora da área", async () => {
     render(await MeusEnderecos({ searchParams: Promise.resolve({ aviso: "qualquer" }) }));
 

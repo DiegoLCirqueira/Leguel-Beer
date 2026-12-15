@@ -183,15 +183,17 @@ describe("Server Actions dos endereços", () => {
       expect(fetchFalso).toHaveBeenCalledTimes(1);
     });
 
-    it("se o /padrao falha, avisa que salvou mas não ficou principal", async () => {
+    it("se o /padrao falha, o endereço já foi salvo: devolve ok com principalFalhou, nunca erro", async () => {
       fetchFalso
-        .mockResolvedValueOnce(resposta())
+        .mockResolvedValueOnce(resposta({ foraDaArea: true }))
         .mockResolvedValueOnce(new Response(null, { status: 500 }));
 
-      expect(await salvarEnderecoAction(form, ID, true)).toEqual({
-        tipo: "erro",
-        mensagem: "O endereço foi salvo, mas não foi possível torná-lo o principal.",
+      expect(await salvarEnderecoAction(form, undefined, true)).toEqual({
+        tipo: "ok",
+        foraDaArea: true,
+        principalFalhou: true,
       });
+      expect(revalidar).toHaveBeenCalledWith("/conta/enderecos");
     });
 
     it("edição: PUT /me/enderecos/:id", async () => {
