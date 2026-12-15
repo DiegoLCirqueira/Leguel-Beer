@@ -1,9 +1,9 @@
 "use client";
 
-import { CalendarDays, Check, Lock, Mail, UserRound } from "lucide-react";
+import { CalendarDays, Lock, Mail, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { AvisoMaioridade, Button, Campo, OlhoDaSenha } from "@/components/ui";
+import { AvisoMaioridade, Button, Campo, Checkbox, OlhoDaSenha } from "@/components/ui";
 import {
   validarCadastro,
   type CampoCadastro,
@@ -163,23 +163,14 @@ export function CriarContaForm({ criar }: Props) {
 
       <div className="flex flex-col gap-1">
         <label className="relative flex min-h-11 cursor-pointer items-center gap-3 text-sm text-texto">
-          <span className="relative block size-6 shrink-0">
-            <input
-              id="aceite"
-              name="aceite"
-              type="checkbox"
-              checked={valores.aceite}
-              onChange={(e) => alterar("aceite", e.target.checked)}
-              aria-describedby={erros.aceite ? "aceite-erro" : undefined}
-              aria-invalid={erros.aceite ? true : undefined}
-              className="peer absolute inset-0 size-full cursor-pointer appearance-none rounded-md border-2 border-primaria bg-superficie checked:border-primaria checked:bg-primaria focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
-            />
-            <Check
-              aria-hidden="true"
-              strokeWidth={3}
-              className="pointer-events-none absolute inset-[15%] hidden size-[70%] text-texto-na-primaria peer-checked:block"
-            />
-          </span>
+          <Checkbox
+            id="aceite"
+            name="aceite"
+            checked={valores.aceite}
+            onChange={(e) => alterar("aceite", e.target.checked)}
+            aria-describedby={erros.aceite ? "aceite-erro" : undefined}
+            aria-invalid={erros.aceite ? true : undefined}
+          />
           <span>
             Li e concordo com os{" "}
             <Link

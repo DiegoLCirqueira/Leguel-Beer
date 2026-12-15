@@ -68,6 +68,16 @@ describe("/dev/tokens", () => {
     expect(grupo).toHaveTextContent("2");
   });
 
+  it("mostra o Checkbox da marca na vitrine e ele alterna com o clique", async () => {
+    render(<DevTokens />);
+
+    const caixa = screen.getByRole("checkbox", { name: "Checkbox de exemplo" });
+    expect(caixa).not.toBeChecked();
+    await userEvent.click(caixa);
+
+    expect(caixa).toBeChecked();
+  });
+
   it("abre o bottom sheet e o toast de exemplo e mostra um skeleton, para conferir cada um", async () => {
     render(<DevTokens />);
 

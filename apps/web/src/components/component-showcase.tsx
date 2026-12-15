@@ -18,6 +18,7 @@ import {
   OpcaoDeEndereco,
   AvisoMaioridade,
   Campo,
+  Checkbox,
   FioComLupulo,
   TituloComFaiscas,
   CervejaNaoEncontrada,
@@ -144,6 +145,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 export function ComponentShowcase() {
   const [category, setCategory] = useState("todas");
   const [quantidade, setQuantidade] = useState(1);
+  const [aceite, setAceite] = useState(false);
   const [sheetAberto, setSheetAberto] = useState(false);
   const [toastAberto, setToastAberto] = useState(false);
 
@@ -189,6 +191,12 @@ export function ComponentShowcase() {
         <FioComLupulo />
         <Campo id="campo-acima" rotulo="Nome completo" icone={UserRound} rotuloAcima obrigatorio />
         <AvisoMaioridade />
+      </Section>
+      <Section title="Checkbox">
+        <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm text-texto">
+          <Checkbox checked={aceite} onChange={(e) => setAceite(e.target.checked)} />
+          Checkbox de exemplo
+        </label>
       </Section>
       <Section title="Divisor ou">
         <DivisorOu />

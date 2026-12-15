@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Check, Info, Link as LinkIcon, UserPlus, UserRound } from "lucide-react";
+import { ArrowRight, Info, Link as LinkIcon, UserPlus, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import {
@@ -15,6 +15,7 @@ import {
   pctY,
   rectStyle,
 } from "@/lib/arte-login";
+import { Checkbox } from "@/components/ui";
 import { markGuest } from "@/lib/guest";
 import { cn } from "@/lib/utils";
 
@@ -193,23 +194,13 @@ export function WelcomeActions() {
           style={{ gap: cq(17) }}
           className="relative flex cursor-pointer items-center whitespace-nowrap before:absolute before:inset-x-0 before:-bottom-[26px] before:-top-[2px] before:content-['']"
         >
-          <span
-            style={{ width: fl(16, CONTROLS.checkbox.w), height: fl(16, CONTROLS.checkbox.h) }}
-            className="relative block shrink-0"
-          >
-            <input
-              type="checkbox"
-              checked={keepConnected}
-              onChange={(event) => setKeepConnected(event.target.checked)}
-              style={{ borderRadius: cq(6), borderWidth: cq(2) }}
-              className="peer absolute inset-0 size-full cursor-pointer appearance-none border-primaria checked:bg-primaria focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
-            />
-            <Check
-              aria-hidden="true"
-              strokeWidth={3}
-              className="pointer-events-none absolute inset-[12%] hidden size-[76%] text-texto-na-primaria peer-checked:block"
-            />
-          </span>
+          <Checkbox
+            checked={keepConnected}
+            onChange={(event) => setKeepConnected(event.target.checked)}
+            caixaStyle={{ width: fl(16, CONTROLS.checkbox.w), height: fl(16, CONTROLS.checkbox.h) }}
+            inputStyle={{ borderRadius: cq(6), borderWidth: cq(2) }}
+            vistoClassName="inset-[12%] size-[76%]"
+          />
           Manter-me conectado
         </label>
         <button
