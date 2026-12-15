@@ -5,6 +5,7 @@ import { pedirRecuperacaoAction } from "./actions";
 
 export const metadata: Metadata = {
   title: "Recuperar senha | Leguelé Beer",
+  robots: { index: false },
 };
 
 export default function RecuperarSenha() {

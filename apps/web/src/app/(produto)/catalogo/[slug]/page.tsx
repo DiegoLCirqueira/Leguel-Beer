@@ -3,12 +3,34 @@ import Link from "next/link";
 import { ProdutoConteudo } from "@/components/produto/produto-conteudo";
 import { CervejaNaoEncontrada } from "@/components/ui";
 import { buscarCerveja } from "@/lib/catalogo/cerveja";
+import { DESCRICAO_DO_SITE, metadadosDaPagina } from "@/lib/metadados";
 
 type Props = { params: Promise<{ slug: string }> };
 
-export const metadata: Metadata = {
-  title: "Cerveja | Leguelé Beer",
-};
+/** Título, descrição e foto da cerveja; a que não existe fica fora dos buscadores. */
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const resultado = await buscarCerveja(slug);
+  const caminho = `/catalogo/${encodeURIComponent(slug)}`;
+  if (resultado.tipo !== "ok") {
+    return metadadosDaPagina({
+      titulo: resultado.tipo === "nao-encontrada" ? "Cerveja não encontrada" : "Cerveja",
+      descricao: DESCRICAO_DO_SITE,
+      caminho,
+      indexar: false,
+    });
+  }
+  const { cerveja } = resultado;
+  const teor = String(cerveja.teorAlcoolico).replace(".", ",");
+  return metadadosDaPagina({
+    titulo: cerveja.nome,
+    descricao:
+      cerveja.descricao ??
+      `${cerveja.nome}: ${cerveja.estilo}, ${teor}% de álcool, ${cerveja.volumeMl} ml.`,
+    caminho,
+    ...(cerveja.imagemUrl ? { imagem: cerveja.imagemUrl } : {}),
+  });
+}
 
 /** Página de produto no servidor: a busca é na API; 404 vira "Cerveja não encontrada". */
 export default async function Produto({ params }: Props) {

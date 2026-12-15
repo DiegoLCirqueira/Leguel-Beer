@@ -7,6 +7,7 @@ import {
   validarGeladeiraAction,
 } from "@/app/geladeira/actions";
 import { GeladeiraProvider } from "@/components/geladeira/geladeira-provider";
+import { metadadosDoSite } from "@/lib/metadados";
 import "./globals.css";
 
 const figtree = Figtree({
@@ -23,9 +24,7 @@ const kaushan = Kaushan_Script({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: "Leguelé Beer",
-};
+export const metadata: Metadata = metadadosDoSite;
 
 export const viewport: Viewport = {
   colorScheme: "dark",

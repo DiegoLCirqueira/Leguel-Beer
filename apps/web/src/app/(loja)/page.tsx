@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -9,6 +10,13 @@ import { HeroiDaHome, Skeleton } from "@/components/ui";
 import { COOKIE_ACESSO } from "@/lib/auth/cookies";
 import { GUEST_COOKIE } from "@/lib/guest";
 import { resolveHomeRoute } from "@/lib/home-route";
+import { DESCRICAO_DO_SITE, metadadosDaPagina, NOME_DO_SITE } from "@/lib/metadados";
+
+export const metadata: Metadata = metadadosDaPagina({
+  titulo: NOME_DO_SITE,
+  descricao: DESCRICAO_DO_SITE,
+  caminho: "/",
+});
 
 type Props = { searchParams?: Promise<{ aviso?: string }> };
 

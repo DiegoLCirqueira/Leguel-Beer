@@ -1,7 +1,7 @@
 "use client";
 
 import type { CervejaCard, EnderecoResposta } from "@leguele/shared";
-import { ArrowRight, Inbox, Link2, Lock, UserRound } from "lucide-react";
+import { ArrowRight, Inbox, Link2, Lock, SearchX, UserRound } from "lucide-react";
 import { useState } from "react";
 import type { ItemLocal } from "@/lib/geladeira/estado";
 import {
@@ -28,6 +28,7 @@ import {
   DivisorOu,
   EsqueletoDeConta,
   EstadoVazio,
+  PaginaDeErro,
   LinhaDoPedido,
   LinhaDoResumo,
   LojaHeader,
@@ -345,6 +346,16 @@ export function ComponentShowcase() {
             icone={Inbox}
             titulo="Nenhum pedido ainda."
             texto="Os pedidos da loja aparecem aqui."
+          />
+        </div>
+        <div
+          data-testid="exemplo-pagina-de-erro"
+          className="rounded-2xl border border-borda [&>main]:min-h-0"
+        >
+          <PaginaDeErro
+            icone={SearchX}
+            titulo="Página não encontrada"
+            texto="Não encontramos o que você procurou."
           />
         </div>
         <BottomSheet

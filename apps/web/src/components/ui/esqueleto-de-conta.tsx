@@ -7,7 +7,7 @@ type Props = {
   linhas?: number;
   /** `div` quando a tela que o contém já tem o seu main (a vitrine); nas telas é o `main`. */
   elemento?: "main" | "div";
-  /** Altura de cada linha (classe do Tailwind): `h-14` nos campos de formulário, mais alta na Geladeira. */
+  /** Altura de cada linha (classe do Tailwind): `h-14` nos campos de formulário. */
   alturaDaLinha?: string;
 };
 

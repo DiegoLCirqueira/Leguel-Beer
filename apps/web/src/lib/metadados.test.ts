@@ -1,0 +1,93 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { DESCRICAO_DO_SITE, metadadosDaPagina, metadadosDoSite, origemDoSite } from "./metadados";
+
+afterEach(() => vi.unstubAllEnvs());
+
+describe("origemDoSite", () => {
+  it("usa SITE_URL sem barra final", () => {
+    vi.stubEnv("SITE_URL", "https://leguele.exemplo.com.br/");
+
+    expect(origemDoSite().href).toBe("https://leguele.exemplo.com.br/");
+  });
+
+  it("sem SITE_URL vale o endereço local", () => {
+    vi.stubEnv("SITE_URL", "");
+
+    expect(origemDoSite().href).toBe("http://localhost:3000/");
+  });
+});
+
+describe("metadados do site", () => {
+  it("a descrição diz que é portfólio sem fins lucrativos e não promete venda real", () => {
+    expect(DESCRICAO_DO_SITE).toMatch(/portfólio/i);
+    expect(DESCRICAO_DO_SITE).toMatch(/sem fins lucrativos/i);
+    expect(DESCRICAO_DO_SITE).not.toMatch(/compre|entrega em|frete grátis|oficial/i);
+  });
+
+  it("o layout raiz define base, descrição, Open Graph em pt-BR, Twitter card, manifest e ícones", () => {
+    expect(metadadosDoSite.metadataBase).toBeInstanceOf(URL);
+    expect(metadadosDoSite.description).toBe(DESCRICAO_DO_SITE);
+    expect(metadadosDoSite.applicationName).toBe("Leguelé Beer");
+    expect(metadadosDoSite.openGraph).toMatchObject({
+      type: "website",
+      locale: "pt_BR",
+      siteName: "Leguelé Beer",
+    });
+    expect(metadadosDoSite.twitter).toMatchObject({ card: "summary" });
+  });
+});
+
+describe("metadadosDaPagina", () => {
+  const pagina = metadadosDaPagina({
+    titulo: "Catálogo",
+    descricao: "Veja as cervejas do projeto.",
+    caminho: "/catalogo",
+  });
+
+  it("título com a marca, descrição e endereço canônico", () => {
+    expect(pagina.title).toBe("Catálogo | Leguelé Beer");
+    expect(pagina.description).toBe("Veja as cervejas do projeto.");
+    expect(pagina.alternates).toEqual({ canonical: "/catalogo" });
+  });
+
+  it("o Open Graph e o Twitter repetem título e descrição, porque a página substitui os do layout", () => {
+    expect(pagina.openGraph).toMatchObject({
+      title: "Catálogo | Leguelé Beer",
+      description: "Veja as cervejas do projeto.",
+      url: "/catalogo",
+      type: "website",
+      locale: "pt_BR",
+      siteName: "Leguelé Beer",
+    });
+    expect(pagina.twitter).toMatchObject({
+      card: "summary",
+      title: "Catálogo | Leguelé Beer",
+      description: "Veja as cervejas do projeto.",
+    });
+  });
+
+  it("a imagem da página (a cerveja) vai no Open Graph e no Twitter; sem ela vale o logo", () => {
+    const com = metadadosDaPagina({
+      titulo: "Maré Alta",
+      descricao: "IPA.",
+      caminho: "/catalogo/mare-alta",
+      imagem: "/cervejas/mare-alta.webp",
+    });
+
+    expect(com.openGraph).toMatchObject({ images: [{ url: "/cervejas/mare-alta.webp" }] });
+    expect(com.twitter).toMatchObject({ images: ["/cervejas/mare-alta.webp"] });
+    expect(pagina.openGraph).toMatchObject({ images: [{ url: "/icon.png" }] });
+  });
+
+  it("páginas privadas pedem noindex", () => {
+    const privada = metadadosDaPagina({
+      titulo: "X",
+      descricao: "Y",
+      caminho: "/x",
+      indexar: false,
+    });
+
+    expect(privada.robots).toEqual({ index: false });
+    expect(pagina.robots).toBeUndefined();
+  });
+});

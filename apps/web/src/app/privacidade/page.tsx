@@ -2,10 +2,13 @@ import { ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/legal/legal-page";
 import { PRIVACIDADE_ATUALIZADA_EM, PRIVACIDADE } from "@/content/legal";
+import { metadadosDaPagina } from "@/lib/metadados";
 
-export const metadata: Metadata = {
-  title: "Política de Privacidade | Leguelé Beer",
-};
+export const metadata: Metadata = metadadosDaPagina({
+  titulo: "Política de Privacidade",
+  descricao: "A Política de Privacidade do projeto de portfólio Leguelé Beer.",
+  caminho: "/privacidade",
+});
 
 export default function Privacidade() {
   return (

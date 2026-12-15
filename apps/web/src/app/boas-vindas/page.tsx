@@ -5,6 +5,7 @@ import { ART } from "@/lib/arte-login";
 
 export const metadata: Metadata = {
   title: "Boas-vindas | Leguelé Beer",
+  robots: { index: false },
 };
 
 export default function BoasVindas() {
