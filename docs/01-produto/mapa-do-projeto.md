@@ -77,11 +77,13 @@ Nota de entrada do vault da Leguelé Beer: por onde começar e onde está cada c
 - [[ADR-022-funcao-serverless-empacotada-com-esbuild]] (14/12, PR #487): a função da API na Vercel é um bundle único com esbuild (`api/index.mjs` versionado reexporta `api/_bundle.mjs`), por causa do `ERR_REQUIRE_ESM`.
 - [[ADR-023-dupla-verificacao-sem-o-codex]] (ordem do Diego, 14/12): dupla verificação independente antes do merge; substitui na prática a auditoria final do Codex.
 - [[ADR-024-fluxo-direto-a-pagamento-confirmado]] (aceito pelo Diego em 14/12): "Finalizar pedido" vai direto a "Pagamento confirmado", sem telas de Pix, cartão e boleto; substitui o ADR-020 só no fluxo das telas.
+- [[ADR-025-limites-de-requisicao-em-memoria-por-instancia]] (proposto, 16/12): os limites de requisição por IP e por conta valem por instância na Vercel, sem armazenamento compartilhado.
 
 ## Arquitetura
 
 - [[visao-geral]]: visão geral da arquitetura.
 - [[vercel-projetos-e-cron]]: projetos Vercel, Build Command, rota da função e cron.
+- [[backup-e-restauracao-supabase]], [[observabilidade-producao]], [[runbook-de-incidentes]] e [[auditoria-de-dependencias]]: operação em produção (backup, logs e alertas, incidentes, dependências).
 
 ## Diário
 
