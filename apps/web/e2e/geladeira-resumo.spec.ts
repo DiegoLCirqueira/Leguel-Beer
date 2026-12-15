@@ -123,3 +123,36 @@ for (const tamanho of [
     ).toBe(true);
   });
 }
+
+for (const viewport of [
+  { width: 390, height: 844 },
+  { width: 360, height: 640 },
+]) {
+  test(`em ${viewport.width}x${viewport.height} o toast de adicionar não cobre o botão Resumo (o toque abre o resumo, sem desfazer)`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await page.goto("/geladeira");
+    await page
+      .getByRole("button", { name: /^Adicionar/ })
+      .first()
+      .click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Adicionar", exact: true })
+      .first()
+      .click();
+    await expect(page.getByText(/foi para a geladeira/)).toBeVisible();
+
+    const verResumo = page.getByRole("button", { name: "Resumo" });
+    const caixa = (await verResumo.boundingBox())!;
+    const quemRecebe = await page.evaluate(
+      ([x, y]) => document.elementFromPoint(x!, y!)?.closest("button")?.textContent?.trim(),
+      [caixa.x + caixa.width / 2, caixa.y + caixa.height / 2],
+    );
+    expect(quemRecebe).toContain("Resumo");
+
+    await verResumo.click();
+    await expect(page.getByRole("dialog", { name: "Resumo da Geladeira" })).toBeVisible();
+  });
+}

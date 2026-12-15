@@ -629,6 +629,20 @@ describe("GeladeiraTela", () => {
       expect(within(aviso).getByRole("button", { name: "Desfazer" })).toBeInTheDocument();
     });
 
+    it("com a barra do resumo na tela, o toast sobe acima dela e não cobre o botão Resumo", async () => {
+      abrir([cupuacu]);
+      await tocarFantasmaDeFrutas();
+
+      await userEvent.click(screen.getByRole("button", { name: /^Adicionar$/ }));
+
+      expect(screen.getByRole("button", { name: "Resumo" })).toBeInTheDocument();
+      const aviso = screen
+        .getByText("Cupuaçu Ale foi para a geladeira")
+        .closest<HTMLElement>("[role=status]")!;
+      // A barra do resumo (56 px) fica logo acima das abas: o toast sobe a altura dela.
+      expect(aviso.className).toContain("3.5rem");
+    });
+
     it("ao adicionar, o foco vai para a faixa da prateleira", async () => {
       abrir([cupuacu]);
       await tocarFantasmaDeFrutas();
