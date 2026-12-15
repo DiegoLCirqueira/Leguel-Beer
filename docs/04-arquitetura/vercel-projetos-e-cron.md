@@ -41,6 +41,13 @@ Como a função sobe: `apps/api/vercel.json` reescreve `/(.*)` para `/api`. A fu
 ### Variáveis de produção do `leguele-api` (só os nomes, sem valores)
 `DATABASE_URL`, `WEB_ORIGIN`, `ADMIN_EMAIL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SITE_URL`, `MAPS_ADAPTER` (`local`) e `CRON_SECRET` (sensível). Valores nunca entram em arquivo, log, PR ou nota.
 
+## Previews de branch desligados (15/12/2026)
+**Lição:** no plano Hobby o limite é de 100 deployments criados por dia por conta (documentação da Vercel, página Limits). Cada push de branch gerava um preview em cada um dos 2 projetos, e em 15/12 a Vercel passou a recusar deploys com `Deployment rate limited, retry in 24 hours`, inclusive os de produção.
+
+**Regra:** só a `main` faz build. `apps/web/vercel.json` (novo) e `apps/api/vercel.json` declaram `ignoreCommand`: `bash -c 'if [ "$VERCEL_GIT_COMMIT_REF" = "main" ]; then exit 1; else exit 0; fi'`. Pela documentação, saída 0 ignora o build e saída 1 deixa o build seguir; branch diferente de `main` sai com 0.
+
+**Ressalva:** a documentação não diz se um deploy ignorado ainda conta no limite diário; relatos de terceiros dizem que a contagem acontece na criação, antes do `ignoreCommand`. Esta regra poupa build e o ambiente de preview, mas pode não zerar a contagem; confira o painel de uso depois de alguns pushes. Os previews nunca usaram o banco de produção ([[ADR-021-merge-vira-deploy-na-vercel]]); esta regra só reforça isso. Para validar uma branch use o CI do GitHub, não o preview.
+
 ## Como conferir ou girar o segredo
 - Ver que existe (sem mostrar o valor): `vercel env ls production` com o projeto `leguele-api` vinculado.
 - Girar: `printf %s "$(openssl rand -hex 32)" | vercel env add CRON_SECRET production --sensitive --force` e fazer novo deploy; nunca colar o valor em chat, log, commit, PR ou nota.
