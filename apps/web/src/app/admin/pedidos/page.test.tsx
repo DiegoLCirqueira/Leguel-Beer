@@ -1,5 +1,5 @@
 import type { PedidoDaFilaDoAdmin } from "@leguele/shared";
-import { render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -122,5 +122,21 @@ describe("/admin/pedidos", () => {
       "Não foi possível carregar mais pedidos.",
     );
     expect(screen.getByRole("button", { name: "Carregar mais" })).toBeEnabled();
+  });
+
+  it("dois toques em Carregar mais no mesmo tick pedem a página uma vez só", async () => {
+    listar.mockResolvedValue({ tipo: "ok", pedidos: [linha(1)], proximoCursor: "c1" });
+    let liberar: (v: unknown) => void = () => {};
+    carregarMais.mockReturnValue(new Promise((r) => (liberar = r)));
+    await abrir();
+
+    const botao = screen.getByRole("button", { name: "Carregar mais" });
+    act(() => {
+      fireEvent.click(botao);
+      fireEvent.click(botao);
+    });
+
+    expect(carregarMais).toHaveBeenCalledTimes(1);
+    liberar({ tipo: "ok", pedidos: [], proximoCursor: null });
   });
 });
