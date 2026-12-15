@@ -20,10 +20,14 @@ test.describe("Alvos de toque de 44 px (360x640)", () => {
   test("o link de cada card do catálogo responde ao toque no card inteiro", async ({ page }) => {
     await page.goto("/catalogo");
 
+    await expect(page.getByRole("article").first()).toBeVisible();
     const links = page.getByRole("article").getByRole("link");
     expect(await links.count()).toBeGreaterThan(0);
     for (const link of await links.all()) {
-      expect(await alturaDeToque(link)).toBeGreaterThanOrEqual(MINIMO);
+      const h = await alturaDeToque(link);
+      expect(h, await link.evaluate((e) => e.outerHTML.slice(0, 160))).toBeGreaterThanOrEqual(
+        MINIMO,
+      );
     }
   });
 
