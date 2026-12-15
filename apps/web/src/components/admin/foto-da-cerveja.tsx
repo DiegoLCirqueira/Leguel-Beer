@@ -35,6 +35,8 @@ export function FotoDaCerveja({
       dados.set("foto", webp);
       const resultado = await enviarFotoAction(id, dados);
       if (resultado.tipo === "ok") roteador.refresh();
+      else if (resultado.tipo === "sem-sessao")
+        roteador.push(`/entrar?retorno=${encodeURIComponent(`/admin/cervejas/${id}`)}`);
       else
         setAviso(
           resultado.tipo === "recusado"
