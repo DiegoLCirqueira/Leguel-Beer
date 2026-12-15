@@ -22,8 +22,10 @@ export class AppLogger implements LoggerService {
     this.info(String(message), context ? { context } : {});
   }
 
-  warn(message: unknown, context?: string): void {
-    this.write("warn", String(message), context ? { context } : {});
+  // Aceita warn(message, contexto do Nest) e warn(message, campos do log).
+  warn(message: unknown, detail?: LogContext | string): void {
+    const context: LogContext = typeof detail === "string" ? { context: detail } : (detail ?? {});
+    this.write("warn", String(message), context);
   }
 
   private write(level: "info" | "warn" | "error", message: string, context: LogContext): void {
