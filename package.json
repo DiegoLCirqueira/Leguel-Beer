@@ -10,7 +10,7 @@
     "build": "turbo run build",
     "lint": "turbo run lint && pnpm arch",
     "arch": "depcruise --config .dependency-cruiser.cjs apps packages && pnpm test:scripts",
-    "test:scripts": "bash scripts/vercel-ignore-build.test.sh",
+    "test:scripts": "bash scripts/vercel-ignore-build.test.sh && node --test \"scripts/*.test.mjs\"",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "turbo run typecheck",
