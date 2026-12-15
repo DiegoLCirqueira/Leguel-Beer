@@ -141,6 +141,19 @@ export type {
   ConsultaDeCervejasDoAdmin,
   ListaDeCervejasDoAdmin,
 } from "./admin/cerveja-do-admin.js";
+export {
+  cancelarPedidoSchema,
+  filaDePedidosDoAdminSchema,
+  MOTIVO_DO_CANCELAMENTO_MAXIMO,
+  pedidoDaFilaDoAdminSchema,
+  pedidoDoAdminSchema,
+} from "./admin/pedidos.js";
+export type {
+  CancelarPedido,
+  FilaDePedidosDoAdmin,
+  PedidoDaFilaDoAdmin,
+  PedidoDoAdmin,
+} from "./admin/pedidos.js";
 export { resumoDoAdminSchema } from "./admin/resumo.js";
 export type { ResumoDoAdmin } from "./admin/resumo.js";
 export {

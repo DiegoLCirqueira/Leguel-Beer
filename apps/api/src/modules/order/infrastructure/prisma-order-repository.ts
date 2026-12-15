@@ -1,6 +1,8 @@
 import type { StatusDoPedido } from "@leguele/shared";
 import type { PrismaService } from "../../../common/prisma/prisma.service.js";
 import type { OrderStatus, Prisma } from "../../../generated/prisma/client.js";
+import type { AdminOrderWriter } from "../domain/admin-order-writer.js";
+import { canCancelOrder } from "../domain/order-status-machine.js";
 import type { ExpirableOrder, OrderRepository } from "../domain/order-repository.js";
 
 export const STATUS_BY_ROW: Record<OrderStatus, StatusDoPedido> = {
@@ -12,7 +14,11 @@ export const STATUS_BY_ROW: Record<OrderStatus, StatusDoPedido> = {
   CANCELLED: "cancelado",
 };
 
-export class PrismaOrderRepository implements OrderRepository {
+export const ROW_BY_STATUS = Object.fromEntries(
+  Object.entries(STATUS_BY_ROW).map(([row, status]) => [status, row]),
+) as Record<StatusDoPedido, OrderStatus>;
+
+export class PrismaOrderRepository implements OrderRepository, AdminOrderWriter {
   constructor(private readonly prisma: PrismaService) {}
 
   async findDueOrderIds(at: Date, limit: number): Promise<string[]> {
@@ -66,6 +72,60 @@ export class PrismaOrderRepository implements OrderRepository {
       // O histórico é o último passo: se ele falhar, nenhum efeito acima fica gravado.
       await recordTransition(tx, change);
       return true;
+    });
+  }
+
+  async advanceStatus(
+    orderId: string,
+    advance: { readonly from: StatusDoPedido; readonly to: StatusDoPedido },
+    actorId: string,
+    at: Date,
+  ): Promise<boolean> {
+    const from = ROW_BY_STATUS[advance.from];
+    const to = ROW_BY_STATUS[advance.to];
+    return this.prisma.$transaction(async (tx) => {
+      // A condição no próprio UPDATE decide a corrida: só uma chamada vê uma linha afetada.
+      const { count } = await tx.order.updateMany({
+        where: { id: orderId, status: from },
+        data: { status: to },
+      });
+      if (count === 0) return false;
+      await recordChange(tx, { orderId, from, to, actorId, at });
+      return true;
+    });
+  }
+
+  async cancelByAdmin(
+    orderId: string,
+    reason: string,
+    actorId: string,
+    at: Date,
+  ): Promise<"cancelled" | "conflict" | "not-found"> {
+    return this.prisma.$transaction(async (tx) => {
+      await lockOrderOwner(tx, orderId);
+      // O pedido fica travado até o fim: o status lido aqui é o que a ação cancela.
+      const rows = await tx.$queryRaw<{ status: OrderStatus }[]>`
+        SELECT status FROM orders WHERE id = ${orderId}::uuid FOR UPDATE`;
+      const from = rows[0]?.status;
+      if (!from) return "not-found";
+      if (!canCancelOrder(STATUS_BY_ROW[from])) return "conflict";
+
+      await tx.order.update({
+        where: { id: orderId },
+        data: { status: "CANCELLED", cancelReason: reason },
+      });
+      if (from === "AWAITING_PAYMENT") {
+        await tx.stockReservation.updateMany({
+          where: { orderId, releasedAt: null, consumedAt: null },
+          data: { releasedAt: at },
+        });
+        await tx.fridgePendingDeduction.deleteMany({ where: { orderId } });
+      } else {
+        await restoreStock(tx, orderId, actorId, at);
+      }
+      // O histórico é o último passo: se ele falhar, nenhum efeito acima fica gravado.
+      await recordChange(tx, { orderId, from, to: "CANCELLED", reason, actorId, at });
+      return "cancelled";
     });
   }
 
@@ -128,6 +188,55 @@ async function recordTransition(tx: Tx, change: Leaving): Promise<void> {
       createdAt: change.at,
     },
   });
+}
+
+type Change = {
+  orderId: string;
+  from: OrderStatus;
+  to: OrderStatus;
+  reason?: string;
+  actorId: string;
+  at: Date;
+};
+
+/** Grava no histórico do pedido quem mudou, quando e o status anterior; vai por último na transação. */
+async function recordChange(tx: Tx, change: Change): Promise<void> {
+  await tx.orderStatusHistory.create({
+    data: {
+      orderId: change.orderId,
+      fromStatus: change.from,
+      toStatus: change.to,
+      reason: change.reason,
+      actorId: change.actorId,
+      createdAt: change.at,
+    },
+  });
+}
+
+/**
+ * Devolve ao estoque físico as unidades que a venda tinha baixado (as reservas consumidas do pedido)
+ * e grava o movimento de cancelamento (quantidade positiva e saldo depois), numa única instrução. As
+ * cervejas são travadas em ordem de id, a mesma da criação do pedido, para não haver deadlock.
+ */
+async function restoreStock(tx: Tx, orderId: string, actorId: string, at: Date): Promise<void> {
+  await tx.$queryRaw`
+    SELECT id FROM beers
+    WHERE id IN (
+      SELECT beer_id FROM stock_reservations
+      WHERE order_id = ${orderId}::uuid AND consumed_at IS NOT NULL
+    )
+    ORDER BY id FOR UPDATE`;
+  await tx.$executeRaw`
+    WITH restored AS (
+      UPDATE beers b
+      SET stock = b.stock + r.quantity
+      FROM stock_reservations r
+      WHERE r.order_id = ${orderId}::uuid AND r.beer_id = b.id AND r.consumed_at IS NOT NULL
+      RETURNING b.id AS beer_id, r.quantity AS quantity, b.stock AS balance
+    )
+    INSERT INTO stock_movements (id, beer_id, type, quantity, balance_after, order_id, actor_id, created_at)
+    SELECT gen_random_uuid(), beer_id, 'CANCELLATION', quantity, balance, ${orderId}::uuid, ${actorId}::uuid, ${at}
+    FROM restored`;
 }
 
 /**

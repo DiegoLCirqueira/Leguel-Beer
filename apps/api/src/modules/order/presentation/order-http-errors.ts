@@ -9,6 +9,7 @@ import {
   AddressRequiredError,
   OutOfStockError,
   OrderExpiredError,
+  OrderStatusConflictError,
   PaymentNotConfirmableError,
   PendingOrderError,
   TotalChangedError,
@@ -40,6 +41,9 @@ function toHttpError(error: unknown): unknown {
   }
   if (error instanceof OrderExpiredError) {
     return new CodedHttpError(409, "ORDER_EXPIRED", error.message);
+  }
+  if (error instanceof OrderStatusConflictError) {
+    return new CodedHttpError(409, "ORDER_STATUS_CONFLICT", error.message);
   }
   if (error instanceof PaymentNotConfirmableError) {
     return new CodedHttpError(409, "PAYMENT_NOT_CONFIRMABLE", error.message);

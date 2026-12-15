@@ -34,10 +34,18 @@ function useFreteEstimado(
   sincronizacoes: number,
 ) {
   const [frete, setFrete] = useState<FreteEstimado>();
+  // A ação chega como prop de uma página de servidor: cada execução dela re-renderiza a página e
+  // troca a referência. Fora das dependências do efeito, senão cada cotação dispara outra (laço).
+  const cotar = useRef(cotarFrete);
   useEffect(() => {
-    if (!cotarFrete || !ativo) return;
+    cotar.current = cotarFrete;
+  });
+  const temAcao = cotarFrete !== undefined;
+  useEffect(() => {
+    const cotarAgora = cotar.current;
+    if (!temAcao || !cotarAgora || !ativo) return;
     let vigente = true;
-    cotarFrete()
+    cotarAgora()
       .then((resultado) => {
         if (vigente) setFrete(resultado.tipo === "frete" ? resultado.frete : undefined);
       })
@@ -47,7 +55,7 @@ function useFreteEstimado(
     return () => {
       vigente = false;
     };
-  }, [cotarFrete, ativo, sincronizacoes]);
+  }, [temAcao, ativo, sincronizacoes]);
   return frete;
 }
 
