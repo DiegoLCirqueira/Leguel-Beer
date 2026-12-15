@@ -1,5 +1,5 @@
 import { cruise } from "dependency-cruiser";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -14,7 +14,7 @@ describe("regra de camadas: application não importa framework nem infra comum",
   let workdir: string;
 
   beforeAll(() => {
-    workdir = mkdtempSync(join(tmpdir(), "leguele-app-"));
+    workdir = mkdtempSync(join(realpathSync(tmpdir()), "leguele-app-"));
     mkdirSync(join(workdir, APP_DIR), { recursive: true });
     mkdirSync(join(workdir, "apps/api/src/common/prisma"), { recursive: true });
     writeFileSync(

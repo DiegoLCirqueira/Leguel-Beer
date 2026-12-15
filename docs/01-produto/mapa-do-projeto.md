@@ -1,6 +1,6 @@
 ---
 tipo: produto
-atualizado: 2026-11-10
+atualizado: 2026-12-14
 tags:
   - produto
   - mapa
@@ -73,10 +73,13 @@ Nota de entrada do vault da Leguelé Beer: por onde começar e onde está cada c
 - [[ADR-020-aviso-de-portfolio-no-pagamento]] (Diego, 16/11): mantém o pagamento só visual e põe o aviso de projeto sem fins lucrativos e o botão "Voltar" em toda tela de pagamento; substitui o ADR-018.
 - [[ADR-019-criacao-do-pedido-serializada-por-cliente]] (proposto, Back, 16/11): criar pedido numa transação com trava consultiva por cliente e trava das cervejas em ordem de id.
 - [[ADR-021-merge-vira-deploy-na-vercel]] (aceito pelo Diego em 26/11): merge na `main` vira deploy na Vercel (Hobby), dois projetos `leguele-web` e `leguele-api`, preview por PR; o aceite autoriza os deploys por merge, inclusive o primeiro; a ligação ao GitHub, o Supabase de produção e as chaves são do Diego.
+- [[ADR-022-funcao-serverless-empacotada-com-esbuild]] (14/12, PR #487): a função da API na Vercel é um bundle único com esbuild (`api/index.mjs` versionado reexporta `api/_bundle.mjs`), por causa do `ERR_REQUIRE_ESM`.
+- [[ADR-023-dupla-verificacao-sem-o-codex]] (ordem do Diego, 14/12): dupla verificação independente antes do merge; substitui na prática a auditoria final do Codex.
 
 ## Arquitetura
 
 - [[visao-geral]]: visão geral da arquitetura.
+- [[vercel-projetos-e-cron]]: projetos Vercel, Build Command, rota da função e cron.
 
 ## Diário
 
@@ -94,3 +97,7 @@ Nota de entrada do vault da Leguelé Beer: por onde começar e onde está cada c
 - [[2026-12-01]]: daily de 30/11 e 1/12 (navegação em 3 abas, notas do Diego, Conta rica, Pagamento confirmado e a fila de specs #455 a #462).
 - [[2026-12-14]]: daily de 14/12 (restauração do backup na nova máquina, ambiente local refeito, correção dos testes de arquitetura no Mac e WIP de Produto).
 - [[licoes-aprendidas]]: erros da banda e a regra que cada um gerou (todo agente lê no início de cada ordem).
+
+## Como abrir no Obsidian
+
+No Obsidian, use "Abrir pasta como cofre" e escolha a pasta `docs/` do repositório (não a raiz). Os plugins e templates já estão em `docs/.obsidian/`, que não se edita à mão. Notas novas vão para `docs/00-inbox/` e os links são `[[wikilinks]]`.
