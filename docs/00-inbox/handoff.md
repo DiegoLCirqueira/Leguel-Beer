@@ -19,9 +19,9 @@ Sobrescrito pelo Orchestrator ao fim de cada ordem. A próxima conversa começa 
 - **Portais do Maestri:** "Leguelé iPhone 390" = localhost (o dev roda do worktree `leguele-audit-main`, branch `main`); "Leguelé Android" = site publicado.
 - **Fluxo de pagamento** ([[ADR-024-fluxo-direto-a-pagamento-confirmado]]): "Finalizar pedido" vai direto a "Pagamento confirmado" ([[checkout]], [[pagamento]]).
 
-## Leva de 15/12 a 16/12 (#523 a #541), na `main` (exceto #528, #529 e #541, ainda abertos)
+## Leva de 15/12 a 16/12 (#523 a #550), na `main` (exceto o #529, que espera a migration)
 
-Admin: Painel compacto (#523), estados vazios (#525), listas do Resumo (#537) e a11y (#540). Cliente: esqueleto de Conta e Pedidos (#528), editar endereço (#538), Dados pessoais (#539), páginas de erro (#541). API: limites por conta e inventário de rotas (#524), cobertura (#526), log sem query e aviso 401/403/429 (#533). Dependências (#534, exceção de `minimatch` até 2027-01-15). Docs: backup (#530), observabilidade (#531), runbook (#535), reconciliação de specs (#527), decisões de conta e endereços (#532), lista de telas (#536). Detalhes e decisões vetáveis em [[2026-12-15]]. **ADR proposto:** [[ADR-025-limites-de-requisicao-em-memoria-por-instancia]].
+**Status final das telas: código completo** ([[inventario-telas]]). Falta só a **conferência visual do Diego** e os itens dele. Entrou nesta leva: Admin (Painel compacto #523, estados vazios #525, listas do Resumo #537, a11y #540); cliente (editar endereço #538, Dados pessoais #539, esqueletos de carregamento #528 e `c8f84051`, páginas 404, 500 e erro global #541, e-mail longo sem vazar); API (limites por conta e inventário de rotas #524, cobertura #526, log sem query e aviso 401/403/429 #533); dependências (#534); site (metadados, manifest, robots e ícones, `noindex` nas páginas de acesso); Vercel (`ignoreCommand` e política de merges em lote); testes (E2E que compram restauram o estoque); docs (backup #530, observabilidade #531, runbook #535, reconciliação #527, decisões #532, lista de telas #536, inventário). Decisões vetáveis em [[2026-12-15]]. **ADR-025** segue **proposto**, sem mudança.
 
 ## Estado
 
@@ -37,6 +37,7 @@ Admin: Painel compacto (#523), estados vazios (#525), listas do Resumo (#537) e 
 
 ## Próximo
 
+0. **Diego confere as telas** (ordem dele) depois dos itens abaixo.
 1. Diego preenche a origem do frete em `/admin/entrega`; depois conferir uma cotação de frete em produção.
 2. Diego autoriza a migration do #529; então mergear o #529.
 3. Sair do impasse do token `workflow` para o `pnpm audit` no CI (e a rotina mensal de auditoria, [[auditoria-de-dependencias]]).
@@ -46,7 +47,7 @@ Admin: Painel compacto (#523), estados vazios (#525), listas do Resumo (#537) e 
 ## Pendências do Diego
 
 - **Preencher a origem do frete em `/admin/entrega`**; olhar as telas; aceitar os plugins do Obsidian na primeira abertura.
-- **Autorizar a migration `20261216120000`** (#529) e dar um token com escopo `workflow` (ou outro caminho) para o `pnpm audit` no CI.
+- **Conferir as telas** (código completo). **Autorizar a migration `20261216120000`** (#529) e dar um token com escopo `workflow` (ou outro caminho) para o `pnpm audit` no CI.
 - **Chapéu do avatar** (imagem da marca) e **backup** (plano, onde guardar os dumps, cadência), em [[decisoes-pendentes-conta-enderecos]] e [[backup-e-restauracao-supabase]].
 - Fotos dos rótulos de marcas de terceiros (LB-124), quando tiver.
 

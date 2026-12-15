@@ -7,19 +7,21 @@ tags:
 
 # Inventário completo de telas (Spec, 16/12/2026)
 
-Ordem do Diego: o trabalho só para quando **todas** as telas estiverem feitas, e então ele as verifica. Este inventário cruza as seis fontes e diz, para cada tela ou estado, se está **Feita** (com PR), **Substituída** por decisão, **Fora do MVP** ou **FALTA**. Base: `origin/main` `5c739f22`. PR aberto (ainda não na `main`) conta como **Aberta**, não como feita.
+Ordem do Diego: o trabalho só para quando **todas** as telas estiverem feitas, e então ele as verifica. Este inventário cruza as seis fontes e diz, para cada tela ou estado, se está **Feita** (com PR), **Substituída** por decisão, **Fora do MVP** ou **FALTA**. Base: `origin/main` `5c739f22`. Atualizada no fim do ciclo, com a `main` em `5515ff7b`.
 
 Fontes: (1) nota do canvas "lista-sequencial-do-redesign"; (2) "Páginas do projeto"; (3) "Telas sem design" (telas 16 a 30 do Figma e os estados 🔴); (4) `Imagens/design correto` (26 PNG) e `Imagens/figma/telas` (35 PNG); (5) [[lista-telas-redesign]] e [[checklist-specs-vs-design]]; (6) as rotas de `apps/web/src/app` e a `main`. Estados de erro, vazio e carregando seguem [[erros-e-vazios]].
 
-## Resumo: o que FALTA
+## Resumo: o que FALTA (atualizado no fim do ciclo, 16/12)
+
+**Código das telas: completo.** O que resta não é código:
 
 | # | O que falta | Situação | Dono |
 | --- | --- | --- | --- |
-| 1 | Páginas **404, 500 e erro global** | **Aberta:** #541 (branch `feat/web-paginas-de-erro`), com testes; falta merge. Sem ela, rota desconhecida cai na página padrão do Next | Orchestrator (merge) |
-| 2 | **Esqueleto (loading) de Conta e Meus pedidos** | **Aberta:** #528 (`feat/web-estados-conta`); falta merge | Orchestrator (merge) |
-| 3 | **Esqueleto das demais telas com busca de dados:** Meus endereços, Novo e Editar endereço, Dados pessoais, Detalhe do pedido, Pagamento confirmado, Checkout e Geladeira (hoje só Catálogo, Produto e o Admin têm `loading.tsx`) | **FALTA** (depois do #528; a regra de [[erros-e-vazios]] pede skeleton "nas telas com busca de dados") | Front |
-| 4 | **Chapéu de lúpulo no avatar da Conta** (hoje um ícone) | **FALTA** a imagem: decisão e arquivo do Diego ([[decisoes-pendentes-conta-enderecos]], ponto 7) | Diego, depois Front |
-| 5 | **Origem do frete preenchida** em `/admin/entrega` | Não é tela nova: dado a preencher pelo Diego; sem ele o frete de produção não cota | Diego |
+| 1 | **Conferência visual** de todas as telas | Fica com o Diego: ordem dele, "só aí ele verifica as telas" | Diego |
+| 2 | **Chapéu de lúpulo no avatar da Conta** (hoje um ícone) | A imagem é do Diego ([[decisoes-pendentes-conta-enderecos]], ponto 7) | Diego, depois Front |
+| 3 | **Origem do frete preenchida** em `/admin/entrega` | Não é tela nova: dado a preencher; sem ele o frete de produção não cota | Diego |
+
+**Fechado desde a primeira versão desta nota:** páginas 404, 500 e erro global (#541, `da14ab44`); esqueletos de carregamento de Meus pedidos, Detalhe do pedido e Endereços (#528, `3847d07e`) e de Conta, Dados pessoais, Endereços e Pedido confirmado (`c8f84051`). **Sem `loading.tsx` por decisão técnica:** a **Geladeira** mantém o esqueleto próprio, com a proporção da moldura (o genérico quebrava o E2E `geladeira-tela`), e o **Checkout** fica sem `loading.tsx` porque o streaming duplicava o conteúdo e quebrava o E2E de pagamento.
 
 Nenhuma outra tela do MVP falta. Telas de **erro de pagamento** (recusado, erro do gateway, Pix expirado) **não valem** depois do [[ADR-024-fluxo-direto-a-pagamento-confirmado]]: não há cobrança nem gateway.
 
@@ -88,7 +90,7 @@ Nenhuma outra tela do MVP falta. Telas de **erro de pagamento** (recusado, erro 
 | 🔴 Avisos legais na revisão do pedido | **Substituída**: sem tela de Revisão; o aviso de projeto sem fins lucrativos está no checkout e em "Pagamento confirmado" ([[ADR-020-aviso-de-portfolio-no-pagamento]]) |
 | 🔴 Pagamento recusado e erro do Mercado Pago | **Substituída**: sem gateway (ADR-024). A falha de "Finalizar pedido" já mostra o bloco de erro com "Tentar de novo" |
 | 🔴 Geladeira, histórico e admin vazios | Feitos (Geladeira vazia, "Meus pedidos" vazio, estados vazios do admin #525) |
-| 🔴 Esboço de carregamento (skeleton) | **Parcial**: componente `Skeleton` e `loading.tsx` em Catálogo, Produto e Admin; o resto é o item 3 de "O que FALTA" |
+| 🔴 Esboço de carregamento (skeleton) | Feito: `loading.tsx` em Catálogo, Produto, Admin, Conta, Dados pessoais, Endereços, Meus pedidos, Detalhe e Pedido confirmado; Geladeira com esqueleto próprio; Checkout sem (ver acima) |
 | Barra com "Mix & Match", coração de favoritar, cupom | **Fora do MVP** |
 
 ## 4. PNG de `Imagens/design correto` e de `Imagens/figma/telas`
@@ -134,7 +136,7 @@ Nenhuma outra tela do MVP falta. Telas de **erro de pagamento** (recusado, erro 
 | 14 Criar conta, 15 Recuperar senha, 20 Endereços, 21 a 23 Admin | Feitas |
 | 17, 18, 30 (cartão, Pix, aguardando e expirado), `Finalização…Pix-1`, `Pagamento recusado…-3` | **Substituídas** (ADR-024) |
 | 25 a 29 (estados) | Ver a seção 3 |
-| `Tela de Carregamento…-5` | Parcial (skeleton, item 3) |
+| `Tela de Carregamento…-5` | Feita (skeletons) |
 | `Telas vazias…-4` | Feitas |
 
 ## 5. Rotas em `apps/web/src/app` sem tela do design
@@ -148,14 +150,14 @@ Nenhuma outra tela do MVP falta. Telas de **erro de pagamento** (recusado, erro 
 | Catálogo | Feito ("Tentar de novo") | Feito (sem resultado, "Limpar filtros") | Feito |
 | Produto | Feito (não encontrada) | n/a | Feito |
 | Início | n/a | Seção some sem destaques | Parcial (esqueleto próprio na página) |
-| Geladeira | Feito | Feito | **FALTA** (item 3) |
-| Checkout | Feito (bloco com "Tentar de novo") | n/a | **FALTA** (item 3) |
-| Pagamento confirmado | Feito | n/a | **FALTA** (item 3) |
-| Conta e Meus pedidos | Feito | Feito | **Aberta** (#528) |
-| Detalhe do pedido | Feito (não encontrada) | n/a | **FALTA** (item 3) |
-| Endereços (lista, novo, editar) e Dados pessoais | Feito | Feito (lista vazia) | **FALTA** (item 3) |
+| Geladeira | Feito | Feito | Feito (esqueleto próprio) |
+| Checkout | Feito (bloco com "Tentar de novo") | n/a | Sem `loading.tsx` por decisão técnica (streaming duplicava o conteúdo) |
+| Pagamento confirmado | Feito | n/a | Feito |
+| Conta e Meus pedidos | Feito | Feito | Feito (#528) |
+| Detalhe do pedido | Feito (não encontrada) | n/a | Feito (#528) |
+| Endereços (lista, novo, editar) e Dados pessoais | Feito | Feito (lista vazia) | Feito |
 | Admin (todas) | Feito | Feito (#525) | Feito (`admin/loading.tsx`, #525) |
-| Site inteiro (404, 500) | **Aberta** (#541) | n/a | n/a |
+| Site inteiro (404, 500) | Feito (#541) | n/a | n/a |
 
 ## Fora do MVP (não entram no "tudo feito")
 
