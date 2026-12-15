@@ -40,7 +40,7 @@ O que fazer, em ordem, quando algo quebra. Páginas relacionadas: [[vercel-proje
 ## 3. Banco fora (Supabase)
 
 1. **`/health` 503:** abrir o projeto `leguele-beer` no painel do Supabase.
-2. **Projeto pausado** (o plano Free pausa por inatividade): usar "Restore project" no painel; leva alguns minutos; nada se perde. É a causa mais provável depois de semanas sem uso. Para evitar, o monitor de disponibilidade de [[observabilidade-producao]] também mantém o banco ativo.
+2. **Projeto pausado** (o plano Free pausa por inatividade): usar "Restore project" no painel; leva alguns minutos; nada se perde. É a causa mais provável depois de semanas sem uso. Para evitar, o monitor de disponibilidade de [[observabilidade-producao]], que chama `/health` (consulta o banco), tende a evitar a pausa; confirmar a regra de pausa no painel.
 3. **Muitas conexões ou lentidão:** olhar o uso no painel; a API usa o Prisma com a conexão do servidor; reduzir carga (esperar, conferir se há um laço de chamadas no log) antes de qualquer outra coisa.
 4. **Migration quebrou algo:** não desfazer à mão. Voltar o **código** ao deploy anterior (rollback) e decidir com o Diego; migration destrutiva ou reversão é item 5 da política. Por isso o backup vem antes de toda migration.
 5. **Dados perdidos ou corrompidos:** parar as escritas se possível e seguir [[backup-e-restauracao-supabase]] (projeto novo, sem apagar o antigo).
