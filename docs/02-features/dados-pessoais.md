@@ -131,7 +131,7 @@ Funcionalidade: Dados pessoais
 - Tela de perfil completa (tela 12, "Minha conta"): este item só acrescenta em `/conta` o link "Dados pessoais" e o link "Meus endereços" ([[enderecos-entrega]]).
 
 > [!warning] Reconciliado com o código em 15/12: **sem tela**
-> A rota `/conta/dados-pessoais` e o botão "Editar" do cartão "Meus dados" em [[conta]] **não foram implementados**; o perfil é só lido em `/conta`. A API de perfil (leitura e `PUT`) já existe. Proposta de recomendação e alternativa em [[decisoes-pendentes-conta-enderecos]].
+> A rota `/conta/dados-pessoais` e o botão "Editar" do cartão "Meus dados" em [[conta]] **não foram implementados**; o perfil é só lido em `/conta`. A API de perfil (leitura e `PUT`) já existe. Proposta de recomendação e alternativa em a nota "decisoes-pendentes-conta-enderecos" (item 2 da ordem, em PR próprio).
 
 ## Referência visual
 

@@ -82,7 +82,7 @@ Funcionalidade: Minha Conta
 - **Acessibilidade:** o título é o `h1`; os atalhos e botões têm alvo de 44 px; o ícone e as ilustrações são decorativos.
 
 > [!warning] Reconciliado com o código em 15/12
-> A `/conta` na `main` bate com esta spec **exceto**: (1) o cartão "Meus dados" **não tem o botão "Editar"** e a rota `/conta/dados-pessoais` **não existe** (o cenário "Editar leva aos dados pessoais" e a spec [[dados-pessoais]] estão sem tela; a API de perfil já existe); (2) o avatar é um **ícone de lúpulo** (lucide `Hop`), não a imagem do chapéu de lúpulo da marca. Os dois pontos viraram decisão do Diego em [[decisoes-pendentes-conta-enderecos]].
+> A `/conta` na `main` bate com esta spec **exceto**: (1) o cartão "Meus dados" **não tem o botão "Editar"** e a rota `/conta/dados-pessoais` **não existe** (o cenário "Editar leva aos dados pessoais" e a spec [[dados-pessoais]] estão sem tela; a API de perfil já existe); (2) o avatar é um **ícone de lúpulo** (lucide `Hop`), não a imagem do chapéu de lúpulo da marca. Os dois pontos viraram decisão do Diego em a nota "decisoes-pendentes-conta-enderecos" (item 2 da ordem, em PR próprio).
 
 ## Mudanças para o Front e o Back
 
