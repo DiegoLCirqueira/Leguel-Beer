@@ -8,11 +8,7 @@ import type {
 import type { PrismaService } from "../../../common/prisma/prisma.service.js";
 import type { Prisma } from "../../../generated/prisma/client.js";
 import { paymentOf } from "./payment-of.js";
-import { STATUS_BY_ROW } from "./prisma-order-repository.js";
-
-export const ROW_BY_STATUS = Object.fromEntries(
-  Object.entries(STATUS_BY_ROW).map(([row, status]) => [status, row]),
-) as Record<StatusDoPedido, keyof typeof STATUS_BY_ROW>;
+import { ROW_BY_STATUS, STATUS_BY_ROW } from "./prisma-order-repository.js";
 
 type DetailSource = Prisma.OrderGetPayload<{ include: { items: true; statusHistory: true } }>;
 

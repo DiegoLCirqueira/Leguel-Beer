@@ -6,8 +6,8 @@ import type {
   AdminOrderReader,
 } from "../domain/admin-order-reader.js";
 import type { OrderCursor } from "../domain/order-reader.js";
-import { orderDetailRowOf, ROW_BY_STATUS } from "./prisma-order-reader.js";
-import { STATUS_BY_ROW } from "./prisma-order-repository.js";
+import { orderDetailRowOf } from "./prisma-order-reader.js";
+import { ROW_BY_STATUS, STATUS_BY_ROW } from "./prisma-order-repository.js";
 
 export class PrismaAdminOrderReader implements AdminOrderReader {
   constructor(private readonly prisma: PrismaService) {}
