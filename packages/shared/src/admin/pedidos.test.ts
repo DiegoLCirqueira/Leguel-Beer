@@ -75,7 +75,8 @@ describe("pedidoDoAdminSchema", () => {
   });
 
   it("o telefone e o endereço são opcionais (retirada sem telefone)", () => {
-    const { enderecoDeEntrega: _endereco, ...retirada } = detalhe;
+    const retirada: Record<string, unknown> = { ...detalhe };
+    delete retirada.enderecoDeEntrega;
 
     expect(
       pedidoDoAdminSchema.safeParse({
