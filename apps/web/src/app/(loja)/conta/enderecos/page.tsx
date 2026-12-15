@@ -1,4 +1,4 @@
-import { Map as MapIcon, MapPin, Plus } from "lucide-react";
+import { Map as MapIcon, MapPin, Plus, Truck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -23,7 +23,13 @@ const LIMITE_DE_ENDERECOS = 5;
 const IR_ENTRAR = "/entrar?retorno=%2Fconta%2Fenderecos";
 
 /** Meus endereços (tela 20): a lista vem da API com o token da sessão; quem autoriza é a API. */
-export default async function MeusEnderecos() {
+type Props = { searchParams: Promise<{ aviso?: string | string[] }> };
+
+export default async function MeusEnderecos({ searchParams }: Props) {
+  const { aviso } = await searchParams;
+  const avisos = Array.isArray(aviso) ? aviso : aviso ? [aviso] : [];
+  const foraDaArea = avisos.includes("fora-da-area");
+  const principalFalhou = avisos.includes("principal-falhou");
   const token = await lerTokenDeAcesso();
   if (!token) redirect(IR_ENTRAR);
   const resultado = await buscarEnderecos(token);
@@ -43,6 +49,27 @@ export default async function MeusEnderecos() {
         <p>Gerencie os endereços de entrega dos seus pedidos.</p>
         <FioComLupulo />
       </header>
+      {principalFalhou ? (
+        <p
+          role="status"
+          className="rounded-2xl border border-aviso bg-aviso/10 px-4 py-3 text-sm text-aviso"
+        >
+          O endereço foi salvo, mas não foi possível torná-lo o principal. Use Tornar principal no
+          cartão.
+        </p>
+      ) : null}
+      {foraDaArea ? (
+        <div
+          role="status"
+          className="flex items-center gap-3 rounded-2xl border border-aviso bg-aviso/10 px-4 py-3 text-aviso"
+        >
+          <Truck aria-hidden="true" className="size-8 shrink-0" />
+          <p className="text-sm">
+            <span className="block font-bold">Endereço fora da área de entrega.</span>
+            No momento, ainda não atendemos esta região. Escolha outro endereço.
+          </p>
+        </div>
+      ) : null}
       {resultado.tipo === "erro" ? (
         <div role="alert" className="flex flex-col items-center gap-3 py-8 text-center">
           <p>Não foi possível carregar seus endereços agora.</p>

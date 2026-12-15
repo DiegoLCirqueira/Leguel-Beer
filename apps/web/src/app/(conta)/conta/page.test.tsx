@@ -80,6 +80,16 @@ describe("/conta (Conta rica)", () => {
     expect(screen.getByText("Gerencie seus dados, endereços e pedidos.")).toBeInTheDocument();
   });
 
+  it("Meus dados tem o botão Editar que abre Dados pessoais", async () => {
+    render(await Conta());
+
+    const cartao = screen.getByRole("region", { name: "Meus dados" });
+    expect(within(cartao).getByRole("link", { name: "Editar" })).toHaveAttribute(
+      "href",
+      "/conta/dados-pessoais",
+    );
+  });
+
   it("Meus dados traz nome, e-mail, data de nascimento e telefone reais, só leitura", async () => {
     render(await Conta());
 

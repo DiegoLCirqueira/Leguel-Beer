@@ -21,11 +21,22 @@ const ROTULO = {
   cancelamento: "Cancelamento",
 } as const;
 
-type Props = { params: Promise<{ cervejaId: string }> };
+type Props = {
+  params: Promise<{ cervejaId: string }>;
+  searchParams: Promise<{ tipo?: string; quantidade?: string }>;
+};
+
+/** O ajuste rápido do Resumo (− e +) abre aqui já preenchido; o que não for válido é ignorado. */
+function ajusteInicial({ tipo, quantidade }: { tipo?: string; quantidade?: string }) {
+  const tipoValido = tipo === "perda" || tipo === "entrada" ? tipo : undefined;
+  const quantidadeValida = quantidade && /^[1-9]\d{0,5}$/.test(quantidade) ? quantidade : "";
+  return { tipo: tipoValido ?? "entrada", quantidade: tipoValido ? quantidadeValida : "" } as const;
+}
 
 /** Ajuste e histórico de uma cerveja; a API confere o papel e as regras (físico, reservado). */
-export default async function AjusteDoEstoque({ params }: Props) {
+export default async function AjusteDoEstoque({ params, searchParams }: Props) {
   const { cervejaId } = await params;
+  const inicial = ajusteInicial(await searchParams);
   const entrar = `/entrar?retorno=${encodeURIComponent(`/admin/estoque/${cervejaId}`)}`;
   const token = await lerTokenDeAcesso();
   if (!token) redirect(entrar);
@@ -56,7 +67,7 @@ export default async function AjusteDoEstoque({ params }: Props) {
           {item.minimo}
         </p>
       ) : null}
-      <FormularioDeAjuste cervejaId={cervejaId} />
+      <FormularioDeAjuste cervejaId={cervejaId} inicial={inicial} />
       <h2 className="text-lg font-bold">Histórico</h2>
       {historico.tipo === "erro" ? (
         <p role="alert">Não foi possível carregar o histórico.</p>

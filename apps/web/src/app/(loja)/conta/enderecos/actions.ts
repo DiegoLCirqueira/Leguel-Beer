@@ -1,6 +1,6 @@
 "use server";
 
-import { enderecoFormSchema } from "@leguele/shared";
+import { enderecoFormSchema, enderecoRespostaSchema } from "@leguele/shared";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { consultarCep, type ResultadoDoCep } from "@/lib/enderecos/cep";
@@ -54,7 +54,8 @@ export async function excluirEnderecoAction(id: string): Promise<ResultadoDaAcao
 }
 
 export type ResultadoDoSalvar =
-  | { tipo: "ok" }
+  /** `foraDaArea`: a API calculou a área ao salvar; a tela avisa na lista (o site nunca calcula). */
+  | { tipo: "ok"; foraDaArea: boolean; principalFalhou?: true }
   | { tipo: "sem-sessao" }
   | { tipo: "invalido"; erros: Record<string, string> }
   | { tipo: "erro"; mensagem: string };
@@ -88,6 +89,7 @@ async function mensagemDaApi(resposta: Response): Promise<string | undefined> {
 export async function salvarEnderecoAction(
   entrada: unknown,
   id?: string,
+  principal = false,
 ): Promise<ResultadoDoSalvar> {
   const valido = enderecoFormSchema.safeParse(entrada);
   if (!valido.success) {
@@ -116,11 +118,23 @@ export async function salvarEnderecoAction(
     if (!resposta.ok) {
       return { tipo: "erro", mensagem: (await mensagemDaApi(resposta)) ?? FALHA_AO_SALVAR };
     }
+    const salvo = enderecoRespostaSchema.safeParse(await resposta.json().catch(() => undefined));
+    // "Definir como endereço principal": a API troca o padrão em outra rota, depois de salvar. Se só
+    // essa troca falha, o endereço JÁ existe: devolve ok com `principalFalhou` para a tela sair do
+    // formulário (outro Salvar criaria o endereço de novo) e avisar na lista.
+    let principalFalhou = false;
+    if (principal && salvo.success && !salvo.data.padrao) {
+      principalFalhou = (await chamar("POST", salvo.data.id, "/padrao")).tipo !== "ok";
+    }
+    revalidatePath("/conta/enderecos");
+    return {
+      tipo: "ok",
+      foraDaArea: salvo.success ? salvo.data.foraDaArea : false,
+      ...(principalFalhou ? { principalFalhou: true as const } : {}),
+    };
   } catch {
     return { tipo: "erro", mensagem: FALHA_AO_SALVAR };
   }
-  revalidatePath("/conta/enderecos");
-  return { tipo: "ok" };
 }
 
 /** Busca de CEP para o formulário. Só quem tem sessão consulta (não vira buscador aberto de CEP). */

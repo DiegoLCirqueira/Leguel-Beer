@@ -35,6 +35,24 @@ test.describe("Painel do admin", () => {
       );
       expect(sobra).toBeLessThanOrEqual(0);
       await expect(page.getByRole("link", { name: /Configurações de entrega/ })).toBeVisible();
+
+      // As listas do Resumo (spec admin.md): Produtos com ajuste rápido e menu, e Pedidos recentes.
+      await expect(page.getByRole("heading", { level: 2, name: "Produtos" })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 2, name: "Pedidos recentes" })).toBeVisible();
+      await expect(page.getByRole("link", { name: /Novo produto/ })).toBeVisible();
+      const menu = page.locator("summary[aria-label^='Abrir o menu de']").first();
+      await menu.click();
+      await expect(page.getByRole("link", { name: "Histórico de estoque" }).first()).toBeVisible();
+      const sobraComMenu = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      );
+      expect(sobraComMenu).toBeLessThanOrEqual(0);
+      await page
+        .getByRole("link", { name: /^Registrar perda de 1 unidade/ })
+        .first()
+        .click();
+      await expect(page.locator("#tipo-do-ajuste")).toHaveValue("perda");
+      await expect(page.getByLabel("Quantidade")).toHaveValue("1");
     });
   }
 });

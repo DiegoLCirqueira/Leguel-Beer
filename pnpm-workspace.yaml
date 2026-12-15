@@ -14,3 +14,9 @@ allowBuilds:
 permissions:
   "@playwright/cli":
     skills: false
+
+# Correções de segurança dentro da mesma versão maior (LB-111, auditoria de 16/12). Só ferramentas de
+# desenvolvimento e do CLI do Prisma puxam estes pacotes; nenhum vai ao código entregue.
+overrides:
+  cross-spawn: ">=7.1.1 <8"
+  effect: ">=3.22.1 <4"

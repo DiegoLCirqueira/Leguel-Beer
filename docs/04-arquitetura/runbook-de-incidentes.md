@@ -1,0 +1,69 @@
+---
+tipo: arquitetura
+status: proposta
+atualizado: 2026-12-16
+---
+
+# Runbook de incidentes (produção na Vercel e no Supabase)
+
+O que fazer, em ordem, quando algo quebra. Páginas relacionadas: [[vercel-projetos-e-cron]], [[observabilidade-producao]], [[backup-e-restauracao-supabase]]. Esta nota não guarda URLs de banco, chaves nem dados de clientes. Quem age em produção é o Orchestrator (com o Devops); o Diego decide o que é custo, conta, segredo ou ação irreversível ([[ADR-016-ciclo-continuo-da-banda]], itens 4 a 6).
+
+## 0. Antes de tudo (vale para todos)
+
+1. **Descobrir o que está fora**, com três chamadas (nesta ordem):
+   - site: abrir a home de `leguele-web`;
+   - API: `GET /live` de `leguele-api` (200 = o processo respondeu);
+   - banco: `GET /health` da API (200 = a API fala com o banco; 503 = não).
+2. **Ler o log** da Vercel do projeto que falhou, filtrando por erro, e anotar o `x-request-id` de uma resposta com erro ([[observabilidade-producao]]).
+3. **Perguntar o que mudou:** o último deploy de produção, a última migration, a última troca de variável. Quase todo incidente é uma dessas três coisas.
+4. **Não piorar:** nada de `db:reset`, de apagar projeto, de forçar vários redeploys seguidos nem de `force push`. Mudança de variável em produção é ação do Orchestrator, nunca escrita em nota, PR ou chat.
+5. **Registrar** na daily: hora, sintoma, causa, correção e, se foi erro da banda, a lição ([[licoes-aprendidas]]).
+
+## 1. Site fora (a home não abre ou dá erro 5xx)
+
+| Sintoma | Causa provável | Ação |
+| --- | --- | --- |
+| Página de erro da Vercel logo depois de um deploy | Deploy com falha de execução (variável ausente, erro de código) | **Voltar ao deploy anterior** pela Vercel (Instant Rollback do projeto `leguele-web`); depois corrigir na `main` com PR e as duas revisões. |
+| Home abre, mas listas e conta falham | A API ou o banco está fora (siga as seções 2 e 3) | Confirmar com `/live` e `/health`. |
+| Erro só ao entrar ou confirmar e-mail | Site URL e redirect do Supabase Auth não batem com o endereço do site | Conferir os dois no painel do Auth ([[vercel-projetos-e-cron]]). |
+| 429 na tela ("Muitas tentativas") | Limite de requisições | Esperar 1 minuto; se for rajada de um IP, olhar o log de avisos 429 e decidir. |
+| Nada abre, nem a página de erro da Vercel | Problema da plataforma | Conferir a página de status da Vercel; esperar; avisar o Diego se passar de 30 minutos. |
+
+## 2. API fora (`/live` não responde ou dá 5xx)
+
+1. **`/live` falha:** o deploy da API quebrou na subida (a API recusa subir com `WEB_ORIGIN` ou `SUPABASE_URL` inválidos, de propósito). Ler o log de subida; se foi o último deploy, **Instant Rollback** de `leguele-api`; se foi variável, corrigir a variável (ação do Orchestrator) e fazer redeploy da `main` uma vez.
+2. **`/live` ok e `/health` 503:** a API está de pé e o banco não responde: siga a seção 3.
+3. **Só uma rota falha com 500:** achar o `requestId` no log, ver o nome e o código do erro (a mensagem nunca é logada) e abrir a correção. Se for rota nova do último deploy, o rollback é o caminho rápido.
+4. **Erros de CORS no navegador:** `WEB_ORIGIN` da API diferente da origem do site (precisa ser uma única origem https, sem barra final). Corrigir a variável.
+5. **Pedidos aguardando pagamento não expiram:** o cron diário não rodou. Ver Cron Jobs do projeto da API (precisa de 200). Sem `CRON_SECRET` ele recusa tudo; a checagem no uso continua valendo, então o cliente não é prejudicado, só sobra pedido vencido na lista.
+
+## 3. Banco fora (Supabase)
+
+1. **`/health` 503:** abrir o projeto `leguele-beer` no painel do Supabase.
+2. **Projeto pausado** (o plano Free pausa por inatividade): usar "Restore project" no painel; leva alguns minutos; nada se perde. É a causa mais provável depois de semanas sem uso. Para evitar, o monitor de disponibilidade de [[observabilidade-producao]], que chama `/health` (consulta o banco), tende a evitar a pausa; confirmar a regra de pausa no painel.
+3. **Muitas conexões ou lentidão:** olhar o uso no painel; a API usa o Prisma com a conexão do servidor; reduzir carga (esperar, conferir se há um laço de chamadas no log) antes de qualquer outra coisa.
+4. **Migration quebrou algo:** não desfazer à mão. Voltar o **código** ao deploy anterior (rollback) e decidir com o Diego; migration destrutiva ou reversão é item 5 da política. Por isso o backup vem antes de toda migration.
+5. **Dados perdidos ou corrompidos:** parar as escritas se possível e seguir [[backup-e-restauracao-supabase]] (projeto novo, sem apagar o antigo).
+6. **Auth fora (ninguém entra):** conferir `SUPABASE_URL` e a chave anônima nas variáveis do site e da API e o Site URL do Auth; a API recusa token inválido com 401 (aviso no log).
+
+## 4. Limite de deploys da Vercel (plano Hobby)
+
+Já aconteceu em 15/12: deploys de preview de branch estouraram o limite diário e o deploy de produção ficou bloqueado até o limite liberar ([[licoes-aprendidas]]).
+
+1. **Sintoma:** o deploy da `main` fica recusado com mensagem de limite; o site e a API **continuam servindo o último deploy**, então não é uma queda, é uma fila parada.
+2. **Prevenção (já ligada, #512):** previews só da `main` (`git.deploymentEnabled`) e `ignoreCommand`. Não reabrir previews de branch.
+3. **O que fazer:** **não forçar redeploys** (cada tentativa gasta limite). Esperar o reinício do limite diário (conferir a hora no aviso da Vercel), juntar os merges pendentes em poucos deploys e só então mergear.
+4. **Urgência:** se um conserto não pode esperar, o **rollback** para um deploy anterior não gera build novo; é a saída para sair de um deploy ruim. Subir código novo exige limite: avisar o Diego, que decide entre esperar ou o plano pago (custo, item 4).
+5. **Depois:** anotar na daily quantos deploys foram feitos e por quê.
+
+## 5. Contatos e responsabilidades
+
+| Quem | Faz |
+| --- | --- |
+| Orchestrator | Diagnóstico, rollback, variáveis, redeploy, aplica migration e backup com ordem do Diego |
+| Back, Front, Devops | Corrigem o código na `main` por PR (duas revisões), sem push direto |
+| Diego | Decide custo (plano pago), credenciais, apagar ou criar projeto e migration destrutiva |
+
+## Candidatos a ADR
+
+Nenhum: é procedimento operacional e reversível.

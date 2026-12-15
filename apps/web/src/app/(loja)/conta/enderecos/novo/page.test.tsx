@@ -2,7 +2,8 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { lerToken, redirecionar, empurrar } = vi.hoisted(() => ({
+const { lerToken, redirecionar, empurrar, buscar } = vi.hoisted(() => ({
+  buscar: vi.fn(),
   lerToken: vi.fn(),
   redirecionar: vi.fn((destino: string) => {
     throw new Error(`REDIRECT:${destino}`);
@@ -10,6 +11,7 @@ const { lerToken, redirecionar, empurrar } = vi.hoisted(() => ({
   empurrar: vi.fn(),
 }));
 vi.mock("@/lib/auth/servidor", () => ({ lerTokenDeAcesso: lerToken }));
+vi.mock("@/lib/enderecos/buscar", () => ({ buscarEnderecos: buscar }));
 vi.mock("next/navigation", () => ({
   redirect: redirecionar,
   useRouter: () => ({ push: empurrar }),
@@ -24,6 +26,7 @@ import NovoEndereco from "./page";
 describe("/conta/enderecos/novo", () => {
   beforeEach(() => {
     lerToken.mockResolvedValue("token-1");
+    buscar.mockResolvedValue({ tipo: "ok", enderecos: [] });
     empurrar.mockReset();
   });
 
@@ -43,5 +46,20 @@ describe("/conta/enderecos/novo", () => {
     expect(screen.getByLabelText("CEP")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Cancelar" }));
     expect(empurrar).toHaveBeenCalledWith("/conta/enderecos");
+  });
+
+  it("sem nenhum endereço na conta, o principal já vem marcado", async () => {
+    render(await NovoEndereco());
+
+    expect(screen.getByRole("checkbox", { name: "Definir como endereço principal" })).toBeChecked();
+  });
+
+  it("com endereços na conta, o principal vem desmarcado", async () => {
+    buscar.mockResolvedValue({ tipo: "ok", enderecos: [{ id: "e1" }] });
+    render(await NovoEndereco());
+
+    expect(
+      screen.getByRole("checkbox", { name: "Definir como endereço principal" }),
+    ).not.toBeChecked();
   });
 });
