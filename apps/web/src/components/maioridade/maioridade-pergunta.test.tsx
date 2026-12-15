@@ -13,7 +13,11 @@ describe("MaioridadePergunta", () => {
     expect(
       screen.getByRole("heading", { level: 1, name: "Você tem 18 anos ou mais?" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("Para entrar, confirme sua idade.")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Para acessar o site e conhecer nossas cervejas artesanais, confirme sua idade.",
+      ),
+    ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Sim, tenho 18 anos ou mais" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Não" })).toBeInTheDocument();
     expect(screen.queryByText("Aprecie com moderação.")).not.toBeInTheDocument();
@@ -106,5 +110,39 @@ describe("MaioridadePergunta", () => {
     renderizar();
 
     expect(screen.queryByRole("button", { name: "Voltar para a página inicial" })).toBeNull();
+  });
+
+  it("o botão primário mostra 'Sim, tenho 18+' e mantém o nome acessível completo", () => {
+    renderizar();
+
+    const botao = screen.getByRole("button", { name: "Sim, tenho 18 anos ou mais" });
+
+    expect(botao).toHaveTextContent("Sim, tenho 18+");
+    expect(botao).toHaveAttribute("aria-label", "Sim, tenho 18 anos ou mais");
+  });
+
+  it("destaca '18 anos' do título em verde-limão", () => {
+    renderizar();
+
+    expect(screen.getByText("18 anos")).toHaveClass("text-primaria");
+  });
+
+  it("a pergunta mostra o aviso da Lei nº 13.106/2015 sem o título do cadastro", () => {
+    renderizar();
+
+    const aviso = screen.getByRole("note");
+
+    expect(aviso).toHaveTextContent(
+      "A venda de bebidas alcoólicas é proibida para menores de 18 anos (Lei nº 13.106/2015).",
+    );
+    expect(aviso).not.toHaveTextContent("É necessário ser maior de 18 anos.");
+  });
+
+  it("o acesso não permitido não mostra o aviso da lei", async () => {
+    renderizar();
+
+    await userEvent.click(screen.getByRole("button", { name: "Não" }));
+
+    expect(screen.queryByRole("note")).not.toBeInTheDocument();
   });
 });
