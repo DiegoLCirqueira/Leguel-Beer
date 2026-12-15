@@ -7,7 +7,7 @@ vi.mock("next/navigation", () => ({ usePathname: () => "/catalogo/mare-alta" }))
 vi.mock("@/lib/catalogo/cerveja", () => ({ buscarCerveja: buscar }));
 
 import { GeladeiraProvider } from "@/components/geladeira/geladeira-provider";
-import Produto from "./page";
+import Produto, { generateMetadata } from "./page";
 
 const cerveja: CervejaDetalhe = {
   id: "1",
@@ -67,5 +67,33 @@ describe("/catalogo/[slug]", () => {
       "href",
       "/catalogo/mare-alta",
     );
+  });
+
+  it("o título e a descrição da página são da cerveja, com a foto no compartilhamento", async () => {
+    buscar.mockResolvedValue({
+      tipo: "ok",
+      cerveja: {
+        ...cerveja,
+        descricao: "Cítrica e resinosa.",
+        imagemUrl: "/cervejas/mare-alta.webp",
+      },
+    });
+
+    const m = await generateMetadata({ params: Promise.resolve({ slug: "mare-alta" }) });
+
+    expect(m.title).toBe("Maré Alta | Leguelé Beer");
+    expect(m.description).toBe("Cítrica e resinosa.");
+    expect(m.openGraph).toMatchObject({ images: [{ url: "/cervejas/mare-alta.webp" }] });
+  });
+
+  it("sem descrição usa estilo, teor e volume; cerveja que não existe fica fora dos buscadores", async () => {
+    buscar.mockResolvedValue({ tipo: "ok", cerveja });
+    const sem = await generateMetadata({ params: Promise.resolve({ slug: "mare-alta" }) });
+    expect(sem.description).toBe("Maré Alta: American IPA, 6,5% de álcool, 330 ml.");
+
+    buscar.mockResolvedValue({ tipo: "nao-encontrada" });
+    const nao = await generateMetadata({ params: Promise.resolve({ slug: "x" }) });
+    expect(nao.title).toBe("Cerveja não encontrada | Leguelé Beer");
+    expect(nao.robots).toEqual({ index: false });
   });
 });
