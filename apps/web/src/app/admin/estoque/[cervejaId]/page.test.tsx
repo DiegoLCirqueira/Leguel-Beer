@@ -1,5 +1,5 @@
 import type { ItemDoEstoque, MovimentoDeEstoque } from "@leguele/shared";
-import { render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -182,6 +182,22 @@ describe("/admin/estoque/[cervejaId]", () => {
     await userEvent.click(screen.getByRole("button", { name: "Registrar ajuste" }));
 
     expect(screen.getByRole("button", { name: /Registrar ajuste/ })).toBeDisabled();
+    liberar({ tipo: "ok" });
+  });
+
+  it("dois envios no mesmo tick chamam a ação uma vez só (trava síncrona, sem Idempotency-Key)", async () => {
+    let liberar: (v: unknown) => void = () => {};
+    ajustar.mockReturnValue(new Promise((r) => (liberar = r)));
+    await abrir();
+
+    await userEvent.type(screen.getByLabelText("Quantidade"), "5");
+    const formulario = screen.getByRole("button", { name: "Registrar ajuste" }).closest("form")!;
+    act(() => {
+      fireEvent.submit(formulario);
+      fireEvent.submit(formulario);
+    });
+
+    expect(ajustar).toHaveBeenCalledTimes(1);
     liberar({ tipo: "ok" });
   });
 });
