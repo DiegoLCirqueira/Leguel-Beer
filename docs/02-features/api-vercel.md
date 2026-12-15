@@ -1,5 +1,6 @@
 ---
-status: rascunho
+status: pronto
+conferido: 2026-12-16
 modulo: infra
 card-notion:
 prioridade: P0

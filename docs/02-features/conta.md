@@ -82,7 +82,7 @@ Funcionalidade: Minha Conta
 - **Acessibilidade:** o título é o `h1`; os atalhos e botões têm alvo de 44 px; o ícone e as ilustrações são decorativos.
 
 > [!warning] Reconciliado com o código em 15/12
-> A `/conta` na `main` bate com esta spec **exceto** o avatar, que é um **ícone de lúpulo** (lucide `Hop`), não a imagem do chapéu da marca (decisão do Diego, ponto 7 de [[decisoes-pendentes-conta-enderecos]]). **O botão "Editar" e a rota `/conta/dados-pessoais` entraram no #539** (16/12): depois de salvar, fica na Conta com o aviso "Perfil atualizado", e vindo do checkout volta a `/checkout`.
+> A `/conta` na `main` bate com esta spec **exceto** o avatar, que é um **ícone de lúpulo** (lucide `Hop`), não a imagem do chapéu da marca (decisão do Diego, ponto 7 de [[decisoes-pendentes-conta-enderecos]]). **Entraram também:** o **esqueleto de carregamento** de `/conta` e de Dados pessoais (`loading.tsx`, #528 e `c8f84051`) e a correção do **e-mail longo** no cartão "Meus dados" (a coluna do valor quebra em qualquer ponto e o rótulo tem largura mínima, sem rolagem lateral em 320 e 360 px, `44e84206`). **O botão "Editar" e a rota `/conta/dados-pessoais` entraram no #539** (16/12): depois de salvar, fica na Conta com o aviso "Perfil atualizado", e vindo do checkout volta a `/checkout`.
 
 ## Mudanças para o Front e o Back
 

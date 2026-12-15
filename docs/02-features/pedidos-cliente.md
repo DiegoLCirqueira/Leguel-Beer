@@ -96,7 +96,7 @@ Funcionalidade: Pedido confirmado e Meus pedidos
   | Em preparo | o admin iniciou o preparo (LB-76) | atenção |
   | Saiu para entrega | o admin despachou (LB-76) | informação |
   | Entregue | o admin marcou a entrega (LB-76) | sucesso |
-  | Cancelado | Pix expirado (LB-60) ou cancelado pelo admin (LB-76) | neutro, apagado |
+  | Cancelado | ~~Pix expirado (LB-60)~~ (histórico: sem Pix desde o [[ADR-024-fluxo-direto-a-pagamento-confirmado]]; o pedido "Aguardando pagamento" ainda expira pelo cron) ou cancelado pelo admin (LB-76) | neutro, apagado |
 
   As cores saem dos tokens existentes do `globals.css`; se faltar uma, o Front cria o token e o mostra em `/dev/tokens`. O Pix expirado vira "Cancelado" (pergunta 5).
 - **Itens do pedido:** nome, preço e quantidade gravados no pedido no momento da compra (snapshot do LB-56). Uma cerveja renomeada, com preço novo ou desativada depois continua com o nome e o preço da compra nas telas desta spec.
@@ -234,7 +234,7 @@ Perguntas levadas pelo Orchestrator. Resposta do Diego: "todas as recomendadas".
 2. **Quando a confirmação aparece: A.** Só com o pagamento aprovado; pedido aguardando volta à tela do pagamento; a Geladeira muda só quando o pagamento é aprovado.
 3. **Texto do topo da tela 08: A.** "Pagamento aprovado! Seu pedido já está com a gente. Acompanhe o status em Meus pedidos." Sem promessa de e-mail nem WhatsApp.
 4. **Escopo de "Meus pedidos": A.** Só o do card, com os nomes das duas primeiras cervejas e o pedido não tocável (exceto "Aguardando pagamento", pela resposta 3 de [[pagamento]], de 13/11); sem chips de status, sem "Comprar novamente", sem "Acompanhar pedido" e sem o banner do Clube.
-5. **Pix expirado: A.** Vira "Cancelado"; são 6 status (Aguardando pagamento, Pago, Em preparo, Saiu para entrega, Entregue, Cancelado).
+5. **Pix expirado: A.** (histórico: sem tela de Pix desde o ADR-024; vale para o pedido vencido) Vira "Cancelado"; são 6 status (Aguardando pagamento, Pago, Em preparo, Saiu para entrega, Entregue, Cancelado).
 
 As decisões abaixo, tomadas sem consulta, ficam valendo e continuam vetáveis pelo Diego.
 

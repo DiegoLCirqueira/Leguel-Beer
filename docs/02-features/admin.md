@@ -204,6 +204,13 @@ Todas as rotas são só do admin (`@Roles('admin')`: sem token 401, cliente 403)
 - Os dois de escrita e o simulador: 30 por conta por minuto (429). Os logs guardam só o id e o tipo do erro, nunca o endereço.
 - Banco: 5 colunas **anuláveis** novas em `delivery_settings` (CEP, rua, número, bairro e cidade da origem), em migration só aditiva; as coordenadas continuam sendo a fonte do cálculo.
 
+### Estados, acessibilidade, limites e desempenho (16/12)
+
+- **Estados** (#525): listas vazias com frase e botão, **esqueleto de carregamento** (`admin/loading.tsx`) e o botão **"carregando"** (`Button loading`) nos formulários, como em [[erros-e-vazios]].
+- **Acessibilidade** (#540): teste com axe (WCAG 2 A e AA, inclusive contraste) em 360 x 640 nas telas do admin e da conta; `aria-current` nas abas, nomes acessíveis nos links de estoque e `aria-invalid` no raio da entrega; alvo de toque de 44 px.
+- **Limite por conta nas escritas** (#524): 30 por minuto (foto, cerveja, ajuste de estoque, confirmar pagamento), por instância da função ([[ADR-025-limites-de-requisicao-em-memoria-por-instancia]]); um teste de inventário confere que toda rota de `/admin` exige o papel admin.
+- **Índices da fila de pedidos e faixa do dia** (#529): a fila por status e a contagem de "hoje" usam índices (`orders_status_created_at_id_idx` e `orders_created_at_id_idx`); a faixa do dia é calculada no banco, com as mesmas fronteiras de Maceió. Migration `20261216120000`, só índices, **aplicada em produção** (31 migrations).
+
 ### LGPD
 
 - O admin vê dados pessoais só no detalhe do pedido e só o necessário para a entrega (pergunta 5). Endereços não aparecem completos em listas ([[enderecos-entrega]]). Os logs da API não registram dados pessoais dos clientes.

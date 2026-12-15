@@ -10,7 +10,7 @@ Sobrescrito pelo Orchestrator ao fim de cada ordem. A próxima conversa começa 
 ## Última ordem: telas 1 a 10, Admin e produção (15/12, noite)
 
 - **Máquina nova (Mac):** repo principal em `~/leguele/lb-data-priv/Código` (branch `main`, só leitura), worktrees irmãos em `~/leguele/`, imagens em `~/leguele/lb-data-priv/Imagens`. Node 22 em `~/.local/node/bin`, Docker no ar (Supabase local). **O dev local (`pnpm dev`, web 3000 e API 3333) roda do worktree `leguele-audit-main`.** O vault do Obsidian é a pasta `docs/` (config em `docs/.obsidian`, não editar).
-- **Produção no ar na Vercel:** site `leguele-web.vercel.app` e API `leguele-api.vercel.app` (Hobby, [[vercel-projetos-e-cron]], [[ADR-021-merge-vira-deploy-na-vercel]], [[ADR-022-funcao-serverless-empacotada-com-esbuild]]). Supabase `leguele-beer` (Free, sa-east-1) com catálogo semeado por `db:seed:producao`; **a conta admin não é semeada na nuvem** (o Diego a criou pelo site em 15/12, ADR-014). Produção com **29 migrations**.
+- **Produção no ar na Vercel:** site `leguele-web.vercel.app` e API `leguele-api.vercel.app` (Hobby, [[vercel-projetos-e-cron]], [[ADR-021-merge-vira-deploy-na-vercel]], [[ADR-022-funcao-serverless-empacotada-com-esbuild]]). Supabase `leguele-beer` (Free, sa-east-1) com catálogo semeado por `db:seed:producao`; **a conta admin não é semeada na nuvem** (o Diego a criou pelo site em 15/12, ADR-014). Produção com **31 migrations** (a `20261216120000`, dos índices, foi aplicada).
 - **Telas 1 a 10 do redesign na `main`** (#498 a #506 e o Painel do Admin, #513); correções pedidas pelo Diego: #502 (botão Resumo coberto pelo "Desfazer"), #503 (rótulo de estilo), #507 (laço infinito da cotação de frete na Geladeira). Detalhes em [[2026-12-15]].
 - **Admin na `main`:** API de pedidos (#508) e telas Painel (#513), Estoque (#514), Produtos (#515) e Pedidos (#516); **Entrega** com a API (#519) e a tela `/admin/entrega` (#521), no ar em produção ([[admin]], [[acompanhar-pedido]]).
 - **Privacidade (#520):** só o CEP digitado vai ao ViaCEP e o frete é calculado no nosso servidor, sem enviar o endereço a serviços de mapas; versão de aceite `2026-12-15` ([[termos-privacidade]]).
@@ -19,35 +19,34 @@ Sobrescrito pelo Orchestrator ao fim de cada ordem. A próxima conversa começa 
 - **Portais do Maestri:** "Leguelé iPhone 390" = localhost (o dev roda do worktree `leguele-audit-main`, branch `main`); "Leguelé Android" = site publicado.
 - **Fluxo de pagamento** ([[ADR-024-fluxo-direto-a-pagamento-confirmado]]): "Finalizar pedido" vai direto a "Pagamento confirmado" ([[checkout]], [[pagamento]]).
 
-## Leva de 15/12 a 16/12 (#523 a #550), na `main` (exceto o #529, que espera a migration)
+## Leva de 15/12 a 16/12 (#523 a #556), na `main`
 
-**Status final das telas: código completo** ([[inventario-telas]]). Falta só a **conferência visual do Diego** e os itens dele. Entrou nesta leva: Admin (Painel compacto #523, estados vazios #525, listas do Resumo #537, a11y #540); cliente (editar endereço #538, Dados pessoais #539, esqueletos de carregamento #528 e `c8f84051`, páginas 404, 500 e erro global #541, e-mail longo sem vazar); API (limites por conta e inventário de rotas #524, cobertura #526, log sem query e aviso 401/403/429 #533); dependências (#534); site (metadados, manifest, robots e ícones, `noindex` nas páginas de acesso); Vercel (`ignoreCommand` e política de merges em lote); testes (E2E que compram restauram o estoque); docs (backup #530, observabilidade #531, runbook #535, reconciliação #527, decisões #532, lista de telas #536, inventário). Decisões vetáveis em [[2026-12-15]]. **ADR-025** segue **proposto**, sem mudança.
+**Status final das telas: código completo** ([[inventario-telas]]). Falta só a **conferência visual do Diego** e os itens dele. O **#529** (índices da fila de pedidos) e os #551 a #556 também entraram. Entrou nesta leva: Admin (Painel compacto #523, estados vazios #525, listas do Resumo #537, a11y #540); cliente (editar endereço #538, Dados pessoais #539, esqueletos de carregamento #528 e `c8f84051`, páginas 404, 500 e erro global #541, e-mail longo sem vazar); API (limites por conta e inventário de rotas #524, cobertura #526, log sem query e aviso 401/403/429 #533); dependências (#534); site (metadados, manifest, robots e ícones, `noindex` nas páginas de acesso); Vercel (`ignoreCommand` e política de merges em lote); testes (E2E que compram restauram o estoque); docs (backup #530, observabilidade #531, runbook #535, reconciliação #527, decisões #532, lista de telas #536, inventário). Decisões vetáveis em [[2026-12-15]]. **ADR-025** segue **proposto**, sem mudança.
 
 ## Estado
 
 - **Previews só da `main` (#512) e deploy de produção:** funcionaram; a `main` voltou a deployar (web e API OK) depois do limite diário da Vercel ([[vercel-projetos-e-cron]], [[licoes-aprendidas]]).
-- **Migrations de produção aplicadas** (Orchestrator, com autorização do Diego): `photo_storage_policies` e `delivery_origin_address`; produção com 29 migrations. A migration vai **antes** do merge do código que depende dela (o Prisma novo contra o banco antigo quebra a cotação do frete).
+- **Migrations de produção aplicadas** (Orchestrator, com autorização do Diego): `photo_storage_policies`, `delivery_origin_address` e `orders_queue_indexes` (`20261216120000`); produção com **31 migrations**. A migration vai **antes** do merge do código que depende dela (o Prisma novo contra o banco antigo quebra a cotação do frete).
 - **Entrega do admin mergeada** (#519, #521). O E2E da tela restaura `delivery_settings` no `afterAll` ([[licoes-aprendidas]]).
 - **Segredos:** token temporário do GitHub e arquivos do banco de produção só no diretório de rascunho da sessão; revogar e apagar quando não houver mais merges.
 - **Terminais de agentes** que voltam com `claude --continue` ou depois de `/clear` perdem as aprovações por SHA: reenviar o briefing e reconfirmar ([[licoes-aprendidas]]).
 - **Branches locais não publicadas:** `refactor/components-ui-g2` e `wip/leguele-fup3` (obsoletas); `feat/api-buckets-da-foto` (#412 antigo) fechada e preservada.
 
-- **#529 (índices da fila de pedidos) não mergeado:** depende da migration `20261216120000`, que o Diego precisa autorizar; a migration vai **antes** do merge.
-- **`pnpm audit` no CI:** branch `ci/pnpm-audit` sem PR; o push foi recusado (token sem escopo `workflow`).
+- **#529 (índices da fila de pedidos) mergeado**, com a migration já aplicada em produção.
+- **`pnpm audit` no CI:** a porta (`scripts/audit-gate.mjs`, exceções em `.github/audit-excecoes.json`) está na `main`; **falta só o passo no workflow**, que exige escopo `workflow`: o Diego cria pela interface do GitHub, [[pnpm-audit-no-ci-passo-a-passo]].
 
 ## Próximo
 
 0. **Diego confere as telas** (ordem dele) depois dos itens abaixo.
 1. Diego preenche a origem do frete em `/admin/entrega`; depois conferir uma cotação de frete em produção.
-2. Diego autoriza a migration do #529; então mergear o #529.
-3. Sair do impasse do token `workflow` para o `pnpm audit` no CI (e a rotina mensal de auditoria, [[auditoria-de-dependencias]]).
+2. Diego cria o passo do `pnpm audit` no workflow ([[pnpm-audit-no-ci-passo-a-passo]]) e segue a rotina mensal de auditoria ([[auditoria-de-dependencias]]).
 4. Telas novas só depois de o Diego validar as existentes; spec nova só quando o Front ou o Back pedirem.
 5. Limpeza final: revogar o token do GitHub e apagar os segredos temporários.
 
 ## Pendências do Diego
 
 - **Preencher a origem do frete em `/admin/entrega`**; olhar as telas; aceitar os plugins do Obsidian na primeira abertura.
-- **Conferir as telas** (código completo). **Autorizar a migration `20261216120000`** (#529) e dar um token com escopo `workflow` (ou outro caminho) para o `pnpm audit` no CI.
+- **Conferir as telas** (código completo). **Criar o passo do `pnpm audit` no workflow** pela interface do GitHub ([[pnpm-audit-no-ci-passo-a-passo]]).
 - **Chapéu do avatar** (imagem da marca) e **backup** (plano, onde guardar os dumps, cadência), em [[decisoes-pendentes-conta-enderecos]] e [[backup-e-restauracao-supabase]].
 - Fotos dos rótulos de marcas de terceiros (LB-124), quando tiver.
 

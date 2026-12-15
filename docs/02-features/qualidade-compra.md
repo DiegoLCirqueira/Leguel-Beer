@@ -93,6 +93,8 @@ Funcionalidade: Qualidade da compra
 > | Criar e editar endereço (POST e PUT) | 10 por minuto, grupo único (`address-write`) | Cada escrita gasta cota do serviço de mapas ([[enderecos-entrega]]); um cadastro normal faz 1 ou 2. |
 > | Enviar foto do admin | 30 por minuto (`admin-photo-upload`) | Só o admin envia; cobre subir as fotos de uma cerveja de uma vez sem abrir espaço para abuso do armazenamento. O Back confirma o número na fatia do upload. |
 >
+> **Em 16/12 (LB-111, #524):** as escritas do admin (foto, cerveja, ajuste de estoque, confirmar pagamento) também têm limite por conta, 30 por minuto. **Todos os limites, por IP e por conta, valem por instância da função na Vercel** ([[ADR-025-limites-de-requisicao-em-memoria-por-instancia]]).
+>
 > Acima do limite a API responde 429; o texto de erro no site está nesta seção. O número do endereço segue sujeito à confirmação do Diego (aviso abaixo).
 
 > [!info] Limite das chamadas do servidor do site (fechado em 21/11, recomendação do Spec, vetável)
@@ -102,7 +104,7 @@ Funcionalidade: Qualidade da compra
 
 - **Cabeçalhos:** API com Helmet e CORS só para a origem do site (já existem; o inventário confere). No site: `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, proibição de ser aberto em frame de outro site e HSTS em produção. A política de conteúdo (CSP) não depende mais de gateway ([[ADR-020-aviso-de-portfolio-no-pagamento]]).
 - **Segredos só no servidor:** nenhum segredo em `NEXT_PUBLIC_*` nem no pacote do navegador; um teste do build procura as chaves de serviço no código entregue ao navegador e falha se achar.
-- **Dependências:** `pnpm audit` no CI, falhando em vulnerabilidade alta ou crítica de dependência de produção. Vulnerabilidade nova sem correção disponível não pode travar PR alheio: entra numa lista de exceções versionada no repositório, cada uma com o id do aviso, o motivo, quem registrou e o prazo de revisão (no máximo 30 dias); exceção vencida volta a falhar o CI. A exceção sai no PR que atualiza a dependência.
+- **Dependências** (reconciliado em 16/12: a **porta** existe em `scripts/audit-gate.mjs`, com a lista de exceções em `.github/audit-excecoes.json` e falha fechada, `f9c40889`; **o passo no workflow do CI** depende do Diego, ver [[pnpm-audit-no-ci-passo-a-passo]]; auditoria e exceção de `minimatch` em [[auditoria-de-dependencias]]): `pnpm audit` no CI, falhando em vulnerabilidade alta ou crítica de dependência de produção. Vulnerabilidade nova sem correção disponível não pode travar PR alheio: entra numa lista de exceções versionada no repositório, cada uma com o id do aviso, o motivo, quem registrou e o prazo de revisão (no máximo 30 dias); exceção vencida volta a falhar o CI. A exceção sai no PR que atualiza a dependência.
 - **Checklist OWASP:** o Reviewer passa os itens aplicáveis do OWASP Top 10 (controle de acesso, falhas de criptografia, injeção, configuração insegura, componentes vulneráveis, falhas de autenticação, falhas de log) e registra o resultado na descrição do PR da revisão, com o que ficou para o MVP+.
 - **Quando rodar:** a revisão final roda antes de fechar o milestone "MVP" (CLAUDE.md, uso previsto do ultracode pelo Reviewer, só com autorização do Diego). Os testes desta spec entram antes, nas fatias abaixo, e valem em todo PR.
 

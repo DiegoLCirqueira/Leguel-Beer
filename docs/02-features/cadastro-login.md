@@ -1,5 +1,6 @@
 ---
-status: rascunho
+status: pronto
+conferido: 2026-12-16
 modulo: conta
 card-notion: https://app.notion.com/p/3fd490a7ac7d81709d51f352c2257c0b
 prioridade: P0

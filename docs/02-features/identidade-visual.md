@@ -1,5 +1,6 @@
 ---
-status: rascunho
+status: pronto
+conferido: 2026-12-16
 modulo: design
 card-notion: https://app.notion.com/p/3fd490a7ac7d818bbd1ef6ebfb609310
 prioridade: P0
@@ -213,6 +214,16 @@ Só tema escuro. O verde da marca, o texto sobre ele e o texto principal são os
 ### Decisões do Diego (2026-11-01)
 
 - **Borda dos campos de digitar:** os campos de digitar têm contorno visível, com contraste mínimo de 3:1 sobre `fundo` e `superficie`; no foco, borda `primaria` mais anel. Os campos deixam de usar `borda`, que fica para cards e chips. Cor do token `borda-campo`: `#5A8450`, proposta pelo Front e aprovada pelo Diego ("1- aprovo").
+
+### Metadados, manifest e robots (`e4716f48`, 16/12)
+
+Implementado em `apps/web/src/lib/metadados.ts`, `app/manifest.ts`, `app/robots.ts` e no `metadata` de cada página; esta seção registra o combinado.
+
+- **Descrição do site (ADR-020):** é de **projeto de portfólio** e nunca sugere loja real, venda ou entrega: "Projeto de portfólio sem fins lucrativos: catálogo de cervejas artesanais e uma Geladeira para montar o pedido. Nenhum pagamento é real." ([[ADR-020-aviso-de-portfolio-no-pagamento]]). Toda descrição por página segue a mesma regra.
+- **Título e descrição por página:** `metadadosDaPagina` monta "Título | Leguelé Beer" (a home usa só "Leguelé Beer"), a descrição, o endereço canônico e o Open Graph e o Twitter inteiros, porque o Next **substitui** (não mescla) os do layout quando a página define os seus. A página de produto usa `generateMetadata` com os dados da cerveja. A origem pública vem de `SITE_URL` (padrão local em desenvolvimento).
+- **Manifest** (`/manifest.webmanifest`): nome "Leguelé Beer", nome curto "Leguelé", `lang` pt-BR, `display` standalone, cores literais iguais ao token `--color-fundo` (`#07120b`; o teste confere) e o ícone `/icon.png` (256 x 256).
+- **Robots e `noindex`:** `robots.txt` libera `/` e fecha `/admin`, `/conta`, `/checkout`, `/pedido`, `/auth`, `/entrar`, `/criar-conta`, `/recuperar-senha`, `/nova-senha`, `/boas-vindas` e `/maioridade`. Essas páginas privadas ou sem conteúdo próprio, e a de 404, também levam `robots: { index: false }` no próprio `metadata`.
+- **Fora de escopo:** sitemap, dados estruturados e imagem de compartilhamento própria por página (vale a logo do site).
 
 ## Seams de teste
 

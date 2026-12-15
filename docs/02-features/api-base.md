@@ -1,5 +1,6 @@
 ---
-status: rascunho
+status: pronto
+conferido: 2026-12-16
 modulo: base-tecnica
 card-notion: https://app.notion.com/p/3fd490a7ac7d812d82c8d2d5efc3c72b
 prioridade: P0
