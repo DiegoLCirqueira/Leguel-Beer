@@ -25,14 +25,14 @@ tags:
 ## História de usuário
 
 - **Como** visitante do portfólio com o pedido confirmado
-- **Quero** que "Finalizar pedido" crie o pedido e me leve direto à tela "Pagamento confirmado", com o resultado do meu pedido (opção A, 14/12, vetável; as telas de Pix e cartão de teste, com a contagem da validade, só voltam se o Diego pedir)
+- **Quero** que "Finalizar pedido" crie o pedido e me leve direto à tela "Pagamento confirmado", com o resultado do meu pedido (opção A, decisão do Diego em 14/12; as telas de Pix e cartão de teste, com a contagem da validade, só voltam se o Diego pedir)
 - **Para** ver a compra completa sem gastar dinheiro
 
 > [!warning] Revisão da Fase 2 pendente (29/11)
 > O checkout agora é **uma página só** ([[checkout]]): onde esta spec ainda fala em "etapa Pagamento", "etapa Entrega", "Revisão" ou "Continuar para revisão" (cenários de cartão e de "Voltar", tela 17), vale a página única "Finalizar pedido" e a **seção "Pagamento (apenas visual)"** com Cartão, Pix e Boleto. As **telas de pagamento** (campos do cartão, aviso, "Voltar", "Confirmar pedido") têm design aprovado (`pagamento_correto.png`) e **serão reespecificadas na Fase 2**, quando o Diego liberar. Regra que já vale: **nenhum dado de cartão sai do navegador nem é guardado, e não se mostra "final" de cartão.**
 
-> [!important] Opção A (decisão do Orchestrator em 14/12, vetável pelo Diego, aguardando confirmação): "Finalizar pedido" vai direto a "Pagamento confirmado"
-> **Contraria o que o [[ADR-018-pagamento-simulado]] e o [[ADR-020-aviso-de-portfolio-no-pagamento]] dizem sobre as telas de pagamento** (Pix, cartão, aviso e "Voltar"); por isso só vira definitiva com a confirmação do Diego. Se ele confirmar, abre-se o ADR novo que atualiza o 020 (rascunho: [[ADR-024-fluxo-direto-a-pagamento-confirmado]], em `00-inbox/`).
+> [!important] Opção A (decisão do Diego, 14/12, confirmou a recomendada A): "Finalizar pedido" vai direto a "Pagamento confirmado"
+> Registrada no [[ADR-024-fluxo-direto-a-pagamento-confirmado]], que substitui o que o [[ADR-018-pagamento-simulado]] e o [[ADR-020-aviso-de-portfolio-no-pagamento]] diziam sobre as telas de pagamento (Pix, cartão e "Voltar"). O aviso de projeto sem fins lucrativos do 020 continua valendo.
 >
 > O pagamento continua só visual ([[ADR-020-aviso-de-portfolio-no-pagamento]], que mantém o [[ADR-018-pagamento-simulado]]): sem gateway, cobrança, webhook nem dado de cartão. "Finalizar pedido" ([[checkout]]) cria o pedido e, criado, o confirma na hora pela rota do cliente **`POST /me/pedidos/:id/confirmar-pagamento`** (já na API e no site, #476 e #478); o site abre `/pedido/<id>/confirmado`. **Não existem as telas de Pix (QR e contagem), de cartão (campos de teste e parcelas), de boleto nem "Pagamento em análise" e "Pix expirado"**: as seções "Pix", "Cartão de teste" e "Fluxo das telas" abaixo ficam só como histórico e voltam a valer se o Diego pedir essas telas. Cartão, Pix e Boleto são só o rótulo da escolha em "Pagamento (apenas visual)". Falha na confirmação: o pedido fica "Aguardando pagamento", e o site manda para "Meus pedidos".
 
@@ -218,9 +218,9 @@ Candidatos a ADR: nenhum além do [[ADR-020-aviso-de-portfolio-no-pagamento]], e
 
 ## Decisões do Diego
 
-### 14/12 (VETÁVEL, aguardando confirmação do Diego)
+### 14/12 (decidida)
 
-- **Opção A: "Finalizar pedido" vai direto a "Pagamento confirmado"**, sem telas de Pix, cartão, boleto, "Pagamento em análise" nem "Pix expirado"; o pagamento segue só visual. É decisão do **Orchestrator**, não do Diego. **Contraria o que o [[ADR-018-pagamento-simulado]] e o [[ADR-020-aviso-de-portfolio-no-pagamento]] dizem sobre as telas de pagamento**; só vira definitiva com a confirmação do Diego, quando se abre o ADR-024 (rascunho em `00-inbox/`).
+- **Opção A: "Finalizar pedido" vai direto a "Pagamento confirmado"**, sem telas de Pix, cartão, boleto, "Pagamento em análise" nem "Pix expirado"; o pagamento segue só visual. Recomendada pelo Orchestrator; o Diego a confirmou em 14/12 ("siga com o recomendado"). **Substitui o que o [[ADR-018-pagamento-simulado]] e o [[ADR-020-aviso-de-portfolio-no-pagamento]] diziam sobre as telas de pagamento**, no [[ADR-024-fluxo-direto-a-pagamento-confirmado]].
 
 ### 16/11
 

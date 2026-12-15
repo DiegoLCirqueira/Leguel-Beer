@@ -1,5 +1,5 @@
 ---
-status: proposto
+status: aceito
 data: 2026-12-14
 tags:
   - adr
@@ -8,7 +8,7 @@ tags:
 # ADR-024: Fluxo direto a Pagamento confirmado
 
 > [!info] Status
-> **Proposto** (rascunho). Decisão do Orchestrator em 14/12, **vetável**; só vira ADR aceito, em `docs/03-decisoes/`, com a confirmação do Diego. Se aceito, atualiza o [[ADR-020-aviso-de-portfolio-no-pagamento]] (que mantém o [[ADR-018-pagamento-simulado]]); o 020 não é editado, vira `substituído` com link para este.
+> **Aceito** (decisão do Diego, 14/12: "siga com o recomendado", confirmando a opção A recomendada pelo Orchestrator). Substitui o [[ADR-020-aviso-de-portfolio-no-pagamento]] **só no fluxo das telas de pagamento** (Pix, cartão e "Voltar"); o aviso de projeto sem fins lucrativos do 020 continua valendo.
 
 ## Contexto
 
@@ -29,5 +29,5 @@ O [[ADR-020-aviso-de-portfolio-no-pagamento]] mantém o pagamento só visual e m
 
 ## Consequências
 
-- Contraria o que o 018 e o 020 dizem sobre as telas de pagamento; o 020 passa a `substituído` se o Diego confirmar.
+- Substitui o que o 018 e o 020 diziam sobre as telas de pagamento; o 020 segue valendo no resto (pagamento só visual e aviso de portfólio).
 - As seções de Pix e cartão de [[pagamento]] seguem como histórico e só voltam se o Diego pedir.
