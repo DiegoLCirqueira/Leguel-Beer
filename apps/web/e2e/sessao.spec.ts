@@ -174,7 +174,7 @@ test("admin acessa /admin com a conta do seed, mesmo sem o perfil completo", asy
   await page.getByRole("button", { name: "Entrar" }).click();
 
   await expect(page).toHaveURL(/\/admin$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Administração" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Painel" })).toBeVisible();
   const resposta = await page.goto("/admin");
   expect(resposta?.status()).toBe(200);
 });
