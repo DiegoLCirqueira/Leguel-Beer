@@ -53,9 +53,9 @@ Sobrescrito pelo Orchestrator ao fim de cada ordem. A próxima conversa começa 
 
 ## Próximo (da ordem do redesign, continua depois de o Diego validar as telas)
 
-1. Front: seguir a lista de [[lista-telas-redesign]] (Produto, Finalizar pedido, Pagamento confirmado, Conta rica, Meus pedidos, Detalhe, Catálogo...).
+1. Front: seguir a lista de [[lista-telas-redesign]]. Já estão na `main` Produto, Finalizar pedido e Pagamento confirmado (#476 e #478; #479 a #481 aguardam o Diego); faltam Conta rica, Meus pedidos, Detalhe e as demais, só depois de o Diego validar as existentes.
 2. Spec: specs novas quando o Front ou o Back pedirem; reconciliar o que divergir da implementação.
-3. Orchestrator: daily de 30/11 e 1/12 e lições do dia; Notion e issues.
+3. Orchestrator: daily de cada dia e lições do dia (as de 30/11 e 1/12 já existem); Notion e issues.
 Confirmar com o Diego a ordem das telas restantes (Catálogo e Início contra a lista do redesign) antes de abrir telas novas.
 
 ## Pendências antigas do Diego (seguem abertas)
