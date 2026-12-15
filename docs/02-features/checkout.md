@@ -107,7 +107,7 @@ Funcionalidade: Checkout
 > - **Rota:** `/checkout` é a página única; as rotas `/checkout/entrega|pagamento|revisao` deixam de existir (redirecionam para `/checkout`). O estado (entrega ou retirada, endereço, método) fica guardado na aba como antes.
 > - **O que muda para o Back:** (1) o corpo de criar o pedido ganha o modo de entrega (`entrega` ou `retirada`), com `enderecoId` só na entrega e frete zero na retirada; o pedido guarda o modo e, na retirada, a marca de "retirada" no lugar do endereço copiado ([[pedidos-cliente]], [[acompanhar-pedido]] mostram só "Retirada"); (2) a forma de pagamento aceita `boleto` além de `pix` e `cartao`, só como rótulo (sem código, sem cobrança, o admin confirma como nos outros, [[pagamento]]); (3) os totais e o `TOTAL_CHANGED` seguem iguais. **Para o Front:** trocar as telas e os E2E das três rotas por esta página.
 
-> [!important] Opção A (Diego, 14/12, decisão vetável aplicada pelo Orchestrator): "Finalizar pedido" vai direto a "Pagamento confirmado"
+> [!important] Opção A (decisão do Orchestrator em 14/12, vetável pelo Diego, aguardando confirmação): "Finalizar pedido" vai direto a "Pagamento confirmado"
 > O pagamento é só visual ([[ADR-020-aviso-de-portfolio-no-pagamento]], que mantém o [[ADR-018-pagamento-simulado]]). Por isso "Finalizar pedido" faz duas chamadas seguidas: cria o pedido (`POST /me/pedidos`) e, criado, o confirma pela rota simulada do cliente (`POST /me/pedidos/:id/confirmar-pagamento`, [[pagamento]]). O pedido nasce "Aguardando pagamento" e vira "Pago" na hora, e o site abre `/pedido/<id>/confirmado`. **Não há tela de Pix, de cartão nem de boleto**, nem contagem de validade na tela. Só se a confirmação falhar o pedido fica "Aguardando pagamento", e a página mostra "Seu pedido foi criado, mas o pagamento não confirmou. Veja em Meus pedidos." (se o pedido venceu: "Seu pedido expirou e foi cancelado. Faça um novo pedido.").
 
 ### Página Finalizar pedido (LB-55)
@@ -231,7 +231,7 @@ Recomendações aplicadas pelo Spec em 13/11, pela regra do Diego ("sempre vá p
 - **Criação do pedido sem expirar pedidos** (a reserva vencida já não conta).
 - **Avisos com os textos da revalidação da Geladeira**, sem textos novos para preço e esgotada.
 - **Reserva vencida não conta** na quantidade disponível, mesmo antes do cancelamento.
-- **"Finalizar pedido" vai direto a "Pagamento confirmado"** (opção A, Diego, 14/12, vetável): cria o pedido e o confirma pelo pagamento simulado, sem tela de Pix, cartão ou boleto. Substitui o "leva a Meus pedidos até as telas de pagamento existirem" (15/11).
+- **"Finalizar pedido" vai direto a "Pagamento confirmado"** (opção A, decisão do Orchestrator em 14/12, vetável pelo Diego, aguardando confirmação): cria o pedido e o confirma pelo pagamento simulado, sem tela de Pix, cartão ou boleto. Substitui o "leva a Meus pedidos até as telas de pagamento existirem" (15/11).
 - **Textos novos:** "Finalizar pedido", "Seu pedido", "Entrega ou retirada", "Pagamento (apenas visual)", "Cadastre um endereço para continuar." e "Adicionar endereço".
 
 ## Tickets propostos
