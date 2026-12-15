@@ -111,4 +111,91 @@ describe("JwksTokenVerifier", () => {
 
     await expect(verifier.verify(tokens.custom(claims))).rejects.toBeInstanceOf(InvalidTokenError);
   });
+
+  it.each([
+    ["role service_role (chave de serviço)", { role: "service_role" }],
+    ["role anon", { role: "anon" }],
+    ["role ausente", { role: undefined }],
+    ["sub ausente", { sub: undefined }],
+    ["sub que não é texto", { sub: 7 }],
+  ])("recusa o token com %s: só conta autenticada entra", async (_caso, claims) => {
+    const { tokens, verifier } = setup();
+
+    await expect(verifier.verify(tokens.custom(claims))).rejects.toBeInstanceOf(InvalidTokenError);
+  });
+
+  it("recusa o token que só vale no futuro (nbf) e aceita o que já valia", async () => {
+    const { tokens, verifier } = setup();
+    const agora = Math.floor(Date.now() / 1000);
+
+    await expect(verifier.verify(tokens.custom({ nbf: agora + 600 }))).rejects.toBeInstanceOf(
+      InvalidTokenError,
+    );
+    await expect(verifier.verify(tokens.custom({ nbf: agora - 60 }))).resolves.toMatchObject({
+      email: "cliente@leguele.test",
+    });
+  });
+
+  describe("rotação de chaves do Supabase", () => {
+    function comRelogio() {
+      const antiga = createTestTokens();
+      const nova = createTestTokens();
+      let jwks = antiga.jwks;
+      let relogio = Date.now();
+      let buscas = 0;
+      const fetchFake = () => {
+        buscas++;
+        return Promise.resolve(new Response(JSON.stringify(jwks), { status: 200 }));
+      };
+      const verifier = new JwksTokenVerifier(
+        JWKS_URL,
+        ISSUER,
+        fetchFake as typeof fetch,
+        () => relogio,
+      );
+      return {
+        antiga,
+        nova,
+        verifier,
+        buscas: () => buscas,
+        publicarNova: () => (jwks = nova.jwks),
+        passar: (ms: number) => (relogio += ms),
+      };
+    }
+
+    it("kid novo dentro do intervalo de 30 s não busca o JWKS de novo (nada de martelar o Supabase)", async () => {
+      const c = comRelogio();
+      await c.verifier.verify(c.antiga.customer());
+      c.publicarNova();
+      c.passar(10_000);
+
+      await expect(c.verifier.verify(c.nova.customer())).rejects.toBeInstanceOf(InvalidTokenError);
+      expect(c.buscas()).toBe(1);
+    });
+
+    it("kid novo depois de 30 s busca o JWKS de novo e passa a aceitar a chave rotacionada", async () => {
+      const c = comRelogio();
+      await c.verifier.verify(c.antiga.customer());
+      c.publicarNova();
+      c.passar(31_000);
+
+      await expect(c.verifier.verify(c.nova.customer())).resolves.toMatchObject({
+        email: "cliente@leguele.test",
+      });
+      expect(c.buscas()).toBe(2);
+    });
+
+    it("o cache vence em 10 min: a busca é refeita mesmo com a chave conhecida", async () => {
+      const c = comRelogio();
+      await c.verifier.verify(c.antiga.customer());
+      c.passar(9 * 60_000);
+      await c.verifier.verify(c.antiga.customer());
+      expect(c.buscas()).toBe(1);
+
+      c.passar(2 * 60_000);
+      await c.verifier.verify(c.antiga.customer());
+
+      expect(c.buscas()).toBe(2);
+    });
+  });
 });
