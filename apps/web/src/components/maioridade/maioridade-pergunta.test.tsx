@@ -145,4 +145,15 @@ describe("MaioridadePergunta", () => {
 
     expect(screen.queryByRole("note")).not.toBeInTheDocument();
   });
+
+  it("o botão 'Sim' leva o selo circular 18+ à esquerda, só decorativo", () => {
+    renderizar();
+
+    const botao = screen.getByRole("button", { name: "Sim, tenho 18 anos ou mais" });
+    const icone = botao.querySelector('svg[data-icone="18-mais"]');
+
+    expect(icone).not.toBeNull();
+    expect(icone).toHaveAttribute("aria-hidden", "true");
+    expect(botao.firstElementChild).toBe(icone);
+  });
 });

@@ -3,7 +3,13 @@
 import { ChevronRight } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { AvisoMaioridade, Button, FioComLupulo, TituloComFaiscas } from "@/components/ui";
+import {
+  AvisoMaioridade,
+  Button,
+  FioComLupulo,
+  Icone18Mais,
+  TituloComFaiscas,
+} from "@/components/ui";
 
 type Props = {
   retorno: string;
@@ -107,6 +113,7 @@ export function MaioridadePergunta({ retorno, confirmar }: Props) {
               <Button
                 type="submit"
                 aria-label="Sim, tenho 18 anos ou mais"
+                iconLeft={<Icone18Mais />}
                 pinIconRight
                 iconRight={<ChevronRight aria-hidden="true" className="size-5" />}
               >

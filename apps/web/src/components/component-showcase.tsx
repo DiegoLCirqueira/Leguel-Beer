@@ -17,6 +17,7 @@ import {
   CartaoDeEndereco,
   OpcaoDeEndereco,
   AvisoMaioridade,
+  Icone18Mais,
   Campo,
   Checkbox,
   FioComLupulo,
@@ -191,6 +192,11 @@ export function ComponentShowcase() {
         <FioComLupulo />
         <Campo id="campo-acima" rotulo="Nome completo" icone={UserRound} rotuloAcima obrigatorio />
         <AvisoMaioridade />
+        <AvisoMaioridade comTitulo={false} />
+        <TituloComFaiscas focavel>
+          Foco por <span className="text-primaria">código</span>
+        </TituloComFaiscas>
+        <Icone18Mais />
       </Section>
       <Section title="Checkbox">
         <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm text-texto">
