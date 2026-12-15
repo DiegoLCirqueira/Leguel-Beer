@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 
 function Faiscas({ espelhado = false }: { espelhado?: boolean }) {
   return (
@@ -17,9 +17,22 @@ function Faiscas({ espelhado = false }: { espelhado?: boolean }) {
 }
 
 /** Título em script com faíscas dos dois lados (desenho das telas de acesso novas). */
-export function TituloComFaiscas({ children }: { children: ReactNode }) {
+export function TituloComFaiscas({
+  children,
+  ref,
+  focavel = false,
+}: {
+  children: ReactNode;
+  ref?: Ref<HTMLHeadingElement>;
+  /** Permite levar o foco ao título por código (sem entrar na ordem do Tab). */
+  focavel?: boolean;
+}) {
   return (
-    <h1 className="flex items-center justify-center gap-2 text-center font-titulo text-4xl leading-tight text-texto">
+    <h1
+      ref={ref}
+      tabIndex={focavel ? -1 : undefined}
+      className="flex items-center justify-center gap-2 text-center font-titulo text-4xl leading-tight text-texto outline-none"
+    >
       <Faiscas />
       <span>{children}</span>
       <Faiscas espelhado />
