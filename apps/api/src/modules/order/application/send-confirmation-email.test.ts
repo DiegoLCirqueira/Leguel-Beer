@@ -126,4 +126,60 @@ describe("SendConfirmationEmail", () => {
 
     expect(failures).toEqual([{ orderId: "order-1", error: dbDown }]);
   });
+
+  it("pedido sem dados para o e-mail (inexistente): não chama o provedor, não marca e não conta como falha", async () => {
+    const source = new FakeSource();
+    source.find = async () => null;
+    const sender = new FakeSender();
+    const { useCase } = build(sender, source);
+
+    expect(await useCase.execute("nao-existe")).toBe(false);
+
+    expect(sender.sent).toEqual([]);
+    expect(source.marked).toEqual([]);
+    expect(failures).toEqual([]);
+  });
+
+  it("provedor que rejeita com algo que não é Error (texto): vira falha com Error, sem lançar nem marcar", async () => {
+    const { useCase, source } = build(new FakeSender(() => Promise.reject("quota estourada")));
+
+    expect(await useCase.execute("order-1")).toBe(false);
+
+    expect(source.marked).toEqual([]);
+    expect(failures).toHaveLength(1);
+    expect(failures[0]?.error).toBeInstanceOf(Error);
+    expect((failures[0]?.error as Error).message).toBe("quota estourada");
+  });
+
+  it("falha ao ler os dados do pedido: não lança e registra o id e o erro", async () => {
+    const source = new FakeSource();
+    const erro = new Error("banco fora");
+    source.find = async () => {
+      throw erro;
+    };
+    const { useCase } = build(new FakeSender(), source);
+
+    expect(await useCase.execute("order-1")).toBe(false);
+
+    expect(failures).toEqual([{ orderId: "order-1", error: erro }]);
+  });
+
+  it("respeita o tempo máximo configurado, e não o padrão de 5 s", async () => {
+    vi.useFakeTimers();
+    const source = new FakeSource();
+    const useCase = new SendConfirmationEmail({
+      source,
+      sender: new FakeSender(() => new Promise(() => {})),
+      siteUrl: "https://leguele.example",
+      now: () => NOW,
+      onFailure: (failure) => failures.push(failure),
+      timeoutMs: 200,
+    });
+
+    const result = useCase.execute("order-1");
+    await vi.advanceTimersByTimeAsync(201);
+
+    expect(await result).toBe(false);
+    expect(failures).toHaveLength(1);
+  });
 });
