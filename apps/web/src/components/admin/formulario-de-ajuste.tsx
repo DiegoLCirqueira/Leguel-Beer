@@ -2,7 +2,7 @@
 
 import { ajusteDeEstoqueSchema } from "@leguele/shared";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { ajustarEstoqueAction } from "@/app/admin/estoque/[cervejaId]/actions";
 import { Button } from "@/components/ui";
 
@@ -19,10 +19,12 @@ export function FormularioDeAjuste({ cervejaId }: { cervejaId: string }) {
   const [erroMotivo, setErroMotivo] = useState("");
   const [recusa, setRecusa] = useState("");
   const [enviando, setEnviando] = useState(false);
+  // Trava síncrona: dois envios no mesmo tick leem o estado antigo, então só o ref os barra.
+  const emEnvio = useRef(false);
 
   async function enviar(evento: FormEvent) {
     evento.preventDefault();
-    if (enviando) return;
+    if (emEnvio.current) return;
     setRecusa("");
     const numero = Number(quantidade.trim());
     const motivoLimpo = motivo.trim();
@@ -40,6 +42,7 @@ export function FormularioDeAjuste({ cervejaId }: { cervejaId: string }) {
       setErroQuantidade("Confira a quantidade e o motivo.");
       return;
     }
+    emEnvio.current = true;
     setEnviando(true);
     try {
       const resultado = await ajustarEstoqueAction(cervejaId, ajuste.data);
@@ -55,6 +58,7 @@ export function FormularioDeAjuste({ cervejaId }: { cervejaId: string }) {
     } catch {
       setRecusa("Não foi possível registrar o ajuste. Tente de novo.");
     } finally {
+      emEnvio.current = false;
       setEnviando(false);
     }
   }
