@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import { psql } from "./psql";
 
 const COLUNAS = [
   "origin_latitude",
@@ -14,23 +14,6 @@ const COLUNAS = [
   "free_shipping_minimum_cents",
   "updated_at",
 ];
-
-/** psql no banco da API: no CI, o service container (DATABASE_URL); no local, o Postgres do Supabase no Docker. */
-function psql(sql: string): string {
-  const saida = process.env.DATABASE_URL
-    ? execFileSync("psql", [process.env.DATABASE_URL, "-At", "-c", sql])
-    : execFileSync("docker", [
-        "exec",
-        "supabase_db_leguele-beer",
-        "psql",
-        "-U",
-        "postgres",
-        "-At",
-        "-c",
-        sql,
-      ]);
-  return saida.toString().trim();
-}
 
 /**
  * Guarda a linha das configurações de entrega (origem, taxa, km, raio, frete grátis) e devolve a

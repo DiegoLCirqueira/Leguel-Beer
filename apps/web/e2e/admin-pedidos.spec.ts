@@ -1,4 +1,5 @@
 import { expect, MAIORIDADE_COOKIE, test } from "./support/maior-de-idade";
+import { guardarEstoque } from "./support/estoque-banco";
 import {
   criarContaConfirmada,
   credenciaisDoAdmin,
@@ -9,6 +10,14 @@ import {
 const apiUrl = process.env.API_URL ?? "http://localhost:3333";
 
 test.describe("Pedidos do admin", () => {
+  // Cada pedido pago tira unidades do estoque: o afterAll devolve o que havia, mesmo se um teste falhar.
+  let restaurarEstoque: (() => void) | undefined;
+  test.beforeAll(() => {
+    if (modo === "pular") return;
+    restaurarEstoque = guardarEstoque(["mare-alta"]);
+  });
+  test.afterAll(() => restaurarEstoque?.());
+
   test.skip(modo === "pular", "precisa do Supabase local e da conta admin do seed");
 
   test("o admin acha o pedido pago na fila, inicia o preparo e cancela com motivo (360x640)", async ({
