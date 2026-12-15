@@ -1,9 +1,9 @@
 import { formatPriceBRL } from "@leguele/shared";
-import { Plus } from "lucide-react";
+import { PackageSearch, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { buttonVariants } from "@/components/ui";
+import { buttonVariants, EstadoVazio } from "@/components/ui";
 import { listarCervejasDoAdmin } from "@/lib/admin/cervejas";
 import { lerTokenDeAcesso } from "@/lib/auth/servidor";
 import { cn } from "@/lib/utils";
@@ -74,7 +74,22 @@ export default async function Produtos({ searchParams }: Props) {
           </Link>
         </div>
       ) : resultado.cervejas.length === 0 ? (
-        <p className="py-6 text-center text-texto-suave">Nenhum produto encontrado.</p>
+        <EstadoVazio
+          icone={PackageSearch}
+          titulo="Nenhum produto encontrado."
+          {...(busca || estado !== "todas"
+            ? {
+                acao: (
+                  <Link
+                    href="/admin/cervejas"
+                    className="inline-flex min-h-11 items-center font-semibold text-primaria underline underline-offset-2"
+                  >
+                    Limpar filtros
+                  </Link>
+                ),
+              }
+            : { texto: "Cadastre o primeiro no botão Novo produto." })}
+        />
       ) : (
         <ul className="flex flex-col gap-2">
           {resultado.cervejas.map((c) => (

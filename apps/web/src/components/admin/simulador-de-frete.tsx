@@ -135,7 +135,7 @@ export function SimuladorDeFrete() {
           {erro}
         </p>
       ) : null}
-      <Button type="submit" disabled={enviando}>
+      <Button type="submit" loading={enviando}>
         Simular
       </Button>
       {resultado ? (

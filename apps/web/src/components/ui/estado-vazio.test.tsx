@@ -6,7 +6,11 @@ import { EstadoVazio } from "./estado-vazio";
 describe("EstadoVazio", () => {
   it("mostra o título e o apoio, com o ícone só como decoração", () => {
     const { container } = render(
-      <EstadoVazio icone={Inbox} titulo="Nenhum pedido ainda." texto="Quando chegarem, aparecem aqui." />,
+      <EstadoVazio
+        icone={Inbox}
+        titulo="Nenhum pedido ainda."
+        texto="Quando chegarem, aparecem aqui."
+      />,
     );
 
     expect(screen.getByText("Nenhum pedido ainda.")).toBeInTheDocument();

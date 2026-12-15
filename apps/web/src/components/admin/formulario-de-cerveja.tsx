@@ -288,7 +288,7 @@ export function FormularioDeCerveja({
           {recusa}
         </p>
       ) : null}
-      <Button type="submit" disabled={enviando}>
+      <Button type="submit" loading={enviando}>
         Salvar produto
       </Button>
     </form>

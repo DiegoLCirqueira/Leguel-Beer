@@ -7,6 +7,8 @@ describe("carregamento do admin", () => {
     const { container } = render(<CarregandoAdmin />);
 
     expect(screen.getByRole("status")).toHaveTextContent("Carregando");
-    expect(container.querySelectorAll('[aria-hidden="true"].animate-pulse').length).toBeGreaterThanOrEqual(3);
+    expect(
+      container.querySelectorAll('[aria-hidden="true"].animate-pulse').length,
+    ).toBeGreaterThanOrEqual(3);
   });
 });

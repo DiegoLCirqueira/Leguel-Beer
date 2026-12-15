@@ -97,7 +97,7 @@ export function AcoesDoPedidoAdmin({ id, status }: { id: string; status: StatusD
             <Button variant="outline" onClick={() => setCancelando(false)} disabled={enviando}>
               Voltar
             </Button>
-            <Button onClick={confirmarCancelamento} disabled={enviando}>
+            <Button onClick={confirmarCancelamento} loading={enviando}>
               Confirmar cancelamento
             </Button>
           </div>
@@ -106,7 +106,7 @@ export function AcoesDoPedidoAdmin({ id, status }: { id: string; status: StatusD
         <div className="grid gap-2">
           {proxima ? (
             <Button
-              disabled={enviando}
+              loading={enviando}
               onClick={() => void executar(() => avancarPedidoAction(id, proxima.acao))}
             >
               {proxima.rotulo}
