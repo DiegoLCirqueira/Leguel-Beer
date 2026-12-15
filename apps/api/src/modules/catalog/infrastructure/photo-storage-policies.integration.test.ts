@@ -13,7 +13,7 @@ const STORAGE_DB_URL =
 
 const MIGRATION = readFileSync(
   new URL(
-    "../../../../prisma/migrations/20261128170000_photo_storage_policies/migration.sql",
+    "../../../../prisma/migrations/20261201140000_photo_storage_policies/migration.sql",
     import.meta.url,
   ),
   "utf-8",
