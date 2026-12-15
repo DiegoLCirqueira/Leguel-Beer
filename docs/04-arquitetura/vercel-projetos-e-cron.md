@@ -9,20 +9,19 @@ Em 26/11:
 - Cron diário declarado em `apps/api/vercel.json`: `GET /cron/expirar-pedidos` às 07:00 UTC (Hobby: no máximo 1 vez por dia, precisão de ±59 min). A Vercel envia `Authorization: Bearer <CRON_SECRET>` sozinha, e o `CronController` (`apps/api/src/modules/order/presentation/cron.controller.ts`) compara com o segredo em tempo constante.
 
 Em 14/12:
-- **Supabase de produção:** projeto `leguele-beer` criado (plano Free, região sa-east-1), com a Data API desligada. As 29 migrations foram aplicadas. O catálogo ainda **não** foi semeado.
+- **Supabase de produção:** projeto `leguele-beer` criado (plano Free, região sa-east-1), com a Data API desligada. As 29 migrations foram aplicadas. O catálogo foi semeado no mesmo dia (ver abaixo).
 - **Vercel↔GitHub:** os projetos `leguele-web` e `leguele-api` estão ligados ao repositório.
 - **Variáveis de Production:** cadastradas no ambiente **Production**. Esta nota não lista valores, URLs de banco nem chaves.
 - **Variáveis de Preview da `leguele-api`:** criadas só com valores de teste: `WEB_ORIGIN`, `SITE_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY` (fictícia), `MAPS_ADAPTER=local`, `DATABASE_URL` e `ADMIN_EMAIL` (fictícios). Sem `CRON_SECRET`. O Preview nunca aponta para o banco de produção ([[ADR-021]]).
-- **Produção do site** já no ar em https://leguele-web.vercel.app. A API entra em produção quando o PR #487 for mergeado.
+- **Produção do site** já no ar em https://leguele-web.vercel.app. O PR #487 (`7af7b144`) foi mergeado em 14/12 e a API de produção está no ar em https://leguele-api.vercel.app.
+- **Seed de produção:** rodou em 14/12 com 4 categorias e 16 cervejas, pelo comando explícito do #488 (`08237150`), que só cria o que falta e nunca apaga.
 - **Build Command final da `leguele-api` (painel):** `cd ../.. && pnpm turbo run build --filter=@leguele/shared && pnpm --filter @leguele/api exec prisma generate && pnpm --filter @leguele/api build:vercel && mkdir -p apps/api/public && (echo 'User-agent: *'; echo 'Disallow: /') > apps/api/public/robots.txt`. O `prisma generate` é necessário porque `src/generated` não é versionado; o esbuild empacota `api/index.mjs` em `_bundle.mjs`.
 - **Validado no preview da API:** `/live` responde 200, `/docs` responde 404 e o cron sem segredo responde 401.
 - **Supabase Auth:** Site URL e redirect apontam para o site publicado.
 
 ## Ainda NÃO feito
-1. **Primeiro deploy da API:** a rota da função está feita no PR #487 (rewrite `/(.*)` para `/api`, com a entrada serverless do ADR-002), aguardando merge e o primeiro deploy de produção pela `main`. Conferir o Root Directory `apps/api` no `leguele-api`; sem ele a Vercel não encontra o `apps/api/vercel.json` e o cron não é cadastrado. O `vercel.json` só passa a valer nesse primeiro deploy.
-2. **API_URL e WEB_ORIGIN:** definir (Production) quando a API tiver endereço, junto do `trust proxy`. Até lá o site publicado não consegue criar perfil nem pedidos.
-3. **Seed de produção:** semear o catálogo no Supabase de produção (catálogo e preços são decisão do Diego; o seed de desenvolvimento não vale para produção).
-4. **Verificação do Diego e merge dos PRs:** o Diego verifica o site publicado; só depois os PRs pendentes são mergeados, pela regra de [[ADR-006-merge-por-agentes]].
+1. **API_URL e WEB_ORIGIN:** definir (Production) com o endereço da API, junto do `trust proxy`, se ainda não estiverem. Sem elas o site publicado não consegue criar perfil nem pedidos.
+2. **Verificação do Diego e merge dos PRs:** o Diego verifica o site publicado; só depois os PRs pendentes são mergeados, pela regra de [[ADR-006-merge-por-agentes]].
 
 ## Configuração do `leguele-api` no painel (já feita)
 Valores de configuração (não são segredos):
