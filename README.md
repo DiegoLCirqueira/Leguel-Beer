@@ -3,7 +3,9 @@
   <p>E-commerce mobile-first da cervejaria artesanal Leguelé Beer</p>
 </div>
 
-> **Projeto de portfólio.** Os dados da empresa são fictícios e os pagamentos, quando existirem, rodarão em sandbox, sem cobrança real. A venda de bebida alcoólica é proibida para menores de 18 anos. O site ainda não está publicado: este repositório existe para mostrar o código.
+> **Projeto de portfólio, sem fins lucrativos.** Os dados da empresa são fictícios e **nada é cobrado**: o pagamento é só visual, sem gateway, e as telas de pagamento avisam disso ([ADR-020](docs/03-decisoes/ADR-020-aviso-de-portfolio-no-pagamento.md)). A venda de bebida alcoólica é proibida para menores de 18 anos, e o site pergunta a idade na entrada.
+>
+> **Veja no ar:** [leguele-web.vercel.app](https://leguele-web.vercel.app) (site) e [leguele-api.vercel.app](https://leguele-api.vercel.app/live) (API), no plano gratuito da Vercel e do Supabase.
 
 ---
 
@@ -13,23 +15,18 @@ Uma loja online de cervejas artesanais para o celular. O cliente monta a compra 
 
 ## Funcionalidades
 
-**Já está na `main`:**
+**Cliente (no ar):**
 
-- **Maioridade:** pergunta de 18+ na entrada do site e tela de acesso negado para menores.
-- **Boas-vindas:** tela inicial com entrada para quem tem conta, para quem quer criar uma e para convidados.
-- **Conta:** cadastro e login com confirmação por e-mail, recuperação e troca de senha, e página da conta.
-- **Papéis:** a API distingue cliente e administrador (`GET /me/role`) e protege rotas por papel.
+- **Maioridade e boas-vindas:** pergunta de 18+ na entrada, acesso negado para menores e entrada para quem tem conta, quer criar uma ou é convidado.
+- **Catálogo e produto:** lista com filtros, destaques e página de cada cerveja.
+- **Geladeira (carrinho):** adiciona, ajusta e revalida os itens, com cotação de frete por distância para Maceió e região.
+- **Pedido:** finalizar pedido e acompanhar em "Meus pedidos" (o pagamento é só visual, sem cobrança).
+- **Conta:** cadastro e login com confirmação por e-mail, recuperação de senha, dados pessoais e endereços.
 - **Páginas legais:** termos de uso, privacidade e entregas.
-- **Base visual:** tokens de cor e componentes reutilizáveis, mostrados na vitrine `/dev/tokens`.
 
-**Planejado para o MVP** (ver `docs/01-produto/mvp-corte.md`):
+**Administração (no ar):** Painel com o resumo do dia, Estoque (saldo e movimentos), Produtos (cadastro, edição e foto), Pedidos (fila e mudança de status) e Entrega (origem e valores do frete, com simulador). A API distingue cliente e administrador e protege cada rota por papel.
 
-- Catálogo com filtros e página de produto.
-- Geladeira (carrinho).
-- Checkout com Pix e cartão, entrega por distância e e-mail de confirmação do pedido.
-- Lista de pedidos do cliente e painel admin para cadastrar cervejas e ver pedidos.
-
-**Depois do MVP:** Mix & Match (packs personalizados) e Clube do Leguelé (assinatura).
+**Depois do MVP:** Mix & Match (packs personalizados) e Clube do Leguelé (assinatura). Escopo em `docs/01-produto/mvp-corte.md`.
 
 ## Stack
 
@@ -45,7 +42,7 @@ Monorepo com pnpm e Turborepo:
 **Dados e login:** Supabase só para PostgreSQL, autenticação e arquivos. A API valida o JWT e é a única a acessar o banco.
 **Testes:** Vitest e Testing Library (site, com axe-core para acessibilidade), Vitest e Supertest (API) e Playwright com viewport de celular (E2E).
 **CI:** GitHub Actions a cada PR: lint, formatação, regra de camadas, tipos, migrations em sincronia, testes, build e E2E.
-**Hospedagem prevista:** site e API na Vercel (a API como função serverless). Ver o ADR-002.
+**Hospedagem:** site e API na Vercel (a API como função serverless, [ADR-002](docs/03-decisoes/ADR-002-hospedagem-api.md)) e banco, login e fotos no Supabase, tudo em plano gratuito.
 
 ## Onde olhar no código
 
@@ -63,29 +60,30 @@ Monorepo com pnpm e Turborepo:
 
 Cada módulo da API separa as camadas, e o `dependency-cruiser` falha o `pnpm lint` se o domínio importar framework.
 
-## Como rodar
+## Como rodar (5 passos)
 
-Requisitos: Node na versão do `.nvmrc` e pnpm na versão do campo `packageManager` do `package.json` (via Corepack ou `npm i -g pnpm`). O banco local precisa de Docker.
+Requisitos: **Node** na versão do `.nvmrc`, **pnpm** na versão do campo `packageManager` do `package.json` (`corepack enable`) e **Docker** rodando (o banco e o login locais vêm do Supabase CLI).
 
-Todos os comandos na raiz do repositório:
+1. **Instale:** `pnpm install` (na raiz do repositório).
+2. **Suba o banco e o login locais:** `pnpm db:signing-key` (uma vez) e `pnpm db:start`. Depois, `pnpm exec supabase status -o env` mostra as chaves locais, que são só de desenvolvimento.
+3. **Configure as variáveis:** `cp apps/api/.env.example apps/api/.env` e `cp apps/web/.env.example apps/web/.env.local`, e preencha com os valores do passo 2, incluindo `SUPABASE_ANON_KEY` (no site e na API) e `SUPABASE_SERVICE_ROLE_KEY` (só na API, usada pelo seed) (lista e explicação em [`apps/api/README.md`](apps/api/README.md)). No local, `DATABASE_URL` e `DIRECT_URL` são `postgresql://postgres:postgres@127.0.0.1:54322/postgres`, `SUPABASE_URL` é `http://127.0.0.1:54321` (não `localhost`), `MAPS_ADAPTER=local` calcula o frete sem rede nem chave, e `ADMIN_EMAIL` e `ADMIN_SEED_PASSWORD` são a conta admin local que você escolhe. Os arquivos `.env` ficam fora do git: **nunca** coloque chave ou senha em commit.
+4. **Crie as tabelas e os dados de exemplo:** `pnpm db:reset` (migrations e seed do catálogo e do admin local; recria o banco local).
+5. **Abra o site:** `pnpm dev` e acesse http://localhost:3000 (API em http://localhost:3333, Swagger em http://localhost:3333/docs). Os e-mails de confirmação locais caem no Mailpit (endereço em `pnpm exec supabase status`).
+
+Para ver o painel, entre com o `ADMIN_EMAIL` do passo 3 e abra `/admin`.
+
+Outros comandos, todos na raiz:
 
 | Comando | O que faz |
 | --- | --- |
-| `pnpm install` | Instala as dependências |
-| `pnpm dev` | Sobe o site (http://localhost:3000) e a API (http://localhost:3333/health) e compila o `@leguele/shared` em watch (turbo: `shared#build` antes) |
 | `pnpm test` | Testes unitários e de componente (Vitest) |
-| `pnpm test:e2e` | Testes E2E (Playwright); sobe web e API sozinho |
+| `pnpm test:e2e` | Testes E2E (Playwright); sobe web e API sozinho (antes, uma vez: `pnpm --filter @leguele/web exec playwright install chromium`) |
 | `pnpm lint` | ESLint e regra de camadas (dependency-cruiser) |
 | `pnpm format:check` | Verifica a formatação (Prettier); `pnpm format` corrige |
 | `pnpm typecheck` | Checagem de tipos |
 | `pnpm build` | Build de todos os pacotes |
-| `pnpm db:start` / `pnpm db:stop` | Sobe e para o Supabase local |
-| `pnpm db:migrate` / `pnpm db:reset` / `pnpm db:seed` | Migrations, recriação do banco e seed |
-| `pnpm db:check` | Falha se o schema do Prisma não tiver migration |
-
-Na primeira vez, rode `pnpm --filter @leguele/web exec playwright install chromium` para o E2E.
-
-Banco local, variáveis de ambiente (`apps/api/.env`, a partir do `.env.example`) e como criar módulos: `apps/api/README.md`.
+| `pnpm db:stop` | Para o Supabase local |
+| `pnpm db:migrate` / `pnpm db:seed` / `pnpm db:check` | Nova migration, só o seed, e falha se o schema não tiver migration |
 
 ## Documentação
 
