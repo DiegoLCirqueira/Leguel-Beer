@@ -93,6 +93,14 @@ describe("/dev/tokens", () => {
     expect(screen.getByTestId("exemplo-skeleton")).toBeInTheDocument();
   });
 
+  it("mostra o esqueleto das telas da conta, sem um segundo main", () => {
+    render(<DevTokens />);
+
+    const exemplo = screen.getByTestId("exemplo-esqueleto-de-conta");
+    expect(within(exemplo).getByRole("status")).toHaveTextContent("Carregando seus pedidos");
+    expect(exemplo.querySelector("main")).toBeNull();
+  });
+
   it("mostra o bloco de preço com desconto, o cabeçalho do produto, a barra fixa e o estado não encontrado", () => {
     render(<DevTokens />);
 

@@ -11,4 +11,11 @@ describe("EsqueletoDeConta", () => {
     expect(container.querySelectorAll('[aria-hidden="true"].animate-pulse')).toHaveLength(4);
     expect(screen.queryByRole("heading")).toBeNull();
   });
+
+  it("vira um div quando já está dentro de outro main (a vitrine)", () => {
+    const { container } = render(<EsqueletoDeConta aviso="x" elemento="div" />);
+
+    expect(container.querySelector("main")).toBeNull();
+    expect(container.firstElementChild?.tagName).toBe("DIV");
+  });
 });
