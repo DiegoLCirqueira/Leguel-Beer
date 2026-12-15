@@ -1,9 +1,15 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { Button } from "@/components/ui";
+import {
+  AvisoMaioridade,
+  Button,
+  FioComLupulo,
+  Icone18Mais,
+  TituloComFaiscas,
+} from "@/components/ui";
 
 type Props = {
   retorno: string;
@@ -27,7 +33,7 @@ export function MaioridadePergunta({ retorno, confirmar }: Props) {
   }, [voltou, negado]);
 
   return (
-    <main className="relative isolate flex min-h-dvh flex-col items-center justify-center overflow-hidden bg-fundo px-6 py-10 text-center">
+    <main className="relative isolate flex min-h-dvh flex-col items-center justify-center overflow-hidden bg-fundo px-6 py-10 text-center [@media(max-height:700px)]:py-4">
       <Image
         src="/maioridade/fundo.webp"
         quality={90}
@@ -46,6 +52,14 @@ export function MaioridadePergunta({ retorno, confirmar }: Props) {
         className="pointer-events-none absolute left-0 top-0 -z-10 w-48 max-w-[55%] select-none"
       />
       <Image
+        src="/maioridade/folhagem-topo.webp"
+        alt=""
+        width={420}
+        height={351}
+        priority
+        className="pointer-events-none absolute right-0 top-0 -z-10 w-48 max-w-[55%] -scale-x-100 select-none"
+      />
+      <Image
         src="/maioridade/folhagem-base.webp"
         alt=""
         width={420}
@@ -53,7 +67,7 @@ export function MaioridadePergunta({ retorno, confirmar }: Props) {
         priority
         className="pointer-events-none absolute bottom-0 right-0 -z-10 w-[clamp(3rem,calc((100dvh-472px)/1.85),10rem)] max-w-[45%] select-none"
       />
-      <div className="flex w-full max-w-sm flex-col items-center gap-6">
+      <div className="flex w-full max-w-sm flex-col items-center gap-6 [@media(max-height:700px)]:gap-3">
         <Image
           src="/maioridade/logo.webp"
           quality={90}
@@ -62,7 +76,7 @@ export function MaioridadePergunta({ retorno, confirmar }: Props) {
           height={500}
           sizes="128px"
           priority
-          className="size-32"
+          className="size-32 [@media(max-height:700px)]:size-20"
         />
         {negado ? (
           <>
@@ -85,23 +99,36 @@ export function MaioridadePergunta({ retorno, confirmar }: Props) {
           </>
         ) : (
           <>
-            <h1
-              ref={tituloPergunta}
-              tabIndex={-1}
-              className="font-titulo text-balance text-3xl text-texto outline-none"
-            >
-              Você tem 18 anos ou mais?
-            </h1>
-            <p className="text-texto-suave">Para entrar, confirme sua idade.</p>
+            <TituloComFaiscas ref={tituloPergunta} focavel>
+              <span className="text-balance">
+                Você tem <span className="text-primaria">18 anos</span> ou mais?
+              </span>
+            </TituloComFaiscas>
+            <p className="text-texto">
+              Para acessar o site e conhecer nossas cervejas artesanais, confirme sua idade.
+            </p>
+            <FioComLupulo />
             <form action={confirmar} className="flex w-full flex-col gap-3">
               <input type="hidden" name="retorno" value={retorno} />
-              <Button type="submit" iconLeft={<Check aria-hidden="true" className="size-5" />}>
-                Sim, tenho 18 anos ou mais
+              <Button
+                type="submit"
+                aria-label="Sim, tenho 18 anos ou mais"
+                iconLeft={<Icone18Mais />}
+                pinIconRight
+                iconRight={<ChevronRight aria-hidden="true" className="size-5" />}
+              >
+                Sim, tenho 18+
               </Button>
-              <Button variant="outline" onClick={() => setNegado(true)}>
+              <Button
+                variant="outline"
+                pinIconRight
+                iconRight={<ChevronRight aria-hidden="true" className="size-5" />}
+                onClick={() => setNegado(true)}
+              >
                 Não
               </Button>
             </form>
+            <AvisoMaioridade comTitulo={false} />
           </>
         )}
       </div>

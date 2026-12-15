@@ -1,5 +1,5 @@
-/** Aviso "18+" do cadastro: selo com o escudo e a lei que proíbe vender bebida alcoólica a menores. */
-export function AvisoMaioridade() {
+/** Aviso "18+" do cadastro (`comTitulo={false}` tira a frase de destaque, como na Maioridade): selo com o escudo e a lei que proíbe vender bebida alcoólica a menores. */
+export function AvisoMaioridade({ comTitulo = true }: { comTitulo?: boolean }) {
   return (
     <div
       role="note"
@@ -26,7 +26,9 @@ export function AvisoMaioridade() {
         </text>
       </svg>
       <div className="flex flex-col gap-0.5">
-        <p className="font-bold text-primaria">É necessário ser maior de 18 anos.</p>
+        {comTitulo ? (
+          <p className="font-bold text-primaria">É necessário ser maior de 18 anos.</p>
+        ) : null}
         <p className="text-sm text-texto">
           A venda de bebidas alcoólicas é proibida para menores de 18 anos (Lei nº 13.106/2015).
         </p>
