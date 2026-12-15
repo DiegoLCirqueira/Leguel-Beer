@@ -96,6 +96,7 @@ Nota de entrada do vault da Leguelé Beer: por onde começar e onde está cada c
 - [[plano-fim-mvp]]: plano de execução do fim do MVP (telas e APIs que faltam, ordem, donos e paralelismo).
 - [[2026-11-29]]: daily de 29 e 30/11 (design exato do Diego em 17 telas e o layout global, checklist e pendências).
 - [[2026-12-01]]: daily de 30/11 e 1/12 (navegação em 3 abas, notas do Diego, Conta rica, Pagamento confirmado e a fila de specs #455 a #462).
+- [[2026-12-14]]: daily de 14/12 (restauração do backup na nova máquina, ambiente local refeito, correção dos testes de arquitetura no Mac e WIP de Produto).
 - [[licoes-aprendidas]]: erros da banda e a regra que cada um gerou (todo agente lê no início de cada ordem).
 
 ## Como abrir no Obsidian
