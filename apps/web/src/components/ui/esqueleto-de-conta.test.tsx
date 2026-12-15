@@ -18,4 +18,11 @@ describe("EsqueletoDeConta", () => {
     expect(container.querySelector("main")).toBeNull();
     expect(container.firstElementChild?.tagName).toBe("DIV");
   });
+
+  it("o título nunca passa da largura da tela: tem largura máxima de 100%", () => {
+    const { container } = render(<EsqueletoDeConta aviso="x" />);
+
+    // Em 195 px o w-56 fixo (224 px) vazava 61 px para fora da vitrine (E2E card-cerveja).
+    expect(container.querySelector('[aria-hidden="true"].animate-pulse')).toHaveClass("max-w-full");
+  });
 });
