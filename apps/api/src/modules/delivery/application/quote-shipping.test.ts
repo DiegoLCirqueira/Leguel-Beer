@@ -193,4 +193,74 @@ describe("QuoteShipping", () => {
     expect(router.received).toEqual([]);
     expect(fridgeReads).toBe(0);
   });
+
+  describe("o endereço muda enquanto a rota é calculada", () => {
+    const NOVA_ORIGEM = { latitude: -9.7, longitude: -35.8 };
+
+    async function comRotaLenta(
+      aoCalcular: (addresses: InMemoryAddressRepository) => Promise<void>,
+    ) {
+      const { addresses, quote } = await setup({
+        distanceMeters: 5_200,
+        subtotalCents: 9_050,
+        settings: { ...SETTINGS, origem: NOVA_ORIGEM },
+      });
+      const router = {
+        routeDistanceMeters: async () => {
+          await aoCalcular(addresses);
+          return 8_000;
+        },
+      };
+      const comRota = new QuoteShipping(
+        addresses,
+        { get: async () => ({ ...SETTINGS, origem: NOVA_ORIGEM }) },
+        router,
+        { subtotalCents: async () => 9_050 },
+      );
+      return { addresses, quote: comRota, semRota: quote };
+    }
+
+    it("endereço que mudou de lugar: a distância calculada para o lugar antigo não é gravada nele", async () => {
+      const novoLugar = { latitude: -9.5, longitude: -35.5 };
+      const { addresses, quote } = await comRotaLenta(async (repo) => {
+        await repo.update("owner-1", (atuais) => ({
+          addresses: atuais.map((a) => ({
+            ...a,
+            coordinates: novoLugar,
+            distanceMeters: 1_234,
+            routeOrigin: ORIGIN,
+          })),
+          result: undefined,
+        }));
+      });
+
+      await quote.execute("owner-1", "casa");
+
+      expect((await addresses.list("owner-1"))[0]).toMatchObject({
+        coordinates: novoLugar,
+        distanceMeters: 1_234,
+        routeOrigin: ORIGIN,
+      });
+    });
+
+    it("endereço apagado no meio do cálculo: a cotação falha como não encontrado, sem recriar nada", async () => {
+      const { addresses, quote } = await comRotaLenta(async (repo) => {
+        await repo.update("owner-1", () => ({ addresses: [], result: undefined }));
+      });
+
+      await expect(quote.execute("owner-1", "casa")).rejects.toBeInstanceOf(NotFoundError);
+      expect(await addresses.list("owner-1")).toEqual([]);
+    });
+
+    it("sem mudança no meio do caminho, a distância nova é gravada com a origem usada", async () => {
+      const { addresses, quote } = await comRotaLenta(async () => undefined);
+
+      await quote.execute("owner-1", "casa");
+
+      expect((await addresses.list("owner-1"))[0]).toMatchObject({
+        distanceMeters: 8_000,
+        routeOrigin: NOVA_ORIGEM,
+      });
+    });
+  });
 });
