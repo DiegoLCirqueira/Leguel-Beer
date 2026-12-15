@@ -25,16 +25,24 @@ test.describe("Estoque do admin", () => {
     );
     expect(sobra).toBeLessThanOrEqual(0);
 
+    // Uma cerveja que nenhum outro spec espera esgotada ou com estoque baixo; o efeito é desfeito no fim.
     await page
+      .getByRole("listitem")
+      .filter({ hasText: "Ponta Verde Pilsen" })
       .getByRole("link", { name: /Ajustar e histórico/ })
-      .first()
       .click();
     await expect(page).toHaveURL(/\/admin\/estoque\/[0-9a-f-]{36}$/);
+    await page.locator("#tipo-do-ajuste").selectOption("entrada");
     await page.getByLabel("Quantidade").fill("1");
     await page.getByLabel(/Motivo/).fill("Teste E2E");
     await page.getByRole("button", { name: "Registrar ajuste" }).click();
-
     await expect(page.getByText("Teste E2E").first()).toBeVisible();
+
+    await page.locator("#tipo-do-ajuste").selectOption("perda");
+    await page.getByLabel("Quantidade").fill("1");
+    await page.getByLabel(/Motivo/).fill("Desfaz o Teste E2E");
+    await page.getByRole("button", { name: "Registrar ajuste" }).click();
+    await expect(page.getByText("Desfaz o Teste E2E").first()).toBeVisible();
   });
 
   test("quem não entrou não vê o estoque", async ({ page }) => {
