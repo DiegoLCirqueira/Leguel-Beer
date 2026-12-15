@@ -129,6 +129,33 @@ describe("criarEConfirmarPedido", () => {
     expect(await criarEConfirmarPedido(dados)).toMatchObject({ tipo: "recusado", codigo: code });
   });
 
+  it.each(["MAPS_UNAVAILABLE", "DELIVERY_SETTINGS_MISSING"])(
+    "503 %s vira recusado com a mensagem que a API devolve",
+    async (code) => {
+      const message = "Não conseguimos calcular o frete agora. Tente de novo em instantes.";
+      respostas({ status: 503, corpo: { code, message } });
+
+      expect(await criarEConfirmarPedido(dados)).toEqual({
+        tipo: "recusado",
+        codigo: code,
+        mensagem: message,
+      });
+    },
+  );
+
+  it.each([
+    ["OUT_OF_DELIVERY_AREA", 422, {}],
+    ["OUT_OF_STOCK", 409, { cervejas: [{ cervejaId: "c1", nome: "IPA" }], ajustes: [] }],
+  ])("%s segue com a mensagem do servidor", async (code, status, extra) => {
+    respostas({ status, corpo: { code, message: "Texto do servidor.", ...extra } });
+
+    expect(await criarEConfirmarPedido(dados)).toMatchObject({
+      tipo: "recusado",
+      codigo: code,
+      mensagem: "Texto do servidor.",
+    });
+  });
+
   it("TOTAL_CHANGED traz o total atual e os ajustes", async () => {
     respostas({
       status: 409,
