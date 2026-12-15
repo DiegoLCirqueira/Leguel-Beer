@@ -8,42 +8,44 @@ import { guardarEstoque } from "./estoque-banco";
 beforeEach(() => psql.mockReset());
 
 describe("guardarEstoque", () => {
-  it("lê o estoque de todas as cervejas e devolve a função que o restaura", () => {
-    psql.mockReturnValueOnce('[{"id":"a","stock":6},{"id":"b","stock":0}]');
+  it("lê só o estoque das cervejas pedidas, pelo slug, e nunca o das outras", () => {
+    psql.mockReturnValueOnce('[{"slug":"mare-alta","stock":6}]');
 
-    const restaurar = guardarEstoque();
+    guardarEstoque(["mare-alta"]);
 
-    expect(psql).toHaveBeenCalledTimes(1);
-    expect(psql.mock.calls[0]?.[0]).toMatch(/select .*json_agg.*from beers/is);
-    restaurar();
+    const sql = String(psql.mock.calls[0]?.[0]);
+    expect(sql).toMatch(/from beers/i);
+    expect(sql).toContain("'mare-alta'");
+    expect(sql).toMatch(/where slug in/i);
+  });
+
+  it("restaura só as cervejas guardadas e só para cima: nunca baixa o que outro spec subiu", () => {
+    psql.mockReturnValueOnce('[{"slug":"mare-alta","stock":6},{"slug":"umbu-gose","stock":14}]');
+
+    guardarEstoque(["mare-alta", "umbu-gose"])();
+
     expect(psql).toHaveBeenCalledTimes(2);
     const sql = String(psql.mock.calls[1]?.[0]);
     expect(sql).toMatch(/update beers/i);
-    expect(sql).toContain('"id":"a","stock":6');
-    expect(sql).toContain('"id":"b","stock":0');
+    expect(sql).toMatch(/set stock = greatest\(/i);
+    expect(sql).toContain('"slug":"mare-alta","stock":6');
+    expect(sql).toContain('"slug":"umbu-gose","stock":14');
+    expect(sql).toMatch(/where b\.slug = r\.slug/i);
   });
 
-  it("restaura só a coluna do estoque, sem tocar no resto da cerveja", () => {
-    psql.mockReturnValueOnce('[{"id":"a","stock":6}]');
+  it("aspas simples nos slugs ou no JSON não quebram o SQL", () => {
+    psql.mockReturnValueOnce('[{"slug":"o\'brien","stock":1}]');
 
-    guardarEstoque()();
+    guardarEstoque(["o'brien"])();
 
-    const sql = String(psql.mock.calls[1]?.[0]);
-    expect(sql).toMatch(/set stock = /i);
-    expect(sql).not.toMatch(/set .*(name|price|slug)/i);
-  });
-
-  it("aspas simples no JSON não quebram o SQL", () => {
-    psql.mockReturnValueOnce('[{"id":"o\'brien","stock":1}]');
-
-    guardarEstoque()();
-
+    expect(String(psql.mock.calls[0]?.[0])).toContain("o''brien");
     expect(String(psql.mock.calls[1]?.[0])).toContain("o''brien");
   });
 
-  it("sem cervejas no banco, avisa em vez de restaurar nada", () => {
-    psql.mockReturnValueOnce("");
+  it("sem slugs ou com slug que não existe no banco, avisa em vez de restaurar nada", () => {
+    expect(() => guardarEstoque([])).toThrow(/informe/i);
 
-    expect(() => guardarEstoque()).toThrow(/sem cervejas/i);
+    psql.mockReturnValueOnce("");
+    expect(() => guardarEstoque(["nao-existe"])).toThrow(/nao-existe/);
   });
 });
