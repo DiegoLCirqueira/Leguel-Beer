@@ -21,6 +21,14 @@ type Props = {
   retorno: string;
 };
 
+const ORDEM_DOS_CAMPOS = ["nome", "telefone", "dataNascimento"];
+
+/** Leva o foco ao primeiro campo com erro, na ordem da tela, para o leitor de tela anunciá-lo. */
+function focarPrimeiroInvalido(erros: Record<string, string>) {
+  const primeiro = ORDEM_DOS_CAMPOS.find((campo) => campo in erros);
+  if (primeiro) document.getElementById(primeiro)?.focus();
+}
+
 const dataBr = (iso: string) => iso.split("-").reverse().join("/");
 
 /** Dados pessoais (tela 19): nome, telefone e nascimento editáveis; o e-mail só se lê. */
@@ -53,6 +61,7 @@ export function FormularioDeDadosPessoais({ perfil, retorno }: Props) {
         if (campo && !(campo in novos)) novos[campo] = problema.message;
       }
       setErros(novos);
+      focarPrimeiroInvalido(novos);
       return;
     }
     setErros({});
@@ -66,6 +75,7 @@ export function FormularioDeDadosPessoais({ perfil, retorno }: Props) {
         roteador.refresh();
       } else if (resultado.tipo === "invalido") {
         setErros(resultado.erros);
+        focarPrimeiroInvalido(resultado.erros);
       } else if (resultado.tipo === "sem-sessao") {
         setFalha("Sua sessão acabou. Entre de novo para continuar.");
       } else {
