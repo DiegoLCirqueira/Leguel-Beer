@@ -10,7 +10,7 @@ import type { Prisma } from "../../../generated/prisma/client.js";
 import { paymentOf } from "./payment-of.js";
 import { STATUS_BY_ROW } from "./prisma-order-repository.js";
 
-const ROW_BY_STATUS = Object.fromEntries(
+export const ROW_BY_STATUS = Object.fromEntries(
   Object.entries(STATUS_BY_ROW).map(([row, status]) => [status, row]),
 ) as Record<StatusDoPedido, keyof typeof STATUS_BY_ROW>;
 
