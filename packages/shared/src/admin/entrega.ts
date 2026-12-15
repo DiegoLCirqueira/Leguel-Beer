@@ -22,3 +22,43 @@ export const configuracoesDeEntregaSchema = z.strictObject({
 });
 
 export type ConfiguracoesDeEntrega = z.infer<typeof configuracoesDeEntregaSchema>;
+
+/** O endereço da origem, como o formulário o edita. */
+const origemSchema = configuracoesDeEntregaSchema.shape.origem;
+
+/**
+ * O que o admin lê: as mesmas configurações, mas a origem pode vir `null` enquanto ele ainda não
+ * a editou (o valor inicial do seed só tem coordenadas, sem endereço).
+ */
+export const configuracoesDeEntregaDoAdminSchema = configuracoesDeEntregaSchema.extend({
+  origem: origemSchema.nullable(),
+});
+
+export type ConfiguracoesDeEntregaDoAdmin = z.infer<typeof configuracoesDeEntregaDoAdminSchema>;
+
+/** Subtotal máximo do simulador: o mesmo teto do frete grátis. */
+const SUBTOTAL_MAXIMO_CENTAVOS = 1_000_000;
+
+/** Simulador: o destino é a origem (teste) ou um endereço, e um subtotal. Nada é gravado. */
+export const simularFreteSchema = z.strictObject({
+  destino: z.discriminatedUnion("tipo", [
+    z.strictObject({ tipo: z.literal("origem") }),
+    z.strictObject({ tipo: z.literal("endereco"), ...origemSchema.shape }),
+  ]),
+  subtotalCentavos: z.int().min(0).max(SUBTOTAL_MAXIMO_CENTAVOS),
+});
+
+export type SimularFrete = z.infer<typeof simularFreteSchema>;
+
+/** Resultado do simulador, com as configurações salvas. A distância é de rota, em metros. */
+export const simulacaoDeFreteSchema = z.discriminatedUnion("naArea", [
+  z.strictObject({
+    naArea: z.literal(true),
+    distanciaMetros: z.int().min(0),
+    freteCentavos: z.int().min(0),
+    gratis: z.boolean(),
+  }),
+  z.strictObject({ naArea: z.literal(false), distanciaMetros: z.int().min(0).nullable() }),
+]);
+
+export type SimulacaoDeFrete = z.infer<typeof simulacaoDeFreteSchema>;

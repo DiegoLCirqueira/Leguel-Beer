@@ -119,8 +119,18 @@ export { criarCervejaSchema, editarCervejaSchema } from "./admin/cerveja.js";
 export type { CriarCerveja, EditarCerveja } from "./admin/cerveja.js";
 export { ajusteDeEstoqueSchema, variacaoDoAjuste } from "./admin/estoque.js";
 export type { AjusteDeEstoque } from "./admin/estoque.js";
-export { configuracoesDeEntregaSchema } from "./admin/entrega.js";
-export type { ConfiguracoesDeEntrega } from "./admin/entrega.js";
+export {
+  configuracoesDeEntregaDoAdminSchema,
+  configuracoesDeEntregaSchema,
+  simulacaoDeFreteSchema,
+  simularFreteSchema,
+} from "./admin/entrega.js";
+export type {
+  ConfiguracoesDeEntrega,
+  ConfiguracoesDeEntregaDoAdmin,
+  SimulacaoDeFrete,
+  SimularFrete,
+} from "./admin/entrega.js";
 export {
   cervejaDoAdminSchema,
   consultaDeCervejasDoAdminSchema,
