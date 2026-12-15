@@ -1,6 +1,7 @@
 "use server";
 
 import {
+  FOTO_TAMANHO_MAXIMO_BYTES,
   criarCervejaSchema,
   editarCervejaSchema,
   type CriarCerveja,
@@ -46,6 +47,10 @@ export async function enviarFotoAction(id: string, formulario: FormData): Promis
   if (!token) return { tipo: "sem-sessao" };
   const arquivo = formulario.get("foto");
   if (!(arquivo instanceof File)) return { tipo: "erro" };
+  // Recusa pelo tamanho declarado antes de ler o conteúdo para a memória.
+  if (arquivo.size > FOTO_TAMANHO_MAXIMO_BYTES) {
+    return { tipo: "recusado", mensagem: "A foto precisa ser um WebP de até 40 KB." };
+  }
   const bytes = new Uint8Array(await arquivo.arrayBuffer());
   return enviarFotoDaCerveja(token, String(id), bytes, {
     SUPABASE_URL: process.env.SUPABASE_URL,

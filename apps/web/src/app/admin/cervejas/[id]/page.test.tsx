@@ -3,15 +3,17 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { lerToken, buscar, catalogo, editar, enviarFoto, comprimir, atualizar } = vi.hoisted(() => ({
-  lerToken: vi.fn(),
-  buscar: vi.fn(),
-  catalogo: vi.fn(),
-  editar: vi.fn(),
-  enviarFoto: vi.fn(),
-  comprimir: vi.fn(),
-  atualizar: vi.fn(),
-}));
+const { lerToken, buscar, catalogo, editar, enviarFoto, comprimir, atualizar, empurrar } =
+  vi.hoisted(() => ({
+    empurrar: vi.fn(),
+    lerToken: vi.fn(),
+    buscar: vi.fn(),
+    catalogo: vi.fn(),
+    editar: vi.fn(),
+    enviarFoto: vi.fn(),
+    comprimir: vi.fn(),
+    atualizar: vi.fn(),
+  }));
 vi.mock("@/lib/auth/servidor", () => ({ lerTokenDeAcesso: lerToken }));
 vi.mock("@/lib/admin/cervejas", () => ({ buscarCervejaDoAdmin: buscar }));
 vi.mock("@/lib/catalogo/buscar", () => ({ buscarCatalogo: catalogo }));
@@ -24,7 +26,7 @@ vi.mock("next/navigation", () => ({
   notFound: () => {
     throw new Error("NOT_FOUND");
   },
-  useRouter: () => ({ push: vi.fn(), refresh: atualizar }),
+  useRouter: () => ({ push: empurrar, refresh: atualizar }),
 }));
 
 import EditarProduto from "./page";
@@ -157,6 +159,21 @@ describe("/admin/cervejas/[id]", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "A foto precisa ser um WebP de até 40 KB.",
+    );
+  });
+
+  it("foto com a sessão sem permissão no armazenamento leva a entrar e volta à cerveja", async () => {
+    comprimir.mockResolvedValue(new File([new Uint8Array([1])], "f.webp", { type: "image/webp" }));
+    enviarFoto.mockResolvedValue({ tipo: "sem-sessao" });
+    await abrir();
+
+    await userEvent.upload(
+      screen.getByLabelText("Trocar foto"),
+      new File([new Uint8Array([9])], "foto.png", { type: "image/png" }),
+    );
+
+    await vi.waitFor(() =>
+      expect(empurrar).toHaveBeenCalledWith(`/entrar?retorno=%2Fadmin%2Fcervejas%2F${ID}`),
     );
   });
 });
