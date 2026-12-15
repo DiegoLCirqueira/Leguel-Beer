@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -95,8 +95,9 @@ describe("FormularioDeEntrega", () => {
     let liberar: (v: unknown) => void = () => undefined;
     salvar.mockReturnValue(new Promise((r) => (liberar = r)));
     render(<FormularioDeEntrega inicial={inicial} />);
-    const botao = screen.getByRole("button", { name: "Salvar" });
-    await userEvent.dblClick(botao);
+    const form = screen.getByRole("form", { name: "Configurações de entrega" });
+    fireEvent.submit(form);
+    fireEvent.submit(form);
     expect(salvar).toHaveBeenCalledTimes(1);
     liberar({ tipo: "ok" });
   });
