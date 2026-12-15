@@ -1,5 +1,6 @@
 ---
-status: rascunho
+status: pronto
+conferido: 2026-12-16
 modulo: catalogo
 card-notion: https://app.notion.com/p/3fd490a7ac7d81c5ba2cf6a3db8448c6
 prioridade: P0

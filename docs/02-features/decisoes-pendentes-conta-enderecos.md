@@ -58,7 +58,7 @@ Funcionalidade: Editar endereço
 ## 5. Aviso de fora da área
 
 - **Hoje:** o endereço fora da área é salvo e ganha o selo "Fora da área" na lista; a Geladeira e o checkout mostram "Ainda não entregamos neste endereço". O formulário não avisa na hora de salvar.
-- **Recomendação:** avisar **depois de salvar**, como a spec: ao voltar à lista, um aviso no topo "Salvamos o endereço, mas ainda não entregamos nele." com o selo no cartão. O site nunca calcula a área; a API devolve o resultado. O frete é calculado no nosso servidor (`MAPS_ADAPTER=local`), sem custo de mapas.
+- **Recomendação:** avisar **depois de salvar**, como a spec: ao voltar à lista, um aviso no topo (na implementação: "Endereço fora da área de entrega. No momento, ainda não atendemos esta região. Escolha outro endereço.") com o selo no cartão. O site nunca calcula a área; a API devolve o resultado. O frete é calculado no nosso servidor (`MAPS_ADAPTER=local`), sem custo de mapas.
 - **Alternativa:** avisar **antes de salvar**, ao completar o CEP e o número, com uma consulta de cotação à API. Mais gentil, mas gasta uma chamada por tentativa (o limite por conta de [[qualidade-compra]] passa a contar) e o resultado só é confiável com rua e número completos.
 
 ## 6. Tela de dados pessoais
