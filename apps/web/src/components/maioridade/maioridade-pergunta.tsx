@@ -33,7 +33,7 @@ export function MaioridadePergunta({ retorno, confirmar }: Props) {
   }, [voltou, negado]);
 
   return (
-    <main className="relative isolate flex min-h-dvh flex-col items-center justify-center overflow-hidden bg-fundo px-6 py-10 text-center">
+    <main className="relative isolate flex min-h-dvh flex-col items-center justify-center overflow-hidden bg-fundo px-6 py-10 text-center [@media(max-height:700px)]:py-4">
       <Image
         src="/maioridade/fundo.webp"
         quality={90}
@@ -67,7 +67,7 @@ export function MaioridadePergunta({ retorno, confirmar }: Props) {
         priority
         className="pointer-events-none absolute bottom-0 right-0 -z-10 w-[clamp(3rem,calc((100dvh-472px)/1.85),10rem)] max-w-[45%] select-none"
       />
-      <div className="flex w-full max-w-sm flex-col items-center gap-6">
+      <div className="flex w-full max-w-sm flex-col items-center gap-6 [@media(max-height:700px)]:gap-3">
         <Image
           src="/maioridade/logo.webp"
           quality={90}
@@ -76,7 +76,7 @@ export function MaioridadePergunta({ retorno, confirmar }: Props) {
           height={500}
           sizes="128px"
           priority
-          className="size-32"
+          className="size-32 [@media(max-height:700px)]:size-20"
         />
         {negado ? (
           <>
