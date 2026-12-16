@@ -5,7 +5,7 @@ atualizado: 2026-12-16
 
 # Handoff
 
-Sobrescrito pelo Orchestrator ao fim de cada ordem. A próxima conversa começa lendo este arquivo, a daily mais recente ([[2026-12-15]]) e [[licoes-aprendidas]].
+Sobrescrito pelo Orchestrator ao fim de cada ordem. A próxima conversa começa lendo este arquivo, a daily mais recente ([[2026-12-16]]) e [[licoes-aprendidas]].
 
 ## Última ordem: telas 1 a 10, Admin e produção (15/12, noite)
 
@@ -18,6 +18,14 @@ Sobrescrito pelo Orchestrator ao fim de cada ordem. A próxima conversa começa 
 - **Mergeados em 14 e 15/12:** a lista de PRs está na [[2026-12-14]] e na [[2026-12-15]].
 - **Portais do Maestri:** "Leguelé iPhone 390" = localhost (o dev roda do worktree `leguele-audit-main`, branch `main`); "Leguelé Android" = site publicado.
 - **Fluxo de pagamento** ([[ADR-024-fluxo-direto-a-pagamento-confirmado]]): "Finalizar pedido" vai direto a "Pagamento confirmado" ([[checkout]], [[pagamento]]).
+
+## Estado em 16/12 à noite (#586 a #600)
+
+- **Daily do dia:** [[2026-12-16]] (a [[2026-12-15]] cobriu até o #583). **Prazo do projeto: 23/12**; congelamento de código em 21/12 ([[plano-de-encerramento]], com o que já foi feito e o que falta por dono e data).
+- **Produção:** API Ready com `/health` `{status: ok, database: up, version: 7cd8c50}` e smoke 4/4 (Devops); o Orchestrator informa **1e9bbb8 ou mais nova**, então conferir `version` em `/health`. Site com prova só pelo deploy `55abc75` (reconferir em 17/12). **31 migrations** aplicadas, nenhuma pendente. Checklist: [[checklist-producao]].
+- **Entregas de hoje:** textos de sabor propostos (#586), auditoria do vault (#592), auditoria LGPD e estimativa de excluir/exportar conta, **texto legal na spec** (#595, **o código não mudou**), plano e checklist (#597), material de entrega, Geladeira sem transação na leitura e **teste de carga leve** (#589), `isUniqueViolation`, logs seguros e `x-request-id` desde o leitor de corpo. Detalhe na [[2026-12-16]].
+- **Decisões vetáveis do Orchestrator:** texto legal só na spec (Front implementa em PR de código com `legal-versions.ts` e os 2 testes que fixam datas); retenção "ao encerrar o projeto os dados de demonstração são apagados" é **compromisso do Diego** (não está no ADR-020); excluir/exportar conta fica para depois, com pedido por e-mail e resposta em 15 dias; carga leve e leitura da Geladeira sem transação mantidas.
+- **Notas novas:** [[auditoria-lgpd]], [[estimativa-excluir-conta]], [[material-de-entrega]], [[textos-de-sabor-propostos]], [[aceite-adrs-019-e-025]], [[roteiro-de-demonstracao]], [[limites-e-custos-free]].
 
 ## Leva de 15/12 a 16/12 (#523 a #583), na `main`
 
@@ -44,6 +52,8 @@ Sobrescrito pelo Orchestrator ao fim de cada ordem. A próxima conversa começa 
 5. Limpeza final: revogar o token do GitHub e apagar os segredos temporários.
 
 ## Pendências do Diego
+
+- **Aceitar ou vetar** o ADR-019 e o ADR-025 ([[aceite-adrs-019-e-025]]); **aprovar os textos de sabor** ([[textos-de-sabor-propostos]]); **aprovar o texto legal** da [[termos-privacidade]] e a retenção, e decidir excluir/exportar conta para depois ([[auditoria-lgpd]]).
 
 - **Preencher a origem do frete em `/admin/entrega`**; olhar as telas; aceitar os plugins do Obsidian na primeira abertura.
 - **Conferir as telas** (código completo). **Criar o passo do `pnpm audit` no workflow** pela interface do GitHub ([[pnpm-audit-no-ci-passo-a-passo]]).
