@@ -49,6 +49,7 @@ export function MaioridadePergunta({ retorno, confirmar }: Props) {
         width={420}
         height={351}
         priority
+        sizes="160px"
         className="pointer-events-none absolute left-0 top-0 -z-10 w-48 max-w-[55%] select-none"
       />
       <Image
@@ -57,6 +58,7 @@ export function MaioridadePergunta({ retorno, confirmar }: Props) {
         width={420}
         height={351}
         priority
+        sizes="160px"
         className="pointer-events-none absolute right-0 top-0 -z-10 w-48 max-w-[55%] -scale-x-100 select-none"
       />
       <Image
@@ -65,6 +67,7 @@ export function MaioridadePergunta({ retorno, confirmar }: Props) {
         width={420}
         height={389}
         priority
+        sizes="160px"
         className="pointer-events-none absolute bottom-0 right-0 -z-10 w-[clamp(3rem,calc((100dvh-472px)/1.85),10rem)] max-w-[45%] select-none"
       />
       <div className="flex w-full max-w-sm flex-col items-center gap-6 [@media(max-height:700px)]:gap-3">
