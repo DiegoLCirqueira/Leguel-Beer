@@ -127,6 +127,7 @@ describe("ExpireDueOrders", () => {
         execute: async (orderId: string) => {
           if (orderId === "order-1") throw new Error("falha");
           expired.push(orderId);
+          return true;
         },
       },
       () => NOW,

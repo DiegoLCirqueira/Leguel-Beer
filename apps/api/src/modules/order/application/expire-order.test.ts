@@ -92,7 +92,7 @@ describe("ExpireOrder", () => {
 
     await expect(
       new ExpireOrder(orders, () => minutesAfter(CREATED_AT, 31)).execute("sumiu"),
-    ).resolves.toBeUndefined();
+    ).resolves.toBe(false);
     expect(orders.cancellations).toEqual([]);
   });
 

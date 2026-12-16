@@ -39,7 +39,12 @@ function useCase(
 ): ListMyOrders {
   return new ListMyOrders(
     reader,
-    { execute: expire },
+    {
+      execute: async (id) => {
+        await expire(id);
+        return true;
+      },
+    },
     () => NOW,
     (failure) => reported.push(failure),
   );

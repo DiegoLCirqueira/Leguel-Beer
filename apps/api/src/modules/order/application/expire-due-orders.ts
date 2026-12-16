@@ -1,7 +1,8 @@
 import type { OrderRepository } from "../domain/order-repository.js";
 
 export interface OrderExpirer {
-  execute(orderId: string): Promise<void>;
+  /** true quando este disparo cancelou o pedido. */
+  execute(orderId: string): Promise<boolean>;
 }
 
 export interface ExpirationFailure {
@@ -10,6 +11,8 @@ export interface ExpirationFailure {
 }
 
 export interface ExpireDueOrdersResult {
+  /** Pedidos que esta varredura cancelou de fato. */
+  expired: number;
   failures: ExpirationFailure[];
 }
 
@@ -27,15 +30,16 @@ export class ExpireDueOrders {
   /** Um pedido que falha não interrompe a varredura: a falha volta no resultado e o resto segue. */
   async execute(): Promise<ExpireDueOrdersResult> {
     const failures: ExpirationFailure[] = [];
+    let expired = 0;
     for (const orderId of await this.orders.findDueOrderIds(this.now(), DUE_ORDERS_BATCH_SIZE)) {
       try {
-        await this.expireOrder.execute(orderId);
+        if (await this.expireOrder.execute(orderId)) expired += 1;
       } catch (error) {
         failures.push({ orderId, error });
         // Quem falha vai para o fim das próximas varreduras; contar a falha não pode parar a varredura.
         await this.orders.recordExpirationFailure(orderId).catch(() => undefined);
       }
     }
-    return { failures };
+    return { expired, failures };
   }
 }

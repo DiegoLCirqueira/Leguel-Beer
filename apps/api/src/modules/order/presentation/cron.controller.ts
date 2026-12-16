@@ -40,12 +40,14 @@ export class CronController {
     description:
       "Exige `Authorization: Bearer <CRON_SECRET>`. Sem o segredo configurado, recusa toda chamada. A checagem no uso é a que vale para a validade de 30 minutos; este cron só limpa o que sobrar.",
   })
-  async expire(@Headers("authorization") authorization?: string): Promise<{ falhas: number }> {
+  async expire(
+    @Headers("authorization") authorization?: string,
+  ): Promise<{ expirados: number; falhas: number }> {
     // Rota pública (sem JWT): a chave é o segredo; sem segredo configurado, ninguém entra.
     if (!this.secret || !authorization || !sameSecret(authorization, `Bearer ${this.secret}`)) {
       throw new UnauthorizedException();
     }
-    const { failures } = await this.expireDueOrders.execute();
+    const { expired, failures } = await this.expireDueOrders.execute();
     for (const { orderId, error } of failures) {
       // Só o id do pedido e o tipo do erro: a mensagem pode carregar dado do cliente.
       this.logger.error("Falha ao expirar pedido", {
@@ -54,6 +56,11 @@ export class CronController {
         codigo: (error as { code?: unknown } | null)?.code,
       });
     }
-    return { falhas: failures.length };
+    // Só os números: o cron diário precisa deixar rastro mesmo quando nada venceu.
+    this.logger.info("Cron de expiração concluído", {
+      expirados: expired,
+      falhas: failures.length,
+    });
+    return { expirados: expired, falhas: failures.length };
   }
 }

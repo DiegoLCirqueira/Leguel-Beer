@@ -10,14 +10,15 @@ export class ExpireOrder {
     private readonly now: () => Date,
   ) {}
 
-  async execute(orderId: string): Promise<void> {
+  /** Devolve se o pedido foi cancelado agora (false: já não aguardava, estava no prazo ou outro disparo se adiantou). */
+  async execute(orderId: string): Promise<boolean> {
     const order = await this.orders.findForExpiration(orderId);
     // Só quem ainda aguarda pagamento expira; pago ou cancelado fica como está.
-    if (!order || order.status !== "aguardando-pagamento") return;
+    if (!order || order.status !== "aguardando-pagamento") return false;
 
     const at = this.now();
-    if (!pedidoVencido(order.expiresAt, at)) return;
+    if (!pedidoVencido(order.expiresAt, at)) return false;
 
-    await this.orders.cancelIfAwaitingPayment(orderId, EXPIRATION_REASON, at);
+    return this.orders.cancelIfAwaitingPayment(orderId, EXPIRATION_REASON, at);
   }
 }
