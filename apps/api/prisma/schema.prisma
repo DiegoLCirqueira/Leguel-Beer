@@ -50,7 +50,7 @@ model Category {
   @@map("categories")
 }
 
-/// Cerveja do catálogo. O preço é sempre em centavos; `stock` é o estoque físico (as reservas entram com o LB-56).
+/// Cerveja do catálogo. O preço é sempre em centavos; `stock` é o estoque físico; as reservas dos pedidos aguardando pagamento ficam em `StockReservation`.
 model Beer {
   id                 String                   @id @default(uuid()) @db.Uuid
   slug               String                   @unique
