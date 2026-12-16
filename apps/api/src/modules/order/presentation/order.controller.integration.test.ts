@@ -235,6 +235,37 @@ describe("POST /me/pedidos (HTTP, banco real)", () => {
     expect(await prisma.order.count()).toBe(1);
   });
 
+  it("duplo clique: duas criações simultâneas com a mesma chave deixam um pedido só, e as duas respostas são o mesmo pedido ou um aviso para repetir", async () => {
+    await fillFridge(4_500, 2);
+
+    const responses = await Promise.all([post(body(10_300)), post(body(10_300))]);
+
+    expect(await prisma.order.count()).toBe(1);
+    expect(await prisma.stockReservation.count()).toBe(1);
+    const criadas = responses.filter((r) => r.status === 201);
+    expect(criadas.length).toBeGreaterThanOrEqual(1);
+    for (const r of responses.filter((r) => r.status !== 201)) {
+      // Nunca 500: o segundo clique recebe um erro de negócio com code e mensagem.
+      expect([409, 422, 429]).toContain(r.status);
+      expect(r.body).toMatchObject({ code: expect.any(String), message: expect.any(String) });
+    }
+    if (criadas.length === 2) expect(criadas[1]?.body).toEqual(criadas[0]?.body);
+  });
+
+  it("duplo clique com chaves diferentes (duas abas): um pedido, e o outro clique responde 409 PENDING_ORDER", async () => {
+    await fillFridge(4_500, 2);
+
+    const responses = await Promise.all([
+      post(body(10_300), { key: "chave-aba-um-0000000001" }),
+      post(body(10_300), { key: "chave-aba-dois-000000002" }),
+    ]);
+
+    expect(responses.map((r) => r.status).sort()).toEqual([201, 409]);
+    expect(responses.find((r) => r.status === 409)?.body).toMatchObject({ code: "PENDING_ORDER" });
+    expect(await prisma.order.count()).toBe(1);
+    expect(await prisma.stockReservation.count()).toBe(1);
+  });
+
   it("total diferente do visto responde 409 TOTAL_CHANGED com o total novo e os ajustes, e grava o ajuste na Geladeira", async () => {
     await fillFridge(5_000, 2, 100, 4_500);
 
