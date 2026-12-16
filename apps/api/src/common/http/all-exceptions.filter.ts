@@ -5,8 +5,8 @@ import { AppLogger } from "../logging/app-logger.js";
 import { describeForLog } from "../logging/describe-error.js";
 import { REQUEST_ID_HEADER } from "./request-id.middleware.js";
 
-/** 401, 403 e 429 viram aviso no log; 400 e 404 são ruído do uso normal. */
-const WATCHED_STATUS = new Set([401, 403, 429]);
+/** 401, 403, 413 e 429 viram aviso no log; 400 e 404 são ruído do uso normal. */
+const WATCHED_STATUS = new Set([401, 403, 413, 429]);
 
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
@@ -28,7 +28,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
         error: describeForLog(exception),
       });
     } else if (WATCHED_STATUS.has(status)) {
-      // Sinal de abuso ou de erro de configuração (token recusado, papel errado, limite estourado):
+      // Sinal de abuso ou de erro de configuração (token recusado, papel errado, corpo grande demais, limite estourado):
       // sem usuário, token, corpo nem query.
       this.logger.warn("Requisição recusada", {
         requestId: req.header(REQUEST_ID_HEADER),
