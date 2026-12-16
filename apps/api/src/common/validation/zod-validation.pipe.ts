@@ -4,7 +4,13 @@ import { ValidationError } from "../errors/validation-error.js";
 import { isZodDto } from "./zod-dto.js";
 
 // Mensagens de validação em pt-BR para o contrato de erro da API.
-z.config(z.locales.ptBR());
+z.config({
+  ...z.locales.ptBR(),
+  // Campo que não veio: o texto do Zod ("esperava um texto, recebeu undefined") é técnico demais.
+  // Mensagem própria do contrato (ex.: `z.string("Informe o nome.")`) continua valendo.
+  customError: (issue) =>
+    issue.code === "invalid_type" && issue.input === undefined ? "Campo obrigatório." : undefined,
+});
 
 @Injectable()
 export class ZodValidationPipe implements PipeTransform {
