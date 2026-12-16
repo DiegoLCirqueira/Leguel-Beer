@@ -118,7 +118,7 @@ O botão do checkout que cria o pedido e leva direto à tela "Pagamento confirma
 _Evite_: pagar, comprar agora
 
 **Pedido pendente**:
-Pedido do cliente em "Aguardando pagamento" dentro da validade. Cada cliente tem no máximo um; ao abrir o checkout com um pendente, o cliente é levado a "Meus pedidos", e criar outro devolve o erro `PENDING_ORDER` (409). Ver [[checkout]] e [[ADR-019-criacao-do-pedido-serializada-por-cliente]].
+Pedido do cliente em "Aguardando pagamento" dentro da validade. Cada cliente tem no máximo um; ao tentar finalizar com um pendente, a API devolve o erro `PENDING_ORDER` (409) e o site leva o cliente a "Meus pedidos". Ver [[checkout]] e [[ADR-019-criacao-do-pedido-serializada-por-cliente]].
 _Evite_: pedido em aberto, carrinho salvo
 
 **Chave de idempotência**:
@@ -182,7 +182,7 @@ Texto curto da cerveja (`tastingNotes`, até 160 caracteres) sobre aroma, corpo 
 _Evite_: descrição (é outro campo), review
 
 **Esqueleto de carregamento**:
-Estado de carregamento de uma tela (`loading.tsx`) com blocos no lugar do conteúdo, em vez de tela em branco; a Geladeira tem o seu e o Checkout fica sem. Ver [[erros-e-vazios]].
+Estado de carregamento de uma tela, com blocos no lugar do conteúdo, em vez de tela em branco. Vem de `loading.tsx` em 11 telas (Catálogo, Produto, Admin, Conta, Dados pessoais, Endereços com novo e editar, Meus pedidos, Detalhe do pedido e Pedido confirmado). A **Geladeira** não tem `loading.tsx`: o esqueleto dela é interno a `geladeira-tela.tsx` (`esqueleto-da-geladeira`), e o **Checkout** fica sem esqueleto. Ver [[erros-e-vazios]].
 _Evite_: spinner de página, tela de carregando
 
 **requestId**:
