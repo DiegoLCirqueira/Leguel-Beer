@@ -87,6 +87,7 @@ Nota de entrada do vault da Leguelé Beer: por onde começar e onde está cada c
 - [[aceite-adrs-019-e-025]]: texto para o Diego aceitar (ou vetar) os dois ADRs propostos, com ganho, custo e recomendação.
 - [[textos-de-sabor-propostos]]: proposta de 16 textos de notas de sabor (um por cerveja do seed), aguardando o Diego aprovar; nada aplicado.
 - [[auditoria-lgpd]]: auditoria LGPD de portfólio (texto legal x o que se coleta x direitos do cliente), 12 lacunas com recomendação e o que é decisão do Diego.
+- [[material-de-entrega]]: rascunho dos textos de apoio da entrega (descrição para LinkedIn e portfólio, 6 destaques técnicos com prova no repositório, 5 decisões de arquitetura).
 - [[estimativa-excluir-conta]]: estimativa técnica de "Excluir minha conta" e "Exportar meus dados" (LGPD): modelo de anonimização, rotas, migration, riscos e esforço; só documento, a decisão de implementar é do Diego.
 - [[ci-ganhos-de-tempo]] e [[auditoria-de-indices]]: proposta de três ganhos de tempo no CI (depende do Diego) e auditoria dos índices do Prisma (sem migration necessária).
 - [[vercel-projetos-e-cron]]: projetos Vercel, Build Command, rota da função e cron.
