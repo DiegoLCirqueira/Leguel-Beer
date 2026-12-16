@@ -94,8 +94,13 @@ describe("Swagger: exemplos de requisição e de resposta em todo endpoint", () 
         expect(e.resposta.schema.safeParse(e.resposta.exemplo).error).toBeUndefined();
       }
       if (e.consulta) {
-        // O schema de consulta ignora valor inválido; o exemplo só vale se sair igual ao que entrou.
-        expect(e.consulta.parse(e.parametros)).toMatchObject(e.parametros ?? {});
+        // O schema de consulta ignora valor inválido (cai no padrão): o exemplo só vale se, depois de
+        // lido, cada parâmetro continuar com o valor escrito (`"true"` vira o booleano `true`).
+        const lido = e.consulta.parse(e.parametros) as Record<string, unknown>;
+        const relido = Object.fromEntries(
+          Object.keys(e.parametros ?? {}).map((k) => [k, String(lido[k])]),
+        );
+        expect(relido).toEqual(e.parametros);
       }
     });
 
