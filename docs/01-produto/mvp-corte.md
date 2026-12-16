@@ -2,7 +2,7 @@
 tipo: decisao
 aprovado: true
 criado: 2026-10-28
-atualizado: 2026-10-28
+atualizado: 2026-11-26
 fonte: "[[backlog-snapshot]]"
 tags: [produto, mvp]
 ---

@@ -5,7 +5,7 @@ modulo: conta
 card-notion: https://app.notion.com/p/3fd490a7ac7d815a954cf82cc4a284db
 prioridade: P0
 criado: 2026-10-29
-atualizado: 2026-10-29
+atualizado: 2026-12-16
 issues:
   - "#43 LB-28"
 tags:

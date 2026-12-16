@@ -4,7 +4,7 @@ modulo: checkout
 card-notion: https://app.notion.com/p/3fd490a7ac7d8128a0c5c62279998c00
 prioridade: P0
 criado: 2026-10-28
-atualizado: 2026-12-14
+atualizado: 2026-12-15
 issues:
   - "#31 LB-55"
   - "#32 LB-56"
@@ -114,7 +114,7 @@ Funcionalidade: Checkout
 
 - **Rota:** `/checkout` é a página única (design do Diego, ver o aviso acima); não há mais etapas em rotas separadas. Com a barra inferior da loja ([[layout-loja]]).
 - **Conta:** exigida; sem sessão, vai a `/entrar` e volta ao checkout com a Geladeira ([[dados-pessoais]], LB-31). Não há etapa de identificação.
-- **Pedido pendente ao entrar:** se o cliente já tem um pedido "Aguardando pagamento" dentro da validade, abrir a página leva a "Meus pedidos", onde ele segue tocável ([[pedidos-cliente]]); como o pagamento simulado confirma na hora, só fica pendente o pedido cuja confirmação falhou; a criação do pedido confere de novo (`PENDING_ORDER`).
+- **Pedido pendente (reconciliado em 16/12 com o código):** a página do checkout não confere o pendente ao abrir; é ao **tocar em "Finalizar pedido"** que a API devolve `PENDING_ORDER` (409) e o site leva a "Meus pedidos", onde ele segue tocável ([[pedidos-cliente]]); como o pagamento simulado confirma na hora, só fica pendente o pedido cuja confirmação falhou; a criação do pedido confere de novo (`PENDING_ORDER`).
 - **Revalidação ao entrar:** ao abrir a página, o site revalida a Geladeira na API ([[geladeira]], LB-52). Os ajustes viram avisos no topo; se a Geladeira ficar vazia (ou já estiver), a página mostra o estado vazio com "Voltar à Geladeira".
 - **Estado preservado:** modo de entrega, endereço e método de pagamento ficam guardados na aba e ao recarregar. Dados de cartão não existem nesta página.
 - **Entrega** (tela 29 e [[enderecos-entrega]]): mostra o endereço selecionado (o padrão, pré-selecionado); tocar leva a "Meus endereços" e volta com a escolha, só para este pedido (o padrão não muda). A API cota o frete ("Grátis" a partir de R$ 150,00) e diz se está na área. **Fora da área:** "Ainda não entregamos neste endereço", com "Alterar endereço" e "Voltar ao catálogo", e "Finalizar pedido" desabilitado. **Mapas fora do ar:** "Não conseguimos calcular o frete agora. Tente de novo em instantes." e "Finalizar pedido" desabilitado até a cotação dar certo. **Sem endereço salvo:** "Cadastre um endereço para continuar." e o botão "Adicionar endereço". Sem prazo de entrega (LB-65 fora do MVP) e sem "Preferências de entrega".

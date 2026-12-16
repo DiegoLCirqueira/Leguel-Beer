@@ -1,7 +1,7 @@
 ---
 tipo: planejamento
 criado: 2026-11-08
-atualizado: 2026-11-08
+atualizado: 2026-11-15
 tags: [planejamento, telas]
 ---
 

@@ -1,6 +1,6 @@
 ---
 tipo: produto
-atualizado: 2026-12-14
+atualizado: 2026-12-16
 tags:
   - produto
   - mapa
@@ -93,6 +93,7 @@ Nota de entrada do vault da Leguelé Beer: por onde começar e onde está cada c
 ## Diário
 
 - As daily notes ficam em `docs/05-diario/`, uma por dia (`AAAA-MM-DD.md`); a mais recente é a de data maior. Exemplo: [[2026-10-28]], o primeiro dia registrado. Dias recentes: [[2026-11-16]], [[2026-11-17]] e [[2026-11-21]].
+- **Todas as dailies, em ordem:** [[2026-10-28]], [[2026-10-29]], [[2026-10-30]], [[2026-10-31]], [[2026-11-01]], [[2026-11-02]], [[2026-11-03]], [[2026-11-04]], [[2026-11-07]], [[2026-11-08]], [[2026-11-10]], [[2026-11-12]], [[2026-11-13]], [[2026-11-14]], [[2026-11-15]], [[2026-11-16]], [[2026-11-17]], [[2026-11-21]], [[2026-11-26]], [[2026-11-28]], [[2026-11-29]], [[2026-12-01]], [[2026-12-14]], [[2026-12-15]]. A de [[2026-12-15]] também registra o dia 16/12.
 
 ## Rascunhos e apoio
 
@@ -106,6 +107,10 @@ Nota de entrada do vault da Leguelé Beer: por onde começar e onde está cada c
 - [[2026-12-01]]: daily de 30/11 e 1/12 (navegação em 3 abas, notas do Diego, Conta rica, Pagamento confirmado e a fila de specs #455 a #462).
 - [[2026-12-14]]: daily de 14/12 (restauração do backup na nova máquina, ambiente local refeito, correção dos testes de arquitetura no Mac e WIP de Produto).
 - [[licoes-aprendidas]]: erros da banda e a regra que cada um gerou (todo agente lê no início de cada ordem).
+
+- [[reconciliacao-issues]]: reconciliação das issues do MVP (21/11).
+- [[domain]] (`docs/agents/domain.md`): como as skills leem a documentação de domínio deste vault.
+- **Medição de tokens** (`docs/tokens/`, ordem de 21/11): [[baseline-2026-11-21]], [[fase1-2026-11-21]], [[fase1-contextmode-2026-11-21]], [[fase2-2026-11-21]], [[fase3-2026-11-21]], [[fase4-5-2026-11-21]] e [[ci-traces-playwright-2026-11-21]].
 
 ## Como abrir no Obsidian
 

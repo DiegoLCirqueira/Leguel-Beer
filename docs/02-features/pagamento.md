@@ -4,7 +4,7 @@ modulo: pagamento
 card-notion: https://app.notion.com/p/3fd490a7ac7d81dd8e55ee63c71ba30d
 prioridade: P0
 criado: 2026-11-13
-atualizado: 2026-12-14
+atualizado: 2026-12-15
 issues:
   - "#33 LB-57"
   - "#34 LB-58"

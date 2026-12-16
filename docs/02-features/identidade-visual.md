@@ -5,7 +5,7 @@ modulo: design
 card-notion: https://app.notion.com/p/3fd490a7ac7d818bbd1ef6ebfb609310
 prioridade: P0
 criado: 2026-10-29
-atualizado: 2026-11-03
+atualizado: 2026-12-16
 issues:
   - "#63 LB-11"
   - "#64 LB-12"
