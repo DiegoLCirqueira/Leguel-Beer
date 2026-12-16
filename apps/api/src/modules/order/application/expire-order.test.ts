@@ -75,4 +75,24 @@ describe("ExpireOrder", () => {
 
     expect(orders.cancellations).toEqual([]);
   });
+
+  it("cancela no instante exato do vencimento (30:00) e não 1 ms antes", async () => {
+    const limite = minutesAfter(CREATED_AT, 30);
+    const noLimite = new InMemoryOrderRepository([awaitingOrder()]);
+    await new ExpireOrder(noLimite, () => limite).execute("order-1");
+    const antes = new InMemoryOrderRepository([awaitingOrder()]);
+    await new ExpireOrder(antes, () => new Date(limite.getTime() - 1)).execute("order-1");
+
+    expect(noLimite.cancellations).toHaveLength(1);
+    expect(antes.cancellations).toEqual([]);
+  });
+
+  it("pedido que não existe mais não vira erro nem cancelamento", async () => {
+    const orders = new InMemoryOrderRepository([]);
+
+    await expect(
+      new ExpireOrder(orders, () => minutesAfter(CREATED_AT, 31)).execute("sumiu"),
+    ).resolves.toBeUndefined();
+    expect(orders.cancellations).toEqual([]);
+  });
 });
