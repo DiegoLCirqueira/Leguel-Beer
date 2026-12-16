@@ -28,6 +28,7 @@ export default function CriarConta() {
           alt=""
           width={420}
           height={351}
+          sizes="160px"
           className="pointer-events-none absolute left-0 top-0 -z-10 w-40 max-w-[45%] select-none"
         />
         <Image
@@ -35,6 +36,7 @@ export default function CriarConta() {
           alt=""
           width={420}
           height={351}
+          sizes="160px"
           className="pointer-events-none absolute right-0 top-0 -z-10 w-40 max-w-[45%] -scale-x-100 select-none"
         />
         <Image
@@ -42,6 +44,7 @@ export default function CriarConta() {
           alt=""
           width={420}
           height={389}
+          sizes="160px"
           className="pointer-events-none absolute bottom-0 right-0 -z-10 w-40 max-w-[45%] select-none"
         />
         <Image
@@ -49,6 +52,7 @@ export default function CriarConta() {
           alt=""
           width={420}
           height={389}
+          sizes="160px"
           className="pointer-events-none absolute bottom-0 left-0 -z-10 w-40 max-w-[45%] -scale-x-100 select-none"
         />
 
