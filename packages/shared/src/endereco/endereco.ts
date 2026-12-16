@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { cepSchema } from "./cep.js";
+import { cepSchema, MENSAGEM_FORA_DE_ALAGOAS } from "./cep.js";
 
 const ate = (limite: number) => `Use até ${limite} caracteres.`;
 const obrigatorio = (mensagem: string, limite: number) =>
@@ -20,7 +20,7 @@ export const enderecoFormSchema = z.object({
   complemento: opcional(60),
   bairro: obrigatorio("Informe o bairro.", 80),
   cidade: obrigatorio("Informe a cidade.", 80),
-  uf: z.literal("AL", "Por enquanto só entregamos em Alagoas."),
+  uf: z.literal("AL", MENSAGEM_FORA_DE_ALAGOAS),
 });
 
 export type EnderecoForm = z.output<typeof enderecoFormSchema>;
