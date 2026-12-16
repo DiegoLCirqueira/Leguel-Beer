@@ -115,4 +115,15 @@ describe("ExpireOrder", () => {
       await sumido.execute("order-1"),
     ]).toEqual([true, false, false, false]);
   });
+
+  it("devolve false quando outro disparo cancelou o pedido entre a leitura e a escrita", async () => {
+    const orders = new InMemoryOrderRepository([awaitingOrder()]);
+    orders.cancelIfAwaitingPayment = async () => false;
+
+    const result = await new ExpireOrder(orders, () => minutesAfter(CREATED_AT, 31)).execute(
+      "order-1",
+    );
+
+    expect(result).toBe(false);
+  });
 });
