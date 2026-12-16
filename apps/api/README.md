@@ -43,7 +43,40 @@ Os testes de integração (`*.integration.test.ts`) usam o banco `leguele_test`,
 
 ## Contrato de erro
 
-Todo erro sai como `{ code, message, details? }`, com `message` em pt-BR e `code` em maiúsculas (`VALIDATION_ERROR`, `NOT_FOUND`, `UNAUTHORIZED`, `FORBIDDEN`, `PAYLOAD_TOO_LARGE` (413, corpo maior que o limite), `TOO_MANY_REQUESTS`, `INTERNAL_ERROR`). Erros 500 nunca vazam a mensagem original; ela vai ao log em JSON com o `requestId`, o mesmo do cabeçalho `x-request-id` da resposta (a API usa o recebido ou gera um).
+Todo erro sai como `{ code, message, details? }`, com `message` em pt-BR e `code` em maiúsculas. Erros 500 nunca vazam a mensagem original; ela vai ao log em JSON com o `requestId`, o mesmo do cabeçalho `x-request-id` da resposta (a API usa o recebido, se tiver só letras, dígitos, `.`, `_` ou `-` e até 128 caracteres, ou gera um). Todo log feito durante a requisição leva esse `requestId`.
+
+**Códigos genéricos (pelo status HTTP):**
+
+| Status | `code`              | Quando                                                                       |
+| ------ | ------------------- | ---------------------------------------------------------------------------- |
+| 400    | `VALIDATION_ERROR`  | Corpo ou parâmetro fora do contrato; `details` traz `{ field, message }`      |
+| 400    | `BAD_REQUEST`       | Requisição malformada (JSON quebrado, id que não é UUID)                      |
+| 401    | `UNAUTHORIZED`      | Sem token, token vencido ou inválido                                          |
+| 403    | `FORBIDDEN`         | Conta sem o papel exigido (ex.: cliente em rota de `/admin`)                  |
+| 404    | `NOT_FOUND`         | Não existe, ou é de outra conta (a API não revela qual dos dois)              |
+| 409    | `CONFLICT`          | Conflito genérico com o estado do recurso                                     |
+| 413    | `PAYLOAD_TOO_LARGE` | Corpo maior que o limite (100 KB no JSON, o padrão do Express)  |
+| 429    | `TOO_MANY_REQUESTS` | Limite por IP (100/min) ou por conta estourado; tente de novo em instantes    |
+| 5xx    | `INTERNAL_ERROR`    | Erro interno, sem detalhe; procure o `x-request-id` nos logs                  |
+| 503    | com código próprio  | Serviço de apoio fora do ar: `MAPS_UNAVAILABLE`, `DELIVERY_SETTINGS_MISSING`, `STORAGE_UNAVAILABLE` (tabela abaixo) |
+| 4xx    | `HTTP_ERROR`        | Status que a API não mapeia (ex.: 405, 415, 422 sem código próprio); mensagem genérica |
+
+**Códigos de negócio do pedido e da conta** (o contrato do pedido está em `packages/shared/src/pedido/erros.ts`):
+
+| Status | `code`                                                                                                 | Quando                                                                                            |
+| ------ | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| 409    | `TOTAL_CHANGED`                                                                                        | O total mudou desde que o cliente viu; traz `ajustes` e `totalAtualCentavos`                      |
+| 409    | `PENDING_ORDER`                                                                                        | Já existe pedido aguardando pagamento; traz `pedidoId`                                            |
+| 409    | `OUT_OF_STOCK`                                                                                         | Falta estoque; traz `cervejas`                                                                    |
+| 422    | `EMPTY_FRIDGE`, `ADDRESS_REQUIRED`, `OUT_OF_DELIVERY_AREA`                                             | Geladeira vazia; entrega sem endereço; endereço fora da área                                      |
+| 422    | `UNDERAGE`, `BIRTH_DATE_REQUIRED`                                                                      | Menor de 18 anos; falta a data de nascimento                                                      |
+| 422    | `IDEMPOTENCY_KEY_REUSED`                                                                               | A mesma `Idempotency-Key` com outro corpo                                                         |
+| 503    | `MAPS_UNAVAILABLE`, `DELIVERY_SETTINGS_MISSING`                                                        | Mapas fora do ar; entrega ainda não configurada pelo admin                                        |
+| 503    | `STORAGE_UNAVAILABLE`                                                                                  | Foto do admin: o armazenamento (Supabase Storage) não está configurado (faltam `SUPABASE_URL` ou `SUPABASE_ANON_KEY`)           |
+| 409    | `ORDER_EXPIRED`, `PAYMENT_NOT_CONFIRMABLE`                                                             | Confirmar pagamento: o pedido venceu (e foi cancelado) ou já não aguarda pagamento                 |
+| 409    | `ORDER_STATUS_CONFLICT`                                                                                | Ação do admin sobre um pedido que já mudou de status                                              |
+| 409/422 | `ADDRESS_CONCURRENT_EDIT`, `ADDRESS_LIMIT_REACHED`, `ADDRESS_NOT_LOCATED`                             | Endereços: edição simultânea, limite por conta, endereço que o mapa não localiza                  |
+| 409/422 | `BEER_NAME_TAKEN`, `CATEGORY_FULL`, `CATEGORY_NOT_FOUND`, `STOCK_NEGATIVE`, `STOCK_BELOW_RESERVED`, `INVALID_PHOTO`, `PHOTO_PATH_INVALID` | Admin (catálogo, estoque e fotos)                                    |
 
 ## Como criar um módulo
 
@@ -99,9 +132,24 @@ Todas as rotas exigem `Authorization: Bearer` de uma conta admin (sem token 401,
 - Cancelar em aguardando libera a reserva (sem movimento de estoque); em pago ou em preparo devolve o físico e grava o movimento `CANCELLATION`. A Geladeira do cliente não é restaurada.
 - Escritas: 30 por conta por minuto (429). Os logs guardam só o id e o tipo do erro.
 
+## Fluxo do pedido, passo a passo (para quem testa na mão)
+
+Com a API local no ar (`pnpm dev`), abra o Swagger em http://localhost:3333/docs. Todas as rotas de `/me/*` e `/admin/*` pedem `Authorization: Bearer <access_token>`, o token da sessão do Supabase Auth (faça o login no site e copie o `access_token`, ou peça ao Supabase local). Os exemplos abaixo usam `$TOKEN` e `$API=http://localhost:3333`; nenhum valor de segredo vai neles. Valores em centavos.
+
+1. **Perfil** (primeira vez): `curl -X POST $API/me/profile -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"nome":"Ana Souza","dataNascimento":"15/03/1992","aceite":true}'` → 201.
+2. **Endereço** (CEP de Alagoas, começa com 57): `curl -X POST $API/me/enderecos ... -d '{"cep":"57035-000","rua":"Rua do Sol","numero":"100","bairro":"Farol","cidade":"Maceió","uf":"AL"}'` → 201 com o `id` do endereço.
+3. **Geladeira** (o carrinho da conta): `curl -X PUT $API/me/geladeira ... -d '{"itens":[{"cervejaId":"<id do GET /catalogo>","quantidade":2,"precoVistoCentavos":3200}]}'` → 200, com ajustes se algo mudou.
+4. **Frete**: `curl $API/me/enderecos/<id>/frete -H "Authorization: Bearer $TOKEN"` → `{ "naArea": true, "freteCentavos": 1300, "gratis": false }`.
+5. **Criar o pedido** (o cabeçalho `Idempotency-Key` é obrigatório: 16 a 128 caracteres de letras, dígitos, `_` e `-`; repetir a mesma chave com o mesmo corpo devolve o mesmo pedido, sem duplicar): `curl -X POST $API/me/pedidos ... -H "Idempotency-Key: minha-chave-0123456789" -d '{"modo":"entrega","enderecoId":"<id>","pagamento":{"tipo":"pix"},"totalVistoCentavos":7700}'` → 201 com `id`, `numero`, `status: "aguardando-pagamento"`, `validoAte` (30 minutos), `itens` e totais. Preço, itens e frete vêm do servidor, não do corpo. `pagamento` aceita `{"tipo":"pix"}`, `{"tipo":"cartao","parcelas":1}` a `12` ou `{"tipo":"boleto"}`; na retirada use `"modo":"retirada"` e omita o endereço. Erros comuns: `TOTAL_CHANGED` (409, o total mudou), `PENDING_ORDER` (409), `EMPTY_FRIDGE` (422).
+6. **Confirmar o pagamento** (simulado, nenhum pagamento é real): `curl -X POST $API/me/pedidos/<id>/confirmar-pagamento ...` → 200 `{ "emailEnviado": false }` (sem provedor de e-mail). O pedido vira `pago` e o estoque baixa; repetir não baixa de novo. Passados os 30 minutos, responde `ORDER_EXPIRED`.
+7. **Meus pedidos**: `GET /me/pedidos` (20 por página; `proximoCursor` volta em `?cursor=`, e `?status=` filtra) e `GET /me/pedidos/<id>` (detalhe). Pedido de outra conta responde 404.
+8. **Cancelar**: o cliente não cancela pela API; o pedido aguardando pagamento expira sozinho (cron e checagem no uso) e o admin cancela com `POST /admin/pedidos/<id>/cancelar` `{"motivo":"cliente desistiu"}` (de aguardando, pago ou em preparo; devolve o estoque).
+
+Todas as respostas de erro seguem o [contrato de erro](#contrato-de-erro) acima. `GET /health` devolve `{ status, database, version }`, com `version` igual ao SHA curto do commit no ar (ou `local`).
+
 ## Cron de expiração de pedidos
 
-`GET /cron/expirar-pedidos` cancela os pedidos aguardando pagamento vencidos (até 100 por disparo; o resto sai no disparo seguinte). A rota é pública e só aceita `Authorization: Bearer <CRON_SECRET>`.
+`GET /cron/expirar-pedidos` cancela os pedidos aguardando pagamento vencidos (até 100 por disparo; o resto sai no disparo seguinte). A rota é pública e só aceita `Authorization: Bearer <CRON_SECRET>`. Responde `{ "expirados": n, "falhas": n }` e grava um log `info` "Cron de expiração concluído" com os dois números, mesmo quando nada venceu.
 
 - `CRON_SECRET`: segredo aleatório de **no mínimo 32 caracteres** (a chave fica em `.env.example`, sem valor). Sem ele, a rota recusa tudo (401) e, em produção, a API avisa no boot; com menos de 32 caracteres, também avisa.
 - A plataforma (Vercel) envia o segredo como Bearer no cron diário; o cadastro do cron e do segredo é do deploy (LB-8).
@@ -140,7 +188,7 @@ Follow-ups da revisão do #129, fora do escopo desta entrega:
 
 - **`trust proxy`:** atrás do proxy da Vercel o limite de 100 req/min por IP enxerga o IP do proxy; configurar `trust proxy` junto do deploy (LB-8, #17).
 - **Pool do Postgres:** definir `connectionTimeoutMillis` no `PrismaPg`, para o health não esperar indefinidamente com o banco fora.
-- **Log e cabeçalhos:** o log de erro grava `originalUrl` (pode ter query string sensível); o `x-request-id` recebido só tem limite de tamanho, sem validação de formato; o CSP do helmet está desligado por causa do Swagger UI.
+- **Cabeçalhos:** o CSP do helmet fica desligado fora de produção por causa do Swagger UI (em produção o helmet usa o padrão e o `/docs` não existe). O log de erro grava só o caminho, sem a query string, e o `x-request-id` recebido é validado (letras, dígitos, `.`, `_`, `-`, até 128).
 - **`db:diff` duplicado:** o script `db:diff` repete o que `db:check` faz; manter só um.
 - **Dois mecanismos de env:** `process.loadEnvFile()` no `main.ts` e `dotenv` no `prisma.config.ts`; unificar (a validação de variáveis com Zod é o LB-9, #18).
 - **Porta do health:** `DatabaseHealth` ainda está em `application/`; pelo ADR-005 as portas ficam em `domain/`. Mover junto do primeiro módulo de negócio.
