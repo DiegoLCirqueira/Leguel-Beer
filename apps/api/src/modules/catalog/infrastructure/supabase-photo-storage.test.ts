@@ -86,4 +86,37 @@ describe("SupabasePhotoStorage", () => {
 
     await expect(storage.publish("nova.webp", new Uint8Array([9]), "t")).rejects.toThrow();
   });
+
+  it("apagar um envio que já não existe (404) é sucesso: apagar duas vezes não quebra o fluxo", async () => {
+    const { storage } = storageWith(() => new Response("", { status: 404 }));
+
+    await expect(storage.deleteUpload("a.webp", "token")).resolves.toBeUndefined();
+  });
+
+  it.each([400, 401, 403, 500])(
+    "apagar com %s do armazenamento lança, para o erro não passar em silêncio",
+    async (status) => {
+      const { storage } = storageWith(() => new Response("", { status }));
+
+      await expect(storage.deleteUpload("a.webp", "token")).rejects.toThrow(
+        `STORAGE_DELETE_${status}`,
+      );
+    },
+  );
+
+  it("arquivo com exatamente o teto passa; um byte acima é recusado", async () => {
+    const com = (tamanho: number) =>
+      storageWith(
+        () => new Response(new Uint8Array([9]), { headers: { "content-length": String(tamanho) } }),
+      ).storage;
+
+    expect(await com(40_960).readUpload("a.webp", "t", 40_960)).toEqual(new Uint8Array([9]));
+    expect(await com(40_961).readUpload("a.webp", "t", 40_960)).toBe("too-large");
+  });
+
+  it("sem Content-Length lê o corpo normalmente (a conferência do tamanho real é de quem recebe)", async () => {
+    const { storage } = storageWith(() => new Response(new Uint8Array([1, 2])));
+
+    expect(await storage.readUpload("a.webp", "t", 40_960)).toEqual(new Uint8Array([1, 2]));
+  });
 });
