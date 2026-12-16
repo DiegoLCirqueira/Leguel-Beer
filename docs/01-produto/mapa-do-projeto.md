@@ -88,7 +88,7 @@ Nota de entrada do vault da Leguelé Beer: por onde começar e onde está cada c
 - [[textos-de-sabor-propostos]]: proposta de 16 textos de notas de sabor (um por cerveja do seed), aguardando o Diego aprovar; nada aplicado.
 - [[ci-ganhos-de-tempo]] e [[auditoria-de-indices]]: proposta de três ganhos de tempo no CI (depende do Diego) e auditoria dos índices do Prisma (sem migration necessária).
 - [[vercel-projetos-e-cron]]: projetos Vercel, Build Command, rota da função e cron.
-- [[backup-e-restauracao-supabase]], [[observabilidade-producao]], [[runbook-de-incidentes]], [[checklist-producao]] (pronto para apresentar), [[limites-e-custos-free]] (limites e risco de pausa) e [[auditoria-de-dependencias]]: operação em produção (backup, logs e alertas, incidentes, dependências); [[pnpm-audit-no-ci-passo-a-passo]] cria o workflow da porta de auditoria. [[restauracao-do-supabase-passo-a-passo]] é o roteiro de restauração ensaiado. [[auditoria-de-indices]] registra a revisão dos índices do banco.
+- [[backup-e-restauracao-supabase]], [[observabilidade-producao]], [[runbook-de-incidentes]], [[checklist-producao]] (pronto para apresentar), [[limites-e-custos-free]] (limites e risco de pausa), [[roteiro-de-demonstracao]] (apresentação de 5 minutos) e [[auditoria-de-dependencias]]: operação em produção (backup, logs e alertas, incidentes, dependências); [[pnpm-audit-no-ci-passo-a-passo]] cria o workflow da porta de auditoria. [[restauracao-do-supabase-passo-a-passo]] é o roteiro de restauração ensaiado. [[auditoria-de-indices]] registra a revisão dos índices do banco.
 
 ## Diário
 
