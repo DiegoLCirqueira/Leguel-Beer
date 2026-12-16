@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
   // 90 para imagens com degradê escuro e arte, que mostram banding e artefatos em 75.
   images: {
     qualities: [75, 90],
+    // 31 dias: as imagens otimizadas mudam raramente.
+    minimumCacheTTL: 31 * 24 * 60 * 60,
     // Fotos das cervejas enviadas pelo admin ficam no Storage público do Supabase.
     remotePatterns: urlDoStorage
       ? [

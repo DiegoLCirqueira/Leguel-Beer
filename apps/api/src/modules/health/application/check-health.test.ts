@@ -9,6 +9,7 @@ describe("CheckHealth", () => {
     expect(await new CheckHealth(databaseThat(true)).execute()).toEqual({
       status: "ok",
       database: "up",
+      version: "local",
     });
   });
 
@@ -16,6 +17,7 @@ describe("CheckHealth", () => {
     expect(await new CheckHealth(databaseThat(false)).execute()).toEqual({
       status: "error",
       database: "down",
+      version: "local",
     });
   });
 });

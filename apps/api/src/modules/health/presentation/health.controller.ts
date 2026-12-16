@@ -3,6 +3,7 @@ import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import type { Response } from "express";
 import { CheckHealth, type HealthReport } from "../application/check-health.js";
 import { Public } from "../../account/presentation/access.decorators.js";
+import { shortVersion } from "../application/short-version.js";
 import { DATABASE_HEALTH, type DatabaseHealth } from "../application/database-health.js";
 
 @Public()
@@ -12,7 +13,7 @@ export class HealthController {
   private readonly checkHealth: CheckHealth;
 
   constructor(@Inject(DATABASE_HEALTH) database: DatabaseHealth) {
-    this.checkHealth = new CheckHealth(database);
+    this.checkHealth = new CheckHealth(database, () => shortVersion(process.env));
   }
 
   @Get()

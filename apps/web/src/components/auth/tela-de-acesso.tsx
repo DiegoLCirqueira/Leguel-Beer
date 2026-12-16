@@ -41,6 +41,7 @@ export function TelaDeAcesso({
           alt=""
           width={420}
           height={351}
+          sizes="160px"
           className="pointer-events-none absolute left-0 top-0 -z-10 w-40 max-w-[45%] select-none"
         />
         <Image
@@ -48,6 +49,7 @@ export function TelaDeAcesso({
           alt=""
           width={420}
           height={351}
+          sizes="160px"
           className="pointer-events-none absolute right-0 top-0 -z-10 w-40 max-w-[45%] -scale-x-100 select-none"
         />
         <BotaoVoltar href={voltarHref} />

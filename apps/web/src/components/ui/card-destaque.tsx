@@ -52,29 +52,16 @@ export function CardDestaque({ cerveja, aoAdicionar, className }: CardDestaquePr
           aria-hidden="true"
           className="absolute inset-0 shadow-[inset_0_0_22px_color-mix(in_oklab,var(--color-fundo)_70%,transparent)]"
         />
-        <Image
-          src="/loja/folhagem-topo-direita.webp"
-          alt=""
-          width={360}
-          height={352}
-          sizes="56px"
-          className="pointer-events-none absolute -right-2 -top-2 w-14 opacity-90"
-        />
-        <Image
-          src="/loja/folhagem-base-esquerda.webp"
-          alt=""
-          width={360}
-          height={312}
-          sizes="64px"
-          className="pointer-events-none absolute -bottom-3 -left-3 w-16"
-        />
-        <Image
-          src="/loja/folhagem-base-direita.webp"
-          alt=""
-          width={360}
-          height={333}
-          sizes="56px"
-          className="pointer-events-none absolute -bottom-3 -right-3 w-14"
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-3 opacity-95"
+          style={{
+            backgroundImage:
+              "url(/loja/folhagem-topo-direita-p.webp), url(/loja/folhagem-base-esquerda-p.webp), url(/loja/folhagem-base-direita-p.webp)",
+            backgroundPosition: "right 4px top 4px, left 0 bottom 0, right 0 bottom 0",
+            backgroundSize: "3.5rem auto, 4rem auto, 3.5rem auto",
+            backgroundRepeat: "no-repeat",
+          }}
         />
         {esgotada ? <SeloEsgotado className="absolute right-2 top-2" /> : null}
         <Image

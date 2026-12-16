@@ -43,7 +43,7 @@ Os testes de integração (`*.integration.test.ts`) usam o banco `leguele_test`,
 
 ## Contrato de erro
 
-Todo erro sai como `{ code, message, details? }`, com `message` em pt-BR e `code` em maiúsculas (`VALIDATION_ERROR`, `NOT_FOUND`, `UNAUTHORIZED`, `FORBIDDEN`, `TOO_MANY_REQUESTS`, `INTERNAL_ERROR`). Erros 500 nunca vazam a mensagem original; ela vai ao log em JSON com o `requestId`, o mesmo do cabeçalho `x-request-id` da resposta (a API usa o recebido ou gera um).
+Todo erro sai como `{ code, message, details? }`, com `message` em pt-BR e `code` em maiúsculas (`VALIDATION_ERROR`, `NOT_FOUND`, `UNAUTHORIZED`, `FORBIDDEN`, `PAYLOAD_TOO_LARGE` (413, corpo maior que o limite), `TOO_MANY_REQUESTS`, `INTERNAL_ERROR`). Erros 500 nunca vazam a mensagem original; ela vai ao log em JSON com o `requestId`, o mesmo do cabeçalho `x-request-id` da resposta (a API usa o recebido ou gera um).
 
 ## Como criar um módulo
 
@@ -111,7 +111,7 @@ Todas as rotas exigem `Authorization: Bearer` de uma conta admin (sem token 401,
 
 `api/index.ts` é a entrada da função: cria o aplicativo uma vez por instância (`createApp`, a mesma configuração do `main.ts`) e o reaproveita entre invocações; não chama `listen` nem lê `.env` (`api-vercel`).
 
-- `GET /live` responde 200 sem tocar no banco (cold start e fumaça do deploy); `GET /health` continua o estado da API e do banco.
+- `GET /live` responde 200 sem tocar no banco (cold start e fumaça do deploy); `GET /health` continua o estado da API e do banco e traz `version` (SHA curto do commit, de `VERCEL_GIT_COMMIT_SHA`, ou `local`): serve para conferir o que está no ar depois de um deploy. Só o commit entra; qualquer outra variável nunca aparece na resposta.
 - Em produção (`NODE_ENV=production` ou qualquer `VERCEL_ENV`): o Swagger fica desligado (`/docs` e `/docs-json` dão 404) e a CSP do helmet fica ligada; `WEB_ORIGIN` é **obrigatório** (uma única origem `https`, sem curinga, caminho, barra final nem vírgula) e, se faltar ou for inválido, a função não sobe.
 - O CORS libera só `WEB_ORIGIN` e nunca liga `Allow-Credentials` (a API recebe `Authorization: Bearer`, sem cookie).
 - `trust proxy` de 1 salto (nunca `true`): o limite por IP conta o último valor do `X-Forwarded-For`, o que a Vercel acrescentou, e não o forjado pelo cliente.
