@@ -40,18 +40,18 @@ Roteiro para apresentar o portfólio em produção, na ordem em que o visitante 
 
 | Min | Passo | URL | O que mostrar |
 | --- | --- | --- | --- |
-| 0:00 | 1. Maioridade | `/maioridade` | O portão de 18+ que aparece na primeira visita (qualquer página redireciona para ele). Confirmar a idade |
-| 0:30 | 2. Cadastro ou entrada | `/criar-conta`, `/entrar` | Formulário de cadastro com data de nascimento e aceite dos termos (`/termos`, `/privacidade`); entrar com a conta de demonstração |
+| 0:00 | 1. Maioridade | `/maioridade` | O portão de 18+ que aparece na primeira visita (qualquer página redireciona para `/maioridade?retorno=...`). Tocar em **"Sim, tenho 18 anos ou mais"** (o outro botão é "Não") |
+| 0:30 | 2. Cadastro ou entrada | `/criar-conta`, `/entrar` | Formulário de cadastro (Nome completo, E-mail, Senha, Confirmar senha, Data de nascimento e a caixa "Li e concordo com os Termos de Uso e Política de Privacidade"; links para `/termos` e `/privacidade`) e botão **"Criar conta"**; entrar com a conta de demonstração pelo botão **"Entrar"** (título "Entrar na sua conta") |
 | 1:00 | 3. Catálogo | `/catalogo` | Vitrine das cervejas, destaque, selo Esgotado; abrir uma cerveja em `/catalogo/<slug>` (ex.: `jaragua-hazy-ipa`) |
-| 1:30 | 4. Geladeira | `/geladeira` | Adicionar 2 cervejas com o "+"; a Geladeira é o carrinho e fica salva na conta |
-| 2:00 | 5. Endereço e frete | `/conta/enderecos/novo`, `/checkout` | Cadastrar o endereço de teste (CEP de Alagoas, abaixo); o frete aparece calculado, e fora da área de entrega o sistema avisa |
-| 2:30 | 6. Pedido | `/checkout` | Escolher entrega, a forma de pagamento (só rótulo) e "Finalizar pedido" |
-| 3:00 | 7. Pagamento confirmado | `/pedido/<id>/confirmado` | Tela de confirmação com o aviso de projeto sem fins lucrativos; estoque já baixou |
-| 3:30 | 8. Meus pedidos | `/conta/pedidos` | A lista e o detalhe do pedido (`/conta/pedidos/<id>`), com o acompanhamento |
-| 4:00 | 9. Admin: Resumo | `/admin` | Pedidos de hoje, que já mostra o pedido recém-criado |
+| 1:30 | 4. Geladeira | `/geladeira` | Adicionar 2 cervejas com o "+" (botão **"Adicionar"** em cada card) ou "Adicionar ao pedido" na página da cerveja; a Geladeira é o carrinho e fica salva na conta. Com itens, aparece o botão **"Resumo"** (leva ao checkout) |
+| 2:00 | 5. Endereço e frete | `/conta/enderecos/novo`, `/checkout` | Cadastrar o endereço de teste (CEP de Alagoas, abaixo; botões **"Buscar CEP"** e **"Salvar endereço"**, título "Novo Endereço"); ao salvar, volta para "Meus Endereços" (`/conta/enderecos`), então abrir `/checkout` em seguida; o frete aparece calculado, e fora da área de entrega o sistema avisa |
+| 2:30 | 6. Pedido | `/checkout` | Título "Finalizar Pedido": escolher **Entrega** (o endereço cadastrado aparece como opção) ou Retirada, a forma de pagamento (**Cartão**, **Pix** ou **Boleto**, só rótulo) e tocar em **"Finalizar pedido"** |
+| 3:00 | 7. Pagamento confirmado | `/pedido/<id>/confirmado` | Título "Pagamento confirmado" com o aviso de projeto sem fins lucrativos; links "Meus pedidos" e "Voltar ao catálogo"; estoque já baixou |
+| 3:30 | 8. Meus pedidos | `/conta/pedidos` | A lista ("Meus pedidos", com o filtro "Filtrar por status") e, ao tocar no pedido, o "Detalhe do pedido" (`/conta/pedidos/<id>`), com o acompanhamento |
+| 4:00 | 9. Admin: Resumo | `/admin` | Título "Painel" (menu: Resumo, Produtos, Estoque, Pedidos): cartão "Pedidos de hoje", que já mostra o pedido recém-criado |
 | 4:15 | 10. Admin: Estoque | `/admin/estoque` | O saldo da cerveja comprada diminuiu e o movimento ficou no histórico |
-| 4:30 | 11. Admin: Pedidos | `/admin/pedidos` | A fila; abrir o pedido e avançar o status (preparo, saiu para entrega) |
-| 4:45 | 12. Admin: Entrega | `/admin/entrega` | Configurações de frete e área de entrega |
+| 4:30 | 11. Admin: Pedidos | `/admin/pedidos` | A fila; abrir o pedido ("Pedido #LB...") e avançar o status pelos botões **"Iniciar preparo"**, depois **"Saiu para entrega"** e **"Marcar como entregue"** (o botão "Cancelar pedido" fica fora da demonstração) |
+| 4:45 | 12. Admin: Entrega | `/admin/entrega` | Não há item no menu: chegar pelo cartão **"Configurações de entrega"** no fim de `/admin` (ou pela URL). Título "Configurações de entrega": taxa base, valor por km, raio máximo e o botão "Simular"; não tocar em "Salvar" |
 
 Dados de teste do passo 5: CEP de Maceió/AL, que começa com 57 (por exemplo `57035-000`), rua e número inventados. O CEP é consultado no ViaCEP só com os 8 dígitos; o endereço **não** vai a nenhum serviço de mapas (cálculo local no servidor).
 
