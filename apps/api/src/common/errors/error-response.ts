@@ -21,6 +21,7 @@ const BY_STATUS: Record<number, { code: string; message: string }> = {
   403: { code: "FORBIDDEN", message: "Acesso negado." },
   404: { code: "NOT_FOUND", message: "Recurso não encontrado." },
   409: { code: "CONFLICT", message: "Conflito com o estado atual do recurso." },
+  413: { code: "PAYLOAD_TOO_LARGE", message: "O conteúdo enviado é grande demais." },
   429: { code: "TOO_MANY_REQUESTS", message: "Muitas requisições. Tente novamente em instantes." },
 };
 
