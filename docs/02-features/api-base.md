@@ -101,7 +101,7 @@ Funcionalidade: Base da API
 ### API (LB-117)
 
 - **Validação:** um pipe global valida a entrada com schemas Zod; schemas de contrato ficam em `packages/shared`.
-- **Formato único de erro:** `{ code, message, details }`. `code` em maiúsculas com sublinhado (ex.: `VALIDATION_ERROR`, `NOT_FOUND`, `UNAUTHORIZED`, `FORBIDDEN`, `PAYLOAD_TOO_LARGE` para corpo maior que o limite (413), `INTERNAL_ERROR`); `details` só existe quando há o que detalhar (ex.: campos inválidos).
+- **Formato único de erro:** `{ code, message, details }`. `code` em maiúsculas com sublinhado (ex.: `VALIDATION_ERROR`, `NOT_FOUND`, `UNAUTHORIZED`, `FORBIDDEN`, `PAYLOAD_TOO_LARGE` para corpo maior que o limite (413), `INTERNAL_ERROR`; a lista completa, com os códigos de negócio do pedido, está em `apps/api/README.md`); `details` só existe quando há o que detalhar (ex.: campos inválidos).
 - **Mensagens** de erro em pt-BR.
 - **Logs** estruturados em JSON, com o id da requisição. A API usa o `x-request-id` recebido ou gera um, e devolve o mesmo valor no cabeçalho da resposta.
 - **Health:** `GET /health` informa a API e o banco; 200 com tudo no ar, 503 com o banco fora. Continua sem autenticação.
