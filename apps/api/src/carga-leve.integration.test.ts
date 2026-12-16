@@ -29,7 +29,7 @@ import { OrderModule } from "./modules/order/order.module.js";
  * caso para a trava do estoque). O limite por IP (ThrottlerGuard) fica de fora: em produção cada
  * cliente tem o seu IP, e aqui todos viriam do 127.0.0.1. Os tempos saem no console (p50, p95, máx).
  */
-const CLIENTES = 20;
+const CLIENTES = Number(process.env["CARGA_CLIENTES"] ?? 20);
 const RODADAS_DE_LEITURA = 5;
 /** Teto folgado: a máquina de CI é lenta; o objetivo é pegar travamento, não medir milissegundos. */
 const P95_MAXIMO_MS = 3_000;
