@@ -57,7 +57,7 @@ export function CardDestaque({ cerveja, aoAdicionar, className }: CardDestaquePr
           className="pointer-events-none absolute -inset-3 opacity-95"
           style={{
             backgroundImage:
-              "url(/loja/folhagem-topo-direita.webp), url(/loja/folhagem-base-esquerda.webp), url(/loja/folhagem-base-direita.webp)",
+              "url(/loja/folhagem-topo-direita-p.webp), url(/loja/folhagem-base-esquerda-p.webp), url(/loja/folhagem-base-direita-p.webp)",
             backgroundPosition: "right 4px top 4px, left 0 bottom 0, right 0 bottom 0",
             backgroundSize: "3.5rem auto, 4rem auto, 3.5rem auto",
             backgroundRepeat: "no-repeat",
