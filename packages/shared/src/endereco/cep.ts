@@ -10,6 +10,7 @@ export const cepSchema = z
   .pipe(
     z
       .string()
-      .regex(/^\d{8}$/, MENSAGEM)
+      // abort: CEP sem 8 dígitos não ganha também o aviso de Alagoas, que só vale para um CEP completo.
+      .regex(/^\d{8}$/, { error: MENSAGEM, abort: true })
       .regex(/^57/, MENSAGEM_FORA_DE_ALAGOAS),
   );
