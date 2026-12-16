@@ -151,16 +151,20 @@ describe("dados do seed do catálogo", () => {
 
     it("cada imageUrl aponta para um arquivo que existe em apps/web/public/cervejas", () => {
       const quebradas = beers
-        .filter((beer) => beer.imageUrl !== null)
-        .filter((beer) => !existsSync(arquivoDe(beer.imageUrl as string)))
-        .map((beer) => beer.slug);
+        .flatMap((beer) =>
+          beer.imageUrl === null ? [] : [{ slug: beer.slug, url: beer.imageUrl }],
+        )
+        .filter(({ url }) => !existsSync(arquivoDe(url)))
+        .map(({ slug }) => slug);
 
       expect(quebradas).toEqual([]);
     });
 
     it("cada arquivo é um WebP de verdade, de até 40 KB, e nenhum arquivo da pasta fica sem cerveja", () => {
       const arquivos = readdirSync(pasta).sort();
-      const usados = beers.map((beer) => (beer.imageUrl as string).replace("/cervejas/", ""));
+      const usados = beers.flatMap((beer) =>
+        beer.imageUrl === null ? [] : [beer.imageUrl.replace("/cervejas/", "")],
+      );
 
       expect(arquivos).toEqual([...usados].sort());
       for (const nome of arquivos) {
