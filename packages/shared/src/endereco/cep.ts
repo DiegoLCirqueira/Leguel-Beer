@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 const MENSAGEM = "Informe o CEP.";
-const MENSAGEM_FORA_DE_ALAGOAS = "Por enquanto só entregamos em Alagoas.";
+export const MENSAGEM_FORA_DE_ALAGOAS = "Por enquanto só entregamos em Alagoas.";
 
 export const cepSchema = z
   .string(MENSAGEM)
