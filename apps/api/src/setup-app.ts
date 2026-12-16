@@ -2,6 +2,7 @@ import type { INestApplication } from "@nestjs/common";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import helmet from "helmet";
+import { completarContratosDeErro } from "./common/swagger/contratos-de-erro.js";
 import { requestIdMiddleware } from "./common/http/request-id.middleware.js";
 
 export interface SetupOptions {
@@ -35,5 +36,6 @@ export function setupApp(
     app,
     new DocumentBuilder().setTitle("Leguelé Beer API").setVersion("0.0.0").addBearerAuth().build(),
   );
+  completarContratosDeErro(document);
   SwaggerModule.setup("docs", app, document, { jsonDocumentUrl: "docs-json" });
 }
