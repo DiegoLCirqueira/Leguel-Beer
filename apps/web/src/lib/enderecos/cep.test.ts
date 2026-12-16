@@ -70,6 +70,40 @@ describe("consultarCep", () => {
     expect(await consultarCep("57035-000")).toEqual({ tipo: "indisponivel" });
   });
 
+  it("serviço que não responde a tempo é abortado e vira indisponivel (sem pendurar a tela)", async () => {
+    const limite = vi.spyOn(AbortSignal, "timeout").mockReturnValue(AbortSignal.abort());
+    fetchFalso.mockImplementation(
+      (_url: string, opcoes?: { signal?: AbortSignal }) =>
+        new Promise((_resolve, rejeitar) => {
+          if (opcoes?.signal?.aborted) rejeitar(opcoes.signal.reason);
+        }),
+    );
+
+    expect(await consultarCep("57035-000")).toEqual({ tipo: "indisponivel" });
+    expect(limite).toHaveBeenCalledWith(5000);
+    limite.mockRestore();
+  });
+
+  it("corpo que não é JSON (página de erro em HTML) vira indisponivel, sem lançar", async () => {
+    fetchFalso.mockResolvedValueOnce(new Response("<html>Bad Gateway</html>", { status: 200 }));
+
+    await expect(consultarCep("57035-000")).resolves.toEqual({ tipo: "indisponivel" });
+  });
+
+  it('{ erro: "true" } (texto) também é CEP não encontrado', async () => {
+    fetchFalso.mockResolvedValueOnce(json({ erro: "true" }));
+
+    expect(await consultarCep("57035-000")).toEqual({ tipo: "nao-encontrado" });
+  });
+
+  it("resposta sem algum dos quatro campos, ou com campo que não é texto, vira indisponivel", async () => {
+    const { localidade: _cidade, ...semCidade } = viacep;
+    fetchFalso.mockResolvedValueOnce(json(semCidade));
+    expect(await consultarCep("57035-000")).toEqual({ tipo: "indisponivel" });
+    fetchFalso.mockResolvedValueOnce(json({ ...viacep, bairro: 123 }));
+    expect(await consultarCep("57035-000")).toEqual({ tipo: "indisponivel" });
+  });
+
   it("CEP que não tem 8 dígitos não chega ao serviço", async () => {
     expect(await consultarCep("570")).toEqual({ tipo: "invalido" });
     expect(fetchFalso).not.toHaveBeenCalled();
