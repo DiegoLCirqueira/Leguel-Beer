@@ -1,6 +1,6 @@
 ---
 tags: [handoff]
-atualizado: 2026-12-15
+atualizado: 2026-12-16
 ---
 
 # Handoff

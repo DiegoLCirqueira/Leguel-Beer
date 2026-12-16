@@ -5,7 +5,7 @@ modulo: acesso
 card-notion: https://app.notion.com/p/3fd490a7ac7d815c9785f1be8cd09271
 prioridade: P1
 criado: 2026-10-29
-atualizado: 2026-11-03
+atualizado: 2026-12-16
 issues:
   - "#100 LB-22"
 tags:

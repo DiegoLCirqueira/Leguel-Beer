@@ -4,7 +4,7 @@ modulo: catalogo
 card-notion: https://app.notion.com/p/3fd490a7ac7d818f8902cacfd96e2c0b
 prioridade: P0
 criado: 2026-10-28
-atualizado: 2026-11-10
+atualizado: 2026-12-01
 issues:
   - "#24 LB-35"
 tags:

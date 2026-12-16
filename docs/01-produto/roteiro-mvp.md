@@ -1,7 +1,7 @@
 ---
 tipo: produto
 criado: 2026-10-29
-atualizado: 2026-10-29
+atualizado: 2026-11-15
 fonte-notion: https://app.notion.com/p/3fd490a7ac7d81d2bc58c7ff9e7091b8
 tags:
   - produto

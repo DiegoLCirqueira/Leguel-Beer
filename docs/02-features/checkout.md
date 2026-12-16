@@ -4,7 +4,7 @@ modulo: checkout
 card-notion: https://app.notion.com/p/3fd490a7ac7d8128a0c5c62279998c00
 prioridade: P0
 criado: 2026-10-28
-atualizado: 2026-12-14
+atualizado: 2026-12-15
 issues:
   - "#31 LB-55"
   - "#32 LB-56"

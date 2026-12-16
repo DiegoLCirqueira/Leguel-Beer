@@ -5,7 +5,7 @@ modulo: base-tecnica
 card-notion: https://app.notion.com/p/3fd490a7ac7d819d80f6f048f08cfd42
 prioridade: P0
 criado: 2026-10-29
-atualizado: 2026-10-29
+atualizado: 2026-12-16
 issues:
   - "#5 LB-119"
 tags:

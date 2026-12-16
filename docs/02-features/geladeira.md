@@ -4,7 +4,7 @@ modulo: geladeira
 card-notion: https://app.notion.com/p/3fd490a7ac7d812eaddfc4fed1ed0477
 prioridade: P0
 criado: 2026-10-28
-atualizado: 2026-11-10
+atualizado: 2026-12-04
 issues:
   - "#61 LB-124"
   - "#54 LB-47"
