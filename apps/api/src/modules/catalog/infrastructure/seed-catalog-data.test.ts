@@ -1,3 +1,5 @@
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { calcularDesconto, faixasDeFiltro, pertenceAFaixa } from "@leguele/shared";
 import { describe, expect, it } from "vitest";
 import { SEED_CATEGORIES } from "./seed-catalog-data.js";
@@ -141,5 +143,32 @@ describe("dados do seed do catálogo", () => {
     for (const beer of beers.filter((b) => b.imageUrl !== null)) {
       expect(beer.imageUrl).toBe(`/cervejas/${beer.slug}.webp`);
     }
+  });
+
+  describe("fotos no site", () => {
+    const pasta = fileURLToPath(new URL("../../../../../web/public/cervejas", import.meta.url));
+    const arquivoDe = (imageUrl: string) => `${pasta}/${imageUrl.replace("/cervejas/", "")}`;
+
+    it("cada imageUrl aponta para um arquivo que existe em apps/web/public/cervejas", () => {
+      const quebradas = beers
+        .filter((beer) => beer.imageUrl !== null)
+        .filter((beer) => !existsSync(arquivoDe(beer.imageUrl as string)))
+        .map((beer) => beer.slug);
+
+      expect(quebradas).toEqual([]);
+    });
+
+    it("cada arquivo é um WebP de verdade, de até 40 KB, e nenhum arquivo da pasta fica sem cerveja", () => {
+      const arquivos = readdirSync(pasta).sort();
+      const usados = beers.map((beer) => (beer.imageUrl as string).replace("/cervejas/", ""));
+
+      expect(arquivos).toEqual([...usados].sort());
+      for (const nome of arquivos) {
+        const bytes = readFileSync(`${pasta}/${nome}`);
+        expect(bytes.subarray(0, 4).toString("ascii"), nome).toBe("RIFF");
+        expect(bytes.subarray(8, 12).toString("ascii"), nome).toBe("WEBP");
+        expect(bytes.length, nome).toBeLessThanOrEqual(40 * 1024);
+      }
+    });
   });
 });
