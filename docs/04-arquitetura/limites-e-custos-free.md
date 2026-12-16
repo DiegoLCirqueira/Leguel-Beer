@@ -1,0 +1,88 @@
+---
+tipo: arquitetura
+status: ativa
+atualizado: 2026-12-16
+---
+
+# Limites e custos dos planos gratuitos (16/12/2026)
+
+O projeto roda sem custo: Vercel **Hobby**, Supabase **Free** e GitHub Actions. Esta nota lista os limites que importam, o consumo medido em 16/12, o que fazer se algo chegar perto e o risco principal (a pausa do Supabase). Sem segredo, só números e nomes. Relacionadas: [[vercel-projetos-e-cron]], [[backup-e-restauracao-supabase]], [[runbook-de-incidentes]], [[observabilidade-producao]] e [[checklist-producao]].
+
+> [!warning] Confira os números nos painéis
+> Os limites vêm da documentação dos fornecedores na data acima e mudam. O consumo foi lido nos painéis em 16/12 (Usage da Vercel e do Supabase). Antes de decidir algo por esta nota, reconfirme o número no painel.
+
+## Vercel Hobby
+
+| Limite | Valor | Consumo em 16/12 | Se chegar perto |
+| --- | --- | --- | --- |
+| Deploys criados por dia (por conta) | 100 | alto: ~30 merges por dia nos 2 projetos já estouraram em 15/12; sem contador no painel | política de lotes e `ignoreCommand` (abaixo) |
+| Cron | 2 jobs, no máximo 1 execução por dia cada | 1 job (`/cron/expirar-pedidos`, 07:00 UTC) | não subir a frequência no Hobby |
+| Invocações de função | 1 milhão por mês | 1,6 mil em 30 dias | desprezível |
+| Transferência de dados | 100 GB por mês | 73 MB em 30 dias | desprezível |
+| CPU ativa das funções | 4 horas por mês | 4 min 48 s em 30 dias | desprezível |
+| Transformação de imagens | cota mensal do plano | 50 | conferir se a home voltar a pedir muitos tamanhos |
+| Uso comercial | proibido no Hobby | projeto de portfólio, sem pagamento real (ADR-020) | se virar loja de verdade, o plano pago é decisão do Diego |
+
+**O que realmente aperta é o limite de deploys.** Em 15/12 a Vercel recusou deploys ("Deployment rate limited, retry in 24 hours"), inclusive os de produção. Defesas já aplicadas, em [[vercel-projetos-e-cron]]:
+- só a `main` gera deploy (previews de branch desligados);
+- `ignoreCommand` nos dois projetos: PR só de docs, testes, `.github` ou do outro app não constrói;
+- política de lotes: mirar em até 25 merges de código por dia, parar merges não urgentes aos 60 deploys, reservar 15 para hotfix, um PR de docs por dia.
+- O painel não mostra o contador. Conte pela lista de Deployments dos dois projetos (a lista mostra 20 por página) e anote na daily.
+
+Alerta manual: a cada ronda, abrir a lista de deployments; se aparecer "rate limited" ou Error em commit de código, parar os merges não urgentes e avisar o Orchestrator.
+
+## Supabase Free
+
+| Limite | Valor | Consumo em 16/12 | Se chegar perto |
+| --- | --- | --- | --- |
+| Banco (Postgres) | 500 MB | 26,7 MB (6%) | ver "Se o banco crescer" |
+| Armazenamento de arquivos | 1 GB (arquivo de até 50 MB; as fotos têm teto de 40 KB) | 0 GB | desprezível: 16 fotos de até 27 KB |
+| Saída de dados (egress) | 5 GB por mês | 0 GB | desprezível |
+| Usuários ativos por mês | 50 mil | 1 | desprezível |
+| Projetos ativos | 2 por organização | a organização tem 3 (2 pausados, o `leguele-beer` ativo) | não ativar outro; liberar vaga é decisão do Diego |
+| **Pausa por inatividade** | **projeto sem atividade por 7 dias é pausado** | ativo | ver o risco abaixo |
+| Backup | **sem backup diário gerenciado nem restauração para um ponto no tempo** (isso é do plano pago) | ensaio de restauração em [[restauracao-do-supabase-passo-a-passo]] | backup manual semanal e antes de cada migration |
+| Conexões | poucas no Free; a API usa pool pequeno | sem queixa | nada a fazer enquanto o tráfego for pequeno |
+
+### Se o banco crescer
+
+A tabela `orders` tem 0 linhas e o banco é quase só catálogo e perfis, então o crescimento esperado é lento. Se passar de ~70% (350 MB): ver quais tabelas pesam (`pg_total_relation_size`, só leitura), expurgar o que é descartável (`idempotency_keys` e reservas liberadas, ver [[auditoria-de-indices]]) e só então pensar em plano pago, que é decisão do Diego.
+
+## RISCO PRINCIPAL: pausa do Supabase por inatividade
+
+O plano Free pausa o projeto depois de cerca de 7 dias sem atividade. Pausado, o site e a API deixam de funcionar (a API responde 503 em `/health` com o banco fora). Nada se perde, e o painel tem "Restore project" (alguns minutos), mas a apresentação cairia.
+
+**O cron diário mantém o banco ativo?** Conferido no código (`origin/main`, 16/12):
+- `GET /cron/expirar-pedidos` roda 1 vez por dia às 07:00 UTC (`apps/api/vercel.json`).
+- Com o segredo válido, o `ExpireDueOrders` chama `findDueOrderIds`, que faz um `SELECT` real em `orders` (`prisma.order.findMany`, em `prisma-order-repository.ts`). Ou seja, **o cron abre conexão e consulta o Postgres todo dia**, mesmo sem pedido nenhum, e o log grava "Cron de expiração concluído" com os números.
+- **Sem o segredo (401), nada toca o banco.** O smoke e os testes de 401 não contam como atividade.
+- `GET /health` também consulta o banco (`database: up`), então qualquer chamada a ele (monitor, ronda, visita) conta do mesmo jeito.
+
+**O que não está provado:** a documentação do Supabase fala em "inatividade" sem listar exatamente quais eventos contam. Uma consulta SQL por conexão direta do Postgres é o mais provável de contar, mas **eu não consegui provar isso por teste** (não dá para esperar 7 dias nem forçar a pausa sem arriscar o projeto). Trate o cron como a defesa principal e os alertas abaixo como a segunda.
+
+**Pontos frágeis do cron:**
+- O cron só roda se o deploy de produção da API existir e a variável `CRON_SECRET` estiver certa; um deploy quebrado ou um rollback para antes do cron o silencia.
+- No Hobby a execução pode atrasar dentro da hora. Um dia perdido não é problema; 7 seguidos é.
+- A Vercel pode desativar cron de projeto pausado ou com falha repetida.
+
+**Alertas manuais (a conferir):**
+1. **Toda semana:** no painel da Vercel, projeto `leguele-api`, aba Cron Jobs: última execução com status 200 e `falhas` igual a 0 (também em [[checklist-producao]]).
+2. **Antes de apresentar:** `GET /health` da API devolve `database: up`; abrir o Supabase e ver o projeto "Active" (não "Paused").
+3. **Se ficar mais de 5 dias sem tráfego e o cron estiver falhando:** chamar `GET /health` à mão ou abrir o painel do Supabase para gerar atividade, e consertar o cron.
+4. **Reforço sem custo (decisão do Diego, conta externa):** um monitor gratuito chamando `/health` a cada 5 minutos, já proposto em [[observabilidade-producao]], também mantém o banco ativo e avisa por e-mail se ele cair.
+5. **E-mail do Supabase:** ele avisa antes de pausar; garantir que o e-mail da conta aceita mensagens do Supabase e é lido (Diego).
+
+**Se o projeto pausar:** painel do Supabase, "Restore project", esperar subir, conferir `/health` e o smoke. O fornecedor só guarda o projeto pausado por um prazo (conferir no painel; passado o prazo, a restauração pelo painel deixa de existir): por isso o backup semanal de [[backup-e-restauracao-supabase]] importa.
+
+## GitHub Actions
+
+Em repositório público os minutos de CI não têm limite prático; em privado o Free tem 2 000 minutos por mês. **A visibilidade do repositório não foi conferida**: confirmar (ver [[ci-ganhos-de-tempo]]). O agendamento do `audit` semanal, quando existir, é desligado pelo GitHub após 60 dias sem atividade no repositório (ver [[pnpm-audit-no-ci-passo-a-passo]]).
+
+## Resumo do que olhar, e quando
+
+| Quando | O quê | Quem |
+| --- | --- | --- |
+| A cada ronda (30 min) | Deployments da Vercel: Ready, sem "rate limited" | Devops |
+| Toda semana | Cron Jobs da Vercel com 200 e `falhas: 0`; uso do Supabase (banco, saída) | Devops |
+| Antes de apresentar | `/health`, projeto Supabase "Active", smoke | Devops |
+| Banco acima de 70% ou projeto pausado | Orchestrator avisa o Diego (custo e conta são dele) | Orchestrator |
