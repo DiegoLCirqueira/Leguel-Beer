@@ -55,6 +55,21 @@ describe("CronController", () => {
     ]);
   });
 
+  it("nome e código do erro com texto livre ou dado pessoal viram [omitido] no log", async () => {
+    const failure = Object.assign(new Error("x"), { code: "ana.souza@leguele.test" });
+    failure.name = "Falha: telefone 82999990000";
+    const { cron, errors } = controller("segredo", [{ orderId: "order-3", error: failure }]);
+
+    await cron.expire("Bearer segredo");
+
+    expect(errors).toEqual([
+      {
+        message: "Falha ao expirar pedido",
+        context: { orderId: "order-3", erro: "[omitido]", codigo: "[omitido]" },
+      },
+    ]);
+  });
+
   it("devolve e loga quantos pedidos expirou e quantos falharam, só os números", async () => {
     const { cron, infos } = controller(
       "segredo",
