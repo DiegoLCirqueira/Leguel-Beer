@@ -150,7 +150,7 @@ describe("erros padronizados via HTTP", () => {
           .set("content-type", "application/json")
           .send(JSON.stringify({ quantidade: 1, lixo: "x".repeat(300_000) })),
       413,
-      "HTTP_ERROR",
+      "PAYLOAD_TOO_LARGE",
     ],
     [
       "URL com escape inválido",
