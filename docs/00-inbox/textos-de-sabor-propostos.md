@@ -17,19 +17,19 @@ tags:
 - **Parte da ficha:** estilo, teor, amargor (IBU) e a descrição do seed. Os **ingredientes e aromas** vêm só da descrição; **corpo e final** são a leitura típica do estilo e do IBU (por isso o Diego, que conhece a receita, deve conferir). Nada de prêmio, origem de lúpulo nem harmonização. Cada texto fala de **aroma, corpo e final**, sem repetir a descrição da vitrine.
 - **Tom da marca:** direto, caloroso, sem exagero; português do Brasil.
 - **Sem terceiros** (nenhuma marca, cervejaria ou pessoa citada) e **sem sugerir venda real, entrega ou promoção**: é um projeto de portfólio sem fins lucrativos ([[ADR-020-aviso-de-portfolio-no-pagamento]]). Os textos descrevem a cerveja, não a compra.
-- Sem promessa de saúde, de efeito nem estímulo de consumo (bebida alcoólica tem regra própria, ver [[termos-privacidade]]).
+- Sem promessa de saúde, de efeito nem estímulo de consumo (nada de "pede mais", "para beber sem pressa" ou "fácil de beber"; bebida alcoólica tem regra própria, ver [[termos-privacidade]]).
 
 ## Proposta
 
 | # | Cerveja | Estilo · teor · IBU · volume | Texto proposto (notas de sabor) | Caracteres |
 | --- | --- | --- | --- | --- |
-| 1 | **Maré Alta** (`mare-alta`) | American IPA · 6,5% · 65 IBU · 330 ml | Aroma cítrico com fundo tropical, amargor firme e marcante. Corpo médio, final seco que pede o próximo gole. | 108 |
-| 2 | **Leguelé Carnaval** (`leguele-carnaval`) | Session IPA · 4,2% · 30 IBU · 330 ml | Lúpulo cítrico logo no nariz, corpo leve e amargor suave. Final seco e refrescante, para beber sem pressa. | 106 |
+| 1 | **Maré Alta** (`mare-alta`) | American IPA · 6,5% · 65 IBU · 330 ml | Aroma cítrico com fundo tropical, amargor firme e marcante. Corpo médio, final seco e marcante. | 95 |
+| 2 | **Leguelé Carnaval** (`leguele-carnaval`) | Session IPA · 4,2% · 30 IBU · 330 ml | Lúpulo cítrico logo no nariz, corpo leve e amargor suave. Final seco e refrescante. | 83 |
 | 3 | **Leguelé Maceió IPA** (`leguele-maceio-ipa`) | IPA · 6,0% · 55 IBU · 330 ml | Maracujá e casca de laranja no aroma, amargor firme e equilibrado. Corpo médio e final limpo. | 93 |
 | 4 | **Jaraguá Hazy IPA** (`jaragua-hazy-ipa`) | Juicy Hazy IPA · 6,6% · 42 IBU · 500 ml | Manga e pêssego no nariz, corpo macio e textura sedosa. Amargor baixo e final suculento. | 88 |
 | 5 | **Cupuaçu Ale** (`cupuacu-ale`) | Amazonian Fruit Ale · 5,8% · 15 IBU · 500 ml | Cremosa, com a acidez própria do cupuaçu e um doce leve no fim. Frutada, macia e refrescante. | 93 |
 | 6 | **Cajupá Sour** (`cajupa-sour`) | Sour Ale com cajá · 6,5% · 8 IBU · 500 ml | Acidez viva logo de entrada e perfume de cajá. Corpo leve, final ácido e bem refrescante. | 89 |
-| 7 | **Umbu Gose** (`umbu-gose`) | Gose com umbu · 4,6% · 6 IBU · 500 ml | Salinidade discreta e o azedinho do umbu. Leve, ácida e de final limpo, fácil de beber. | 87 |
+| 7 | **Umbu Gose** (`umbu-gose`) | Gose com umbu · 4,6% · 6 IBU · 500 ml | Salinidade discreta e o azedinho do umbu. Leve, ácida e de final limpo. | 71 |
 | 8 | **Graviola Witbier** (`graviola-witbier`) | Witbier com graviola · 4,9% · 12 IBU · 500 ml | Trigo, coentro e casca de laranja, com a doçura suave da graviola. Cremosa e de final refrescante. | 98 |
 | 9 | **Avermelhou** (`avermelhou`) | Red Ale (hibisco e frutas vermelhas) · 5,8% · 20 IBU · 330 ml | Malte caramelado com toque floral de hibisco e frutas vermelhas. Corpo médio e final levemente adocicado. | 105 |
 | 10 | **Rapadura Brown Ale** (`rapadura-brown-ale`) | English Brown Ale · 5,5% · 24 IBU · 500 ml | Caramelo e nozes no aroma, com a rapadura aparecendo no fim. Corpo redondo e doce discreto. | 91 |
