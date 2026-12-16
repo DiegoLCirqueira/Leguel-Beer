@@ -82,7 +82,7 @@ describe("Carga leve na API (localhost, banco de teste)", () => {
 
   afterAll(() => app.close());
 
-  it(`${CLIENTES} clientes simultâneos: catálogo, /health e criação de pedido sem 5xx, sem pedido duplicado e com o estoque certo`, async () => {
+  async function executar(estoqueInicial: number) {
     await resetDatabase(prisma);
     await prisma.$executeRaw`DELETE FROM auth.users`;
     app.get(AccountRateLimiter, { strict: false }).reset();
@@ -90,7 +90,6 @@ describe("Carga leve na API (localhost, banco de teste)", () => {
     const categoria = await prisma.category.create({
       data: { slug: "ipa", name: "IPAs", order: 1 },
     });
-    const estoqueInicial = CLIENTES * 2 + 5;
     const cerveja = await prisma.beer.create({
       data: {
         slug: "mare-alta",
@@ -214,14 +213,42 @@ describe("Carga leve na API (localhost, banco de teste)", () => {
     }));
     console.table(relatorio);
 
+    return { cerveja, criados, relatorio, respostas5xx };
+  }
+
+  it("20 clientes simultâneos com estoque de sobra: sem 5xx, um pedido por cliente e a reserva exata", async () => {
+    const { cerveja, criados, relatorio, respostas5xx } = await executar(CLIENTES * 2 + 5);
+
     expect(respostas5xx).toEqual([]);
     expect(criados.map((r) => r.status)).toEqual(Array(CLIENTES).fill(201));
     expect(await prisma.order.count()).toBe(CLIENTES);
-    expect((await prisma.beer.findUniqueOrThrow({ where: { id: cerveja.id } })).stock).toBe(
-      estoqueInicial - CLIENTES * 2,
-    );
+    const reservado = await prisma.stockReservation.aggregate({
+      where: { beerId: cerveja.id, releasedAt: null },
+      _sum: { quantity: true },
+    });
+    expect(reservado._sum.quantity).toBe(CLIENTES * 2);
     for (const { rotulo, p95 } of relatorio) {
       expect(p95, `p95 de ${rotulo}`).toBeLessThan(P95_MAXIMO_MS);
     }
+  }, 60_000);
+
+  it("20 clientes disputando 31 unidades (cada um quer 2): 15 pedidos, 5 recusas 409 e nenhuma reserva além do estoque", async () => {
+    const { cerveja, criados, respostas5xx } = await executar(31);
+
+    expect(respostas5xx).toEqual([]);
+    expect(criados.filter((r) => r.status === 201)).toHaveLength(15);
+    const recusados = criados.filter((r) => r.status !== 201);
+    // Quem perde a corrida recebe 409, nunca 5xx: OUT_OF_STOCK, ou TOTAL_CHANGED quando a
+    // revalidação da Geladeira já reduziu a quantidade e o total visto deixou de valer.
+    expect(recusados).toHaveLength(5);
+    for (const r of recusados) {
+      expect(r.status).toBe(409);
+      expect(["OUT_OF_STOCK", "TOTAL_CHANGED"]).toContain(r.corpo["code"]);
+    }
+    const reservado = await prisma.stockReservation.aggregate({
+      where: { beerId: cerveja.id, releasedAt: null },
+      _sum: { quantity: true },
+    });
+    expect(reservado._sum.quantity).toBe(30);
   }, 60_000);
 });
