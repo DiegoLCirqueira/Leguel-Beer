@@ -21,15 +21,21 @@ PR só de `docs/`, `*.md`, `.obsidian/` e `.claude/` não precisa de Supabase, b
       - name: Detectar PR só de documentação
         id: escopo
         run: |
+          so_docs=false
           base="${{ github.event.pull_request.base.sha || github.event.before }}"
-          if [ -z "$base" ] || git diff --name-only "$base" HEAD | grep -qv -E '^(docs/|\.obsidian/|\.claude/|.*\.md$)'; then
-            echo "so_docs=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "so_docs=true" >> "$GITHUB_OUTPUT"
+          if [ -n "$base" ] && [ "$base" != "0000000000000000000000000000000000000000" ]; then
+            if files="$(git diff --name-only "$base" HEAD)" && [ -n "$files" ]; then
+              if ! echo "$files" | grep -qv -E '^(docs/|\.obsidian/|\.claude/|.*\.md$)'; then
+                so_docs=true
+              fi
+            fi
           fi
+          echo "so_docs=$so_docs" >> "$GITHUB_OUTPUT"
 ```
 
-O `checkout` precisa de `fetch-depth: 0` (ou de buscar a base). Depois, em cada passo caro, `if: steps.escopo.outputs.so_docs != 'true'`. O job fecha verde em ~1 min. Na dúvida (base vazia), roda tudo: errar sempre para o lado de rodar. Risco: um `.md` dentro de `apps/` que alguma suíte leia; se houver teste assim, limitar o filtro a `docs/` e ao `README.md` da raiz.
+Só vira `true` quando o `git diff` **termina com sucesso**, devolve pelo menos um arquivo e **todos** estão no filtro. Base vazia ou `000...` (push em branch nova), checkout raso sem a base (`git diff` falha), diff vazio: tudo cai em `false`. Não use `git diff | grep -qv ...` direto: sem `pipefail`, a falha do `git diff` some e o resultado vira `true`, deixando o `ci` verde sem testar nada.
+
+O `checkout` precisa de `fetch-depth: 0` (ou de buscar a base). Depois, em cada passo caro, `if: steps.escopo.outputs.so_docs != 'true'`. O job fecha verde em ~1 min. **Na dúvida, roda tudo**: base vazia, diff com erro e diff vazio contam como dúvida. Risco: um `.md` dentro de `apps/` que alguma suíte leia; se houver teste assim, limitar o filtro a `docs/` e ao `README.md` da raiz.
 
 Ganho: PR de docs deixa de gastar o ciclo inteiro e de ocupar runner.
 
@@ -40,7 +46,19 @@ Hoje o tempo é a **soma**. Separar em:
 - `verificacao`: lint, formatação, arquitetura, typecheck, `db:check`, unidade, cobertura e integração (usa o Postgres do service container).
 - `e2e`: build, Supabase local, Chromium, seed e E2E (também usa o service container).
 
-Os dois repetem checkout, `pnpm install` (rápido com o cache do store) e o `services: postgres`. O tempo passa a ser o **maior** dos dois. Atenções: o `e2e` precisa do Postgres migrado (hoje o `db:check` o deixa pronto; no `e2e` entra um `prisma migrate deploy` no começo) e as verificações obrigatórias do branch protection mudam. Recomendado: manter um job final chamado `ci` com `needs: [verificacao, e2e]`, que preserva o nome já exigido.
+Os dois repetem checkout, `pnpm install` (rápido com o cache do store) e o `services: postgres`. O tempo passa a ser o **maior** dos dois. Atenções: o `e2e` precisa do Postgres migrado (hoje o `db:check` o deixa pronto; no `e2e` entra um `prisma migrate deploy` no começo) e as verificações obrigatórias do branch protection mudam. Recomendado: manter um job final chamado `ci` com `needs: [verificacao, e2e]`, que preserva o nome já exigido. Cuidado: um job com `needs` fica **skipped** quando um dos needed falha, e skipped conta como sucesso na verificação obrigatória. O job final precisa de `if: always()` e de um passo que falha explicitamente:
+
+```yaml
+  ci:
+    needs: [verificacao, e2e]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Falhar se algum job anterior não passou
+        run: |
+          [ "${{ needs.verificacao.result }}" = success ] && [ "${{ needs.e2e.result }}" = success ]
+```
+
 
 Custo: mais minutos de runner por run. Em repositório público é grátis; em privado o plano Free tem 2 000 min/mês, então confirmar a visibilidade antes.
 
@@ -49,7 +67,7 @@ Custo: mais minutos de runner por run. Em repositório público é grátis; em p
 1. **Chromium do Playwright**: `playwright install --with-deps chromium` baixa o navegador toda vez. Cache de `~/.cache/ms-playwright` com chave de `hashFiles('pnpm-lock.yaml')` evita o download (as dependências de sistema via apt continuam).
 2. **`.next/cache`** do `apps/web`: o `pnpm build` recompila tudo; o cache do Next (chave do lockfile mais `restore-keys`) acelera o build incremental.
 3. **Turbo**: a chave atual `turbo-...-${{ github.sha }}` nunca acerta de primeira, só pelo `restore-keys` (o último run). Confirmar no log se aparece `cache hit`.
-4. **Workers do E2E (PR comum)**: o `playwright.config.ts` não define `workers`; no runner de 2 vCPU o padrão no CI é 1. Testar `workers: process.env.CI ? 2 : undefined`, medindo flakiness: os testes dividem um banco e uma API, então dois workers só valem se os specs não disputam os mesmos dados. Rodar 3 vezes seguidas antes de aceitar.
+4. **Workers do E2E (PR comum)**: o `playwright.config.ts` não define `workers`; o padrão do Playwright é metade dos núcleos (1 worker em 2 vCPU). `workers: 2` usa 100% dos núcleos; testar `workers: process.env.CI ? 2 : undefined`, medindo flakiness: os testes dividem um banco e uma API, então dois workers só valem se os specs não disputam os mesmos dados. Rodar 3 vezes seguidas antes de aceitar.
 
 ## Ordem sugerida e como medir
 
