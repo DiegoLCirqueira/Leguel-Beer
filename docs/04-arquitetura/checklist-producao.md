@@ -39,7 +39,7 @@ Legenda: **[x]** conferido no painel ou por teste em 16/12; **[ ]** conferir na 
 - [x] `ignoreCommand` nos dois projetos (`scripts/vercel-ignore-build.sh web|api`): só constrói se o diff tocar código do projeto; docs, `.github`, testes e o outro app não geram build. Em dúvida (SHA ausente, erro de `git diff`), constrói.
 - [x] Limite do Hobby: 100 deploys por dia por conta. Política de merges em lote em [[vercel-projetos-e-cron]]: mirar no máximo 25 merges de código por dia, parar merges não urgentes aos 60 deploys, reservar 15 para hotfix.
 - [ ] Antes de apresentar: abrir a lista de deployments dos dois projetos; o último commit de código da `main` está **Ready** e não aparece "rate limited" nem Error.
-- [ ] A API devolve a versão no ar em `GET /health` (`version` com o SHA curto): conferir que bate com o último deploy.
+- [x] A API devolve a versão no ar em `GET /health` (`version` com o SHA curto). **Conferido em 16/12 (Devops):** `{status: ok, database: up, version: 7cd8c50}`, igual ao último deploy da API (Ready). Repetir depois de cada deploy.
 
 ## 5. Cabeçalhos de segurança (site)
 
