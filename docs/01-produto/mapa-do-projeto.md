@@ -85,7 +85,7 @@ Nota de entrada do vault da Leguelé Beer: por onde começar e onde está cada c
 - [[inventario-telas]]: inventário completo de telas (feitas, substituídas, fora do MVP e o que FALTA), com os estados de erro, vazio e carregando; cruza o canvas, o Figma, o design correto, as specs e o código.
 - [[plano-de-encerramento]]: o que falta para finalizar até 23/12/2026 (itens do Diego, checklist de entrega de portfólio, limpeza de tokens e linha do tempo).
 - [[vercel-projetos-e-cron]]: projetos Vercel, Build Command, rota da função e cron.
-- [[backup-e-restauracao-supabase]], [[observabilidade-producao]], [[runbook-de-incidentes]] e [[auditoria-de-dependencias]]: operação em produção (backup, logs e alertas, incidentes, dependências); [[pnpm-audit-no-ci-passo-a-passo]] cria o workflow da porta de auditoria. [[restauracao-do-supabase-passo-a-passo]] é o roteiro de restauração ensaiado. [[auditoria-de-indices]] registra a revisão dos índices do banco.
+- [[backup-e-restauracao-supabase]], [[observabilidade-producao]], [[runbook-de-incidentes]], [[checklist-producao]] (pronto para apresentar) e [[auditoria-de-dependencias]]: operação em produção (backup, logs e alertas, incidentes, dependências); [[pnpm-audit-no-ci-passo-a-passo]] cria o workflow da porta de auditoria. [[restauracao-do-supabase-passo-a-passo]] é o roteiro de restauração ensaiado. [[auditoria-de-indices]] registra a revisão dos índices do banco.
 
 ## Diário
 
