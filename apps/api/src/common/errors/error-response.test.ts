@@ -52,15 +52,19 @@ describe("toErrorResponse", () => {
     });
   });
 
-  it.each([405, 413, 415, 422])(
-    "mantém o status %i fora do mapa com um code genérico",
-    (status) => {
-      expect(toErrorResponse(new HttpException("x", status))).toEqual({
-        status,
-        body: { code: "HTTP_ERROR", message: "Não foi possível processar a requisição." },
-      });
-    },
-  );
+  it.each([405, 415, 422])("mantém o status %i fora do mapa com um code genérico", (status) => {
+    expect(toErrorResponse(new HttpException("x", status))).toEqual({
+      status,
+      body: { code: "HTTP_ERROR", message: "Não foi possível processar a requisição." },
+    });
+  });
+
+  it("413 (corpo maior que o limite) vira PAYLOAD_TOO_LARGE, com mensagem própria em português", () => {
+    expect(toErrorResponse(new HttpException("detalhe do parser", 413))).toEqual({
+      status: 413,
+      body: { code: "PAYLOAD_TOO_LARGE", message: "O conteúdo enviado é grande demais." },
+    });
+  });
 
   it("mantém o status 5xx de HttpException com INTERNAL_ERROR genérico", () => {
     expect(toErrorResponse(new HttpException("detalhe interno", 503))).toEqual({
