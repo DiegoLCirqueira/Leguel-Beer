@@ -97,7 +97,7 @@ describe("consultarCep", () => {
   });
 
   it("resposta sem algum dos quatro campos, ou com campo que não é texto, vira indisponivel", async () => {
-    const { localidade: _cidade, ...semCidade } = viacep;
+    const semCidade = { ...viacep, localidade: undefined };
     fetchFalso.mockResolvedValueOnce(json(semCidade));
     expect(await consultarCep("57035-000")).toEqual({ tipo: "indisponivel" });
     fetchFalso.mockResolvedValueOnce(json({ ...viacep, bairro: 123 }));
