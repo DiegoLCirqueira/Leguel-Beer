@@ -8,7 +8,7 @@ tags:
 
 # Plano de encerramento (prazo: 23/12/2026)
 
-Do que falta para o projeto estar **finalizado** como peça de portfólio. Proposta do Spec, vetável pelo Orchestrator e pelo Diego. Estado de partida em 16/12: código das telas completo ([[inventario-telas]]), produção no ar na Vercel e no Supabase com 31 migrations ([[vercel-projetos-e-cron]]), restando o que está abaixo. Os termos e a regra de merge seguem o `CLAUDE.md`; os prazos intermediários são sugestão.
+Do que falta para o projeto estar **finalizado** como peça de portfólio. Proposta do Spec, vetável pelo Orchestrator e pelo Diego. Estado de partida em 16/12: código das telas completo ([[inventario-telas]]), produção no ar na Vercel e no Supabase com 31 migrations ([[vercel-projetos-e-cron]]), README já reescrito (#561), API e site de novo fazendo deploy (`f7201fe`, `55abc75`), `/health` com a versão no ar, cabeçalhos de segurança e CSP no site (#562 a #570) e roteiro de restauração ensaiado ([[restauracao-do-supabase-passo-a-passo]]), restando o que está abaixo. Os termos e a regra de merge seguem o `CLAUDE.md`; os prazos intermediários são sugestão.
 
 ## 1. O que falta para "finalizado"
 
@@ -26,7 +26,7 @@ Do que falta para o projeto estar **finalizado** como peça de portfólio. Propo
 
 ## 2. Checklist de entrega de portfólio
 
-- [ ] **README** reescrito para o estado real (hoje ele lista "planejado para o MVP" e "Checkout com Pix e cartão", que já não valem): o que é, funcionalidades **na `main`** (catálogo, Geladeira, Finalizar pedido, conta, endereços, pedidos, admin), stack, como rodar, link do **site publicado** (`leguele-web.vercel.app`), **prints** (celular, 390 px: Início, Catálogo, Produto, Geladeira, Finalizar pedido, Pagamento confirmado, Conta, Admin) e as **decisões** (links para os ADRs). Dono: Spec escreve; Front ou Devops captura os prints pelo portal "Leguelé iPhone 390" ou pelo site publicado; o Orchestrator confere.
+- [x] **README reescrito** (#561, `c8ea56d2`, 16/12): site no ar (`leguele-web.vercel.app`), aviso sem fins lucrativos, funcionalidades na `main` e 5 passos para rodar. **Falta só:** **prints** (celular, 390 px: Início, Catálogo, Produto, Geladeira, Finalizar pedido, Pagamento confirmado, Conta, Admin) e, se couber, um GIF do fluxo de compra; links para os ADRs. Dono: Front ou Devops captura pelo portal "Leguelé iPhone 390" ou pelo site publicado; Spec insere no README; o Orchestrator confere.
 - [ ] **Nota de projeto sem fins lucrativos** ([[ADR-020-aviso-de-portfolio-no-pagamento]]): o README, o rodapé e "Pagamento confirmado" dizem que **nenhum pagamento é real**; as descrições de metadados também ([[identidade-visual]], "Metadados"). Nada de marca nova.
 - [ ] **ADRs**: todos `aceito` ou `substituído` (itens 6 acima), com o índice em [[mapa-do-projeto]] conferido.
 - [ ] **Docs em dia**: daily e handoff do último dia, [[lista-telas-redesign]], [[inventario-telas]] e as specs com `status: pronto` ([[mapa-do-projeto]] linka todas as notas novas).
@@ -50,8 +50,8 @@ Depois do **congelamento de código** (sugerido 21/12, quando não houver mais m
 | Dia | Marco |
 | --- | --- |
 | 16 a 17/12 | PRs abertos mergeados em lote; deploy de produção em dia; origem do frete preenchida; decisões do Diego pedidas (chapéu, backup) |
-| 17 a 19/12 | Diego confere as telas; passo do `pnpm audit`; README reescrito; correções em PRs pequenos |
-| 20/12 | ADRs aceitos; último lote de correções; README com prints |
+| 17 a 19/12 | Diego confere as telas; passo do `pnpm audit`; prints no README; correções em PRs pequenos |
+| 20/12 | ADRs aceitos; último lote de correções; README com prints fechado |
 | **21/12** | **Congelamento de código**; revogação do token; limpeza de segredos; primeiro dump de backup |
 | 22/12 | Conferência de produção de ponta a ponta; varredura final de segredos e atribuição; daily e handoff finais |
 | **23/12** | **Entrega:** link do site e do repositório; só correção crítica com autorização explícita do Diego |
