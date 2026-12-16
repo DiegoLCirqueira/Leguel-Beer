@@ -39,7 +39,7 @@ Legenda: **[x]** conferido no painel ou por teste em 16/12; **[ ]** conferir na 
 - [x] `ignoreCommand` nos dois projetos (`scripts/vercel-ignore-build.sh web|api`): só constrói se o diff tocar código do projeto; docs, `.github`, testes e o outro app não geram build. Em dúvida (SHA ausente, erro de `git diff`), constrói.
 - [x] Limite do Hobby: 100 deploys por dia por conta. Política de merges em lote em [[vercel-projetos-e-cron]]: mirar no máximo 25 merges de código por dia, parar merges não urgentes aos 60 deploys, reservar 15 para hotfix.
 - [ ] Antes de apresentar: abrir a lista de deployments dos dois projetos; o último commit de código da `main` está **Ready** e não aparece "rate limited" nem Error.
-- [ ] A API devolve a versão no ar em `GET /health` (`version` com o SHA curto): conferir que bate com o último deploy.
+- [x] A API devolve a versão no ar em `GET /health` (`version` com o SHA curto). **Conferido em 16/12 (Devops):** `{status: ok, database: up, version: 7cd8c50}`, igual ao último deploy da API (Ready). Repetir depois de cada deploy.
 
 ## 5. Cabeçalhos de segurança (site)
 
@@ -88,7 +88,17 @@ O smoke não faz login nem cria pedido de propósito: não mexe em dado de produ
 - Depois de promover um deploy antigo, a Vercel deixa de atualizar a produção sozinha com a `main` até alguém promover de novo ou fazer novo deploy: lembrar de reverter isso.
 - Redeploy no painel refaz o **commit antigo**, não o `main` atual; para publicar o código novo, o gatilho é um merge na `main`.
 
-## 11. Quem faz o quê
+## 11. Estado de entrega em 16/12 e o que falta (21/12 e 23/12)
+
+O plano completo, com dono e data, está em [[plano-de-encerramento]] (seções 0 e 0.1). Resumo para esta lista:
+
+- [x] **Feito:** índices e migration aplicada (31), cabeçalhos e CSP, `/health` com a versão, limites e ADR-025 (proposto), roteiro de restauração, roteiro de demonstração, auditorias (dependências, índices, LGPD) e README.
+- [ ] **Até 21/12 (congelamento):** conferir os itens `[ ]` desta lista no painel (variáveis, buckets e policies, conta admin, cron, deploys Ready, `/health` com a versão igual ao deploy); origem do frete preenchida (Diego); decisão e 1º dump do backup; ADRs 019 e 025 aceitos pelo Diego; texto legal implementado pelo Front; correções da conferência visual; passo do `pnpm audit` no workflow (Diego).
+- [ ] **21/12:** revogar o token do GitHub e apagar segredos temporários (seção 3 do plano).
+- [ ] **22/12:** produção de ponta a ponta no celular e smoke ([[roteiro-de-demonstracao]], seção 9 acima).
+- [ ] **23/12:** entrega (link do site e do repositório). **Depois:** apagar os dados de demonstração ao desligar (ação do Diego).
+
+## 12. Quem faz o quê
 
 | Quem | Faz |
 | --- | --- |
