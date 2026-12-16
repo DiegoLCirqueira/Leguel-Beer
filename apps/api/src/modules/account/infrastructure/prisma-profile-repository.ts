@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { PrismaService } from "../../../common/prisma/prisma.service.js";
+import { isUniqueViolation } from "../../../common/prisma/unique-violation.js";
 import type { Profile } from "../domain/profile.js";
 import type { ProfileEdit, ProfileRepository } from "../domain/profile-repository.js";
 import type { Role } from "../domain/role.js";
@@ -72,7 +73,7 @@ export class PrismaProfileRepository implements ProfileRepository {
       });
       return { profile: await this.mustFind(profile.id), created: true };
     } catch (error) {
-      if ((error as { code?: string }).code !== "P2002") throw error;
+      if (!isUniqueViolation(error)) throw error;
       const existing = await this.findProfile(profile.id);
       if (existing) return { profile: existing, created: false };
       throw new Error(CONFLICT_MESSAGE, { cause: error });
@@ -93,7 +94,7 @@ export class PrismaProfileRepository implements ProfileRepository {
         update: { role: PRISMA_ROLE[role] },
       });
     } catch (error) {
-      if ((error as { code?: string }).code === "P2002") {
+      if (isUniqueViolation(error)) {
         throw new Error(CONFLICT_MESSAGE, { cause: error });
       }
       throw error;

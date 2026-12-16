@@ -1,5 +1,6 @@
 import type { PedidoCriado } from "@leguele/shared";
 import type { PrismaService } from "../../../common/prisma/prisma.service.js";
+import { isUniqueViolation } from "../../../common/prisma/unique-violation.js";
 import type { Prisma } from "../../../generated/prisma/client.js";
 import type {
   CreateOrderUnit,
@@ -81,10 +82,10 @@ export class PrismaOrderCreation implements OrderCreation {
 }
 
 function isOrderNumberCollision(error: unknown): boolean {
-  const { code, meta, message } = error as { code?: string; meta?: unknown; message?: string };
+  const { meta, message } = error as { meta?: unknown; message?: string };
   // Com o adaptador do `pg`, o nome da restrição vem no meta ou só na mensagem, conforme a versão.
   return (
-    code === "P2002" &&
+    isUniqueViolation(error) &&
     `${JSON.stringify(meta ?? "")} ${message ?? ""}`.includes("orders_number_key")
   );
 }
