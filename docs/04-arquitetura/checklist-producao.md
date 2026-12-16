@@ -88,7 +88,17 @@ O smoke não faz login nem cria pedido de propósito: não mexe em dado de produ
 - Depois de promover um deploy antigo, a Vercel deixa de atualizar a produção sozinha com a `main` até alguém promover de novo ou fazer novo deploy: lembrar de reverter isso.
 - Redeploy no painel refaz o **commit antigo**, não o `main` atual; para publicar o código novo, o gatilho é um merge na `main`.
 
-## 11. Quem faz o quê
+## 11. Estado de entrega em 16/12 e o que falta (21/12 e 23/12)
+
+O plano completo, com dono e data, está em [[plano-de-encerramento]] (seções 0 e 0.1). Resumo para esta lista:
+
+- [x] **Feito:** índices e migration aplicada (31), cabeçalhos e CSP, `/health` com a versão, limites e ADR-025 (proposto), roteiro de restauração, roteiro de demonstração, auditorias (dependências, índices, LGPD) e README.
+- [ ] **Até 21/12 (congelamento):** conferir os itens `[ ]` desta lista no painel (variáveis, buckets e policies, conta admin, cron, deploys Ready, `/health` com a versão igual ao deploy); origem do frete preenchida (Diego); decisão e 1º dump do backup; ADRs 019 e 025 aceitos pelo Diego; texto legal implementado pelo Front; correções da conferência visual; passo do `pnpm audit` no workflow (Diego).
+- [ ] **21/12:** revogar o token do GitHub e apagar segredos temporários (seção 3 do plano).
+- [ ] **22/12:** produção de ponta a ponta no celular e smoke ([[roteiro-de-demonstracao]], seção 9 acima).
+- [ ] **23/12:** entrega (link do site e do repositório). **Depois:** apagar os dados de demonstração ao desligar (ação do Diego).
+
+## 12. Quem faz o quê
 
 | Quem | Faz |
 | --- | --- |
