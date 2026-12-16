@@ -3,6 +3,7 @@ import { Controller, Get, Headers, Inject, UnauthorizedException } from "@nestjs
 import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import { isProductionEnv } from "../../../common/config/production-env.js";
 import { AppLogger } from "../../../common/logging/app-logger.js";
+import { describeFailure } from "../../../common/logging/describe-error.js";
 import { Public } from "../../account/presentation/access.decorators.js";
 import { ExpireDueOrders } from "../application/expire-due-orders.js";
 import { CRON_SECRET } from "../order.tokens.js";
@@ -52,8 +53,7 @@ export class CronController {
       // Só o id do pedido e o tipo do erro: a mensagem pode carregar dado do cliente.
       this.logger.error("Falha ao expirar pedido", {
         orderId,
-        erro: error instanceof Error ? error.name : typeof error,
-        codigo: (error as { code?: unknown } | null)?.code,
+        ...describeFailure(error),
       });
     }
     // Só os números: o cron diário precisa deixar rastro mesmo quando nada venceu.

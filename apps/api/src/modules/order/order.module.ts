@@ -1,6 +1,7 @@
 import { randomInt, randomUUID } from "node:crypto";
 import { Module } from "@nestjs/common";
 import { AppLogger } from "../../common/logging/app-logger.js";
+import { describeFailure } from "../../common/logging/describe-error.js";
 import { PrismaService } from "../../common/prisma/prisma.service.js";
 import { AccountModule } from "../account/account.module.js";
 import { PROFILE_REPOSITORY } from "../account/account.tokens.js";
@@ -44,8 +45,7 @@ function logExpirationFailure(
 ): void {
   logger.error("Falha ao expirar pedido na leitura", {
     orderId,
-    erro: error instanceof Error ? error.name : typeof error,
-    codigo: (error as { code?: unknown } | null)?.code,
+    ...describeFailure(error),
   });
 }
 
@@ -56,8 +56,7 @@ function logEmailFailure(
 ): void {
   logger.error("Falha ao enviar o e-mail de confirmação", {
     orderId,
-    erro: error instanceof Error ? error.name : typeof error,
-    codigo: (error as { code?: unknown } | null)?.code,
+    ...describeFailure(error),
   });
 }
 
