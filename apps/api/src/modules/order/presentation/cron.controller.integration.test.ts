@@ -141,4 +141,43 @@ describe("GET /cron/expirar-pedidos (HTTP, banco real)", () => {
       "AWAITING_PAYMENT",
     );
   });
+
+  it("pedido pago no limite (validade já passada) não é cancelado: reserva consumida e estoque baixado ficam", async () => {
+    const paid = await createOrder("#LB000003", new Date(Date.now() - 1_000));
+    await prisma.order.update({ where: { id: paid }, data: { status: "PAID" } });
+    await prisma.stockReservation.updateMany({
+      where: { orderId: paid },
+      data: { consumedAt: new Date() },
+    });
+    await prisma.beer.update({ where: { id: beerId }, data: { stock: 8 } });
+
+    const response = await sweep(`Bearer ${SECRET}`);
+
+    expect(response.body).toEqual({ falhas: 0 });
+    expect(await prisma.order.findUniqueOrThrow({ where: { id: paid } })).toMatchObject({
+      status: "PAID",
+      cancelReason: null,
+    });
+    expect(
+      await prisma.stockReservation.count({ where: { orderId: paid, releasedAt: null } }),
+    ).toBe(1);
+    expect((await prisma.beer.findUniqueOrThrow({ where: { id: beerId } })).stock).toBe(8);
+    expect(await prisma.orderStatusHistory.count({ where: { orderId: paid } })).toBe(0);
+  });
+
+  it("dois disparos seguidos devolvem a reserva uma vez só: sem segunda baixa, sem movimento e a data da liberação não muda", async () => {
+    const due = await createOrder("#LB000004", new Date(Date.now() - 60_000));
+
+    await sweep(`Bearer ${SECRET}`);
+    const first = await prisma.stockReservation.findFirstOrThrow({ where: { orderId: due } });
+    const second = await sweep(`Bearer ${SECRET}`);
+
+    expect(second.body).toEqual({ falhas: 0 });
+    const again = await prisma.stockReservation.findFirstOrThrow({ where: { orderId: due } });
+    expect(again.releasedAt).not.toBeNull();
+    expect(again.releasedAt).toEqual(first.releasedAt);
+    expect((await prisma.beer.findUniqueOrThrow({ where: { id: beerId } })).stock).toBe(10);
+    expect(await prisma.stockMovement.count({ where: { orderId: due } })).toBe(0);
+    expect(await prisma.orderStatusHistory.count({ where: { orderId: due } })).toBe(1);
+  });
 });
