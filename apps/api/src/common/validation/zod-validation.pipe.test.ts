@@ -29,4 +29,31 @@ describe("ZodValidationPipe", () => {
     expect(issue?.message).not.toMatch(/Invalid input/);
     expect(issue?.message).toMatch(/esperado|inválid/i);
   });
+
+  it("campo que não veio diz 'Campo obrigatório.', sem texto técnico do Zod", () => {
+    let error: unknown;
+    try {
+      pipe.transform({}, { type: "body", metatype: QuantidadeDto });
+    } catch (e) {
+      error = e;
+    }
+
+    expect((error as ValidationError).issues).toEqual([
+      { field: "quantidade", message: "Campo obrigatório." },
+    ]);
+  });
+
+  it("tipo errado continua com a mensagem de tipo do Zod em pt-BR, e a mensagem própria do contrato vence", () => {
+    const Dto = class extends zodDto(z.object({ nome: z.string("Informe o nome.") })) {};
+    let error: unknown;
+    try {
+      pipe.transform({}, { type: "body", metatype: Dto });
+    } catch (e) {
+      error = e;
+    }
+
+    expect((error as ValidationError).issues).toEqual([
+      { field: "nome", message: "Informe o nome." },
+    ]);
+  });
 });

@@ -51,3 +51,14 @@ describe("cepSchema (caracteres)", () => {
     expect(cepSchema.parse(" 57035 000 ")).toBe("57035000");
   });
 });
+
+describe("cepSchema (uma mensagem só)", () => {
+  it.each(["123", "0143", "1"])(
+    "CEP curto e fora de Alagoas (%j) devolve só 'Informe o CEP.', sem a mensagem de Alagoas junto",
+    (entrada) => {
+      const result = cepSchema.safeParse(entrada);
+
+      expect(result.error?.issues.map((issue) => issue.message)).toEqual(["Informe o CEP."]);
+    },
+  );
+});
