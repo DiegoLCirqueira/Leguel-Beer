@@ -2,6 +2,7 @@ import type { INestApplication } from "@nestjs/common";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import helmet from "helmet";
+import { requestIdMiddleware } from "./common/http/request-id.middleware.js";
 
 export interface SetupOptions {
   webOrigin: string;
@@ -15,6 +16,10 @@ export function setupApp(
   { webOrigin, production = false }: SetupOptions,
 ): void {
   (app as NestExpressApplication).disable("x-powered-by");
+  // Antes de tudo, inclusive do leitor de corpo do Express (que o Nest registra no `init`): o 400 de
+  // JSON quebrado e o 413 já saem com o `x-request-id`. O middleware do módulo raiz roda de novo,
+  // com o mesmo id, para o contexto do log seguir a requisição depois que o corpo foi lido.
+  app.use(requestIdMiddleware);
   // Em produção, atrás do proxy da Vercel: confia só no primeiro salto (nunca `true`), então o IP
   // contado no limite é o último do X-Forwarded-For, o que a Vercel acrescentou, e não o forjado
   // pelo cliente. Fora de produção não há proxy: o cabeçalho é do cliente e não vale.
