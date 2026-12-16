@@ -37,4 +37,17 @@ describe("dependências do Nest", () => {
       ([m, p]: number[]) => m! > PISO[1]! || (m === PISO[1] && p! >= PISO[2]!),
     );
   });
+
+  it.each([
+    ["@nestjs/swagger", [12, 1, 3]],
+    ["@nestjs/throttler", [6, 8, 0]],
+  ] as const)("%s não é anterior ao piso de versão (rotina mensal de 16/12)", (pacote, piso) => {
+    const instalada = versaoInstalada(pacote).split(".").map(Number);
+    const [maior, menor, patch] = piso;
+
+    expect(instalada[0]).toBe(maior);
+    expect([instalada[1], instalada[2]]).toSatisfy(
+      ([m, p]: number[]) => m! > menor || (m === menor && p! >= patch),
+    );
+  });
 });
