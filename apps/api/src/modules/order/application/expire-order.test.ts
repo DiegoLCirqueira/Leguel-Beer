@@ -92,7 +92,38 @@ describe("ExpireOrder", () => {
 
     await expect(
       new ExpireOrder(orders, () => minutesAfter(CREATED_AT, 31)).execute("sumiu"),
-    ).resolves.toBeUndefined();
+    ).resolves.toBe(false);
     expect(orders.cancellations).toEqual([]);
+  });
+
+  it("devolve se o pedido mudou: true ao cancelar, false quando não era para cancelar", async () => {
+    const now = minutesAfter(CREATED_AT, 31);
+    const vencido = new ExpireOrder(new InMemoryOrderRepository([awaitingOrder()]), () => now);
+    const noPrazo = new ExpireOrder(new InMemoryOrderRepository([awaitingOrder()]), () =>
+      minutesAfter(CREATED_AT, 10),
+    );
+    const pago = new ExpireOrder(
+      new InMemoryOrderRepository([awaitingOrder({ status: "pago" })]),
+      () => now,
+    );
+    const sumido = new ExpireOrder(new InMemoryOrderRepository([]), () => now);
+
+    expect([
+      await vencido.execute("order-1"),
+      await noPrazo.execute("order-1"),
+      await pago.execute("order-1"),
+      await sumido.execute("order-1"),
+    ]).toEqual([true, false, false, false]);
+  });
+
+  it("devolve false quando outro disparo cancelou o pedido entre a leitura e a escrita", async () => {
+    const orders = new InMemoryOrderRepository([awaitingOrder()]);
+    orders.cancelIfAwaitingPayment = async () => false;
+
+    const result = await new ExpireOrder(orders, () => minutesAfter(CREATED_AT, 31)).execute(
+      "order-1",
+    );
+
+    expect(result).toBe(false);
   });
 });

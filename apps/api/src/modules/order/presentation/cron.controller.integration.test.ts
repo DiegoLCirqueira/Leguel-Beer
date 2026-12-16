@@ -119,7 +119,7 @@ describe("GET /cron/expirar-pedidos (HTTP, banco real)", () => {
     const response = await sweep(`Bearer ${SECRET}`);
 
     expect(response.status).toBe(200);
-    expect(response.body).toEqual({ falhas: 0 });
+    expect(response.body).toEqual({ expirados: 1, falhas: 0 });
     expect((await prisma.order.findUniqueOrThrow({ where: { id: due } })).status).toBe("CANCELLED");
     expect((await prisma.order.findUniqueOrThrow({ where: { id: open } })).status).toBe(
       "AWAITING_PAYMENT",
@@ -153,7 +153,7 @@ describe("GET /cron/expirar-pedidos (HTTP, banco real)", () => {
 
     const response = await sweep(`Bearer ${SECRET}`);
 
-    expect(response.body).toEqual({ falhas: 0 });
+    expect(response.body).toEqual({ expirados: 0, falhas: 0 });
     expect(await prisma.order.findUniqueOrThrow({ where: { id: paid } })).toMatchObject({
       status: "PAID",
       cancelReason: null,
@@ -172,7 +172,7 @@ describe("GET /cron/expirar-pedidos (HTTP, banco real)", () => {
     const first = await prisma.stockReservation.findFirstOrThrow({ where: { orderId: due } });
     const second = await sweep(`Bearer ${SECRET}`);
 
-    expect(second.body).toEqual({ falhas: 0 });
+    expect(second.body).toEqual({ expirados: 0, falhas: 0 });
     const again = await prisma.stockReservation.findFirstOrThrow({ where: { orderId: due } });
     expect(again.releasedAt).not.toBeNull();
     expect(again.releasedAt).toEqual(first.releasedAt);

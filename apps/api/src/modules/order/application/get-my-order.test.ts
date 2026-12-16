@@ -66,7 +66,12 @@ function useCase(
 ): GetMyOrder {
   return new GetMyOrder(
     reader,
-    { execute: expire },
+    {
+      execute: async (id) => {
+        await expire(id);
+        return true;
+      },
+    },
     () => NOW,
     () => {},
   );

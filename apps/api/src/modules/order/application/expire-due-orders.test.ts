@@ -40,7 +40,12 @@ describe("ExpireDueOrders", () => {
     const expired: string[] = [];
     const expire = new ExpireDueOrders(
       orders,
-      { execute: async (orderId: string) => void expired.push(orderId) },
+      {
+        execute: async (orderId: string) => {
+          expired.push(orderId);
+          return true;
+        },
+      },
       () => NOW,
     );
 
@@ -60,6 +65,7 @@ describe("ExpireDueOrders", () => {
         execute: async (orderId: string) => {
           if (orderId === "order-2") throw boom;
           expired.push(orderId);
+          return true;
         },
       },
       () => NOW,
@@ -68,12 +74,23 @@ describe("ExpireDueOrders", () => {
     const result = await expire.execute();
 
     expect(expired).toEqual(["order-1", "order-3"]);
-    expect(result).toEqual({ failures: [{ orderId: "order-2", error: boom }] });
+    expect(result).toEqual({ expired: 2, failures: [{ orderId: "order-2", error: boom }] });
+  });
+
+  it("conta como expirado só o pedido que mudou de fato: o que outro disparo já cancelou ou que foi pago no limite não entra", async () => {
+    const orders = repositoryWithDueOrders(["order-1", "order-2", "order-3"]);
+    const expire = new ExpireDueOrders(
+      orders,
+      { execute: async (orderId: string) => orderId === "order-2" },
+      () => NOW,
+    );
+
+    expect(await expire.execute()).toEqual({ expired: 1, failures: [] });
   });
 
   it("pede ao repositório no máximo 100 pedidos por varredura; o resto fica para o próximo disparo", async () => {
     const orders = repositoryWithDueOrders([]);
-    const expire = new ExpireDueOrders(orders, { execute: async () => undefined }, () => NOW);
+    const expire = new ExpireDueOrders(orders, { execute: async () => true }, () => NOW);
 
     await expire.execute();
 
@@ -87,6 +104,7 @@ describe("ExpireDueOrders", () => {
       {
         execute: async (orderId: string) => {
           if (orderId === "order-1") throw new Error("falha");
+          return true;
         },
       },
       () => NOW,
@@ -109,6 +127,7 @@ describe("ExpireDueOrders", () => {
         execute: async (orderId: string) => {
           if (orderId === "order-1") throw new Error("falha");
           expired.push(orderId);
+          return true;
         },
       },
       () => NOW,
