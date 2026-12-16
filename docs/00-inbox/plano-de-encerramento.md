@@ -43,7 +43,8 @@ Depois do **congelamento de código** (sugerido 21/12, quando não houver mais m
 2. **Revogar o token temporário do GitHub** (ação do Diego ou do Orchestrator com a credencial dele; ninguém cria nem expõe token novo).
 3. **Apagar os segredos temporários da sessão** (arquivos do banco de produção e variáveis de rascunho no diretório da sessão), sem copiar o conteúdo para lugar algum.
 4. Conferir no painel da Vercel que **só** as variáveis necessárias existem em Production (sem valores nas notas) e que `CRON_SECRET` segue sensível ([[vercel-projetos-e-cron]]).
-5. Registrar no handoff "token revogado em <data>", sem o valor. Daí em diante, qualquer correção exige novo token e ação explícita do Diego.
+5. **Apagar os dados de demonstração** (compromisso da Política de Privacidade, item "Por quanto tempo guardamos"): ao desligar o site, apagar os dados do banco e as contas do Supabase Auth; é decisão e ação do Diego, na ordem em que ele definir, e não antes da entrega de 23/12.
+6. Registrar no handoff "token revogado em <data>", sem o valor. Daí em diante, qualquer correção exige novo token e ação explícita do Diego.
 
 ## 4. Linha do tempo sugerida
 
