@@ -43,6 +43,8 @@ Os testes de integração (`*.integration.test.ts`) usam o banco `leguele_test`,
 
 ## Contrato de erro
 
+Esta seção é o **único** lugar com a lista dos códigos; o Swagger (`/docs`) repete o formato de cada erro com exemplo em todo endpoint, e o teste `common/errors/codigos-de-erro.test.ts` falha se a API devolver um código que não esteja aqui ou se um código do `@leguele/shared` sair do ar.
+
 Todo erro sai como `{ code, message, details? }`, com `message` em pt-BR e `code` em maiúsculas. Erros 500 nunca vazam a mensagem original; ela vai ao log em JSON com o `requestId`, o mesmo do cabeçalho `x-request-id` da resposta (a API usa o recebido, se tiver só letras, dígitos, `.`, `_` ou `-` e até 128 caracteres, ou gera um). Todo log feito durante a requisição leva esse `requestId`.
 
 **Códigos genéricos (pelo status HTTP):**

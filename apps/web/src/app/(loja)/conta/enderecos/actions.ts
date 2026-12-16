@@ -1,6 +1,10 @@
 "use server";
 
-import { enderecoFormSchema, enderecoRespostaSchema } from "@leguele/shared";
+import {
+  CODIGOS_DE_ERRO_DE_ENDERECO,
+  enderecoFormSchema,
+  enderecoRespostaSchema,
+} from "@leguele/shared";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { consultarCep, type ResultadoDoCep } from "@/lib/enderecos/cep";
@@ -66,11 +70,10 @@ const FALHA_AO_SALVAR = "Não foi possível salvar agora. Tente de novo.";
 async function mensagemDaApi(resposta: Response): Promise<string | undefined> {
   try {
     const corpo = (await resposta.json()) as { code?: unknown; message?: unknown };
-    const dele = [
-      "ADDRESS_NOT_LOCATED",
+    const dele: string[] = [
+      ...CODIGOS_DE_ERRO_DE_ENDERECO,
       "MAPS_UNAVAILABLE",
       "DELIVERY_SETTINGS_MISSING",
-      "ADDRESS_LIMIT_REACHED",
     ];
     return typeof corpo.code === "string" &&
       dele.includes(corpo.code) &&
