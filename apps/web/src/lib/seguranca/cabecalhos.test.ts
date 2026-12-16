@@ -43,14 +43,18 @@ describe("cabeçalhos de segurança", () => {
   });
 
   describe("origem do Storage (fotos das cervejas)", () => {
-    it("vem de SUPABASE_URL, só a origem, e só em https na produção", () => {
-      expect(origemDoStorage("https://abc.supabase.co/rest/v1", true)).toBe(
-        "https://abc.supabase.co",
-      );
-      expect(origemDoStorage("http://127.0.0.1:54321", true)).toBeUndefined();
-      expect(origemDoStorage("http://127.0.0.1:54321", false)).toBe("http://127.0.0.1:54321");
-      expect(origemDoStorage("lixo", true)).toBeUndefined();
-      expect(origemDoStorage(undefined, true)).toBeUndefined();
+    it("vem de SUPABASE_URL, só a origem; https sempre, http só para loopback", () => {
+      for (const producao of [true, false]) {
+        expect(origemDoStorage("https://abc.supabase.co/rest/v1", producao)).toBe(
+          "https://abc.supabase.co",
+        );
+        expect(origemDoStorage("http://127.0.0.1:54321", producao)).toBe("http://127.0.0.1:54321");
+        expect(origemDoStorage("http://localhost:54321", producao)).toBe("http://localhost:54321");
+        expect(origemDoStorage("http://abc.supabase.co", producao)).toBeUndefined();
+        expect(origemDoStorage("http://127.0.0.1.evil.com", producao)).toBeUndefined();
+        expect(origemDoStorage("lixo", producao)).toBeUndefined();
+        expect(origemDoStorage(undefined, producao)).toBeUndefined();
+      }
     });
 
     it("entra no img-src da CSP; sem ela, o img-src fica só com o próprio site", () => {
