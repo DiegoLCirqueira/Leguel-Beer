@@ -13,7 +13,7 @@ export interface ExemploDeOperacao {
   /** Resposta de sucesso: o status é o do endpoint (200, 201...). */
   resposta?: ExemploComSchema & { status: string };
   /** Exemplo por parâmetro de rota ou de consulta, validado em conjunto pelo `consulta`. */
-  parametros?: Record<string, string | number | boolean>;
+  parametros?: Record<string, string>;
   /** Valida os `parametros` (consulta) contra o schema; a saída deve repetir a entrada. */
   consulta?: ZodType;
 }

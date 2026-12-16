@@ -31,7 +31,7 @@ export const EXEMPLOS_DO_CATALOGO: CatalogoDeExemplos = {
       teor: "6-ou-mais",
       ibu: "40-ou-mais",
       preco: "abaixo-de-25",
-      disponiveis: true,
+      disponiveis: "true",
       ordem: "menor-preco",
     },
     consulta: catalogoQuerySchema,
