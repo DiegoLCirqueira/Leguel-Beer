@@ -23,6 +23,17 @@ const cerveja = (extra: Partial<CervejaCard> = {}): CervejaCard => ({
 });
 
 describe("CardDestaque", () => {
+  it("as folhagens decorativas são fundo em CSS, não três <img> por card", () => {
+    const { container } = render(<CardDestaque cerveja={cerveja()} />);
+
+    const imagens = [...container.querySelectorAll("img")].map((i) => i.getAttribute("src") ?? "");
+    expect(imagens.filter((src) => src.includes("folhagem"))).toEqual([]);
+    const fundos = [...container.querySelectorAll<HTMLElement>("[aria-hidden='true']")].map(
+      (e) => e.style.backgroundImage,
+    );
+    expect(fundos.some((f) => f.includes("folhagem-base-esquerda"))).toBe(true);
+  });
+
   it("o nome leva à página da cerveja e o link cobre o card inteiro", () => {
     render(<CardDestaque cerveja={cerveja()} />);
 
