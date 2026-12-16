@@ -73,4 +73,20 @@ describe("GetAccountFridge", () => {
     expect(repository.updateCalls).toBe(1);
     expect(repository.replaceCalls).toBe(writesBefore);
   });
+
+  it("leitura sem ajuste não abre a transação da conta: ela seguraria uma conexão do pool à toa", async () => {
+    const mareAlta = makeBeer({ priceCents: 3200, stock: 10 });
+    const repository = new InMemoryAccountFridgeRepository();
+    await repository.replace("perfil-1", [
+      { beerId: mareAlta.id, quantity: 2, seenPriceCents: 3200 },
+    ]);
+
+    const result = await new GetAccountFridge(
+      new RevalidateFridge(new InMemoryFridgeBeerLookup().add(mareAlta)),
+      repository,
+    ).execute("perfil-1");
+
+    expect(result.adjustments).toEqual([]);
+    expect(repository.updateCalls).toBe(0);
+  });
 });
