@@ -43,7 +43,7 @@ Os testes de integração (`*.integration.test.ts`) usam o banco `leguele_test`,
 
 ## Contrato de erro
 
-Todo erro sai como `{ code, message, details? }`, com `message` em pt-BR e `code` em maiúsculas (`VALIDATION_ERROR`, `NOT_FOUND`, `UNAUTHORIZED`, `FORBIDDEN`, `TOO_MANY_REQUESTS`, `INTERNAL_ERROR`). Erros 500 nunca vazam a mensagem original; ela vai ao log em JSON com o `requestId`, o mesmo do cabeçalho `x-request-id` da resposta (a API usa o recebido ou gera um).
+Todo erro sai como `{ code, message, details? }`, com `message` em pt-BR e `code` em maiúsculas (`VALIDATION_ERROR`, `NOT_FOUND`, `UNAUTHORIZED`, `FORBIDDEN`, `PAYLOAD_TOO_LARGE` (413, corpo maior que o limite), `TOO_MANY_REQUESTS`, `INTERNAL_ERROR`). Erros 500 nunca vazam a mensagem original; ela vai ao log em JSON com o `requestId`, o mesmo do cabeçalho `x-request-id` da resposta (a API usa o recebido ou gera um).
 
 ## Como criar um módulo
 
