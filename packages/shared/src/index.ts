@@ -60,6 +60,7 @@ export type { LinhaDaGeladeira, ResumoDaGeladeira } from "./geladeira/resumo.js"
 export { cepSchema } from "./endereco/cep.js";
 export { enderecoFormSchema } from "./endereco/endereco.js";
 export type { EnderecoForm } from "./endereco/endereco.js";
+export { CODIGOS_DE_ERRO_DE_ENDERECO } from "./endereco/erros.js";
 export { LIMITE_DE_ENDERECOS } from "./endereco/limite.js";
 export { enderecoRespostaSchema, listaDeEnderecosSchema } from "./endereco/resposta.js";
 export type { EnderecoResposta } from "./endereco/resposta.js";
