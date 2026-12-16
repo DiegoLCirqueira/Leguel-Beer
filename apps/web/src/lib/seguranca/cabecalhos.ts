@@ -37,18 +37,19 @@ const RECURSOS_DESLIGADOS = [
   "magnetometer",
 ];
 
+const LOOPBACK = new Set(["127.0.0.1", "localhost"]);
+
 /**
  * Origem pública do Storage do Supabase (onde ficam as fotos das cervejas), derivada de SUPABASE_URL.
- * Em produção só https; http só no desenvolvimento local.
+ * Só https; http apenas para loopback (Supabase local, inclusive no E2E contra o build).
  */
-export function origemDoStorage(
-  supabaseUrl: string | undefined,
-  producao: boolean,
-): string | undefined {
+export function origemDoStorage(supabaseUrl: string | undefined): string | undefined {
   if (!supabaseUrl) return undefined;
   try {
     const url = new URL(supabaseUrl);
-    if (url.protocol === "https:" || (!producao && url.protocol === "http:")) return url.origin;
+    if (url.protocol === "https:" || (url.protocol === "http:" && LOOPBACK.has(url.hostname))) {
+      return url.origin;
+    }
   } catch {
     // URL inválida: sem origem extra.
   }

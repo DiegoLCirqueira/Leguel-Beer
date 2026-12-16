@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 import { cabecalhosDeSeguranca, origemDoStorage } from "./src/lib/seguranca/cabecalhos";
 
 const producao = process.env.NODE_ENV === "production";
-const storage = origemDoStorage(process.env["SUPABASE_URL"], producao);
+const storage = origemDoStorage(process.env["SUPABASE_URL"]);
 const urlDoStorage = storage ? new URL(storage) : undefined;
 
 const nextConfig: NextConfig = {
