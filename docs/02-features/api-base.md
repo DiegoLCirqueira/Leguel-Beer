@@ -49,6 +49,7 @@ Funcionalidade: Base da API
     Quando chamo GET /health
     Então a resposta tem status <status>
     E o corpo informa o banco como <banco>
+    E o corpo traz "version": o SHA curto (7 caracteres) do commit no ar, informado pela Vercel, ou "local" fora dela
 
     Exemplos:
       | estado      | status | banco  |
