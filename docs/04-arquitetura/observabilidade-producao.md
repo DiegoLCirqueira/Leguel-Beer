@@ -14,7 +14,7 @@ Legenda: **[x]** já existe no código ou na plataforma; **[ ]** falta (com dono
 
 - [x] **Logs em JSON de uma linha** (`AppLogger`: nível, hora, mensagem e contexto), `info` e `warn` em stdout, `error` em stderr; a Vercel os mostra em Logs do projeto, filtráveis por nível e texto.
 - [x] **Erro 5xx é registrado** pelo filtro global com `requestId`, método, caminho e o **nome e o código** do erro, nunca a mensagem nem o corpo (a mensagem pode ter dado do cliente). Os outros logs da API seguem a mesma regra: só id do pedido e tipo do erro.
-- [x] **`x-request-id`** em toda resposta (o do cliente, se vier até 128 caracteres, ou um UUID): quem relata um erro pode passar o id, e o log o acha.
+- [x] **`x-request-id`** em toda resposta (o do cliente, se for só letras, dígitos, `.`, `_` ou `-` e tiver até 128 caracteres, ou um UUID): quem relata um erro pode passar o id, e o log o acha. **Todo** log feito durante a requisição (inclusive falha de expiração, de e-mail e do cron) leva o mesmo `requestId`, sem a camada passá-lo; logs de boot não têm.
 - [x] **Sem dado pessoal nos logs:** e-mail, telefone, endereço e corpo de requisição não são logados; o adaptador de e-mail de desenvolvimento loga só o assunto.
 - [x] **Endpoints de saúde:** `GET /live` (o processo respondeu) e `GET /health` (consulta o banco; 503 se cair). Servem de alvo para monitor externo.
 - [x] **Cron** (`/cron/expirar-pedidos`, 1 vez por dia no Hobby): falha por pedido é logada com o id e o tipo do erro; segredo ausente ou curto gera `warn` na subida.

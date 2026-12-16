@@ -1,4 +1,5 @@
 import { Injectable, type LoggerService } from "@nestjs/common";
+import { currentRequestId } from "../http/request-id.middleware.js";
 
 type LogContext = Record<string, unknown>;
 
@@ -29,7 +30,15 @@ export class AppLogger implements LoggerService {
   }
 
   private write(level: "info" | "warn" | "error", message: string, context: LogContext): void {
-    const line = JSON.stringify({ level, time: new Date().toISOString(), message, ...context });
+    // O id da requisição entra em todo log feito durante ela; o do contexto, se houver, vence.
+    const requestId = currentRequestId();
+    const line = JSON.stringify({
+      level,
+      time: new Date().toISOString(),
+      message,
+      ...(requestId !== undefined && { requestId }),
+      ...context,
+    });
     (level === "error" ? process.stderr : process.stdout).write(`${line}\n`);
   }
 }
