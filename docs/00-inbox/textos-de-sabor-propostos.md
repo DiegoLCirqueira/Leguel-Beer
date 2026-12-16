@@ -13,7 +13,7 @@ tags:
 
 ## Critérios usados
 
-- **1 a 2 frases, até 160 caracteres** (o teste `seed-catalog-data.test.ts` aceita de 1 a 160); o maior texto abaixo tem 108 (tamanhos conferidos por script).
+- **1 a 2 frases, até 160 caracteres** (o teste `seed-catalog-data.test.ts` aceita de 1 a 160); o maior texto abaixo tem 105 (tamanhos conferidos por script).
 - **Parte da ficha:** estilo, teor, amargor (IBU) e a descrição do seed. Os **ingredientes e aromas** vêm só da descrição; **corpo e final** são a leitura típica do estilo e do IBU (por isso o Diego, que conhece a receita, deve conferir). Nada de prêmio, origem de lúpulo nem harmonização. Cada texto fala de **aroma, corpo e final**, sem repetir a descrição da vitrine.
 - **Tom da marca:** direto, caloroso, sem exagero; português do Brasil.
 - **Sem terceiros** (nenhuma marca, cervejaria ou pessoa citada) e **sem sugerir venda real, entrega ou promoção**: é um projeto de portfólio sem fins lucrativos ([[ADR-020-aviso-de-portfolio-no-pagamento]]). Os textos descrevem a cerveja, não a compra.
