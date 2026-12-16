@@ -4,21 +4,27 @@ import type { AppLogger } from "../../../common/logging/app-logger.js";
 import type { ExpireDueOrders } from "../application/expire-due-orders.js";
 import { CronController } from "./cron.controller.js";
 
-function controller(secret: string, failures: { orderId: string; error: unknown }[] = []) {
+function controller(
+  secret: string,
+  failures: { orderId: string; error: unknown }[] = [],
+  expired = 0,
+) {
   const calls: number[] = [];
   const errors: { message: string; context: unknown }[] = [];
+  const infos: { message: string; context: unknown }[] = [];
   const warnings: string[] = [];
   const expirer = {
     execute: async () => {
       calls.push(1);
-      return { failures };
+      return { expired, failures };
     },
   } as unknown as ExpireDueOrders;
   const logger = {
     error: (message: string, context: unknown) => errors.push({ message, context }),
+    info: (message: string, context: unknown) => infos.push({ message, context }),
     warn: (message: string) => warnings.push(message),
   } as unknown as AppLogger;
-  return { cron: new CronController(expirer, secret, logger), calls, errors, warnings };
+  return { cron: new CronController(expirer, secret, logger), calls, errors, infos, warnings };
 }
 
 describe("CronController", () => {
@@ -40,13 +46,35 @@ describe("CronController", () => {
 
     const result = await cron.expire("Bearer segredo");
 
-    expect(result).toEqual({ falhas: 1 });
+    expect(result).toEqual({ expirados: 0, falhas: 1 });
     expect(errors).toEqual([
       {
         message: "Falha ao expirar pedido",
         context: { orderId: "order-2", erro: "Error", codigo: "P2034" },
       },
     ]);
+  });
+
+  it("devolve e loga quantos pedidos expirou e quantos falharam, só os números", async () => {
+    const { cron, infos } = controller(
+      "segredo",
+      [{ orderId: "order-9", error: new Error("x") }],
+      3,
+    );
+
+    const result = await cron.expire("Bearer segredo");
+
+    expect(result).toEqual({ expirados: 3, falhas: 1 });
+    expect(infos).toEqual([
+      { message: "Cron de expiração concluído", context: { expirados: 3, falhas: 1 } },
+    ]);
+  });
+
+  it("sem pedido vencido ainda registra a varredura, com zero", async () => {
+    const { cron, infos } = controller("segredo");
+
+    expect(await cron.expire("Bearer segredo")).toEqual({ expirados: 0, falhas: 0 });
+    expect(infos[0]?.context).toEqual({ expirados: 0, falhas: 0 });
   });
 
   it("avisa no boot que o cron fica mudo quando o segredo falta em produção", () => {
