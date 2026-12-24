@@ -20,7 +20,7 @@ Em 24/12 a produção ficou fora do ar por horas: o Supabase Free pausou o proje
 
 - Preferir um monitor que **procure a palavra `"database":"up"`** no corpo, e não só o código HTTP: assim o desvio "200 sem banco" também alerta. Se o serviço só checa código, o 503 do `/health` já cobre a queda do banco.
 - Alertar por **e-mail do Diego**, com 2 falhas seguidas (10 min) para evitar alarme falso de um soluço.
-- O `/health` faz um `SELECT 1` no Postgres a cada chamada: um monitor de 5 minutos (~288 por dia) também **gera atividade no banco**. Isso é um reforço provável contra a pausa, mas **não está provado** que conte (o fornecedor não lista quais eventos contam); o cron diário continua sendo a defesa principal ([[limites-e-custos-free]]).
+- O `/health` faz um `SELECT 1` no Postgres a cada chamada: um monitor de 5 minutos (~288 por dia) também **gera atividade no banco**. Isso é um reforço provável contra a pausa, mas **não está provado** que conte (o fornecedor não lista quais eventos contam); **o cron diário não é garantia** (lição de 24/12: ele existia e o projeto pausou mesmo assim; ver [[limites-e-custos-free]]). A defesa é o conjunto: monitor externo (avisa da queda) mais o alerta semanal (pega o problema antes de o cliente ver).
 
 ## Opções de serviço gratuito
 
@@ -54,12 +54,12 @@ Independe do monitor e cobre o risco principal (o monitor só avisa **depois** d
 1. **Painel do Supabase, projeto `leguele-beer`:** status **Active** (não "Paused"); anotar o uso de banco (limite 500 MB; ver [[limites-e-custos-free]]).
 2. **Vercel, `leguele-api`, aba Cron Jobs:** última execução do `/cron/expirar-pedidos` com status 200 (roda às 07:00 UTC; Hobby guarda pouco histórico). Se falhou ou não rodou por 2 dias, tratar como incidente.
 3. **`GET /health` da API:** `database: up`.
-4. **E-mail do Supabase:** conferir a caixa de entrada e o spam: o fornecedor avisa **antes** de pausar um projeto inativo; um aviso de "inactive project" é o gatilho para gerar atividade (abrir `/health` ou o painel) no mesmo dia.
+4. **E-mail do Supabase (a conferir):** o fornecedor *pode* avisar por e-mail antes de pausar um projeto inativo, mas **isso não foi confirmado** (a conferir na documentação e nas configurações da conta). Se chegar um aviso, tratar como gatilho para gerar atividade (abrir `/health` ou o painel) no mesmo dia; **o alerta semanal não depende desse e-mail**: os passos 1 a 3 valem sozinhos.
 5. Anotar o resultado na daily (uma linha). Quem faz: Devops na ronda de segunda; o Diego se não houver ronda.
 
 ## Se pausar de novo
 
-[[runbook-de-incidentes]], seção "Projeto pausado": painel do Supabase > "Restore project" (alguns minutos, nada se perde), conferir `/health` e o smoke e anotar o horário e a causa. Projeto pausado por muito tempo pode deixar de ser restaurável pelo painel: por isso o backup semanal de [[backup-e-restauracao-supabase]].
+[[runbook-de-incidentes]], seção "Projeto pausado": painel do Supabase > **Resume project** (ou "Restore project", conforme o texto do botão no painel; alinhado ao [[runbook-de-incidentes#3. Banco fora (Supabase)|runbook, seção 3.1]]) (alguns minutos, nada se perde), conferir `/health` e o smoke e anotar o horário e a causa. Projeto pausado por muito tempo pode deixar de ser restaurável pelo painel: por isso o backup semanal de [[backup-e-restauracao-supabase]].
 
 ## Resumo para decidir
 
@@ -67,4 +67,4 @@ Independe do monitor e cobre o risco principal (o monitor só avisa **depois** d
 | --- | --- |
 | Criar um monitor externo? | Sim, UptimeRobot ou Better Stack, 2 alvos, 5 min, e-mail (decisão e conta do Diego) |
 | Precisa de código? | Não |
-| Substitui o cron de manutenção e o alerta semanal? | Não: o cron mantém o banco ativo, o monitor avisa da queda e o alerta semanal pega a pausa antes dela |
+| Substitui o cron de manutenção e o alerta semanal? | Não substitui nada: o cron limpa pedidos vencidos e consulta o banco, mas não garante atividade (lição de 24/12). O monitor avisa da queda e o alerta semanal olha o painel antes da queda; os dois juntos são a defesa, e o cron fica como reforço |
