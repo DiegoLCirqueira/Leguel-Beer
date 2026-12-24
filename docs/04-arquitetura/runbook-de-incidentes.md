@@ -47,8 +47,8 @@ Aconteceu em 24/12/2026 (ver [[2026-12-24]]): o Free pausou o `leguele-beer` dep
 
 **Sintoma (todos juntos):**
 - `GET /health` da API com `database: down` (e `status: error`); `/live` continua 200.
-- O site mostra "Não foi possível carregar o catálogo agora"; as rotas da API que usam o banco (ex.: `/catalogo`) dão 500, e o log da Vercel traz `PrismaClientKnownRequestError` com código **P2039**.
-- **DNS do host do banco do Supabase dá NXDOMAIN** (`nslookup <host da DATABASE_URL>`; use só o host, nunca a senha nem a URL inteira). É o que separa a pausa de uma queda de rede ou de pool.
+- O site mostra "Não foi possível carregar o catálogo agora"; as rotas da API que usam o banco (ex.: `/catalogo`) dão 500, e o log da Vercel trouxe (observado em 24/12) `PrismaClientKnownRequestError` com código **P2039**; não use o código Prisma sozinho como critério: o critério é `/health` com `database: down` mais NXDOMAIN.
+- **DNS do host do projeto do Supabase dá NXDOMAIN** (`nslookup <host da SUPABASE_URL>`, `<ref>.supabase.co`; o pooler da `DATABASE_URL` pode continuar resolvendo com o projeto pausado; use só o host, nunca a senha nem a URL inteira). É o que separa a pausa de uma queda de rede ou de pool.
 - Não há deploy novo nem erro de variável; o smoke antigo passava.
 
 **Passos:**
