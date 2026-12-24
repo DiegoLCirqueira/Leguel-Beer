@@ -18,6 +18,14 @@ describe("/privacidade", () => {
     expect(screen.getByRole("contentinfo")).toBeInTheDocument();
   });
 
+  it("declara a data de nascimento do cadastro e que ela serve só para conferir a maioridade", () => {
+    render(<Privacidade />);
+
+    expect(
+      screen.getByText(/nome, e-mail, data de nascimento, só para conferir a maioridade, e senha/),
+    ).toBeInTheDocument();
+  });
+
   it("a frase de apoio é neutra e não contradiz o texto legal", () => {
     render(<Privacidade />);
 

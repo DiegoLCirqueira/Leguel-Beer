@@ -62,7 +62,9 @@ describe("versão dos textos legais", () => {
   it("os Termos pedem nome, e-mail, data de nascimento e senha no cadastro, sem telefone", () => {
     const secao = TERMOS.find((t) => t.titulo === "Conta.");
 
-    expect(secao?.texto).toContain("com nome, e-mail, data de nascimento e senha");
+    expect(secao?.texto).toContain(
+      "com nome, e-mail, data de nascimento (só para conferir a maioridade) e senha",
+    );
     expect(secao?.texto).not.toContain("telefone");
   });
 
@@ -82,7 +84,9 @@ describe("versão dos textos legais", () => {
   it("a Política de Privacidade cita data de nascimento, pedidos, cópia de nome, telefone e endereço, e a localização do endereço", () => {
     const texto = PRIVACIDADE[0]?.texto ?? "";
 
-    expect(texto).toContain("(nome, e-mail, data de nascimento e senha)");
+    expect(texto).toContain(
+      "(nome, e-mail, data de nascimento, só para conferir a maioridade, e senha)",
+    );
     expect(texto).toContain('o telefone, se você quiser informá-lo em "Dados pessoais"');
     expect(texto).toContain(
       "com a localização (latitude e longitude) e a distância até a cervejaria",

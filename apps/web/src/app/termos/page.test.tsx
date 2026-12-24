@@ -27,6 +27,16 @@ describe("/termos", () => {
     expect(screen.getByRole("contentinfo")).toBeInTheDocument();
   });
 
+  it("diz que o cadastro pede a data de nascimento só para conferir a maioridade", () => {
+    render(<Termos />);
+
+    expect(
+      screen.getByText(
+        /nome, e-mail, data de nascimento \(só para conferir a maioridade\) e senha/,
+      ),
+    ).toBeInTheDocument();
+  });
+
   it("a frase de apoio é neutra e não contradiz o texto legal", () => {
     render(<Termos />);
 
