@@ -62,7 +62,7 @@ describe("proteção das rotas por token e papel", () => {
       .overrideProvider(PROFILE_REPOSITORY)
       .useValue(profiles)
       .overrideProvider(EMAIL_CONFIRMATION)
-      .useValue({ isConfirmed: () => Promise.resolve(true) })
+      .useValue({ isConfirmed: () => Promise.resolve(true), exists: () => Promise.resolve(true) })
       .compile();
     app = moduleRef.createNestApplication();
     await app.init();
