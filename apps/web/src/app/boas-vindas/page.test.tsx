@@ -26,4 +26,13 @@ describe("Boas-vindas", () => {
     expect(slogan).toHaveClass("sr-only");
     expect(screen.queryByText(/Sabor|Qualidade|Tradição/)).not.toBeInTheDocument();
   });
+
+  it("o fundo desfocado pede uma imagem pequena: com o blur de 40 px, a de 1080 px só pesaria à toa", () => {
+    const { container } = render(<BoasVindas />);
+
+    const fundo = container.querySelector('[aria-hidden="true"] img');
+
+    expect(fundo).not.toBeNull();
+    expect(fundo).toHaveAttribute("sizes", "64px");
+  });
 });
