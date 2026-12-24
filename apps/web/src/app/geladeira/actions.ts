@@ -37,6 +37,7 @@ async function pedirGeladeira(
     });
     if (resposta.status === 401) return { tipo: "sem-sessao" };
     if (resposta.status === 409) return { tipo: "sem-perfil" };
+    if (resposta.status === 429) return { tipo: "limite" };
     if (!resposta.ok) return { tipo: "erro" };
     const lida = geladeiraResponseSchema.safeParse(await resposta.json());
     return lida.success ? { tipo: "ok", resposta: lida.data } : { tipo: "erro" };

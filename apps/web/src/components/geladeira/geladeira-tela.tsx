@@ -1,5 +1,6 @@
 "use client";
 
+import { MENSAGEM_DE_LIMITE } from "@/lib/limite";
 import { resumirGeladeira, type CervejaCard } from "@leguele/shared";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { ResultadoDoFrete } from "@/app/geladeira/frete";
@@ -80,6 +81,7 @@ export function GeladeiraTela({ cotarFrete, catalogo = [] }: Props) {
     estado,
     sincronizacoes,
     falhouAoBuscar,
+    falhouPorLimite,
     buscando,
     tentarDeNovo,
     ajustes,
@@ -180,7 +182,11 @@ export function GeladeiraTela({ cotarFrete, catalogo = [] }: Props) {
             role="alert"
             className="flex flex-row flex-wrap items-center justify-center gap-x-3 gap-y-1 py-1 text-center text-sm"
           >
-            <p>Não foi possível carregar sua Geladeira agora.</p>
+            <p>
+              {falhouPorLimite
+                ? MENSAGEM_DE_LIMITE
+                : "Não foi possível carregar sua Geladeira agora."}
+            </p>
             <Button
               size="sm"
               variant="outline"
