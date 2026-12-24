@@ -154,6 +154,7 @@ Todas as respostas de erro seguem o [contrato de erro](#contrato-de-erro) acima.
 `GET /cron/expirar-pedidos` cancela os pedidos aguardando pagamento vencidos (até 100 por disparo; o resto sai no disparo seguinte). A rota é pública e só aceita `Authorization: Bearer <CRON_SECRET>`. Responde `{ "expirados": n, "falhas": n }` e grava um log `info` "Cron de expiração concluído" com os dois números, mesmo quando nada venceu.
 
 - `CRON_SECRET`: segredo aleatório de **no mínimo 32 caracteres** (a chave fica em `.env.example`, sem valor). Sem ele, a rota recusa tudo (401) e, em produção, a API avisa no boot; com menos de 32 caracteres, também avisa.
+- **Keep-alive do Supabase:** a cada disparo autorizado o cron também faz `GET ${SUPABASE_URL}/auth/v1/health` e `GET ${SUPABASE_URL}/rest/v1/` com a chave pública (`SUPABASE_ANON_KEY`), prazo de 3 s cada, e registra só o alvo e o status HTTP. Nunca derruba o cron. O objetivo é gerar atividade no projeto por fora do Prisma, porque o plano Free pausa o projeto após 7 dias sem atividade (24/12/2026). **A eficácia é uma hipótese a validar no painel depois de 7 dias ou mais** (o Supabase não documenta quais chamadas contam), e **um projeto já pausado não acorda por aqui** (só o "Restore project" no painel). O `/health`, que é público, não dispara o keep-alive.
 - A plataforma (Vercel) envia o segredo como Bearer no cron diário; o cadastro do cron e do segredo é do deploy (LB-8).
 - A validade de 30 minutos vale pela checagem no uso; o cron só limpa o que sobrar (`docs/03-decisoes/ADR-002-hospedagem-api.md`).
 
