@@ -1,4 +1,4 @@
-import type { Metadata, Viewport } from "next";
+import type { Metadata } from "next";
 import { Figtree, Kaushan_Script } from "next/font/google";
 import type { ReactNode } from "react";
 import {
@@ -7,7 +7,7 @@ import {
   validarGeladeiraAction,
 } from "@/app/geladeira/actions";
 import { GeladeiraProvider } from "@/components/geladeira/geladeira-provider";
-import { metadadosDoSite } from "@/lib/metadados";
+import { metadadosDoSite, viewportDoSite } from "@/lib/metadados";
 import "./globals.css";
 
 const figtree = Figtree({
@@ -26,10 +26,7 @@ const kaushan = Kaushan_Script({
 
 export const metadata: Metadata = metadadosDoSite;
 
-export const viewport: Viewport = {
-  colorScheme: "dark",
-  viewportFit: "cover",
-};
+export const viewport = viewportDoSite;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

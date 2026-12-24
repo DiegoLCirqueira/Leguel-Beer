@@ -2,10 +2,13 @@ import { Truck } from "lucide-react";
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/legal/legal-page";
 import { ENTREGAS_ATUALIZADO_EM, ENTREGAS } from "@/content/legal";
+import { DESCRICAO_DO_SITE, metadadosDaPagina } from "@/lib/metadados";
 
-export const metadata: Metadata = {
-  title: "Entregas | Leguelé Beer",
-};
+export const metadata: Metadata = metadadosDaPagina({
+  titulo: "Entregas",
+  descricao: DESCRICAO_DO_SITE,
+  caminho: "/entregas",
+});
 
 export default function Entregas() {
   return (
