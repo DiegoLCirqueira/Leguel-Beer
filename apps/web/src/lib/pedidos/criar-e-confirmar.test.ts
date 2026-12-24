@@ -169,6 +169,12 @@ describe("criarEConfirmarPedido", () => {
     });
   });
 
+  it("429 ao criar o pedido vira limite, e nada é confirmado", async () => {
+    respostas({ status: 429, corpo: { statusCode: 429, message: "ThrottlerException" } });
+
+    expect(await criarEConfirmarPedido(dados)).toEqual({ tipo: "limite" });
+  });
+
   it("401 vira sem-sessao; 500, resposta estranha e rede caída viram erro, sem lançar", async () => {
     respostas({ status: 401 });
     expect(await criarEConfirmarPedido(dados)).toEqual({ tipo: "sem-sessao" });

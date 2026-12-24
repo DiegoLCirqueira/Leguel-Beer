@@ -436,6 +436,15 @@ describe("FinalizarPedido: respostas da API", () => {
     );
   });
 
+  it("o limite de requisições pede para esperar um minuto, sem perder o que o cliente escolheu", async () => {
+    await enviar(finalizarCom({ tipo: "limite" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Muitas tentativas. Aguarde um minuto e tente de novo.",
+    );
+    expect(screen.getByRole("radio", { name: /Cartão/ })).toBeChecked();
+  });
+
   it("erro genérico mostra o aviso e não perde o que o cliente escolheu", async () => {
     await enviar(finalizarCom({ tipo: "erro" }));
 
