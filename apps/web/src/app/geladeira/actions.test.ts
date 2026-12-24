@@ -135,7 +135,7 @@ describe("Server Action de validar a Geladeira do convidado", () => {
     fetchFalso.mockRejectedValueOnce(new Error("sem rede"));
     expect(await validarGeladeiraAction(pedido)).toEqual({ tipo: "erro" });
 
-    fetchFalso.mockResolvedValueOnce(json(429, {}));
+    fetchFalso.mockResolvedValueOnce(json(500, {}));
     expect(await validarGeladeiraAction(pedido)).toEqual({ tipo: "erro" });
 
     fetchFalso.mockResolvedValueOnce(json(200, { itens: 1 }));
