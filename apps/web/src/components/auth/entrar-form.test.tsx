@@ -117,6 +117,18 @@ describe("EntrarForm", () => {
     ).toBeInTheDocument();
   });
 
+  it("o limite de requisições mostra 'Muitas tentativas', sem apagar o que foi digitado", async () => {
+    renderizar({ tipo: "limite" });
+    await preencher();
+
+    await userEvent.click(screen.getByRole("button", { name: "Entrar" }));
+
+    expect(
+      await screen.findByText("Muitas tentativas. Aguarde um minuto e tente de novo."),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText("E-mail")).toHaveValue("ana@exemplo.com");
+  });
+
   it("mostra o erro inesperado sem apagar o que foi digitado", async () => {
     renderizar({ tipo: "erro" });
     await preencher();

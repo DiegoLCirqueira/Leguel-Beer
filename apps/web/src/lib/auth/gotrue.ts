@@ -13,7 +13,7 @@ export interface DadosCadastro {
 }
 
 export type ResultadoCadastro =
-  { tipo: "enviado" } | { tipo: "email-ja-cadastrado" } | { tipo: "erro" };
+  { tipo: "enviado" } | { tipo: "email-ja-cadastrado" } | { tipo: "limite" } | { tipo: "erro" };
 
 export interface Sessao {
   accessToken: string;
@@ -28,6 +28,7 @@ export type ResultadoEntrada =
   | { tipo: "ok"; sessao: Sessao }
   | { tipo: "credenciais" }
   | { tipo: "nao-confirmado" }
+  | { tipo: "limite" }
   | { tipo: "erro" };
 
 interface CorpoSessao {
@@ -67,6 +68,7 @@ export function createGoTrue(config: GoTrueConfig) {
           }),
         },
       );
+      if (resposta.status === 429) return { tipo: "limite" };
       if (!resposta.ok) {
         // O Supabase local responde 422 user_already_exists para a conta já registrada.
         const erro = (await resposta.json().catch(() => ({}))) as { error_code?: string };
@@ -106,6 +108,7 @@ export function createGoTrue(config: GoTrueConfig) {
         const sessao = lerSessao((await resposta.json()) as CorpoSessao);
         return sessao ? { tipo: "ok", sessao } : { tipo: "erro" };
       }
+      if (resposta.status === 429) return { tipo: "limite" };
       const corpo = (await resposta.json().catch(() => ({}))) as { error_code?: string };
       if (corpo.error_code === "invalid_credentials") return { tipo: "credenciais" };
       if (corpo.error_code === "email_not_confirmed") return { tipo: "nao-confirmado" };

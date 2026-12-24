@@ -3,7 +3,9 @@ import { urlDaApi } from "@/lib/auth/config";
 import { buscarComLimite, TEMPO_LIMITE_MS } from "./fetch-com-limite";
 import { paraQueryString } from "./url";
 
-export type ResultadoDoCatalogo = { ok: true; dados: CatalogoResponse } | { ok: false };
+/** `limite`: a API respondeu 429; a tela pede para esperar em vez de mostrar o erro genérico. */
+export type ResultadoDoCatalogo =
+  { ok: true; dados: CatalogoResponse } | { ok: false; limite?: true };
 
 /** Espera antes da segunda (e última) tentativa. */
 export const ESPERA_DO_RETRY_MS = 300;
@@ -31,7 +33,10 @@ async function tentar(url: string, limiteMs: number): Promise<Tentativa> {
       url,
       async (resposta): Promise<Tentativa> => {
         if (!resposta.ok) {
-          return { resultado: { ok: false }, transitoria: transitorio(resposta) };
+          return {
+            resultado: resposta.status === 429 ? { ok: false, limite: true } : { ok: false },
+            transitoria: transitorio(resposta),
+          };
         }
         const corpo = catalogoResponseSchema.safeParse(await resposta.json());
         return {

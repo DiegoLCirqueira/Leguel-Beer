@@ -3,6 +3,7 @@
 import { CalendarDays, Lock, Mail, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
+import { MENSAGEM_DE_LIMITE } from "@/lib/limite";
 import { AvisoMaioridade, Button, Campo, Checkbox, OlhoDaSenha } from "@/components/ui";
 import {
   validarCadastro,
@@ -17,6 +18,7 @@ type Props = { criar: (entrada: EntradaCadastro) => Promise<ResultadoCriarConta>
 type Aviso =
   | { tipo: "enviado"; email: string }
   | { tipo: "email-ja-cadastrado"; email: string }
+  | { tipo: "limite" }
   | { tipo: "erro" };
 
 const ORDEM_DOS_CAMPOS: CampoCadastro[] = [
@@ -213,6 +215,11 @@ export function CriarContaForm({ criar }: Props) {
             Entrar
           </Link>
           ?
+        </p>
+      ) : null}
+      {aviso?.tipo === "limite" ? (
+        <p role="alert" className="text-center text-sm text-erro">
+          {MENSAGEM_DE_LIMITE}
         </p>
       ) : null}
       {aviso?.tipo === "erro" ? (

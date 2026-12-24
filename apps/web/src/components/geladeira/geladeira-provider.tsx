@@ -51,6 +51,8 @@ export type GeladeiraContexto = {
   resolvida: boolean;
   /** A busca da conta falhou (erro ou tempo esgotado): não se sabe o que a conta tem. */
   falhouAoBuscar: boolean;
+  /** A busca falhou por 429 (limite de requisições): o aviso pede para esperar um minuto. */
+  falhouPorLimite: boolean;
   /** A busca da conta está em andamento (para o "Tentar de novo" mostrar que está tentando). */
   buscando: boolean;
   /** Busca a conta outra vez depois de uma falha. */
@@ -130,6 +132,7 @@ export function GeladeiraProvider({
   const [sincronizacoes, setSincronizacoes] = useState(0);
   const [respondeu, setRespondeu] = useState(false);
   const [falhouAoBuscar, setFalhouAoBuscar] = useState(false);
+  const [falhouPorLimite, setFalhouPorLimite] = useState(false);
   const [tentativa, setTentativa] = useState(0);
   const [buscando, setBuscando] = useState(false);
   const tentarDeNovo = useCallback(() => {
@@ -205,13 +208,15 @@ export function GeladeiraProvider({
     novaGeracao();
     let ativo = true;
     let falhou = false;
+    let limite = false;
     (async () => {
       const sincronizada = lerMarca(CHAVE_DA_CONTA);
       if (sincronizada && lerMarca(CHAVE_PENDENTE)) return enviar();
       const antes = versao.current;
       const resultado = await conta.buscar().catch(() => undefined);
       // Erro ou tempo esgotado: a conta não respondeu, e uma cópia vazia não prova Geladeira vazia.
-      if (!resultado || resultado.tipo === "erro") falhou = true;
+      if (!resultado || resultado.tipo === "erro" || resultado.tipo === "limite") falhou = true;
+      if (resultado?.tipo === "limite") limite = true;
       if (!ativo || !resultado) return;
       if (resultado.tipo === "sem-sessao") {
         if (sincronizada) return sairDaConta();
@@ -241,6 +246,7 @@ export function GeladeiraProvider({
       if (!ativo) return;
       setBuscando(false);
       setFalhouAoBuscar(falhou);
+      setFalhouPorLimite(limite);
       setRespondeu(!falhou);
     });
     return () => {
@@ -258,6 +264,7 @@ export function GeladeiraProvider({
       quantidadeTotal: quantidadeTotal(estado),
       resolvida: !temConta || respondeu,
       falhouAoBuscar,
+      falhouPorLimite,
       buscando,
       tentarDeNovo,
       sincronizacoes,
@@ -307,6 +314,7 @@ export function GeladeiraProvider({
       temConta,
       respondeu,
       falhouAoBuscar,
+      falhouPorLimite,
       buscando,
       tentarDeNovo,
       sincronizacoes,

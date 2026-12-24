@@ -74,6 +74,17 @@ describe("Server Actions da Geladeira da conta", () => {
     expect(await enviarGeladeiraParaContaAction(pedido)).toEqual({ tipo: "sem-perfil" });
   });
 
+  it("429 (limite de requisições) vira limite nas três ações, sem virar erro genérico", async () => {
+    fetchFalso.mockResolvedValueOnce(json(429, { statusCode: 429, message: "ThrottlerException" }));
+    expect(await buscarGeladeiraDaContaAction()).toEqual({ tipo: "limite" });
+
+    fetchFalso.mockResolvedValueOnce(json(429, {}));
+    expect(await enviarGeladeiraParaContaAction(pedido)).toEqual({ tipo: "limite" });
+
+    fetchFalso.mockResolvedValueOnce(json(429, {}));
+    expect(await validarGeladeiraAction(pedido)).toEqual({ tipo: "limite" });
+  });
+
   it("falha de rede, outro status, resposta fora do contrato e pedido inválido viram erro, sem lançar", async () => {
     fetchFalso.mockRejectedValueOnce(new Error("sem rede"));
     expect(await buscarGeladeiraDaContaAction()).toEqual({ tipo: "erro" });
@@ -124,7 +135,7 @@ describe("Server Action de validar a Geladeira do convidado", () => {
     fetchFalso.mockRejectedValueOnce(new Error("sem rede"));
     expect(await validarGeladeiraAction(pedido)).toEqual({ tipo: "erro" });
 
-    fetchFalso.mockResolvedValueOnce(json(429, {}));
+    fetchFalso.mockResolvedValueOnce(json(500, {}));
     expect(await validarGeladeiraAction(pedido)).toEqual({ tipo: "erro" });
 
     fetchFalso.mockResolvedValueOnce(json(200, { itens: 1 }));

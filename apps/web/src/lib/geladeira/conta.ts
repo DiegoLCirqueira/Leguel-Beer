@@ -5,6 +5,7 @@ export type ResultadoDaConta =
   | { tipo: "ok"; resposta: GeladeiraResponse }
   | { tipo: "sem-sessao" }
   | { tipo: "sem-perfil" }
+  | { tipo: "limite" }
   | { tipo: "erro" };
 
 export interface ContaDaGeladeira {

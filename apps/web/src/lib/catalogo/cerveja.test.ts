@@ -67,6 +67,9 @@ describe("buscarCerveja", () => {
     fetchFalso.mockRejectedValueOnce(new Error("sem rede"));
     expect(await buscarCerveja("x")).toEqual({ tipo: "erro" });
 
+    fetchFalso.mockResolvedValueOnce(new Response("{}", { status: 429 }));
+    expect(await buscarCerveja("x")).toEqual({ tipo: "limite" });
+
     fetchFalso.mockResolvedValueOnce(new Response(JSON.stringify({ nome: 1 }), { status: 200 }));
     expect(await buscarCerveja("x")).toEqual({ tipo: "erro" });
   });

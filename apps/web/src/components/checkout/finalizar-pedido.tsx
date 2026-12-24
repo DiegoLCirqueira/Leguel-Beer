@@ -1,5 +1,6 @@
 "use client";
 
+import { MENSAGEM_DE_LIMITE } from "@/lib/limite";
 import { resumirGeladeira, type AjusteDaGeladeira, type EnderecoResposta } from "@leguele/shared";
 import { Check, ChevronRight, CreditCard, Loader2, ShoppingBasket, Truck } from "lucide-react";
 import Link from "next/link";
@@ -185,6 +186,7 @@ export function FinalizarPedido({ enderecos, cotarFrete, finalizar }: Props) {
     if (resultado.tipo !== "erro") chave.current = null;
     setEnviando(false);
     if (resultado.tipo === "sem-sessao") return roteador.push("/entrar?retorno=%2Fcheckout");
+    if (resultado.tipo === "limite") return setProblema({ texto: MENSAGEM_DE_LIMITE });
     if (resultado.tipo === "pedido-pendente") return roteador.push("/conta/pedidos");
     if (resultado.tipo === "recusado" && resultado.codigo === "EMPTY_FRIDGE") {
       return roteador.replace("/geladeira");

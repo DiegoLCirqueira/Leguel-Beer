@@ -55,6 +55,20 @@ describe("/catalogo/[slug]", () => {
     expect(screen.getByRole("link", { name: "Ver catálogo" })).toBeInTheDocument();
   });
 
+  it("se a API responde 429 diz que são muitas tentativas, com Tentar de novo", async () => {
+    buscar.mockResolvedValue({ tipo: "limite" });
+
+    await abrir("mare-alta");
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Muitas tentativas. Aguarde um minuto e tente de novo.",
+    );
+    expect(screen.getByRole("link", { name: "Tentar de novo" })).toHaveAttribute(
+      "href",
+      "/catalogo/mare-alta",
+    );
+  });
+
   it("se a API falha mostra o erro com Tentar de novo na mesma página, sem lançar", async () => {
     buscar.mockResolvedValue({ tipo: "erro" });
 

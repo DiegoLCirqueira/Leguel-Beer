@@ -18,6 +18,7 @@ export type ResultadoCriarConta =
   | { tipo: "enviado"; email: string }
   | { tipo: "email-ja-cadastrado"; email: string }
   | { tipo: "invalido"; erros: Partial<Record<CampoCadastro, string>> }
+  | { tipo: "limite" }
   | { tipo: "erro" };
 
 interface Dependencias {
@@ -56,5 +57,7 @@ export async function criarConta(
     metadata: { nome, dataNascimento, aceite },
     redirectTo,
   });
-  return resultado.tipo === "erro" ? resultado : { tipo: resultado.tipo, email };
+  return resultado.tipo === "erro" || resultado.tipo === "limite"
+    ? resultado
+    : { tipo: resultado.tipo, email };
 }

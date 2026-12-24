@@ -95,6 +95,19 @@ describe("criarEConfirmarPedido", () => {
     });
   });
 
+  it("429 só na confirmação NÃO é limite: o pedido existe, então volta nao-confirmado com o id", async () => {
+    respostas(
+      { status: 201, corpo: pedido },
+      { status: 429, corpo: { code: "TOO_MANY_REQUESTS", message: "Muitas requisições." } },
+    );
+
+    expect(await criarEConfirmarPedido(dados)).toEqual({
+      tipo: "nao-confirmado",
+      pedidoId: ID,
+      expirado: false,
+    });
+  });
+
   it("pedido que venceu antes de confirmar vem marcado como expirado (foi cancelado)", async () => {
     respostas(
       { status: 201, corpo: pedido },
@@ -167,6 +180,15 @@ describe("criarEConfirmarPedido", () => {
       codigo: "TOTAL_CHANGED",
       totalAtualCentavos: 7000,
     });
+  });
+
+  it("429 ao criar o pedido vira limite, e nada é confirmado", async () => {
+    respostas({
+      status: 429,
+      corpo: { code: "TOO_MANY_REQUESTS", message: "Muitas requisições." },
+    });
+
+    expect(await criarEConfirmarPedido(dados)).toEqual({ tipo: "limite" });
   });
 
   it("401 vira sem-sessao; 500, resposta estranha e rede caída viram erro, sem lançar", async () => {
