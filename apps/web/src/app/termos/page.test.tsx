@@ -18,10 +18,12 @@ describe("/termos", () => {
     ]);
     expect(
       screen.getByText(
-        /A cervejaria, os produtos, os preços e os dados da empresa são fictícios\./,
+        /Este é um projeto de portfólio, sem fins lucrativos: a cervejaria, os produtos, os preços e os dados da empresa são fictícios\./,
       ),
     ).toBeInTheDocument();
-    expect(screen.queryByText(/portfólio/i)).not.toBeInTheDocument();
+    expect(
+      screen.getByText(/o pagamento é apenas visual, sem provedor de pagamento/),
+    ).toBeInTheDocument();
     expect(screen.getByRole("contentinfo")).toBeInTheDocument();
   });
 
