@@ -517,6 +517,24 @@ describe("GeladeiraTela", () => {
       expect(buscar).toHaveBeenCalledTimes(2);
     });
 
+    it("busca que bateu no limite de requisições pede para esperar, com Tentar de novo", async () => {
+      const conta: ContaDaGeladeira = {
+        buscar: async () => ({ tipo: "limite" }),
+        enviar: async () => ({ tipo: "erro" }),
+        validar: async () => ({ tipo: "erro" }),
+      };
+      render(
+        <GeladeiraProvider conta={conta}>
+          <GeladeiraTela />
+        </GeladeiraProvider>,
+      );
+
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        "Muitas tentativas. Aguarde um minuto e tente de novo.",
+      );
+      expect(screen.getByRole("button", { name: "Tentar de novo" })).toBeInTheDocument();
+    });
+
     it("o aviso de falha é uma linha compacta (não uma coluna alta) para não encolher a Geladeira", async () => {
       const conta: ContaDaGeladeira = {
         buscar: async () => ({ tipo: "erro" }),
