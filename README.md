@@ -13,6 +13,14 @@
 
 Uma loja online de cervejas artesanais para o celular. O cliente monta a compra numa "Geladeira" (o carrinho), finaliza o pedido e recebe em Maceió e região. O foco do projeto é a qualidade do código: back-end em camadas, testes primeiro (BDD/TDD) e decisões registradas em ADRs.
 
+## Telas
+
+Capturas do site publicado, em celular (390 px de largura). Nada é cobrado: o pagamento é só visual.
+
+| Início | Catálogo | Produto | Geladeira | Boas-vindas |
+| --- | --- | --- | --- | --- |
+| <img src="docs/assets/tela-inicio.jpg" alt="Tela inicial com destaque e categorias" width="170"> | <img src="docs/assets/tela-catalogo.jpg" alt="Catálogo com filtros e cartões de cerveja" width="170"> | <img src="docs/assets/tela-produto.jpg" alt="Página de uma cerveja com notas de sabor e quantidade" width="170"> | <img src="docs/assets/tela-geladeira.jpg" alt="Geladeira vazia com as quatro prateleiras" width="170"> | <img src="docs/assets/tela-boas-vindas.jpg" alt="Boas-vindas com entrar, criar conta e continuar como convidado" width="170"> |
+
 ## Funcionalidades
 
 **Cliente (no ar):**
