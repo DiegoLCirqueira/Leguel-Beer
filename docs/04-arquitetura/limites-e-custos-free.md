@@ -67,6 +67,8 @@ O plano Free pausa o projeto depois de cerca de 7 dias sem atividade. Pausado, o
 > - A defesa principal passa a ser **olhar o `/health`**: o smoke e as rondas precisam incluir `database: up` (o smoke antigo só testava `/live` e os 401, que não tocam o banco e passam com o banco fora).
 > - Um monitor externo de `/health` a cada 5 minutos (decisão do Diego, conta externa) ou, no mínimo, um lembrete semanal de abrir o site e o painel do Supabase.
 > - Depois de restaurar, olhar o histórico de execuções do cron no painel da Vercel e registrar aqui se ele rodou nos 7 dias antes da pausa.
+> - **Resolvido em 24/12 às 21:57Z:** o painel confirmou "Project leguele-beer is paused" (retomável até 24/01/2028); o Devops usou "Resume project" (o diálogo só avisa que os dados voltam ao ponto da pausa, sem custo), o projeto levou cerca de 4 minutos para subir, e `/health` voltou a `database: up`, com catálogo (16 cervejas), Geladeira e admin carregando e o smoke em 5 de 5 (agora com `/health`). Nada foi perdido. A produção ficou fora por um tempo que não dá para medir (a última checagem boa foi em 16/12).
+> - **Prevenção hoje:** a ronda de 30 minutos do Devops lê o `/health` (que consulta o banco) todo ciclo, o que mantém o projeto ativo enquanto a ronda roda. Isso depende do Mac do Devops ligado; o monitor externo gratuito continua sendo a defesa que não depende de máquina nenhuma.
 > - Como agir: "Restore project" no painel do Supabase, conferir `/health`, o catálogo e o smoke ([[runbook-de-incidentes]]); se o projeto não voltar, o plano de [[restauracao-do-supabase-passo-a-passo]].
 
 **Pontos frágeis do cron:**
