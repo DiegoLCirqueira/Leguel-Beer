@@ -84,6 +84,32 @@ Já aconteceu em 15/12: deploys de preview de branch estouraram o limite diário
 | Back, Front, Devops | Corrigem o código na `main` por PR (duas revisões), sem push direto |
 | Diego | Decide custo (plano pago), credenciais, apagar ou criar projeto e migration destrutiva |
 
+## 6. Exclusão de conta pedida por e-mail (prazo: 15 dias)
+
+Não é incidente, mas a Política de Privacidade promete o procedimento ([[termos-privacidade]]; lacuna 3 de [[auditoria-lgpd]]). Não há botão nem rota: é manual, **pelo Diego ou por quem ele autorizar** com acesso ao painel do Supabase (decisão de acesso é dele). Este roteiro só descreve; nada foi rodado em produção.
+
+**Por que não basta apagar o perfil:** `orders.profile_id` é `onDelete: Restrict` ([[auditoria-lgpd]], seção 2), então o `DELETE` do perfil falha enquanto houver pedido. Já `addresses`, `fridges` (e `fridge_items`) e `idempotency_keys` saem em cascata. Apagar o **pedido** leva junto, em cascata, itens, histórico, reservas, pagamentos e marcas de pagamento; `stock_movements` só perde o vínculo (`order_id` vira nulo). A cópia de nome, telefone e endereço mora no próprio pedido, por isso ele também precisa sair (ou ser anonimizado).
+
+**Decisão padrão (portfólio, sem venda real): apagar os pedidos da conta**, não anonimizar. Anonimizar não destrava o `Restrict` (o pedido continua preso a um `profile_id`) e só faria sentido com perfil-coringa, que não vale a pena sem obrigação fiscal de guardar a venda. Se o Diego preferir guardar os pedidos, é decisão dele e muda o roteiro.
+
+**Passos (ordem importa):**
+1. **Confirmar quem pede:** a resposta tem de vir do **e-mail da conta** (ou o titular prova o acesso a ele). Responder dentro de 15 dias, registrando só a data do pedido (nunca o e-mail na daily nem no PR).
+2. **Achar a conta, só leitura:** no editor SQL do painel, `select id, email, role from profiles where email = '<e-mail>';`. Confirmar **uma** linha e `role = 'CUSTOMER'` (**nunca** excluir admin por este roteiro). Anotar o `id` (é o mesmo `id` do usuário no Supabase Auth).
+3. **Ver o que existe:** `select status, count(*) from orders where profile_id = '<id>' group by 1;`. Se houver pedido **aguardando pagamento ou pago e não entregue**, resolver antes (cancelar pelo `/admin`, para devolver o estoque reservado) e avisar o cliente.
+4. **Remover o usuário do Supabase Auth primeiro** (painel, Authentication > Users, abrir pelo e-mail > Delete user): corta novos logins. Sem a chave de serviço em nenhum comando.
+5. **Apagar os dados do banco numa transação**, trocando `<id>`:
+   ```sql
+   begin;
+   delete from orders   where profile_id = '<id>';
+   delete from profiles where id         = '<id>';
+   -- conferir: 1 perfil apagado e 0 linhas restantes abaixo; só então:
+   commit;  -- na dúvida, rollback;
+   ```
+6. **Conferir:** `select count(*) from profiles where id = '<id>';` e `select count(*) from orders where profile_id = '<id>';` devolvem 0; o e-mail não aparece mais em Authentication > Users. Repetir a conferência do perfil algumas horas depois (um token ainda válido não deve recriar a conta; se recriar, apagar de novo).
+7. **Responder ao titular** que a conta e os pedidos foram excluídos e registrar na daily só "pedido de exclusão atendido em <data>", sem e-mail, nome nem `id`.
+
+**O que não precisa limpar:** os logs da API não registram dado pessoal ([[observabilidade-producao]]) e guardam poucas horas no Hobby; não há arquivo do cliente no Storage (só fotos de cerveja do admin). **Atenção:** dumps de backup feitos antes ainda têm os dados ([[backup-e-restauracao-supabase]]); dizer isso ao titular, ou apagar os dumps antigos, é decisão do Diego.
+
 ## Candidatos a ADR
 
 Nenhum: é procedimento operacional e reversível.
