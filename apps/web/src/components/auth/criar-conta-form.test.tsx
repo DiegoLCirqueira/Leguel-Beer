@@ -190,6 +190,18 @@ describe("CriarContaForm", () => {
     expect(entrar).toHaveAttribute("href", "/entrar?email=ana%40exemplo.com");
   });
 
+  it("o limite de requisições mostra 'Muitas tentativas', sem apagar o que foi digitado", async () => {
+    renderizar({ tipo: "limite" });
+    await preencherValido();
+
+    await userEvent.click(screen.getByRole("button", { name: "Criar conta" }));
+
+    expect(
+      await screen.findByText("Muitas tentativas. Aguarde um minuto e tente de novo."),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText("Nome completo")).toHaveValue("Ana Souza");
+  });
+
   it("mostra o erro inesperado sem apagar o que foi digitado", async () => {
     renderizar({ tipo: "erro" });
     await preencherValido();

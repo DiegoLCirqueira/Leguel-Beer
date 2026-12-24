@@ -45,6 +45,17 @@ describe("GoTrue signUp", () => {
     expect(await auth.signUp(dados)).toEqual({ tipo: "email-ja-cadastrado" });
   });
 
+  it("o limite de requisições (429) do cadastro vira limite, sem confundir com erro", async () => {
+    const fetchFalso = vi
+      .fn()
+      .mockResolvedValue(
+        resposta(429, { error_code: "over_request_rate_limit", msg: "request rate limit reached" }),
+      );
+    const auth = createGoTrue({ ...config, fetch: fetchFalso });
+
+    expect(await auth.signUp(dados)).toEqual({ tipo: "limite" });
+  });
+
   it("reconhece o e-mail já registrado pelo erro user_already_exists (422) do Supabase", async () => {
     const fetchFalso = vi
       .fn()
@@ -108,6 +119,15 @@ describe("GoTrue signInPassword", () => {
     });
 
     expect(await auth.signInPassword("ana@exemplo.com", "x")).toEqual(esperado);
+  });
+
+  it("o limite de requisições (429) do login vira limite", async () => {
+    const auth = createGoTrue({
+      ...config,
+      fetch: vi.fn().mockResolvedValue(resposta(429, { error_code: "over_request_rate_limit" })),
+    });
+
+    expect(await auth.signInPassword("ana@exemplo.com", "x")).toEqual({ tipo: "limite" });
   });
 
   it("falha de rede vira erro", async () => {
