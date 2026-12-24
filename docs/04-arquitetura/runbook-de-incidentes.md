@@ -100,13 +100,15 @@ Não é incidente, mas a Política de Privacidade promete o procedimento ([[term
 5. **Apagar os dados do banco numa transação**, trocando `<id>`:
    ```sql
    begin;
-   delete from orders   where profile_id = '<id>';
-   delete from profiles where id         = '<id>';
-   -- conferir: 1 perfil apagado e 0 linhas restantes abaixo; só então:
-   commit;  -- na dúvida, rollback;
+   delete from orders   where profile_id = '<id>' returning id;   -- lista os pedidos apagados
+   delete from profiles where id         = '<id>' returning id;   -- tem de voltar exatamente 1 linha
+   -- o editor não mostra contagem: conferir as linhas devolvidas; só então:
+   commit;  -- zero ou mais de 1 perfil, ou pedido inesperado: rollback;
    ```
-6. **Conferir:** `select count(*) from profiles where id = '<id>';` e `select count(*) from orders where profile_id = '<id>';` devolvem 0; o e-mail não aparece mais em Authentication > Users. Repetir a conferência do perfil algumas horas depois (um token ainda válido não deve recriar a conta; se recriar, apagar de novo).
+6. **Conferir:** `select count(*) from profiles where id = '<id>';` e `select count(*) from orders where profile_id = '<id>';` devolvem 0; o e-mail não aparece mais em Authentication > Users. Repetir a conferência do perfil algumas horas depois: entre apagar no Auth (passo 4) e no banco (passo 5) existe uma janela em que um **JWT ainda válido** pode recriar o perfil; se o perfil reaparecer, repetir o passo 5 (o usuário do Auth já não existe).
 7. **Responder ao titular** que a conta e os pedidos foram excluídos e registrar na daily só "pedido de exclusão atendido em <data>", sem e-mail, nome nem `id`.
+
+**O que fica de propósito:** `payment_events` guarda só `gateway_event_id` e `gateway_payment_id`, sem pedido (`order_id` vira nulo) e sem dado pessoal; não é apagado, por design de idempotência (o mesmo aviso do gateway não pode ser processado duas vezes).
 
 **O que não precisa limpar:** os logs da API não registram dado pessoal ([[observabilidade-producao]]) e guardam poucas horas no Hobby; não há arquivo do cliente no Storage (só fotos de cerveja do admin). **Atenção:** dumps de backup feitos antes ainda têm os dados ([[backup-e-restauracao-supabase]]); dizer isso ao titular, ou apagar os dumps antigos, é decisão do Diego.
 
