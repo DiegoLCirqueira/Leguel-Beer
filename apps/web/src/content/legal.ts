@@ -20,7 +20,7 @@ export const TERMOS: SecaoLegal[] = [
   {
     titulo: "Conta.",
     texto:
-      "Para simular uma compra é preciso criar uma conta com nome, e-mail, data de nascimento e senha. Você é responsável pelos dados que informa e pela guarda da sua senha. Não use dados de cartão reais.",
+      "Para simular uma compra é preciso criar uma conta com nome, e-mail, data de nascimento (só para conferir a maioridade) e senha. Você é responsável pelos dados que informa e pela guarda da sua senha. Não use dados de cartão reais.",
   },
   {
     titulo: "Uso permitido.",
@@ -42,7 +42,7 @@ export const PRIVACIDADE: SecaoLegal[] = [
   {
     titulo: "Quais dados coletamos.",
     texto:
-      'Os que você informa ao criar a conta (nome, e-mail, data de nascimento e senha), o telefone, se você quiser informá-lo em "Dados pessoais", e, quando salvar um endereço de entrega, esse endereço, com a localização (latitude e longitude) e a distância até a cervejaria calculadas a partir dele. Ao fazer um pedido, guardamos o pedido (cervejas, quantidades, valores e andamento) e uma cópia do nome, do telefone (se você o informou) e do endereço de entrega usados na compra; essa cópia continua no pedido mesmo se você mudar o perfil ou excluir o endereço. A senha é guardada pelo serviço de autenticação apenas como hash; ninguém do projeto tem acesso a ela. Também guardamos as cervejas e as quantidades que você coloca na Geladeira: com a conta, elas ficam salvas na conta, para a Geladeira valer em outros aparelhos, e o navegador guarda uma cópia que é apagada quando você sai da conta; sem conta, ficam só no armazenamento do navegador deste aparelho.',
+      'Os que você informa ao criar a conta (nome, e-mail, data de nascimento, só para conferir a maioridade, e senha), o telefone, se você quiser informá-lo em "Dados pessoais", e, quando salvar um endereço de entrega, esse endereço, com a localização (latitude e longitude) e a distância até a cervejaria calculadas a partir dele. Ao fazer um pedido, guardamos o pedido (cervejas, quantidades, valores e andamento) e uma cópia do nome, do telefone (se você o informou) e do endereço de entrega usados na compra; essa cópia continua no pedido mesmo se você mudar o perfil ou excluir o endereço. A senha é guardada pelo serviço de autenticação apenas como hash; ninguém do projeto tem acesso a ela. Também guardamos as cervejas e as quantidades que você coloca na Geladeira: com a conta, elas ficam salvas na conta, para a Geladeira valer em outros aparelhos, e o navegador guarda uma cópia que é apagada quando você sai da conta; sem conta, ficam só no armazenamento do navegador deste aparelho.',
   },
   {
     titulo: "Para que usamos.",
