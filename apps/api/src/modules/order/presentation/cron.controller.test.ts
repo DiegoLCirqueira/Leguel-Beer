@@ -1,5 +1,6 @@
 import { UnauthorizedException } from "@nestjs/common";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { ProjectKeepAlive } from "../../../common/keep-alive/project-keep-alive.js";
 import type { AppLogger } from "../../../common/logging/app-logger.js";
 import type { ExpireDueOrders } from "../application/expire-due-orders.js";
 import { CronController } from "./cron.controller.js";
@@ -8,8 +9,10 @@ function controller(
   secret: string,
   failures: { orderId: string; error: unknown }[] = [],
   expired = 0,
+  keepAlive?: ProjectKeepAlive,
 ) {
   const calls: number[] = [];
+  const pings: number[] = [];
   const errors: { message: string; context: unknown }[] = [];
   const infos: { message: string; context: unknown }[] = [];
   const warnings: string[] = [];
@@ -24,7 +27,15 @@ function controller(
     info: (message: string, context: unknown) => infos.push({ message, context }),
     warn: (message: string) => warnings.push(message),
   } as unknown as AppLogger;
-  return { cron: new CronController(expirer, secret, logger), calls, errors, infos, warnings };
+  const keep: ProjectKeepAlive = keepAlive ?? { ping: async () => void pings.push(1) };
+  return {
+    cron: new CronController(expirer, secret, logger, keep),
+    calls,
+    pings,
+    errors,
+    infos,
+    warnings,
+  };
 }
 
 describe("CronController", () => {
@@ -90,6 +101,28 @@ describe("CronController", () => {
 
     expect(await cron.expire("Bearer segredo")).toEqual({ expirados: 0, falhas: 0 });
     expect(infos[0]?.context).toEqual({ expirados: 0, falhas: 0 });
+  });
+
+  it("mantém o projeto do Supabase ativo a cada disparo autorizado", async () => {
+    const { cron, pings } = controller("segredo");
+
+    await cron.expire("Bearer segredo");
+
+    expect(pings).toEqual([1]);
+  });
+
+  it("não pede o keep-alive quando o segredo está errado", async () => {
+    const { cron, pings } = controller("segredo");
+
+    await expect(cron.expire("Bearer outro")).rejects.toBeInstanceOf(UnauthorizedException);
+
+    expect(pings).toEqual([]);
+  });
+
+  it("um keep-alive que falha não derruba o cron nem muda a resposta", async () => {
+    const { cron } = controller("segredo", [], 2, { ping: () => Promise.reject(new Error("fora")) });
+
+    expect(await cron.expire("Bearer segredo")).toEqual({ expirados: 2, falhas: 0 });
   });
 
   it("avisa no boot que o cron fica mudo quando o segredo falta em produção", () => {
