@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { AccountNotFoundError } from "../domain/account-not-found-error.js";
 import { InMemoryProfileRepository } from "../testing/in-memory.js";
 import { CreateProfile } from "./create-profile.js";
 
@@ -6,10 +7,15 @@ const AGORA = new Date("2026-10-30T12:00:00.000Z");
 const ana = { id: "ana-id", email: "ana@exemplo.com" };
 const dados = { nome: "Ana Souza", dataNascimento: "1992-03-15", aceite: true as const };
 
-function setup(adminEmail?: string, confirmedIds: string[] = ["ana-id"]) {
+function setup(
+  adminEmail?: string,
+  confirmedIds: string[] = ["ana-id"],
+  existingIds: string[] = ["ana-id", "bia-id"],
+) {
   const profiles = new InMemoryProfileRepository();
   const consultas: string[] = [];
   const confirmation = {
+    exists: (id: string) => Promise.resolve(existingIds.includes(id) || confirmedIds.includes(id)),
     isConfirmed: (id: string) => {
       consultas.push(id);
       return Promise.resolve(confirmedIds.includes(id));
@@ -92,5 +98,23 @@ describe("CreateProfile", () => {
     await useCase.execute({ user: ana, ...dados });
 
     expect(consultas).toEqual([]);
+  });
+
+  it("recusa a conta que não existe mais no Auth (excluída) sem criar o perfil", async () => {
+    const { useCase, profiles } = setup(undefined, [], ["bia-id"]);
+
+    await expect(useCase.execute({ user: ana, ...dados })).rejects.toBeInstanceOf(
+      AccountNotFoundError,
+    );
+    expect(await profiles.findProfile("ana-id")).toBeNull();
+  });
+
+  it("a conta existente no Auth, mesmo sem e-mail confirmado, cria o perfil de cliente", async () => {
+    const { useCase } = setup(undefined, [], ["ana-id"]);
+
+    const result = await useCase.execute({ user: ana, ...dados });
+
+    expect(result.created).toBe(true);
+    expect(result.profile.role).toBe("customer");
   });
 });
