@@ -121,12 +121,12 @@ describe("buscarCatalogo", () => {
     fetchFalso.mockResolvedValue(
       new Response("{}", { status: 429, headers: { "Retry-After": "30" } }),
     );
-    expect(await buscarCatalogo(query)).toEqual({ ok: false });
+    expect(await buscarCatalogo(query)).toEqual({ ok: false, limite: true });
     expect(fetchFalso).toHaveBeenCalledTimes(1);
 
     fetchFalso.mockReset();
     fetchFalso.mockResolvedValue(new Response("{}", { status: 429 }));
-    expect(await buscarCatalogo(query)).toEqual({ ok: false });
+    expect(await buscarCatalogo(query)).toEqual({ ok: false, limite: true });
     expect(fetchFalso).toHaveBeenCalledTimes(1);
   });
 
@@ -137,7 +137,7 @@ describe("buscarCatalogo", () => {
         new Response("{}", { status: 429, headers: { "Retry-After": valor } }),
       );
 
-      expect(await buscarCatalogo(query)).toEqual({ ok: false });
+      expect(await buscarCatalogo(query)).toEqual({ ok: false, limite: true });
       expect(fetchFalso).toHaveBeenCalledTimes(1);
     },
   );

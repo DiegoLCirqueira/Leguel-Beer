@@ -55,6 +55,20 @@ describe("/catalogo", () => {
     expect(screen.getByRole("button", { name: "IPA" })).toHaveAttribute("aria-pressed", "true");
   });
 
+  it("se a API responde 429 diz que são muitas tentativas, com Tentar de novo", async () => {
+    buscar.mockResolvedValue({ ok: false, limite: true });
+
+    await abrir({});
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Muitas tentativas. Aguarde um minuto e tente de novo.",
+    );
+    expect(screen.getByRole("link", { name: "Tentar de novo" })).toHaveAttribute(
+      "href",
+      "/catalogo",
+    );
+  });
+
   it("se a API falha mostra o erro com Tentar de novo na mesma URL, sem lançar", async () => {
     buscar.mockResolvedValue({ ok: false });
 
