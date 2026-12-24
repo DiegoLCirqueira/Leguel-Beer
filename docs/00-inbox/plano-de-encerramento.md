@@ -23,7 +23,7 @@ Do que falta para o projeto estar **finalizado** como peça de portfólio. Propo
 | [x] **Roteiro de demonstração** (5 minutos, nomes exatos de botões) | [[roteiro-de-demonstracao]] | `ad01996b`, `d601d4ff` |
 | [x] **Checklist de produção** e **limites dos planos gratuitos** | [[checklist-producao]], [[limites-e-custos-free]] | `6b8b5398`, `a3692c87` |
 | [x] **Auditorias:** dependências, índices, vault e LGPD | [[auditoria-de-dependencias]], [[auditoria-de-indices]], [[auditoria-lgpd]] e a revisão do vault (#592) | notas no mapa |
-| [x] **README reescrito** (#561); falta só prints | seção 2 | `c8ea56d2` |
+| [x] **README reescrito** (#561) e com **5 capturas de tela** do site publicado | seção 2 | `c8ea56d2`, `4653aa7a` (24/12) |
 | [x] **Teste de carga leve** da API e Geladeira sem transação na leitura | `carga-leve.integration.test.ts` | `7b70af2d` |
 | [x] **Site e API voltaram a fazer deploy** depois do limite de 100 deploys | [[vercel-projetos-e-cron]] | `f7201fe`, `55abc75`; **prova de produção (Devops, 16/12):** API **Ready** na versão `7cd8c50` (inclui o #589 `7b70af2d` e o cleanup `629486c3`), smoke 4/4 e Geladeira carregando sem erro no portal Android. O site tem a prova só pelo deploy `55abc75`; reconferir na conferência de 17/12 |
 
@@ -41,7 +41,7 @@ Do que falta para o projeto estar **finalizado** como peça de portfólio. Propo
 | 19/12 | Diego | **Conferência visual** de todas as telas (uma mensagem com os ajustes); entregar o **chapéu do avatar** (ou aceitar o ícone); decidir as pendências antigas (texto legal, logo e arte, piso de 9 px, moldura da Geladeira, LB-124) |
 | 19/12 | Diego | Criar o **passo do `pnpm audit`** no workflow pela interface ([[pnpm-audit-no-ci-passo-a-passo]]); opcional: [[ci-ganhos-de-tempo]] |
 | 19 a 21/12 | Front e Back | **Correções da conferência visual**, em PRs pequenos e em lote por tema (orçamento de deploys) |
-| 20/12 | Spec | Aceite dos ADRs aplicado (só o campo `status`); mapa, glossário, daily e handoff em dia; **prints no README** (Front ou Devops capturam, Spec insere) |
+| 20/12 | Spec | Aceite dos ADRs aplicado (só o campo `status`); mapa, glossário, daily e handoff em dia; ~~prints no README~~ (**feito em 24/12**, `4653aa7a`) |
 | 20/12 | Orchestrator | Revisão de **segredos e atribuição** no repositório e nas notas (varredura) |
 | **21/12** | Orchestrator | **Congelamento de código:** nenhum PR de código aberto; último deploy verde; **1º dump** de backup (com a decisão do Diego) |
 | **21/12** | Diego (ou Orchestrator com a credencial dele) | **Revogar o token do GitHub**; apagar segredos temporários da sessão (seção 3) |
@@ -64,7 +64,7 @@ Do que falta para o projeto estar **finalizado** como peça de portfólio. Propo
 | 19/12 | Diego | **Conferência visual** das telas; chapéu do avatar; pendências antigas | Sem registro de lista de ajustes | **Sim** |
 | 19/12 | Diego | Passo do `pnpm audit` no workflow ([[pnpm-audit-no-ci-passo-a-passo]]) | Sem registro; o token de push segue sem o escopo `workflow` | **Sim** |
 | 19 a 21/12 | Front e Back | Correções da conferência visual | **Vencido**: sem PR (nenhuma lista de ajustes chegou) | Depende da conferência dele |
-| 20/12 | Spec | Aceite dos ADRs aplicado; mapa, glossário, daily e handoff; prints no README | **Vencido**: ADRs ainda `proposto`; sem prints; handoff e daily só até 16/12 | Depende do aceite dele |
+| 20/12 | Spec | Aceite dos ADRs aplicado; mapa, glossário, daily e handoff; prints no README | **Vencido**: ADRs ainda `proposto`; prints do README já entraram (`4653aa7a`, 24/12); mapa e daily atualizados em 24/12, o handoff segue de 16/12 | Depende do aceite dele |
 | 20/12 | Orchestrator | Varredura de segredos e atribuição | Sem registro | Não |
 | 21/12 | Orchestrator | Congelamento de código; 1º dump | **Vencido**: não houve congelamento formal nem dump | O dump depende da decisão de backup dele |
 | 21/12 | Diego ou Orchestrator | **Revogar o token do GitHub**; apagar segredos temporários | **Sem registro de revogação:** tratar o token como **ainda ativo** até alguém confirmar | **Sim** |
@@ -92,7 +92,7 @@ Do que falta para o projeto estar **finalizado** como peça de portfólio. Propo
 
 ## 2. Checklist de entrega de portfólio
 
-- [x] **README reescrito** (#561, `c8ea56d2`, 16/12): site no ar (`leguele-web.vercel.app`), aviso sem fins lucrativos, funcionalidades na `main` e 5 passos para rodar. **Falta só:** **prints** (celular, 390 px: Início, Catálogo, Produto, Geladeira, Finalizar pedido, Pagamento confirmado, Conta, Admin) e, se couber, um GIF do fluxo de compra; links para os ADRs. Dono: Front ou Devops captura pelo portal "Leguelé iPhone 390" ou pelo site publicado; Spec insere no README; o Orchestrator confere.
+- [x] **README reescrito** (#561, `c8ea56d2`, 16/12): site no ar (`leguele-web.vercel.app`), aviso sem fins lucrativos, funcionalidades na `main` e 5 passos para rodar. **Prints:** 5 capturas do site publicado entraram em 24/12 (`4653aa7a`: Início, Boas-vindas, Catálogo, Produto, Geladeira, em `docs/assets/`); **falta**, se couber, Finalizar pedido, Pagamento confirmado, Conta e Admin, um GIF do fluxo de compra e links para os ADRs.
 - [x] **Aviso de projeto sem fins lucrativos no que já está no ar** ([[ADR-020-aviso-de-portfolio-no-pagamento]]): o README, o aviso de "Finalizar pedido" e "Pagamento confirmado" e as descrições de metadados ([[identidade-visual]], "Metadados") já dizem que **nenhum pagamento é real**. Nada de marca nova.
 - [ ] **Aviso de portfólio nos Termos** (item 1, "projeto de portfólio, sem fins lucrativos... pagamento apenas visual"): a spec está pronta no #595 e **só vale quando o Front a implementar** (PR de código) e esse PR mergear.
 - [ ] **ADRs**: todos `aceito` ou `substituído` (itens 6 acima), com o índice em [[mapa-do-projeto]] conferido.
@@ -120,7 +120,7 @@ Depois do **congelamento de código** (sugerido 21/12, quando não houver mais m
 | --- | --- |
 | 16 a 17/12 | PRs abertos mergeados em lote; deploy de produção em dia; origem do frete preenchida; decisões do Diego pedidas (chapéu, backup) |
 | 17 a 19/12 | Diego confere as telas; passo do `pnpm audit`; prints no README; correções em PRs pequenos |
-| 20/12 | ADRs aceitos; último lote de correções; README com prints fechado |
+| 20/12 | ADRs aceitos; último lote de correções; README com prints (5 capturas já na `main` em 24/12) |
 | **21/12** | **Congelamento de código**; revogação do token; limpeza de segredos; primeiro dump de backup |
 | 22/12 | Conferência de produção de ponta a ponta; varredura final de segredos e atribuição; daily e handoff finais |
 | **23/12** | **Entrega:** link do site e do repositório; só correção crítica com autorização explícita do Diego |

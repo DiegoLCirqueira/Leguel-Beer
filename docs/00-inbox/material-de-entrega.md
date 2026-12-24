@@ -52,10 +52,10 @@ Escolhidas pelo trade-off real (cada uma tem alternativas descartadas no ADR). T
 4. **Token assimétrico (JWKS) e guard global fechado** ([[ADR-008-token-jwks-assimetrico]] e [[ADR-009-guard-global-fechado]]). Recusar HS256 impede que quem conheça o segredo compartilhado forje tokens; rota esquecida fica protegida por padrão, e o papel nunca vem do token.
 5. **Monorepo com camadas verificadas por ferramenta** ([[ADR-005-monorepo-camadas]]). Um repositório com `apps/web`, `apps/api` e `packages/shared` (Zod compartilhado entre os dois lados); na API, `domain` não importa framework e isso é checado no CI pelo dependency-cruiser.
 
-Menções que também contam: [[ADR-006-merge-por-agentes]] e [[ADR-023-dupla-verificacao-sem-o-codex]] (processo de revisão em duas camadas), [[ADR-021-merge-vira-deploy-na-vercel]] e [[ADR-025-limites-de-requisicao-em-memoria-por-instancia]] (**proposto**; limite por instância, sem custo).
+Menções que também contam: operação em plano gratuito com a pausa do Supabase Free de 24/12 resolvida e documentada ([[2026-12-24]], [[monitor-externo-health]], [[runbook-de-incidentes]]), [[ADR-006-merge-por-agentes]] e [[ADR-023-dupla-verificacao-sem-o-codex]] (processo de revisão em duas camadas), [[ADR-021-merge-vira-deploy-na-vercel]] e [[ADR-025-limites-de-requisicao-em-memoria-por-instancia]] (**proposto**; limite por instância, sem custo).
 
 ## 4. O que conferir antes de publicar
 
-- Os links do site e do repositório (e se o repositório fica público até 23/12).
+- Os links do site e do repositório (e se o repositório fica público até a data de entrega; **o prazo de 23/12 passou**, o Diego define a nova data, ver [[plano-de-encerramento]], seção 0.2).
 - Que a descrição não diga "venda", "entrega" nem "clientes" no sentido real.
 - Se o Diego quer citar o uso de agentes de IA no processo: é decisão dele (as regras de atribuição do projeto valem para commits, PRs e mensagens, não para um texto de portfólio que ele assina).
