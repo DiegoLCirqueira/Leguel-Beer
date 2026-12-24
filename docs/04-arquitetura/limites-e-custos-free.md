@@ -60,6 +60,15 @@ O plano Free pausa o projeto depois de cerca de 7 dias sem atividade. Pausado, o
 
 **O que não está provado:** a documentação do Supabase fala em "inatividade" sem listar exatamente quais eventos contam. Uma consulta SQL por conexão direta do Postgres é o mais provável de contar, mas **eu não consegui provar isso por teste** (não dá para esperar 7 dias nem forçar a pausa sem arriscar o projeto). Trate o cron como a defesa principal e os alertas abaixo como a segunda.
 
+> [!danger] Correção de 24/12/2026: o cron NÃO é garantia
+> Em 24/12 a produção ficou **sem banco**: `/health` com `database: down`, `/catalogo` com 500 (`PrismaClientKnownRequestError` P2039 nos logs da Vercel) e o endereço `lqbmhezmvmpyjhnyoadj.supabase.co` sem resolução de DNS (NXDOMAIN, enquanto `supabase.com` resolve), o que bate com **projeto pausado** (ainda não confirmado no painel, que estava deslogado). Passaram 8 dias sem commit nem tráfego desde 16/12, com o cron diário configurado. Ou o cron não rodou, ou rodou e a consulta não contou como atividade: **não sabemos qual**. O texto acima ("o cron mantém o banco ativo") era uma inferência do código e **não deve ser tratado como proteção**.
+>
+> Consequências para esta nota:
+> - A defesa principal passa a ser **olhar o `/health`**: o smoke e as rondas precisam incluir `database: up` (o smoke antigo só testava `/live` e os 401, que não tocam o banco e passam com o banco fora).
+> - Um monitor externo de `/health` a cada 5 minutos (decisão do Diego, conta externa) ou, no mínimo, um lembrete semanal de abrir o site e o painel do Supabase.
+> - Depois de restaurar, olhar o histórico de execuções do cron no painel da Vercel e registrar aqui se ele rodou nos 7 dias antes da pausa.
+> - Como agir: "Restore project" no painel do Supabase, conferir `/health`, o catálogo e o smoke ([[runbook-de-incidentes]]); se o projeto não voltar, o plano de [[restauracao-do-supabase-passo-a-passo]].
+
 **Pontos frágeis do cron:**
 - O cron só roda se o deploy de produção da API existir e a variável `CRON_SECRET` estiver certa; um deploy quebrado ou um rollback para antes do cron o silencia.
 - No Hobby a execução pode atrasar dentro da hora. Um dia perdido não é problema; 7 seguidos é.
