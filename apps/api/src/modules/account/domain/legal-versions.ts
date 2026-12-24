@@ -3,7 +3,7 @@
  * Quem muda um dos textos atualiza a data aqui junto.
  */
 export const LEGAL_VERSIONS = {
-  termosVersao: "2026-10-31",
+  termosVersao: "2026-12-15",
   privacidadeVersao: "2026-12-15",
 } as const;
 
