@@ -11,7 +11,10 @@ function setup(fetchFn: typeof fetch, baseUrl = URL_BASE, anonKey = ANON_KEY, ti
     info: (message: string, context: unknown) => logs.push({ level: "info", message, context }),
     warn: (message: string, context: unknown) => logs.push({ level: "warn", message, context }),
   } as unknown as AppLogger;
-  return { keepAlive: new SupabaseAuthKeepAlive(baseUrl, anonKey, logger, fetchFn, timeoutMs), logs };
+  return {
+    keepAlive: new SupabaseAuthKeepAlive(baseUrl, anonKey, logger, fetchFn, timeoutMs),
+    logs,
+  };
 }
 
 describe("SupabaseAuthKeepAlive", () => {

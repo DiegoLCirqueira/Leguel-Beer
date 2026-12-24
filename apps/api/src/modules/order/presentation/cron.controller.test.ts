@@ -120,7 +120,9 @@ describe("CronController", () => {
   });
 
   it("um keep-alive que falha não derruba o cron nem muda a resposta", async () => {
-    const { cron } = controller("segredo", [], 2, { ping: () => Promise.reject(new Error("fora")) });
+    const { cron } = controller("segredo", [], 2, {
+      ping: () => Promise.reject(new Error("fora")),
+    });
 
     expect(await cron.expire("Bearer segredo")).toEqual({ expirados: 2, falhas: 0 });
   });
