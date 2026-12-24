@@ -69,7 +69,7 @@ describe("POST e GET /me/profile (banco real)", () => {
       telefone: null,
       dataNascimento: "1992-03-15",
       papel: "cliente",
-      aceite: { termosVersao: "2026-10-31", privacidadeVersao: "2026-12-15" },
+      aceite: { termosVersao: "2026-12-15", privacidadeVersao: "2026-12-15" },
     });
     expect(Math.abs(Date.now() - Date.parse(perfil.aceite.aceitoEm))).toBeLessThan(10_000);
   });
