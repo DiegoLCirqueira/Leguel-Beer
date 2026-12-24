@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { CommonModule } from "./common/common.module.js";
 import { AccountRateLimiter } from "./common/http/account-rate-limiter.js";
 import { AllExceptionsFilter } from "./common/http/all-exceptions.filter.js";
+import { PROJECT_KEEP_ALIVE } from "./common/keep-alive/project-keep-alive.js";
 import { PrismaModule } from "./common/prisma/prisma.module.js";
 import { PrismaService } from "./common/prisma/prisma.service.js";
 import { resetDatabase } from "./common/testing/database.js";
@@ -67,6 +68,8 @@ describe("Carga leve na API (localhost, banco de teste)", () => {
         { provide: APP_PIPE, useClass: ZodValidationPipe },
       ],
     })
+      .overrideProvider(PROJECT_KEEP_ALIVE)
+      .useValue({ ping: async () => undefined })
       .overrideProvider(TOKEN_VERIFIER)
       .useValue(verifier)
       .overrideProvider(GEOCODER)

@@ -3,15 +3,22 @@ import { Test } from "@nestjs/testing";
 import request from "supertest";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AppModule } from "../../../app.module.js";
+import { PROJECT_KEEP_ALIVE } from "../../../common/keep-alive/project-keep-alive.js";
 import { DATABASE_HEALTH } from "../application/database-health.js";
 
 describe("GET /health", () => {
   let app: INestApplication;
 
+  const pings: number[] = [];
+
   async function startWithDatabase(isUp: () => Promise<boolean>): Promise<INestApplication> {
+    pings.length = 0;
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(DATABASE_HEALTH)
       .useValue({ isUp })
+      // Hermético: nenhum teste faz chamada real ao Supabase.
+      .overrideProvider(PROJECT_KEEP_ALIVE)
+      .useValue({ ping: async () => void pings.push(1) })
       .compile();
     app = moduleRef.createNestApplication();
     await app.init();
@@ -30,6 +37,14 @@ describe("GET /health", () => {
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual({ status: "ok", database: "up", version: "local" });
+  });
+
+  it("não dispara o keep-alive do Supabase: o /health é público e não pode gerar chamadas externas", async () => {
+    await startWithDatabase(() => Promise.resolve(true));
+
+    await request(app.getHttpServer()).get("/health");
+
+    expect(pings).toEqual([]);
   });
 
   it("responde 503 com o banco fora do ar", async () => {
