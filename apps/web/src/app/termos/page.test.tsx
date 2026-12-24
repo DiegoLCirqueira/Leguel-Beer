@@ -18,11 +18,23 @@ describe("/termos", () => {
     ]);
     expect(
       screen.getByText(
-        /A cervejaria, os produtos, os preços e os dados da empresa são fictícios\./,
+        /Este é um projeto de portfólio, sem fins lucrativos: a cervejaria, os produtos, os preços e os dados da empresa são fictícios\./,
       ),
     ).toBeInTheDocument();
-    expect(screen.queryByText(/portfólio/i)).not.toBeInTheDocument();
+    expect(
+      screen.getByText(/o pagamento é apenas visual, sem provedor de pagamento/),
+    ).toBeInTheDocument();
     expect(screen.getByRole("contentinfo")).toBeInTheDocument();
+  });
+
+  it("diz que o cadastro pede a data de nascimento só para conferir a maioridade", () => {
+    render(<Termos />);
+
+    expect(
+      screen.getByText(
+        /nome, e-mail, data de nascimento \(só para conferir a maioridade\) e senha/,
+      ),
+    ).toBeInTheDocument();
   });
 
   it("a frase de apoio é neutra e não contradiz o texto legal", () => {
