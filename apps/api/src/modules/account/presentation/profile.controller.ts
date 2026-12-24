@@ -1,6 +1,7 @@
 import { Body, Controller, Get, HttpCode, Post, Put, Res } from "@nestjs/common";
 import {
   ApiBadRequestResponse,
+  ApiUnauthorizedResponse,
   ApiBody,
   ApiCreatedResponse,
   ApiNotFoundResponse,
@@ -17,11 +18,13 @@ import {
 } from "@leguele/shared";
 import type { Response } from "express";
 import { z } from "zod";
+import { CodedHttpError } from "../../../common/errors/coded-http-error.js";
 import { zodDto } from "../../../common/validation/zod-dto.js";
 import { CreateProfile } from "../application/create-profile.js";
 import { EditProfile } from "../application/edit-profile.js";
 import { GetProfile } from "../application/get-profile.js";
 import type { AuthorizedUser } from "../application/authorize-request.js";
+import { AccountNotFoundError } from "../domain/account-not-found-error.js";
 import type { Profile } from "../domain/profile.js";
 import { Authenticated, CurrentUser } from "./access.decorators.js";
 
@@ -74,15 +77,26 @@ export class ProfileController {
     schema: jsonSchema(perfilResponseSchema, "output"),
   })
   @ApiBadRequestResponse({ description: "VALIDATION_ERROR, com o campo em details." })
+  @ApiUnauthorizedResponse({
+    description:
+      "Token ausente ou inválido, ou ACCOUNT_NOT_FOUND: o token ainda vale, mas a conta já foi excluída do Auth.",
+  })
   async create(
     @CurrentUser() user: AuthorizedUser,
     @Body() body: CriarPerfilDto,
     @Res({ passthrough: true }) res: Response,
   ): Promise<PerfilResponse> {
-    const { profile, created } = await this.createProfile.execute({
-      user: { id: user.id, email: user.email },
-      ...body,
-    });
+    const { profile, created } = await this.createProfile
+      .execute({ user: { id: user.id, email: user.email }, ...body })
+      .catch((error: unknown) => {
+        if (error instanceof AccountNotFoundError)
+          throw new CodedHttpError(
+            401,
+            "ACCOUNT_NOT_FOUND",
+            "Esta conta não existe mais. Crie uma nova conta para continuar.",
+          );
+        throw error;
+      });
     if (!created) res.status(200);
     return toResponse(profile);
   }
