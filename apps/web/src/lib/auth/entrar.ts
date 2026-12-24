@@ -8,6 +8,7 @@ export type ResultadoEntrar =
   | { tipo: "invalido"; erros: Partial<Record<"email" | "senha", string>> }
   | { tipo: "credenciais" }
   | { tipo: "nao-confirmado"; email: string }
+  | { tipo: "limite" }
   | { tipo: "erro" };
 
 interface Dependencias {
