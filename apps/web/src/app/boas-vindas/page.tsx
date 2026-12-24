@@ -16,7 +16,7 @@ export default function BoasVindas() {
           src="/boas-vindas/arte-login.webp"
           alt=""
           fill
-          sizes="100vw"
+          sizes="64px"
           className="scale-110 object-cover blur-2xl brightness-50"
         />
       </div>
