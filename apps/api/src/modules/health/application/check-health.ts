@@ -1,3 +1,4 @@
+import type { ProjectKeepAlive } from "../../../common/keep-alive/project-keep-alive.js";
 import type { DatabaseHealth } from "./database-health.js";
 
 export interface HealthReport {
@@ -11,10 +12,15 @@ export class CheckHealth {
   constructor(
     private readonly database: DatabaseHealth,
     private readonly version: () => string = () => "local",
+    private readonly keepAlive?: ProjectKeepAlive,
   ) {}
 
   async execute(): Promise<HealthReport> {
-    const up = await this.database.isUp();
+    // O keep-alive roda junto da consulta ao banco e nunca muda nem derruba o resultado.
+    const [up] = await Promise.all([
+      this.database.isUp(),
+      this.keepAlive?.ping().catch(() => undefined),
+    ]);
     const version = this.version();
     return up
       ? { status: "ok", database: "up", version }

@@ -2,6 +2,10 @@ import { timingSafeEqual } from "node:crypto";
 import { Controller, Get, Headers, Inject, UnauthorizedException } from "@nestjs/common";
 import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import { isProductionEnv } from "../../../common/config/production-env.js";
+import {
+  PROJECT_KEEP_ALIVE,
+  type ProjectKeepAlive,
+} from "../../../common/keep-alive/project-keep-alive.js";
 import { AppLogger } from "../../../common/logging/app-logger.js";
 import { describeFailure } from "../../../common/logging/describe-error.js";
 import { Public } from "../../account/presentation/access.decorators.js";
@@ -25,6 +29,7 @@ export class CronController {
     private readonly expireDueOrders: ExpireDueOrders,
     @Inject(CRON_SECRET) private readonly secret: string,
     private readonly logger: AppLogger,
+    @Inject(PROJECT_KEEP_ALIVE) private readonly keepAlive: ProjectKeepAlive,
   ) {
     if (!secret && isProductionEnv(process.env)) {
       logger.warn(
@@ -48,7 +53,11 @@ export class CronController {
     if (!this.secret || !authorization || !sameSecret(authorization, `Bearer ${this.secret}`)) {
       throw new UnauthorizedException();
     }
-    const { expired, failures } = await this.expireDueOrders.execute();
+    // O keep-alive do Supabase roda junto e nunca derruba o cron: sem ele, o plano Free pausa o projeto.
+    const [{ expired, failures }] = await Promise.all([
+      this.expireDueOrders.execute(),
+      this.keepAlive.ping().catch(() => undefined),
+    ]);
     for (const { orderId, error } of failures) {
       // Só o id do pedido e o tipo do erro: a mensagem pode carregar dado do cliente.
       this.logger.error("Falha ao expirar pedido", {

@@ -1,6 +1,10 @@
 import { Controller, Get, HttpStatus, Inject, Res } from "@nestjs/common";
 import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import type { Response } from "express";
+import {
+  PROJECT_KEEP_ALIVE,
+  type ProjectKeepAlive,
+} from "../../../common/keep-alive/project-keep-alive.js";
 import { CheckHealth, type HealthReport } from "../application/check-health.js";
 import { Public } from "../../account/presentation/access.decorators.js";
 import { shortVersion } from "../application/short-version.js";
@@ -12,8 +16,11 @@ import { DATABASE_HEALTH, type DatabaseHealth } from "../application/database-he
 export class HealthController {
   private readonly checkHealth: CheckHealth;
 
-  constructor(@Inject(DATABASE_HEALTH) database: DatabaseHealth) {
-    this.checkHealth = new CheckHealth(database, () => shortVersion(process.env));
+  constructor(
+    @Inject(DATABASE_HEALTH) database: DatabaseHealth,
+    @Inject(PROJECT_KEEP_ALIVE) keepAlive: ProjectKeepAlive,
+  ) {
+    this.checkHealth = new CheckHealth(database, () => shortVersion(process.env), keepAlive);
   }
 
   @Get()
