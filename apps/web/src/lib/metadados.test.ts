@@ -1,5 +1,13 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { DESCRICAO_DO_SITE, metadadosDaPagina, metadadosDoSite, origemDoSite } from "./metadados";
+import {
+  DESCRICAO_DO_SITE,
+  metadadosDaPagina,
+  metadadosDoSite,
+  origemDoSite,
+  viewportDoSite,
+} from "./metadados";
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -34,6 +42,28 @@ describe("metadados do site", () => {
       siteName: "Leguelé Beer",
     });
     expect(metadadosDoSite.twitter).toMatchObject({ card: "summary" });
+  });
+});
+
+describe("viewport do site", () => {
+  it("a cor do tema do navegador (barra do celular) é a cor de fundo do site", () => {
+    const css = readFileSync(resolve(process.cwd(), "src/app/globals.css"), "utf8");
+    const fundo = /--color-fundo:\s*(#[0-9a-f]{6})/i.exec(css)?.[1];
+
+    expect(fundo).toBeDefined();
+    expect(viewportDoSite.themeColor).toBe(fundo);
+    expect(viewportDoSite).toMatchObject({ colorScheme: "dark", viewportFit: "cover" });
+  });
+
+  it("a imagem de compartilhamento padrão (o logo) declara 256 x 256, para os previews não adivinharem", () => {
+    expect(metadadosDoSite.openGraph).toMatchObject({
+      images: [{ url: "/icon.png", width: 256, height: 256 }],
+    });
+    expect(
+      metadadosDaPagina({ titulo: "X", descricao: "y", caminho: "/x" }).openGraph,
+    ).toMatchObject({
+      images: [{ url: "/icon.png", width: 256, height: 256 }],
+    });
   });
 });
 
