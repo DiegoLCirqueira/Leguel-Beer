@@ -1,6 +1,6 @@
 ---
 status: pronto
-conferido: 2026-12-16
+conferido: 2026-12-24
 modulo: infra
 card-notion:
 prioridade: P0
@@ -59,6 +59,13 @@ Funcionalidade: API como função serverless na Vercel
     Então a API responde 401 e não expira nenhum pedido
     E com o segredo certo ela expira os pedidos vencidos e responde 200
 
+  Cenário: Cron com o segredo também gera atividade no Supabase
+    Dado que CRON_SECRET está configurado e o cron recebe o segredo certo
+    Quando o cron roda
+    Então a API chama "/auth/v1/health" e "/rest/v1/" do Supabase com a chave pública, cada uma com prazo de 3 segundos
+    E só o alvo e o status HTTP ficam no log, nunca a chave nem a URL
+    E uma falha ou demora do Supabase não impede a expiração dos pedidos nem muda a resposta do cron
+
   Cenário: Produção sem a configuração obrigatória falha cedo
     Dado o ambiente de produção com WEB_ORIGIN ausente, com curinga, com vários endereços ou sem https
     Quando a função inicia
@@ -73,7 +80,7 @@ Funcionalidade: API como função serverless na Vercel
 - **Swagger e CSP:** o `setupApp` compartilhado monta o Swagger em `/docs` e `/docs-json` e desliga a política de conteúdo (CSP) para a interface carregar. Em **produção o Swagger fica desligado** (a API não lista as rotas de admin e de cron para quem não precisa) e a CSP do Helmet **continua ligada**; em desenvolvimento e nos testes o Swagger e a CSP desligada seguem como hoje.
 - **Rota de vida:** `GET /live` responde 200 sem tocar no banco e serve ao cold start e à fumaça do deploy. `GET /health` continua o estado da API **e do banco**: com o banco fora do ar responde 503 (comportamento atual); sem banco de produção ainda, o `/health` do primeiro deploy responde 503 e isso é esperado.
 - **Trust proxy:** a API fica atrás do proxy da Vercel, então ela confia **só no primeiro salto** (`trust proxy` com o número 1, **nunca** `true`) para que o limite global por IP use o IP do visitante e não o do proxy. A Vercel acrescenta o IP real ao fim de `X-Forwarded-For`; com 1 salto, a API usa o **último** valor, e um cabeçalho forjado pelo cliente (`9.9.9.9, 1.2.3.4`) não troca o IP contado. Com `true`, o primeiro valor, forjável, valeria e qualquer um fugiria do limite. Sem isso, todos os visitantes dividiriam um só balde. Fora da Vercel (desenvolvimento, CI) o padrão não muda. O limite por conta ([[qualidade-compra]]) não depende do IP.
-- **Cron:** o `vercel.json` do projeto `leguele-api` declara o cron diário de `GET /cron/expirar-pedidos` (já no #365); a rota exige `Authorization: Bearer <CRON_SECRET>` (segredo só como variável da plataforma) e recusa com 401 sem segredo ou com segredo errado, como já faz hoje.
+- **Cron:** o `vercel.json` do projeto `leguele-api` declara o cron diário de `GET /cron/expirar-pedidos` (já no #365); a rota exige `Authorization: Bearer <CRON_SECRET>` (segredo só como variável da plataforma) e recusa com 401 sem segredo ou com segredo errado, como já faz hoje. Desde 24/12 (`50616fd2`) a cada disparo **autorizado** o cron também faz o **keep-alive do Supabase**: `GET ${SUPABASE_URL}/auth/v1/health` e `GET ${SUPABASE_URL}/rest/v1/` com a chave pública (`SUPABASE_ANON_KEY`), 3 s de prazo cada, em paralelo com a expiração e **sem nunca derrubar o cron**; só o alvo e o status HTTP vão para o log. Que isso evite a pausa do plano Free é uma **hipótese** (o fornecedor não documenta quais chamadas contam) e um projeto já pausado não acorda por aqui ([[2026-12-24]], [[runbook-de-incidentes]]).
 - **Contagem em memória por instância:** o limitador global e o por conta guardam a contagem na instância; com várias instâncias o limite é **aproximado** (mesma ressalva do #200). Aceito no portfólio.
 - **Prisma e banco:** `DATABASE_URL` aponta para o pooler em modo transação e `DIRECT_URL` só para migrations ([[ADR-002-hospedagem-api]]); migrations **não** rodam no deploy ([[ADR-021-merge-vira-deploy-na-vercel]]). Sem banco de produção ainda, o deploy só prova o `/live`, o `/docs` fechado e a rota de cron com 401.
 - **Bundle:** o build da função empacota o que a Vercel não instala sozinha (o `@leguele/shared` compilado e o Prisma Client gerado); o `postinstall` ou o passo de build roda `prisma generate`. O Back escolhe a ferramenta (webpack como no ADR-002, ou o bundler da própria Vercel) com um teste que prova que a função sobe.

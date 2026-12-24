@@ -1,11 +1,14 @@
 ---
 tipo: inventario
-atualizado: 2026-12-16
+atualizado: 2026-12-24
 tags:
   - inbox
 ---
 
 # Inventário completo de telas (Spec, 16/12/2026)
+
+> [!note] Conferido em 24/12
+> Desde 16/12 a `main` não ganhou nenhuma tela nova nem mudou estado de tela: só testes (E2E de foco visível, rotas protegidas), o keep-alive do cron, docs e as 5 capturas do README. O inventário abaixo continua valendo. Os números #604 a #612 citados na ordem de 24/12 (texto legal, runbook de exclusão) **ainda não estão na `main`** (`6b128cf6`); quando entrarem, atualizar a linha do texto legal e o item de exclusão de conta.
 
 Ordem do Diego: o trabalho só para quando **todas** as telas estiverem feitas, e então ele as verifica. Este inventário cruza as seis fontes e diz, para cada tela ou estado, se está **Feita** (com PR), **Substituída** por decisão, **Fora do MVP** ou **FALTA**. Base: `origin/main` `5c739f22`. Atualizada no fim do ciclo, com a `main` em `5515ff7b`.
 

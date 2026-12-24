@@ -17,7 +17,7 @@ Legenda: **[x]** já existe no código ou na plataforma; **[ ]** falta (com dono
 - [x] **`x-request-id`** em toda resposta (o do cliente, se for só letras, dígitos, `.`, `_` ou `-` e tiver até 128 caracteres, ou um UUID): quem relata um erro pode passar o id, e o log o acha. **Todo** log feito durante a requisição (inclusive falha de expiração, de e-mail e do cron) leva o mesmo `requestId`, sem a camada passá-lo; logs de boot não têm.
 - [x] **Sem dado pessoal nos logs:** e-mail, telefone, endereço e corpo de requisição não são logados; o adaptador de e-mail de desenvolvimento loga só o assunto.
 - [x] **Endpoints de saúde:** `GET /live` (o processo respondeu) e `GET /health` (consulta o banco; 503 se cair). Servem de alvo para monitor externo.
-- [x] **Cron** (`/cron/expirar-pedidos`, 1 vez por dia no Hobby): falha por pedido é logada com o id e o tipo do erro; segredo ausente ou curto gera `warn` na subida.
+- [x] **Cron** (`/cron/expirar-pedidos`, 1 vez por dia no Hobby): falha por pedido é logada com o id e o tipo do erro; segredo ausente ou curto gera `warn` na subida; o keep-alive do Supabase registra `Keep-alive do Supabase` (alvo e status) ou `sem resposta` (aviso), nunca a chave nem a URL.
 - [x] **Deploys:** a Vercel guarda o histórico e permite voltar ao deploy anterior (Instant Rollback) sem novo build.
 - [x] **Em produção** o Swagger fica desligado e os erros não vazam stack ([[qualidade-compra]]).
 
