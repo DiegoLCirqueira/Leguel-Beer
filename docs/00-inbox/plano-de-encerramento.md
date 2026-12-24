@@ -58,7 +58,7 @@ Do que falta para o projeto estar **finalizado** como peça de portfólio. Propo
 | --- | --- | --- | --- | --- |
 | 17/12 | Diego | Origem do frete em `/admin/entrega` | Sem registro; conferir se a cotação de frete em produção devolve valor | **Sim** |
 | 17/12 | Orchestrator e Devops | Conferir Ready e `/health`; smoke | Feito em 16/12 e refeito em 24/12 (API `9b49b51`, site `9d7312e`); **ficou 8 dias sem ronda** e o banco pausou sem ninguém ver | Não |
-| 17/12 | Spec e Front | PR do **texto legal** (`legal.ts`, `legal-versions.ts`, 2 testes) | **Vencido**: a spec está pronta no #595, mas nenhum PR de código entrou; o `legal.ts` não mudou | O texto legal pendente (itens do handoff) é dele |
+| 17/12 | Spec e Front | PR do **texto legal** (`legal.ts`, `legal-versions.ts`, 2 testes) | **Atrasado, feito em 24/12**: #611 (`fab8ca63`) aplicou o texto de 16/12 e a versão de aceite 2026-12-15 | Só o que sobra das pendências antigas ("Retirada", "R$ 150" fixo) |
 | 18/12 | Diego | **Backup:** plano, onde guardar, cadência | Sem registro; **sem 1º dump**. O incidente de 24/12 foi resolvido pelo painel, mas só porque o projeto ainda era restaurável | **Sim** |
 | 18/12 | Diego | **Aceitar ou vetar** o ADR-019 e o ADR-025 | Os dois seguem `proposto` na `main`; texto pronto em [[aceite-adrs-019-e-025]] | **Sim** |
 | 19/12 | Diego | **Conferência visual** das telas; chapéu do avatar; pendências antigas | Sem registro de lista de ajustes | **Sim** |
@@ -72,7 +72,7 @@ Do que falta para o projeto estar **finalizado** como peça de portfólio. Propo
 | 23/12 | Diego | **Entrega:** link do site e do repositório | **Vencida**: definir novo prazo | **Sim** |
 | Depois | Diego | Apagar os dados de demonstração ao desligar o site | Pendente | **Sim** |
 
-**O que ainda é do Diego (resumo para decidir):** origem do frete; backup (plano e 1º dump); aceite ou veto do ADR-019 e do ADR-025; conferência visual (e o chapéu do avatar); texto legal e as pendências antigas do handoff; passo do `pnpm audit` no workflow; revogar o token do GitHub; novo prazo de entrega; apagar os dados de demonstração. Nada disso foi decidido por outro agente.
+**O que ainda é do Diego (resumo para decidir):** origem do frete; backup (plano e 1º dump); aceite ou veto do ADR-019 e do ADR-025; conferência visual (e o chapéu do avatar); pendências antigas do handoff (o texto legal de Termos 3 e Privacidade 1 já entrou no #611); passo do `pnpm audit` no workflow; revogar o token do GitHub; novo prazo de entrega; apagar os dados de demonstração. Nada disso foi decidido por outro agente.
 
 **Novo cronograma:** o Diego define a data de entrega; a banda refaz as datas da seção 4 a partir dela e **volta às rondas de 30 minutos** (smoke com banco, CI da `main`, painel da Vercel).
 
@@ -87,7 +87,7 @@ Do que falta para o projeto estar **finalizado** como peça de portfólio. Propo
 | 5 | **Passo do `pnpm audit` no workflow** ([[pnpm-audit-no-ci-passo-a-passo]]; na mesma edição do workflow cabe a proposta [[ci-ganhos-de-tempo]], opcional) | Diego (interface do GitHub, escopo `workflow`) | até 19/12 | CI roda a porta `scripts/audit-gate.mjs` e falha fechado; exceção de `minimatch` vale até 2027-01-15 ([[auditoria-de-dependencias]]) |
 | 6 | **ADRs propostos viram aceitos** (texto pronto em [[aceite-adrs-019-e-025]], o Diego responde "aceito" ou "veto"): [[ADR-025-limites-de-requisicao-em-memoria-por-instancia]] e [[ADR-019-criacao-do-pedido-serializada-por-cliente]] (proposto desde 16/11) | Orchestrator, com o Back | até 20/12 | Só o campo de status muda; nenhum texto aceito é editado |
 | 7 | **Deploy de produção da `main` em dia** depois do limite de 100 deploys da Vercel (**site e API já voltaram a fazer deploy**; falta a conferência final) | Devops e Orchestrator | 17/12, e de novo no congelamento | Site e API em produção no commit mais recente da `main` (`/live` e `/health` 200; Logs sem `error` novo em 10 minutos), sem forçar redeploys em cascata ([[observabilidade-producao]]) |
-| 8 | **Pendências antigas do Diego** (handoff): texto legal (Termos item 3, Privacidade item 1, "Retirada", "R$ 150" fixo), logo e arte, piso de 9 px, moldura da Geladeira, fotos de rótulos de terceiros (LB-124) | Diego | até 19/12 | Cada uma decidida ou registrada como "fica como está" no handoff; texto legal só muda por ordem dele ([[checklist-specs-vs-design]]) |
+| 8 | **Pendências antigas do Diego** (handoff): texto legal (Termos item 3 e Privacidade item 1 **feitos no #611**; sobram "Retirada", "R$ 150" fixo), logo e arte, piso de 9 px, moldura da Geladeira, fotos de rótulos de terceiros (LB-124) | Diego | até 19/12 | Cada uma decidida ou registrada como "fica como está" no handoff; texto legal só muda por ordem dele ([[checklist-specs-vs-design]]) |
 | 9 | **Correções da conferência visual** | Front (e Back se tocar API) | 19 a 21/12 | PRs pequenos, dupla verificação, em lote por tema ([[vercel-projetos-e-cron]], orçamento de deploys) |
 
 ## 2. Checklist de entrega de portfólio

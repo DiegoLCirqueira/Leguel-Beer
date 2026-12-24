@@ -8,7 +8,7 @@ tags:
 # Inventário completo de telas (Spec, 16/12/2026)
 
 > [!note] Conferido em 24/12
-> Desde 16/12 a `main` não ganhou nenhuma tela nova nem mudou estado de tela: só testes (E2E de foco visível, rotas protegidas), o keep-alive do cron, docs e as 5 capturas do README. O inventário abaixo continua valendo. Os números #604 a #612 citados na ordem de 24/12 (texto legal, runbook de exclusão) **ainda não estão na `main`** (`6b128cf6`); quando entrarem, atualizar a linha do texto legal e o item de exclusão de conta.
+> Desde 16/12 a `main` não ganhou tela nova nem mudou estado de tela. Entraram: testes (E2E de foco visível, rotas protegidas), o keep-alive do cron, dependências da API, ajuste de imagem nas boas-vindas, as 5 capturas do README e, em `fab8ca63` (#611), o **texto legal** em Termos (item 3) e Privacidade (item 1), com a data de nascimento e a versão de aceite 2026-12-15; o #612 (`48061b2d`) trouxe o roteiro de exclusão de conta por e-mail e o item de apagar dados ao encerrar. As telas /termos e /privacidade seguem **Feitas** (moldura); só o texto mudou. "Excluir minha conta" continua **sem tela**: o direito é atendido por e-mail ([[auditoria-lgpd]]).
 
 Ordem do Diego: o trabalho só para quando **todas** as telas estiverem feitas, e então ele as verifica. Este inventário cruza as seis fontes e diz, para cada tela ou estado, se está **Feita** (com PR), **Substituída** por decisão, **Fora do MVP** ou **FALTA**. Base: `origin/main` `5c739f22`. Atualizada no fim do ciclo, com a `main` em `5515ff7b`.
 
