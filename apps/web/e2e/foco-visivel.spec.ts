@@ -25,6 +25,8 @@ async function focoAtual(page: Page): Promise<Foco> {
     el.setAttribute("data-foco-visto", "");
     const mostra = (e: Element) => {
       const cs = getComputedStyle(e);
+      // O site só usa `transition-colors` e `transition-transform`: `outline-style`, `outline-width`
+      // e `box-shadow` mudam na hora, então ler logo após o Tab não pega valor intermediário.
       const contorno = cs.outlineStyle !== "none" && Number.parseFloat(cs.outlineWidth) > 0;
       const sombra = cs.boxShadow !== "none" && cs.boxShadow !== "";
       return contorno || sombra;
@@ -48,7 +50,11 @@ async function focoAtual(page: Page): Promise<Foco> {
   });
 }
 
-/** Percorre a tela com Tab e devolve os elementos que receberam foco sem nenhum indicador. */
+/**
+ * Percorre a tela com Tab e devolve os elementos que receberam foco sem nenhum indicador.
+ * Para ao fechar a volta (elemento já marcado) ou ao sair da página; se esgotar os
+ * MAXIMO_DE_TABS sem fechar a volta, só confere o que viu: o limite não falha o teste.
+ */
 async function semIndicador(page: Page): Promise<{ total: number; faltam: string[] }> {
   const faltam: string[] = [];
   let total = 0;
@@ -69,6 +75,8 @@ test.describe("Foco visível no teclado (390x844)", () => {
     test(`${rota}: todo elemento que recebe foco por Tab mostra um indicador`, async ({ page }) => {
       await page.goto(rota);
       await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+      // Sem esperar o conteúdo, o Tab percorreria só o cabeçalho e a mutação nos cards passaria por timing.
+      if (rota === "/catalogo") await expect(page.getByRole("article").first()).toBeVisible();
 
       const { total, faltam } = await semIndicador(page);
 
