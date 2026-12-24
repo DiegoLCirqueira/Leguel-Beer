@@ -40,7 +40,27 @@ O que fazer, em ordem, quando algo quebra. Páginas relacionadas: [[vercel-proje
 ## 3. Banco fora (Supabase)
 
 1. **`/health` 503:** abrir o projeto `leguele-beer` no painel do Supabase.
-2. **Projeto pausado** (o plano Free pausa por inatividade): usar "Restore project" no painel; leva alguns minutos; nada se perde. É a causa mais provável depois de semanas sem uso. Para evitar, o monitor de disponibilidade de [[observabilidade-producao]], que chama `/health` (consulta o banco), tende a evitar a pausa; confirmar a regra de pausa no painel.
+2. **Projeto pausado** (o plano Free pausa por inatividade): seguir a seção **3.1** abaixo (aconteceu em 24/12); leva alguns minutos; nada se perde. É a causa mais provável depois de semanas sem uso. Para evitar, o monitor de disponibilidade de [[observabilidade-producao]], que chama `/health` (consulta o banco), tende a evitar a pausa; confirmar a regra de pausa no painel.
+### 3.1 Projeto pausado (Supabase Free)
+
+Aconteceu em 24/12/2026 (ver [[2026-12-24]]): o Free pausou o `leguele-beer` depois de cerca de 8 dias sem atividade, mesmo com o cron diário.
+
+**Sintoma (todos juntos):**
+- `GET /health` da API com `database: down` (e `status: error`); `/live` continua 200.
+- O site mostra "Não foi possível carregar o catálogo agora"; as rotas da API que usam o banco (ex.: `/catalogo`) dão 500, e o log da Vercel traz `PrismaClientKnownRequestError` com código **P2039**.
+- **DNS do host do banco do Supabase dá NXDOMAIN** (`nslookup <host da DATABASE_URL>`; use só o host, nunca a senha nem a URL inteira). É o que separa a pausa de uma queda de rede ou de pool.
+- Não há deploy novo nem erro de variável; o smoke antigo passava.
+
+**Passos:**
+1. Confirmar o sintoma acima (`/health`, log da Vercel, `nslookup` do host).
+2. No painel do Supabase (`supabase.com/dashboard`), abrir o projeto `leguele-beer`: ele aparece como **Paused**. Clicar em **Resume project** (em alguns painéis o botão se chama "Restore project"). Quem faz: o Diego ou quem ele autorizou com acesso à conta; **ninguém entra com a credencial dele sem ordem** (item 6 da política).
+3. Esperar alguns minutos até o projeto ficar "Active" (o DNS volta junto). Sem custo e **sem perda de dados**.
+4. Conferir `GET /health` com `database: up`. Em 24/12 voltou na mesma versão, **sem redeploy**; só faça redeploy se, depois de 10 minutos, o banco responder e a API continuar com erro.
+5. Rodar o `~/leguele/scripts/smoke-producao.sh` (inclui o `/health` com banco) e abrir o catálogo no site.
+6. Registrar na daily: hora do início, hora da volta e há quantos dias o projeto estava sem atividade.
+
+**Prevenção:** o cron diário **não basta** ([[licoes-aprendidas]], 24/12). Opções: monitor externo gratuito chamando `/health` a cada 5 minutos ([[observabilidade-producao]], decisão do Diego, conta externa), ou conferir o projeto "Active" a cada poucos dias; ver também [[limites-e-custos-free]]. Projeto pausado por muito tempo pode deixar de ser restaurável pelo painel: por isso o backup ([[backup-e-restauracao-supabase]]).
+
 3. **Muitas conexões ou lentidão:** olhar o uso no painel; a API usa o Prisma com a conexão do servidor; reduzir carga (esperar, conferir se há um laço de chamadas no log) antes de qualquer outra coisa.
 4. **Migration quebrou algo:** não desfazer à mão. Voltar o **código** ao deploy anterior (rollback) e decidir com o Diego; migration destrutiva ou reversão é item 5 da política. Por isso o backup vem antes de toda migration.
 5. **Dados perdidos ou corrompidos:** parar as escritas se possível e seguir [[backup-e-restauracao-supabase]] (projeto novo, sem apagar o antigo).

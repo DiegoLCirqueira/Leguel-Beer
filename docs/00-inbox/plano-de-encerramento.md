@@ -1,6 +1,6 @@
 ---
 tipo: plano
-atualizado: 2026-12-16
+atualizado: 2026-12-24
 prazo: 2026-12-23
 tags:
   - inbox
@@ -48,6 +48,33 @@ Do que falta para o projeto estar **finalizado** como peça de portfólio. Propo
 | 22/12 | Orchestrator, Devops e Reviewer | **Produção de ponta a ponta** no celular pelo [[roteiro-de-demonstracao]] e pelo [[checklist-producao]]; daily e handoff finais |
 | **23/12** | Diego | **Entrega:** link do site e do repositório; correção só crítica, com autorização dele |
 | Depois de 23/12 | Diego | **Apagar os dados de demonstração** ao desligar o site (Política de Privacidade) |
+
+## 0.2. Situação em 24/12: o prazo de 23/12 passou
+
+> [!warning] Prazo vencido
+> De 17 a 23/12 **não houve commit na `main`** (o último é `9b49b51b`, de 16/12) nem daily; a banda ficou sem despachar trabalho (lição de 24/12 em [[licoes-aprendidas]]). O que depende de PR ficou **como estava em 16/12**. O que depende de ação fora do repositório (painel, conta, decisão) **não tem registro aqui**: a coluna diz "sem registro", o que **não** quer dizer que não foi feito; o dono confirma. Em 24/12 também ocorreu o incidente do Supabase pausado ([[2026-12-24]], [[runbook-de-incidentes]] seção 3.1).
+
+| Prazo | Dono | Item | Situação em 24/12 | Ainda é do Diego? |
+| --- | --- | --- | --- | --- |
+| 17/12 | Diego | Origem do frete em `/admin/entrega` | Sem registro; conferir se a cotação de frete em produção devolve valor | **Sim** |
+| 17/12 | Orchestrator e Devops | Conferir Ready e `/health`; smoke | Feito em 16/12 e refeito em 24/12 (API `9b49b51`, site `9d7312e`); **ficou 8 dias sem ronda** e o banco pausou sem ninguém ver | Não |
+| 17/12 | Spec e Front | PR do **texto legal** (`legal.ts`, `legal-versions.ts`, 2 testes) | **Vencido**: a spec está pronta no #595, mas nenhum PR de código entrou; o `legal.ts` não mudou | O texto legal pendente (itens do handoff) é dele |
+| 18/12 | Diego | **Backup:** plano, onde guardar, cadência | Sem registro; **sem 1º dump**. O incidente de 24/12 foi resolvido pelo painel, mas só porque o projeto ainda era restaurável | **Sim** |
+| 18/12 | Diego | **Aceitar ou vetar** o ADR-019 e o ADR-025 | Os dois seguem `proposto` na `main`; texto pronto em [[aceite-adrs-019-e-025]] | **Sim** |
+| 19/12 | Diego | **Conferência visual** das telas; chapéu do avatar; pendências antigas | Sem registro de lista de ajustes | **Sim** |
+| 19/12 | Diego | Passo do `pnpm audit` no workflow ([[pnpm-audit-no-ci-passo-a-passo]]) | Sem registro; o token de push segue sem o escopo `workflow` | **Sim** |
+| 19 a 21/12 | Front e Back | Correções da conferência visual | **Vencido**: sem PR (nenhuma lista de ajustes chegou) | Depende da conferência dele |
+| 20/12 | Spec | Aceite dos ADRs aplicado; mapa, glossário, daily e handoff; prints no README | **Vencido**: ADRs ainda `proposto`; sem prints; handoff e daily só até 16/12 | Depende do aceite dele |
+| 20/12 | Orchestrator | Varredura de segredos e atribuição | Sem registro | Não |
+| 21/12 | Orchestrator | Congelamento de código; 1º dump | **Vencido**: não houve congelamento formal nem dump | O dump depende da decisão de backup dele |
+| 21/12 | Diego ou Orchestrator | **Revogar o token do GitHub**; apagar segredos temporários | **Sem registro de revogação:** tratar o token como **ainda ativo** até alguém confirmar | **Sim** |
+| 22/12 | Orchestrator, Devops, Reviewer | Conferência de produção de ponta a ponta pelo [[roteiro-de-demonstracao]] | **Vencido**; só a ronda de 24/12 (smoke e `/health`) foi feita | Não |
+| 23/12 | Diego | **Entrega:** link do site e do repositório | **Vencida**: definir novo prazo | **Sim** |
+| Depois | Diego | Apagar os dados de demonstração ao desligar o site | Pendente | **Sim** |
+
+**O que ainda é do Diego (resumo para decidir):** origem do frete; backup (plano e 1º dump); aceite ou veto do ADR-019 e do ADR-025; conferência visual (e o chapéu do avatar); texto legal e as pendências antigas do handoff; passo do `pnpm audit` no workflow; revogar o token do GitHub; novo prazo de entrega; apagar os dados de demonstração. Nada disso foi decidido por outro agente.
+
+**Novo cronograma:** o Diego define a data de entrega; a banda refaz as datas da seção 4 a partir dela e **volta às rondas de 30 minutos** (smoke com banco, CI da `main`, painel da Vercel).
 
 ## 1. O que falta para "finalizado" (detalhe)
 
