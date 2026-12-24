@@ -4,6 +4,7 @@ import Link from "next/link";
 import { CatalogoConteudo } from "@/components/catalogo/catalogo-conteudo";
 import { CabecalhoDoCatalogo } from "@/components/catalogo/cabecalho-do-catalogo";
 import { buscarCatalogo } from "@/lib/catalogo/buscar";
+import { MENSAGEM_DE_LIMITE } from "@/lib/limite";
 import { paraQueryString } from "@/lib/catalogo/url";
 import { metadadosDaPagina } from "@/lib/metadados";
 
@@ -34,7 +35,9 @@ export default async function Catalogo({ searchParams }: Props) {
         <CatalogoConteudo query={query} dados={resultado.dados} />
       ) : (
         <div role="alert" className="flex flex-col items-center gap-3 py-8 text-center">
-          <p className="text-texto">Não foi possível carregar o catálogo agora.</p>
+          <p className="text-texto">
+            {resultado.limite ? MENSAGEM_DE_LIMITE : "Não foi possível carregar o catálogo agora."}
+          </p>
           <Link
             href={queryString ? `/catalogo?${queryString}` : "/catalogo"}
             className="inline-flex min-h-11 items-center font-semibold text-primaria underline underline-offset-2"

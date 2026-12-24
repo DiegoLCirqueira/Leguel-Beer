@@ -3,7 +3,10 @@ import { urlDaApi } from "@/lib/auth/config";
 import { buscarComLimite } from "./fetch-com-limite";
 
 export type ResultadoDaCerveja =
-  { tipo: "ok"; cerveja: CervejaDetalhe } | { tipo: "nao-encontrada" } | { tipo: "erro" };
+  | { tipo: "ok"; cerveja: CervejaDetalhe }
+  | { tipo: "nao-encontrada" }
+  | { tipo: "limite" }
+  | { tipo: "erro" };
 
 /** GET /catalogo/:slug no servidor: nunca lança; 404 é "não encontrada", o resto que falha é "erro". */
 export async function buscarCerveja(slug: string): Promise<ResultadoDaCerveja> {
@@ -13,6 +16,7 @@ export async function buscarCerveja(slug: string): Promise<ResultadoDaCerveja> {
       `${urlDaApi()}/catalogo/${encodeURIComponent(slug)}`,
       async (resposta) => {
         if (resposta.status === 404) return { tipo: "nao-encontrada" } as const;
+        if (resposta.status === 429) return { tipo: "limite" } as const;
         if (!resposta.ok) return { tipo: "erro" } as const;
         const corpo = cervejaDetalheSchema.safeParse(await resposta.json());
         return corpo.success
