@@ -22,6 +22,8 @@ export type ResultadoDeCriarEConfirmar =
       ajustes?: AjusteDaGeladeira[];
     }
   | { tipo: "sem-sessao" }
+  /** 429 ao criar o pedido: nada foi criado, e a tela pede para esperar um minuto. */
+  | { tipo: "limite" }
   | { tipo: "erro" };
 
 export type DadosDoPedido = Omit<CriarPedidoRequest, "enderecoId"> & {
@@ -68,6 +70,7 @@ export async function criarEConfirmarPedido({
       ),
     });
     if (criar.status === 401) return { tipo: "sem-sessao" };
+    if (criar.status === 429) return { tipo: "limite" };
     const resposta: unknown = await criar.json().catch(() => undefined);
     if (!criar.ok) {
       const erro = erroDoPedidoSchema.safeParse(resposta);
