@@ -40,7 +40,7 @@ O que fazer, em ordem, quando algo quebra. Páginas relacionadas: [[vercel-proje
 ## 3. Banco fora (Supabase)
 
 1. **`/health` 503:** abrir o projeto `leguele-beer` no painel do Supabase.
-2. **Projeto pausado** (o plano Free pausa por inatividade): seguir a seção **3.1** abaixo (aconteceu em 24/12); leva alguns minutos; nada se perde. É a causa mais provável depois de semanas sem uso. Para evitar, o monitor de disponibilidade de [[observabilidade-producao]], que chama `/health` (consulta o banco), tende a evitar a pausa; confirmar a regra de pausa no painel.
+2. **Projeto pausado** (o plano Free pausa por inatividade): seguir a seção **3.1** abaixo (aconteceu em 24/12); leva alguns minutos; nada se perde. É a causa mais provável depois de semanas sem uso. Para evitar, o monitor de disponibilidade de [[observabilidade-producao]], que chama `/health` (consulta o banco), **pode** evitar a pausa (hipótese não provada; o cron diário também consultava o banco e não bastou); confirmar a regra de pausa no painel.
 ### 3.1 Projeto pausado (Supabase Free)
 
 Aconteceu em 24/12/2026 (ver [[2026-12-24]]): o Free pausou o `leguele-beer` depois de cerca de 8 dias sem atividade, mesmo com o cron diário.
