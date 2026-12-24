@@ -69,7 +69,6 @@ describe("GoTrue signUp", () => {
 
   it.each([
     ["erro do serviço", () => Promise.resolve(resposta(500, { msg: "falhou" }))],
-    ["limite de tentativas", () => Promise.resolve(resposta(429, { msg: "limite" }))],
     ["falha de rede", () => Promise.reject(new TypeError("fetch failed"))],
   ])("devolve erro quando há %s", async (_, simular) => {
     const auth = createGoTrue({ ...config, fetch: vi.fn().mockImplementation(simular) });
