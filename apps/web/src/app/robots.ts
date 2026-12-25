@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { origemDoSite } from "@/lib/metadados";
 
 /** Só o que é público entra nos buscadores; conta, admin, checkout, pedido e os formulários de acesso ficam fechados. */
 export default function robots(): MetadataRoute.Robots {
@@ -22,5 +23,6 @@ export default function robots(): MetadataRoute.Robots {
         ],
       },
     ],
+    sitemap: `${origemDoSite().origin}/sitemap.xml`,
   };
 }
