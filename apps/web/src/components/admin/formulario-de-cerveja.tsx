@@ -6,6 +6,7 @@ import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { criarCervejaAction, editarCervejaAction } from "@/app/admin/cervejas/actions";
 import { Button } from "@/components/ui";
 import { centavosParaCampo, reaisParaCentavos } from "@/lib/admin/reais";
+import { MENSAGEM_DE_LIMITE } from "@/lib/limite";
 
 type Categoria = { slug: string; nome: string };
 
@@ -39,6 +40,13 @@ function Linha({
       {erro ? <p className="text-sm text-erro">{erro}</p> : null}
     </div>
   );
+}
+
+/** Texto da falha ao salvar: a recusa da API, o limite de escritas ou o aviso genérico. */
+function mensagemDaFalha(r: { tipo: string; mensagem?: string }): string {
+  if (r.tipo === "recusado" && r.mensagem) return r.mensagem;
+  if (r.tipo === "limite") return MENSAGEM_DE_LIMITE;
+  return "Não foi possível salvar. Tente de novo.";
 }
 
 /** Cadastro e edição de cerveja. Preço em reais, teor com vírgula; a API confere o resto. */
@@ -120,13 +128,11 @@ export function FormularioDeCerveja({
       if (editando) {
         const r = await editarCervejaAction(cerveja.id, lido.data);
         if (r.tipo === "ok") roteador.refresh();
-        else
-          setRecusa(r.tipo === "recusado" ? r.mensagem : "Não foi possível salvar. Tente de novo.");
+        else setRecusa(mensagemDaFalha(r));
       } else {
         const r = await criarCervejaAction(lido.data);
         if (r.tipo === "ok") roteador.push(`/admin/cervejas/${r.id}`);
-        else
-          setRecusa(r.tipo === "recusado" ? r.mensagem : "Não foi possível salvar. Tente de novo.");
+        else setRecusa(mensagemDaFalha(r));
       }
     } catch {
       setRecusa("Não foi possível salvar. Tente de novo.");

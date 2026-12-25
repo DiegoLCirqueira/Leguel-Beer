@@ -68,6 +68,8 @@ export type ResultadoDoAjuste =
   | { tipo: "recusado"; mensagem: string }
   | { tipo: "sem-sessao" }
   | { tipo: "nao-encontrado" }
+  /** 429: a API limita as escritas do admin por minuto. */
+  | { tipo: "limite" }
   | { tipo: "erro" };
 
 /** POST /admin/estoque/:id/ajustes. A API não tem Idempotency-Key: a tela trava o botão no envio. */
@@ -86,6 +88,7 @@ export async function ajustarEstoque(
     if (resposta.ok) return { tipo: "ok" };
     if (resposta.status === 401) return { tipo: "sem-sessao" };
     if (resposta.status === 404) return { tipo: "nao-encontrado" };
+    if (resposta.status === 429) return { tipo: "limite" };
     if (resposta.status === 422) {
       const corpo: unknown = await resposta.json().catch(() => undefined);
       const mensagem =

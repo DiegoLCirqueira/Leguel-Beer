@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import { ajustarEstoqueAction } from "@/app/admin/estoque/[cervejaId]/actions";
 import { Button } from "@/components/ui";
+import { MENSAGEM_DE_LIMITE } from "@/lib/limite";
 
 const CAMPO =
   "min-h-11 w-full rounded-xl border-2 border-borda bg-fundo/60 px-3 text-texto outline-none focus-visible:border-primaria";
@@ -59,6 +60,8 @@ export function FormularioDeAjuste({
         roteador.refresh();
       } else if (resultado.tipo === "recusado") {
         setRecusa(resultado.mensagem);
+      } else if (resultado.tipo === "limite") {
+        setRecusa(MENSAGEM_DE_LIMITE);
       } else {
         setRecusa("Não foi possível registrar o ajuste. Tente de novo.");
       }

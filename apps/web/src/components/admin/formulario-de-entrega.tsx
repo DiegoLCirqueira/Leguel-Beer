@@ -6,6 +6,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { salvarEntregaAction } from "@/app/admin/entrega/actions";
 import { Button } from "@/components/ui";
 import { centavosParaCampo, reaisParaCentavos } from "@/lib/admin/reais";
+import { MENSAGEM_DE_LIMITE } from "@/lib/limite";
 
 const CAMPO =
   "min-h-11 w-full rounded-xl border-2 border-borda bg-fundo/60 px-3 text-texto outline-none focus-visible:border-primaria";
@@ -115,7 +116,13 @@ export function FormularioDeEntrega({ inicial }: { inicial: ConfiguracoesDeEntre
           texto: "Não encontramos esse endereço em Alagoas. Confira o CEP, a rua e o número.",
         });
       } else {
-        setAviso({ tipo: "erro", texto: "Não foi possível salvar. Tente de novo." });
+        setAviso({
+          tipo: "erro",
+          texto:
+            resultado.tipo === "limite"
+              ? MENSAGEM_DE_LIMITE
+              : "Não foi possível salvar. Tente de novo.",
+        });
       }
     } catch {
       setAviso({ tipo: "erro", texto: "Não foi possível salvar. Tente de novo." });
