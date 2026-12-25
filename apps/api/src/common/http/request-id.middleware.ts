@@ -14,9 +14,13 @@ export function currentRequestId(): string | undefined {
   return requestContext.getStore()?.requestId;
 }
 
+/** O id recebido, se só tiver caracteres de identificador, ou um novo. */
+export function resolveRequestId(received: string | undefined): string {
+  return received && SAFE_REQUEST_ID.test(received) ? received : randomUUID();
+}
+
 export function requestIdMiddleware(req: Request, res: Response, next: NextFunction): void {
-  const received = req.header(REQUEST_ID_HEADER);
-  const requestId = received && SAFE_REQUEST_ID.test(received) ? received : randomUUID();
+  const requestId = resolveRequestId(req.header(REQUEST_ID_HEADER));
   req.headers[REQUEST_ID_HEADER] = requestId;
   res.setHeader(REQUEST_ID_HEADER, requestId);
   requestContext.run({ requestId }, next);
