@@ -90,6 +90,17 @@ describe("FormularioDeEntrega", () => {
     expect(atualizar).not.toHaveBeenCalled();
   });
 
+  it("o limite de escritas pede para esperar um minuto, sem apagar o que foi digitado", async () => {
+    salvar.mockResolvedValue({ tipo: "limite" });
+    render(<FormularioDeEntrega inicial={inicial} />);
+    await salvarForm();
+    expect(
+      await screen.findByText("Muitas tentativas. Aguarde um minuto e tente de novo."),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText("Rua")).toHaveValue("Rua A");
+    expect(atualizar).not.toHaveBeenCalled();
+  });
+
   it("endereço não localizado avisa e não atualiza", async () => {
     salvar.mockResolvedValue({ tipo: "endereco-nao-localizado" });
     render(<FormularioDeEntrega inicial={inicial} />);

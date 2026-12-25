@@ -1,0 +1,67 @@
+import type { CervejaDoAdmin } from "@leguele/shared";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const { criar, editar, atualizar } = vi.hoisted(() => ({
+  criar: vi.fn(),
+  editar: vi.fn(),
+  atualizar: vi.fn(),
+}));
+vi.mock("@/app/admin/cervejas/actions", () => ({
+  criarCervejaAction: criar,
+  editarCervejaAction: editar,
+}));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: atualizar, push: vi.fn() }) }));
+
+import { FormularioDeCerveja } from "./formulario-de-cerveja";
+
+const cerveja: CervejaDoAdmin = {
+  id: "c1",
+  slug: "mare-alta",
+  nome: "Maré Alta",
+  categoria: { slug: "ipa", nome: "IPAs" },
+  estilo: "American IPA",
+  descricao: "Uma IPA de respeito.",
+  notasDeSabor: null,
+  precoCentavos: 3200,
+  precoAnteriorCentavos: null,
+  volumeMl: 330,
+  teorAlcoolico: 6.5,
+  ibu: 65,
+  estoqueFisico: 10,
+  estoqueMinimo: 6,
+  destaque: false,
+  ativa: true,
+  imagemUrl: null,
+  cadastradaEm: "2026-10-01T10:00:00.000Z",
+};
+const categorias = [{ slug: "ipa", nome: "IPAs" }];
+
+beforeEach(() => vi.clearAllMocks());
+
+describe("FormularioDeCerveja: falhas do servidor ao salvar", () => {
+  it("o limite de escritas pede para esperar um minuto, sem apagar o que foi digitado", async () => {
+    editar.mockResolvedValue({ tipo: "limite" });
+    render(<FormularioDeCerveja categorias={categorias} cerveja={cerveja} />);
+
+    await userEvent.click(screen.getByRole("button", { name: "Salvar produto" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Muitas tentativas. Aguarde um minuto e tente de novo.",
+    );
+    expect(screen.getByLabelText("Nome")).toHaveValue("Maré Alta");
+    expect(atualizar).not.toHaveBeenCalled();
+  });
+
+  it("erro genérico segue pedindo para tentar de novo", async () => {
+    editar.mockResolvedValue({ tipo: "erro" });
+    render(<FormularioDeCerveja categorias={categorias} cerveja={cerveja} />);
+
+    await userEvent.click(screen.getByRole("button", { name: "Salvar produto" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Não foi possível salvar. Tente de novo.",
+    );
+  });
+});

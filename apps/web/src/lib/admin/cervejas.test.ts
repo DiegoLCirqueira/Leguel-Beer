@@ -112,6 +112,14 @@ describe("criarCerveja e editarCerveja", () => {
     responder(500);
     expect(await editarCerveja("tok", ID, dados)).toEqual({ tipo: "erro" });
   });
+
+  it("429 (limite de escritas) vira limite ao criar e ao editar", async () => {
+    responder(429, { code: "TOO_MANY_REQUESTS", message: "Muitas requisições." });
+    expect(await criarCerveja("tok", { ...dados, estoqueInicial: 0 })).toEqual({ tipo: "limite" });
+
+    responder(429, { code: "TOO_MANY_REQUESTS", message: "Muitas requisições." });
+    expect(await editarCerveja("tok", ID, dados)).toEqual({ tipo: "limite" });
+  });
 });
 
 describe("enviarFotoDaCerveja", () => {

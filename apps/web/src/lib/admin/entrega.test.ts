@@ -70,6 +70,7 @@ describe("salvarEntrega", () => {
     [400, { tipo: "invalido" }],
     [422, { tipo: "endereco-nao-localizado" }],
     [503, { tipo: "mapas-fora" }],
+    [429, { tipo: "limite" }],
     [500, { tipo: "erro" }],
   ])("status %i vira %j", async (status, esperado) => {
     responder(status, {});
@@ -100,6 +101,7 @@ describe("simularEntrega", () => {
     [401, { tipo: "sem-sessao" }],
     [422, { tipo: "endereco-nao-localizado" }],
     [503, { tipo: "mapas-fora" }],
+    [429, { tipo: "limite" }],
     [500, { tipo: "erro" }],
   ])("status %i vira %j", async (status, esperado) => {
     responder(status, {});
