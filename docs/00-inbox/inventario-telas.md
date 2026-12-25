@@ -47,7 +47,7 @@ Nenhuma outra tela do MVP falta. Telas de **erro de pagamento** (recusado, erro 
 | 12 | Boas-vindas e Confirmar e-mail | `/boas-vindas`, `/auth/confirmar` | Feita | Boas-vindas e Entrar não mudam |
 | 13 | Entregas | `/entregas` | Feita | só a moldura |
 | 14 | Termos e Privacidade | `/termos`, `/privacidade` | Feita | moldura; frase do ViaCEP no #520 |
-| 15 | Admin | `/admin/*` | Feita | Painel #513 e #523, Estoque #514, Produtos #515, Pedidos #516, Resumo com listas #537, Entrega #519 e #521 |
+| 15 | Admin | `/admin/*` | Feita | Painel #513 e #523, Estoque #514, Produtos #515, Pedidos #516, Resumo com listas #537, Entrega #519 e #521; barra do topo como `header` (#626); mensagem de 429 nas ações do admin (#627) |
 | - | Login | `/entrar` | Feita, não muda | |
 | F2 | Resumo da Geladeira | `/geladeira` | Feita | #473 |
 | F2 | Pagamento (visual com aviso) | seção do checkout | **Substituída** | [[ADR-024-fluxo-direto-a-pagamento-confirmado]] |
