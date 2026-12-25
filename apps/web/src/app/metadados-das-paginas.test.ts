@@ -17,6 +17,7 @@ import { metadata as geladeira } from "./(loja)/geladeira/page";
 import { metadata as home } from "./(loja)/page";
 import { metadata as boasVindas } from "./boas-vindas/page";
 import { metadata as criarConta } from "./criar-conta/page";
+import { metadata as entregas } from "./entregas/page";
 import { metadata as entrar } from "./entrar/page";
 import { metadata as recuperarSenha } from "./recuperar-senha/page";
 import { metadata as privacidade } from "./privacidade/page";
@@ -27,6 +28,7 @@ describe("metadados das páginas públicas", () => {
     ["home", home, "Leguelé Beer", "/"],
     ["catálogo", catalogo, "Catálogo | Leguelé Beer", "/catalogo"],
     ["geladeira", geladeira, "Geladeira | Leguelé Beer", "/geladeira"],
+    ["entregas", entregas, "Entregas | Leguelé Beer", "/entregas"],
     ["termos", termos, "Termos de Uso | Leguelé Beer", "/termos"],
     ["privacidade", privacidade, "Política de Privacidade | Leguelé Beer", "/privacidade"],
   ])("%s tem título, descrição, canônico e Open Graph próprios", (_nome, m, titulo, caminho) => {
@@ -38,7 +40,7 @@ describe("metadados das páginas públicas", () => {
   });
 
   it("nenhuma descrição afirma loja real, entrega ou venda", () => {
-    for (const m of [home, catalogo, geladeira, termos, privacidade]) {
+    for (const m of [home, catalogo, geladeira, entregas, termos, privacidade]) {
       expect(String(m.description)).not.toMatch(/compre|frete grátis|entregamos|loja oficial/i);
     }
   });

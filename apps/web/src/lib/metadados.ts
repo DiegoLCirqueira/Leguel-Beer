@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 
 export const NOME_DO_SITE = "Leguelé Beer";
 
@@ -8,6 +8,20 @@ export const DESCRICAO_DO_SITE =
 
 /** Logo do site, usado como imagem de compartilhamento quando a página não tem a sua. */
 const IMAGEM_DO_SITE = "/icon.png";
+/** O logo tem 256 x 256 (app/icon.png): declarar o tamanho poupa o preview de adivinhar. */
+const LOGO_PARA_COMPARTILHAR = { url: IMAGEM_DO_SITE, width: 256, height: 256 };
+
+/**
+ * Viewport do layout raiz. `themeColor` pinta a barra do navegador no celular; é literal, como no
+ * manifest, e igual ao token `--color-fundo` de globals.css (o teste confere o valor).
+ */
+/* eslint-disable no-restricted-syntax */
+export const viewportDoSite: Viewport = {
+  colorScheme: "dark",
+  viewportFit: "cover",
+  themeColor: "#07120b",
+};
+/* eslint-enable no-restricted-syntax */
 
 /** Origem pública vinda da configuração (SITE_URL); fora de produção, sem ela, vale o endereço local. */
 export function origemDoSite(): URL {
@@ -27,7 +41,7 @@ export const metadadosDoSite: Metadata = {
     siteName: NOME_DO_SITE,
     title: NOME_DO_SITE,
     description: DESCRICAO_DO_SITE,
-    images: [{ url: IMAGEM_DO_SITE }],
+    images: [LOGO_PARA_COMPARTILHAR],
   },
   twitter: { card: "summary", title: NOME_DO_SITE, description: DESCRICAO_DO_SITE },
 };
@@ -50,7 +64,7 @@ export function metadadosDaPagina({
   titulo,
   descricao,
   caminho,
-  imagem = IMAGEM_DO_SITE,
+  imagem,
   indexar = true,
 }: Pagina): Metadata {
   const completo = titulo === NOME_DO_SITE ? titulo : `${titulo} | ${NOME_DO_SITE}`;
@@ -65,9 +79,14 @@ export function metadadosDaPagina({
       title: completo,
       description: descricao,
       url: caminho,
-      images: [{ url: imagem }],
+      images: [imagem ? { url: imagem } : LOGO_PARA_COMPARTILHAR],
     },
-    twitter: { card: "summary", title: completo, description: descricao, images: [imagem] },
+    twitter: {
+      card: "summary",
+      title: completo,
+      description: descricao,
+      images: [imagem ?? IMAGEM_DO_SITE],
+    },
     ...(indexar ? {} : { robots: { index: false } }),
   };
 }
