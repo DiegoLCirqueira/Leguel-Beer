@@ -44,6 +44,8 @@ describe("POST e GET /me/profile (banco real)", () => {
   beforeEach(async () => {
     await resetDatabase(prisma);
     await prisma.$executeRaw`DELETE FROM auth.users`;
+    // O cliente do token existe no Auth (cadastro feito); as exclusões de conta apagam esta linha.
+    await prisma.$executeRaw`INSERT INTO auth.users (id, email, email_confirmed_at) VALUES (${tokens.customerId}::uuid, 'cliente@leguele.test', now())`;
   });
   afterAll(() => app.close());
 
@@ -114,6 +116,27 @@ describe("POST e GET /me/profile (banco real)", () => {
 
     expect(response.status).toBe(201);
     expect(response.body.papel).toBe("cliente");
+  });
+
+  it("recusa com 401 ACCOUNT_NOT_FOUND o token de uma conta que não existe mais no Auth, sem criar perfil", async () => {
+    await prisma.$executeRaw`DELETE FROM auth.users WHERE id = ${tokens.customerId}::uuid`;
+
+    const response = await post(tokens.customer(), valido);
+
+    expect(response.status).toBe(401);
+    expect(response.body).toMatchObject({ code: "ACCOUNT_NOT_FOUND" });
+    expect(JSON.stringify(response.body)).not.toContain(tokens.customerId);
+    expect(await prisma.profile.count()).toBe(0);
+  });
+
+  it("a conta removida do Auth também não repete o POST de um perfil que ainda existia", async () => {
+    await post(tokens.customer(), valido);
+    await prisma.$executeRaw`DELETE FROM auth.users WHERE id = ${tokens.customerId}::uuid`;
+
+    const response = await post(tokens.customer(), valido);
+
+    expect(response.status).toBe(401);
+    expect(response.body).toMatchObject({ code: "ACCOUNT_NOT_FOUND" });
   });
 
   it("recusa com 401 o token sem e-mail, sem criar perfil", async () => {

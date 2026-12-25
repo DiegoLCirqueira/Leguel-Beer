@@ -57,7 +57,7 @@ describe("AppModule: toda rota protegida barra sem token e, em /admin, barra cli
       .overrideProvider(PROFILE_REPOSITORY)
       .useValue(new InMemoryProfileRepository())
       .overrideProvider(EMAIL_CONFIRMATION)
-      .useValue({ isConfirmed: () => Promise.resolve(true) })
+      .useValue({ isConfirmed: () => Promise.resolve(true), exists: () => Promise.resolve(true) })
       .compile();
     app = moduleRef.createNestApplication();
     await app.init();

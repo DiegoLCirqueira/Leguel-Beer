@@ -1,3 +1,4 @@
+import { AccountNotFoundError } from "../domain/account-not-found-error.js";
 import type { EmailConfirmation } from "../domain/email-confirmation.js";
 import type { LegalVersions } from "../domain/legal-versions.js";
 import type { Profile } from "../domain/profile.js";
@@ -29,6 +30,8 @@ export class CreateProfile {
 
   /** Idempotente: se o perfil já existe, devolve o existente sem alterar nada. */
   async execute(input: CreateProfileInput): Promise<{ profile: Profile; created: boolean }> {
+    // Token válido não basta: a conta excluída do Auth não pode recriar o perfil até o token expirar.
+    if (!(await this.confirmation.exists(input.user.id))) throw new AccountNotFoundError();
     const email = input.user.email.trim().toLowerCase();
     const adminEmail = this.options.adminEmail?.trim().toLowerCase();
     // Admin só com o e-mail confirmado segundo o servidor (auth.users): sem isso, quem cadastrasse o

@@ -37,4 +37,22 @@ describe("PrismaEmailConfirmation: lê auth.users (banco real)", () => {
     expect(await confirmation.isConfirmed("x'; DROP TABLE auth.users; --")).toBe(false);
     expect(await prisma.$queryRaw`SELECT count(*)::int AS n FROM auth.users`).toEqual([{ n: 0 }]);
   });
+
+  it("exists: a conta com e-mail confirmado ou não existe no Auth", async () => {
+    const confirmada = randomUUID();
+    const pendente = randomUUID();
+    await prisma.$executeRaw`INSERT INTO auth.users (id, email, email_confirmed_at) VALUES (${confirmada}::uuid, 'ana@exemplo.com', now())`;
+    await prisma.$executeRaw`INSERT INTO auth.users (id, email, email_confirmed_at) VALUES (${pendente}::uuid, 'bia@exemplo.com', NULL)`;
+
+    expect(await confirmation.exists(confirmada)).toBe(true);
+    expect(await confirmation.exists(pendente)).toBe(true);
+  });
+
+  it("exists: conta que não está em auth.users (excluída) é falso", async () => {
+    expect(await confirmation.exists(randomUUID())).toBe(false);
+  });
+
+  it("exists: um id que não é UUID não vira injeção de SQL: falso, sem erro", async () => {
+    expect(await confirmation.exists("x'; DROP TABLE auth.users; --")).toBe(false);
+  });
 });

@@ -21,4 +21,11 @@ export class PrismaEmailConfirmation implements EmailConfirmation {
       WHERE id = ${userId}::uuid`;
     return rows[0]?.confirmed === true;
   }
+
+  async exists(userId: string): Promise<boolean> {
+    if (!UUID.test(userId)) return false;
+    const rows = await this.prisma.$queryRaw<{ found: number }[]>`
+      SELECT 1 AS found FROM auth.users WHERE id = ${userId}::uuid`;
+    return rows.length > 0;
+  }
 }
