@@ -180,4 +180,24 @@ describe("GET /cron/expirar-pedidos (HTTP, banco real)", () => {
     expect(await prisma.stockMovement.count({ where: { orderId: due } })).toBe(0);
     expect(await prisma.orderStatusHistory.count({ where: { orderId: due } })).toBe(1);
   });
+  it("dois disparos simultâneos expiram cada pedido uma vez só: uma baixa de reserva e um histórico por pedido, sem erro", async () => {
+    const vencidos = [
+      await createOrder("#LB000005", new Date(Date.now() - 60_000)),
+      await createOrder("#LB000006", new Date(Date.now() - 120_000)),
+      await createOrder("#LB000007", new Date(Date.now() - 180_000)),
+    ];
+
+    const respostas = await Promise.all([sweep(`Bearer ${SECRET}`), sweep(`Bearer ${SECRET}`)]);
+
+    expect(respostas.map((r) => r.status)).toEqual([200, 200]);
+    expect(respostas.reduce((total, r) => total + r.body.expirados, 0)).toBe(3);
+    expect(respostas.reduce((total, r) => total + r.body.falhas, 0)).toBe(0);
+    for (const orderId of vencidos) {
+      expect(await prisma.orderStatusHistory.count({ where: { orderId } })).toBe(1);
+      expect(
+        await prisma.stockReservation.count({ where: { orderId, releasedAt: { not: null } } }),
+      ).toBe(1);
+    }
+    expect((await prisma.beer.findUniqueOrThrow({ where: { id: beerId } })).stock).toBe(10);
+  });
 });
