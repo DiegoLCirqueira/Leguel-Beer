@@ -101,4 +101,10 @@ describe("ajustarEstoque", () => {
     responder(500);
     expect(await ajustarEstoque("tok", ID, ajuste)).toEqual({ tipo: "erro" });
   });
+
+  it("429 (limite de escritas) vira limite, sem virar erro genérico", async () => {
+    responder(429, { code: "TOO_MANY_REQUESTS", message: "Muitas requisições." });
+
+    expect(await ajustarEstoque("tok", ID, ajuste)).toEqual({ tipo: "limite" });
+  });
 });

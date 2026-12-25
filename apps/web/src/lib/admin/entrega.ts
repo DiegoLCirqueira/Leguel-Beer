@@ -29,6 +29,8 @@ type Falha =
   | { tipo: "invalido" }
   | { tipo: "endereco-nao-localizado" }
   | { tipo: "mapas-fora" }
+  /** 429: a API limita as escritas do admin por minuto. */
+  | { tipo: "limite" }
   | { tipo: "erro" };
 
 /** Status de erro das rotas de entrega: 401 sem sessão, 400 fora da faixa, 422 e 503 dos mapas. */
@@ -37,6 +39,7 @@ function falhaDoStatus(status: number): Falha {
   if (status === 400) return { tipo: "invalido" };
   if (status === 422) return { tipo: "endereco-nao-localizado" };
   if (status === 503) return { tipo: "mapas-fora" };
+  if (status === 429) return { tipo: "limite" };
   return { tipo: "erro" };
 }
 

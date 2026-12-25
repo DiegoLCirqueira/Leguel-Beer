@@ -76,6 +76,8 @@ export type ResultadoDaGravacao =
   | { tipo: "recusado"; mensagem: string }
   | { tipo: "sem-sessao" }
   | { tipo: "nao-encontrado" }
+  /** 429: a API limita as escritas do admin por minuto. */
+  | { tipo: "limite" }
   | { tipo: "erro" };
 
 async function gravar(
@@ -90,6 +92,7 @@ async function gravar(
       body: JSON.stringify(corpo),
       headers: { "Content-Type": "application/json" },
     });
+    if (resposta.status === 429) return { tipo: "limite" };
     if (resposta.status === 409 || resposta.status === 422) {
       const erro: unknown = await resposta.json().catch(() => undefined);
       const mensagem =
