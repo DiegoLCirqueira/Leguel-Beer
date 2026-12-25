@@ -17,7 +17,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
         className="pointer-events-none -z-20 select-none object-cover brightness-75"
       />
       <div className="mx-auto flex w-full max-w-md flex-col gap-4 px-4 pb-10 pt-4">
-        <div className="flex items-center justify-between gap-2">
+        <header className="flex items-center justify-between gap-2">
           <span className="inline-flex min-h-11 items-center gap-2 rounded-full border-2 border-primaria/80 bg-fundo/60 px-3 text-sm font-semibold">
             <User aria-hidden="true" className="size-5 text-primaria" />
             Admin
@@ -39,7 +39,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
               Sair
             </button>
           </form>
-        </div>
+        </header>
         <AbasDoAdmin />
         {children}
       </div>

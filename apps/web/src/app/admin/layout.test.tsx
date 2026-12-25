@@ -23,6 +23,20 @@ describe("layout do admin", () => {
     expect(screen.queryByRole("link", { name: "Catálogo" })).not.toBeInTheDocument();
   });
 
+  it("o selo Admin, o logo e o Sair ficam num <header> (landmark banner), fora do conteúdo", () => {
+    render(
+      <AdminLayout>
+        <p>conteúdo</p>
+      </AdminLayout>,
+    );
+
+    const topo = screen.getByRole("banner");
+    expect(within(topo).getByText("Admin")).toBeInTheDocument();
+    expect(within(topo).getByRole("img", { name: "Leguelé Beer" })).toBeInTheDocument();
+    expect(within(topo).getByRole("button", { name: "Sair" })).toBeInTheDocument();
+    expect(within(topo).queryByText("conteúdo")).not.toBeInTheDocument();
+  });
+
   it("as abas são Resumo, Produtos, Estoque e Pedidos, e a atual leva aria-current", () => {
     caminho.mockReturnValue("/admin/estoque");
     render(
