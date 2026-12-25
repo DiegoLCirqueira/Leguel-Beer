@@ -83,6 +83,7 @@ Nota de entrada do vault da Leguelé Beer: por onde começar e onde está cada c
 
 - [[visao-geral]]: visão geral da arquitetura.
 - [[inventario-telas]] (com a [[lista-telas-redesign]], o plano de 29/11 e o estado em 15/12): inventário completo de telas (feitas, substituídas, fora do MVP e o que FALTA), com os estados de erro, vazio e carregando; cruza o canvas, o Figma, o design correto, as specs e o código.
+- [[roteiro-de-conferencia-das-telas]]: checklist para o Diego conferir as 13 telas no celular (site publicado e local): o que olhar em cada uma e onde marcar ok ou ajustar.
 - [[plano-de-encerramento]]: o que falta para finalizar (prazo de 23/12/2026 **vencido**: a seção 0.2 diz o que passou e o que segue do Diego; itens do Diego, checklist de entrega de portfólio, limpeza de tokens e linha do tempo).
 - [[aceite-adrs-019-e-025]]: texto para o Diego aceitar (ou vetar) os dois ADRs propostos, com ganho, custo e recomendação.
 - [[textos-de-sabor-propostos]]: proposta de 16 textos de notas de sabor (um por cerveja do seed), aguardando o Diego aprovar; nada aplicado.
