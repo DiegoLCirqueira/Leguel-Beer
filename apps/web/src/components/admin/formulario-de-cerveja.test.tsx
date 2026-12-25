@@ -50,7 +50,7 @@ describe("FormularioDeCerveja: falhas do servidor ao salvar", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Muitas tentativas. Aguarde um minuto e tente de novo.",
     );
-    expect(screen.getByLabelText("Nome")).toHaveValue("Maré Alta");
+    expect(screen.getByLabelText(/^Nome/)).toHaveValue("Maré Alta");
     expect(atualizar).not.toHaveBeenCalled();
   });
 
