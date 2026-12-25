@@ -5,14 +5,10 @@ import sitemap from "./sitemap";
 afterEach(() => vi.unstubAllEnvs());
 
 describe("sitemap.xml", () => {
-  it("lista só as páginas públicas, com a origem do SITE_URL", () => {
+  it("lista só as páginas que respondem 200 sem confirmar a maioridade, com a origem do SITE_URL", () => {
     vi.stubEnv("SITE_URL", "https://leguele.exemplo.com.br/");
 
     expect(sitemap().map((p) => p.url)).toEqual([
-      "https://leguele.exemplo.com.br/",
-      "https://leguele.exemplo.com.br/catalogo",
-      "https://leguele.exemplo.com.br/geladeira",
-      "https://leguele.exemplo.com.br/entregas",
       "https://leguele.exemplo.com.br/termos",
       "https://leguele.exemplo.com.br/privacidade",
     ]);
