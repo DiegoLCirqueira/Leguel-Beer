@@ -5,6 +5,7 @@ import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { CommonModule } from "../../../common/common.module.js";
 import { AllExceptionsFilter } from "../../../common/http/all-exceptions.filter.js";
+import { PROJECT_KEEP_ALIVE } from "../../../common/keep-alive/project-keep-alive.js";
 import { PrismaModule } from "../../../common/prisma/prisma.module.js";
 import { PrismaService } from "../../../common/prisma/prisma.service.js";
 import { resetDatabase } from "../../../common/testing/database.js";
@@ -47,6 +48,9 @@ describe("GET /cron/expirar-pedidos (HTTP, banco real)", () => {
       .useValue(verifier)
       .overrideProvider(CRON_SECRET)
       .useValue(SECRET)
+      // Hermético: sem fetch real ao Supabase local, mesmo com SUPABASE_URL e a chave no ambiente.
+      .overrideProvider(PROJECT_KEEP_ALIVE)
+      .useValue({ ping: async () => undefined })
       .compile();
     app = moduleRef.createNestApplication();
     await app.init();
@@ -181,16 +185,21 @@ describe("GET /cron/expirar-pedidos (HTTP, banco real)", () => {
     expect(await prisma.orderStatusHistory.count({ where: { orderId: due } })).toBe(1);
   });
   it("dois disparos simultâneos expiram cada pedido uma vez só: uma baixa de reserva e um histórico por pedido, sem erro", async () => {
-    const vencidos = [
-      await createOrder("#LB000005", new Date(Date.now() - 60_000)),
-      await createOrder("#LB000006", new Date(Date.now() - 120_000)),
-      await createOrder("#LB000007", new Date(Date.now() - 180_000)),
-    ];
+    // Muitos pedidos para a janela da corrida ser larga: com poucos, os disparos quase nunca se cruzam.
+    const QUANTOS = 18;
+    const vencidos = await Promise.all(
+      Array.from({ length: QUANTOS }, (_, i) =>
+        createOrder(
+          `#LB0001${String(i).padStart(2, "0")}`,
+          new Date(Date.now() - (i + 1) * 60_000),
+        ),
+      ),
+    );
 
     const respostas = await Promise.all([sweep(`Bearer ${SECRET}`), sweep(`Bearer ${SECRET}`)]);
 
     expect(respostas.map((r) => r.status)).toEqual([200, 200]);
-    expect(respostas.reduce((total, r) => total + r.body.expirados, 0)).toBe(3);
+    expect(respostas.reduce((total, r) => total + r.body.expirados, 0)).toBe(QUANTOS);
     expect(respostas.reduce((total, r) => total + r.body.falhas, 0)).toBe(0);
     for (const orderId of vencidos) {
       expect(await prisma.orderStatusHistory.count({ where: { orderId } })).toBe(1);
