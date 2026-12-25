@@ -20,3 +20,11 @@ permissions:
 overrides:
   cross-spawn: ">=7.1.1 <8"
   effect: ">=3.22.1 <4"
+  # Auditoria completa de 24/12 (`pnpm audit`, sem --prod): só ferramentas de desenvolvimento (Vitest, jsdom,
+  # ESLint, CLI do Prisma, babel do Next em build). Cada regra mira só a faixa vulnerável.
+  "vite@>=8.3.0 <8.3.7": ">=8.3.7 <9"
+  "parse5@>=7.0.0 <8.1.1": ">=8.1.1 <9"
+  "mysql2@<=3.24.6": ">=3.25.0 <4"
+  "minimatch@>=7.0.0 <11.0.10": ">=11.0.10 <12"
+  "semver@>=7.0.0 <7.8.6": ">=7.8.6 <8"
+  "semver@>=6.0.0 <6.3.2": ">=6.3.2 <7"
