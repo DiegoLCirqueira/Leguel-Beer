@@ -23,10 +23,18 @@ export const viewportDoSite: Viewport = {
 };
 /* eslint-enable no-restricted-syntax */
 
-/** Origem pública vinda da configuração (SITE_URL); fora de produção, sem ela, vale o endereço local. */
+/**
+ * Origem pública vinda da configuração (SITE_URL). Em produção a falta dela é erro de configuração
+ * e falha alto (links canônicos e de compartilhamento não podem apontar para o localhost); fora
+ * dela, e no preview da Vercel (SITE_URL só existe em Production), vale o endereço local.
+ */
 export function origemDoSite(): URL {
   const configurada = process.env.SITE_URL?.replace(/\/+$/, "");
-  return new URL(configurada || "http://localhost:3000");
+  if (configurada) return new URL(configurada);
+  if (process.env.NODE_ENV === "production" && process.env.VERCEL_ENV !== "preview") {
+    throw new Error("SITE_URL é obrigatória em produção (endereço público do Leguelé Beer).");
+  }
+  return new URL("http://localhost:3000");
 }
 
 /** Metadados do layout raiz: valem para toda página que não os troque. */

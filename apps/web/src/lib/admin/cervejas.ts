@@ -126,6 +126,8 @@ export type ResultadoDaFoto =
   | { tipo: "recusado"; mensagem: string }
   | { tipo: "sem-sessao" }
   | { tipo: "nao-encontrado" }
+  /** 429: limite de escritas da API ou de envios do armazenamento. */
+  | { tipo: "limite" }
   | { tipo: "erro" };
 
 /**
@@ -148,6 +150,7 @@ export async function enviarFotoDaCerveja(
   try {
     const emissao = await pedir("/admin/cervejas/foto/caminho", token, { method: "POST" });
     if (emissao.status === 401) return { tipo: "sem-sessao" };
+    if (emissao.status === 429) return { tipo: "limite" };
     if (!emissao.ok) return { tipo: "erro" };
     const lido = caminhoDeEnvioRespostaSchema.safeParse(await emissao.json());
     if (!lido.success) return { tipo: "erro" };
@@ -176,6 +179,7 @@ export async function enviarFotoDaCerveja(
       return indisponivel;
     }
     if (envio.status === 401 || envio.status === 403) return { tipo: "sem-sessao" };
+    if (envio.status === 429) return { tipo: "limite" };
     if (!envio.ok) return indisponivel;
 
     const publicacao = await pedir(`/admin/cervejas/${id}/foto`, token, {
@@ -184,6 +188,7 @@ export async function enviarFotoDaCerveja(
       headers: { "Content-Type": "application/json" },
     });
     if (publicacao.status === 404) return { tipo: "nao-encontrado" };
+    if (publicacao.status === 429) return { tipo: "limite" };
     if (publicacao.status === 422 || publicacao.status === 400) {
       return { tipo: "recusado", mensagem: "A foto precisa ser um WebP de até 40 KB." };
     }

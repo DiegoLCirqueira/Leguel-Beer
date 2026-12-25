@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, type ChangeEvent } from "react";
 import { enviarFotoAction } from "@/app/admin/cervejas/actions";
 import { comprimirFotoParaWebp } from "@/lib/admin/comprimir-foto";
+import { MENSAGEM_DE_LIMITE } from "@/lib/limite";
 
 /** Foto da cerveja: o navegador converte para WebP (até 40 KB) e o servidor do site a envia. */
 export function FotoDaCerveja({
@@ -37,6 +38,7 @@ export function FotoDaCerveja({
       if (resultado.tipo === "ok") roteador.refresh();
       else if (resultado.tipo === "sem-sessao")
         roteador.push(`/entrar?retorno=${encodeURIComponent(`/admin/cervejas/${id}`)}`);
+      else if (resultado.tipo === "limite") setAviso(MENSAGEM_DE_LIMITE);
       else
         setAviso(
           resultado.tipo === "recusado"
