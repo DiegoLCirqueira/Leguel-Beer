@@ -96,7 +96,7 @@ Não é incidente, mas a Política de Privacidade promete o procedimento ([[term
 1. **Confirmar quem pede:** a resposta tem de vir do **e-mail da conta** (ou o titular prova o acesso a ele). Responder dentro de 15 dias, registrando só a data do pedido (nunca o e-mail na daily nem no PR).
 2. **Achar a conta, só leitura:** no editor SQL do painel, `select id, email, role from profiles where lower(email) = lower('<e-mail>');`. Confirmar **uma** linha e `role = 'CUSTOMER'` (**nunca** excluir admin por este roteiro). Anotar o `id` (é o mesmo `id` do usuário no Supabase Auth).
 3. **Ver o que existe:** `select status, count(*) from orders where profile_id = '<id>' group by 1;`. Se houver pedido **aguardando pagamento ou pago e não entregue**, resolver antes (cancelar pelo `/admin`, para devolver o estoque reservado) e avisar o cliente.
-4. **Remover o usuário do Supabase Auth primeiro** (painel, Authentication > Users, abrir pelo e-mail > Delete user): corta novos logins e a renovação da sessão, **mas não o token já emitido**: sessões abertas valem por até ~1 h (3600 s no local; confirmar o valor em produção). Sem a chave de serviço em nenhum comando.
+4. **Remover o usuário do Supabase Auth primeiro** (painel, Authentication > Users, abrir pelo e-mail > Delete user): corta novos logins e a renovação da sessão. O token já emitido continua válido por até ~1 h (3600 s no local; confirmar em produção), mas **não recria o perfil**: desde o #616 o `POST /me/profile` consulta `auth.users` e responde 401 `ACCOUNT_NOT_FOUND` para conta já removida do Auth. Sem a chave de serviço em nenhum comando.
 5. **Apagar os dados do banco numa transação**, trocando `<id>`:
    ```sql
    begin;
@@ -105,7 +105,7 @@ Não é incidente, mas a Política de Privacidade promete o procedimento ([[term
    -- o editor não mostra contagem: conferir as linhas devolvidas; só então:
    commit;  -- zero ou mais de 1 perfil, ou pedido inesperado: rollback;
    ```
-6. **Conferir:** `select count(*) from profiles where id = '<id>';` e `select count(*) from orders where profile_id = '<id>';` devolvem 0; o e-mail não aparece mais em Authentication > Users. Repetir a conferência do perfil **depois de 1 h (vida do token) e de novo no dia seguinte**: entre apagar no Auth (passo 4) e no banco (passo 5) existe uma janela em que um **JWT ainda válido** recria o perfil por `POST /me/profile` (o verificador só valida assinatura, validade, emissor e público, sem consultar o Auth); se o perfil reaparecer, repetir o passo 5 (o usuário do Auth já não existe).
+6. **Conferir:** `select count(*) from profiles where id = '<id>';` e `select count(*) from orders where profile_id = '<id>';` devolvem 0; o e-mail não aparece mais em Authentication > Users. Conferir de novo o perfil **no dia seguinte**; ele não deve reaparecer (a janela do JWT está fechada pelo `ACCOUNT_NOT_FOUND`). Se reaparecer, tratar como defeito (a API em produção está sem o #616?) e repetir o passo 5.
 7. **Responder ao titular** que a conta e os pedidos foram excluídos e registrar na daily só "pedido de exclusão atendido em <data>", sem e-mail, nome nem `id`.
 
 **O que fica de propósito:** `payment_events` guarda só `gateway_event_id` e `gateway_payment_id`, sem pedido (`order_id` vira nulo) e sem dado pessoal; não é apagado, por design de idempotência (o mesmo aviso do gateway não pode ser processado duas vezes).
