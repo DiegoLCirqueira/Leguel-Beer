@@ -105,7 +105,7 @@ Nota de entrada do vault da Leguelé Beer: por onde começar e onde está cada c
 - [[backlog-snapshot]]: retrato do backlog do Notion antes da migração para o GitHub Issues.
 - [[sequencia-telas]]: ordem de implementação das telas (1 a 9) e divergências do design que seguem a spec.
 - [[maestri-banda]]: a banda de agentes do Maestri e o modelo de cada um.
-- [[handoff]]: estado e próximos passos para a próxima conversa (sobrescrito a cada ordem).
+- [[handoff]]: estado e próximos passos para a próxima conversa (sobrescrito a cada ordem); em 24/12 à noite: produção, #604 a #623, pendências 16 a 27 do Diego e próximos passos. A daily do dia é a [[2026-12-24]] (incidente do Supabase pausado e a leva do dia).
 - [[plano-fim-mvp]]: plano de execução do fim do MVP (telas e APIs que faltam, ordem, donos e paralelismo).
 - [[2026-11-29]]: daily de 29 e 30/11 (design exato do Diego em 17 telas e o layout global, checklist e pendências).
 - [[2026-12-01]]: daily de 30/11 e 1/12 (navegação em 3 abas, notas do Diego, Conta rica, Pagamento confirmado e a fila de specs #455 a #462).
