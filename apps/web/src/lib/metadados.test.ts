@@ -18,7 +18,29 @@ describe("origemDoSite", () => {
     expect(origemDoSite().href).toBe("https://leguele.exemplo.com.br/");
   });
 
-  it("sem SITE_URL vale o endereço local", () => {
+  it("sem SITE_URL, fora de produção, vale o endereço local", () => {
+    vi.stubEnv("SITE_URL", "");
+
+    expect(origemDoSite().href).toBe("http://localhost:3000/");
+  });
+
+  it("em produção sem SITE_URL falha alto, em vez de apontar os links para o localhost", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("SITE_URL", "");
+
+    expect(() => origemDoSite()).toThrow(/SITE_URL é obrigatória em produção/);
+  });
+
+  it("em produção com SITE_URL segue normal", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("SITE_URL", "https://leguele.exemplo.com.br");
+
+    expect(origemDoSite().href).toBe("https://leguele.exemplo.com.br/");
+  });
+
+  it("no preview da Vercel (SITE_URL só existe em Production) o build não quebra", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("VERCEL_ENV", "preview");
     vi.stubEnv("SITE_URL", "");
 
     expect(origemDoSite().href).toBe("http://localhost:3000/");

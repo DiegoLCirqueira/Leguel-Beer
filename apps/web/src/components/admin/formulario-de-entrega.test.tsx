@@ -90,6 +90,16 @@ describe("FormularioDeEntrega", () => {
     expect(atualizar).not.toHaveBeenCalled();
   });
 
+  it("erro genérico segue pedindo para tentar de novo, sem a mensagem de limite", async () => {
+    salvar.mockResolvedValue({ tipo: "erro" });
+    render(<FormularioDeEntrega inicial={inicial} />);
+    await salvarForm();
+    expect(await screen.findByText("Não foi possível salvar. Tente de novo.")).toBeInTheDocument();
+    expect(
+      screen.queryByText("Muitas tentativas. Aguarde um minuto e tente de novo."),
+    ).not.toBeInTheDocument();
+  });
+
   it("o limite de escritas pede para esperar um minuto, sem apagar o que foi digitado", async () => {
     salvar.mockResolvedValue({ tipo: "limite" });
     render(<FormularioDeEntrega inicial={inicial} />);
