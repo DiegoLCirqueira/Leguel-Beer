@@ -211,6 +211,33 @@ describe("enviarFotoDaCerveja", () => {
       expect(await enviarFotoDaCerveja("tok", ID, bytes, ambiente)).toEqual({ tipo: "sem-sessao" });
     });
 
+    it("storage 429 (limite de envios) vira limite, sem virar 'indisponível'", async () => {
+      aposStorage(429);
+      expect(await enviarFotoDaCerveja("tok", ID, bytes, ambiente)).toEqual({ tipo: "limite" });
+    });
+
+    it("429 ao emitir o caminho ou ao publicar a foto também vira limite", async () => {
+      const respostas = (emissao: number, publicacao: number) =>
+        vi.stubGlobal(
+          "fetch",
+          vi.fn(async (url: string) => {
+            if (url.endsWith("/foto/caminho"))
+              return {
+                ok: emissao < 300,
+                status: emissao,
+                json: async () => ({ caminho, expiraEm: "2026-11-01T12:10:00.000Z" }),
+              };
+            if (url.includes("/storage/v1/object/"))
+              return { ok: true, status: 200, json: async () => ({}) };
+            return { ok: publicacao < 300, status: publicacao, json: async () => ({}) };
+          }),
+        );
+      respostas(429, 200);
+      expect(await enviarFotoDaCerveja("tok", ID, bytes, ambiente)).toEqual({ tipo: "limite" });
+      respostas(201, 429);
+      expect(await enviarFotoDaCerveja("tok", ID, bytes, ambiente)).toEqual({ tipo: "limite" });
+    });
+
     it.each([404, 500, 503, "rede" as const])(
       "storage %s (bucket ausente ou fora do ar) vira aviso de envio indisponível",
       async (falha) => {
