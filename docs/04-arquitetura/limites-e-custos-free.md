@@ -52,7 +52,7 @@ A tabela `orders` tem 0 linhas e o banco é quase só catálogo e perfis, então
 
 O plano Free pausa o projeto depois de cerca de 7 dias sem atividade. Pausado, o site e a API deixam de funcionar (a API responde 503 em `/health` com o banco fora). Nada se perde, e o painel tem "Restore project" (alguns minutos), mas a apresentação cairia.
 
-**O cron diário mantém o banco ativo?** Conferido no código (`origin/main`, 16/12):
+**O cron diário mantém o banco ativo?** *(ver a correção de 24/12 logo abaixo: a resposta de 16/12 não se confirmou)* Conferido no código (`origin/main`, 16/12):
 - `GET /cron/expirar-pedidos` roda 1 vez por dia às 07:00 UTC (`apps/api/vercel.json`).
 - Com o segredo válido, o `ExpireDueOrders` chama `findDueOrderIds`, que faz um `SELECT` real em `orders` (`prisma.order.findMany`, em `prisma-order-repository.ts`). Ou seja, **o cron abre conexão e consulta o Postgres todo dia**, mesmo sem pedido nenhum, e o log grava "Cron de expiração concluído" com os números.
 - **Sem o segredo (401), nada toca o banco.** O smoke e os testes de 401 não contam como atividade.
@@ -84,6 +84,23 @@ O plano Free pausa o projeto depois de cerca de 7 dias sem atividade. Pausado, o
 5. **E-mail do Supabase:** ele avisa antes de pausar; garantir que o e-mail da conta aceita mensagens do Supabase e é lido (Diego).
 
 **Se o projeto pausar:** painel do Supabase, "Restore project", esperar subir, conferir `/health` e o smoke. O fornecedor só guarda o projeto pausado por um prazo (conferir no painel; passado o prazo, a restauração pelo painel deixa de existir): por isso o backup semanal de [[backup-e-restauracao-supabase]] importa.
+
+## Consumo medido em 24/12/2026 (leitura dos painéis, às ~22h BRT)
+
+Só leitura: Usage da Vercel (janela móvel de 30 dias, de 24/11 a 24/12), lista de Deployments dos dois projetos e Usage do Supabase. Nada alterado.
+
+| Item | 16/12 | 24/12 | Limite do plano | Leitura |
+| --- | --- | --- | --- | --- |
+| Deploys no dia (API / site) | sem contador | **4 / 8** (lista de Deployments, só os de hoje) | 100 por dia | 12% do limite no dia mais cheio; sem "rate limited" nem Error |
+| Invocações de função (30 dias) | 1,6 mil | **5,4 mil** | 1 milhão | 0,5% |
+| Transferência de dados (30 dias) | 73 MB | **110,75 MB** | 100 GB | 0,1% |
+| CPU ativa das funções (30 dias) | 4 min 48 s | **8 min 53 s** | 4 horas | 3,7% |
+| Transformações de imagem (30 dias) | 50 | **74** (304 gravações e 93 leituras de cache; 0 imagens de origem "legacy") | cota mensal do plano (a conferir) | baixo; o #615 só troca as larguras geradas |
+| Banco do Supabase | 26,7 MB | **26,58 MB** | 500 MB | 5,3%, estável |
+| Saída de dados do Supabase | 0 GB | **0,001 GB** | 5 GB por mês | desprezível |
+| Armazenamento / usuários ativos | 0 GB / 1 | **0 GB / 1** | 1 GB / 50 mil | desprezível |
+
+**Nada chega perto de um limite.** Os números da Vercel subiram porque 24/12 teve mais deploys e mais ronda (smoke, `/health`, verificação pós-deploy), mas seguem abaixo de 4% do plano em tudo, e o que mais pesa continua sendo o limite de **deploys por dia** (12 de 100 hoje). O risco real do plano grátis segue sendo a **pausa por inatividade**, e não a cota (ver abaixo).
 
 ## GitHub Actions
 
