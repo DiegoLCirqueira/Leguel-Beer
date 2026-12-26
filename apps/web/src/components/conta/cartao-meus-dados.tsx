@@ -60,9 +60,15 @@ export function CartaoMeusDados({ perfil }: { perfil: PerfilResponse | null }) {
           />
         </dl>
       ) : (
-        <p role="alert" className="text-sm text-texto-suave">
-          Não foi possível carregar seus dados agora.
-        </p>
+        <div role="alert" className="flex flex-col items-start gap-1 text-sm text-texto-suave">
+          <p>Não foi possível carregar seus dados agora.</p>
+          <Link
+            href="/conta"
+            className="inline-flex min-h-11 items-center font-semibold text-primaria underline underline-offset-2"
+          >
+            Tentar de novo
+          </Link>
+        </div>
       )}
     </section>
   );
