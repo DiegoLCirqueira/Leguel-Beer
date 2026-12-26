@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { SupabasePhotoStorage } from "./supabase-photo-storage.js";
+import { PhotoStorageUnavailableError } from "../domain/beer-photo.js";
+import { STORAGE_TIMEOUT_MS, SupabasePhotoStorage } from "./supabase-photo-storage.js";
 
 type Call = { url: string; init: RequestInit };
 
@@ -118,5 +119,92 @@ describe("SupabasePhotoStorage", () => {
     const { storage } = storageWith(() => new Response(new Uint8Array([1, 2])));
 
     expect(await storage.readUpload("a.webp", "t", 40_960)).toEqual(new Uint8Array([1, 2]));
+  });
+});
+
+describe("SupabasePhotoStorage: prazo e queda do armazenamento", () => {
+  /** Um fetch que só termina se for abortado: imita o Storage que não responde. */
+  const semResposta = ((_url: unknown, init?: RequestInit) =>
+    new Promise((_resolve, reject) => {
+      init?.signal?.addEventListener("abort", () => reject(init.signal?.reason));
+    })) as typeof fetch;
+
+  const comPrazoCurto = (fetchFn: typeof fetch) =>
+    new SupabasePhotoStorage("http://supabase.test", "anon-key", fetchFn, 50);
+
+  const chamadas = {
+    leitura: (s: SupabasePhotoStorage) => s.readUpload("a.webp", "t", 40_960),
+    exclusao: (s: SupabasePhotoStorage) => s.deleteUpload("a.webp", "t"),
+    publicacao: (s: SupabasePhotoStorage) => s.publish("n.webp", new Uint8Array([1]), "t"),
+  };
+
+  it.each(Object.keys(chamadas) as (keyof typeof chamadas)[])(
+    "%s: o Storage que não responde vira PhotoStorageUnavailableError no prazo, sem pendurar",
+    async (nome) => {
+      const inicio = Date.now();
+
+      await expect(chamadas[nome](comPrazoCurto(semResposta))).rejects.toBeInstanceOf(
+        PhotoStorageUnavailableError,
+      );
+
+      expect(Date.now() - inicio).toBeLessThan(2000);
+    },
+  );
+
+  it("leitura com o corpo que nunca termina também vira PhotoStorageUnavailableError", async () => {
+    const corpoTravado = ((_url: unknown, init?: RequestInit) =>
+      Promise.resolve(
+        new Response(
+          new ReadableStream({
+            start(controle) {
+              init?.signal?.addEventListener("abort", () => controle.error(init.signal?.reason));
+            },
+          }),
+        ),
+      )) as typeof fetch;
+
+    await expect(chamadas.leitura(comPrazoCurto(corpoTravado))).rejects.toBeInstanceOf(
+      PhotoStorageUnavailableError,
+    );
+  });
+
+  it.each(Object.keys(chamadas) as (keyof typeof chamadas)[])(
+    "%s: falha de rede (fetch rejeita) vira PhotoStorageUnavailableError",
+    async (nome) => {
+      const semRede = (() => Promise.reject(new TypeError("fetch failed"))) as typeof fetch;
+
+      await expect(chamadas[nome](comPrazoCurto(semRede))).rejects.toBeInstanceOf(
+        PhotoStorageUnavailableError,
+      );
+    },
+  );
+
+  it.each(Object.keys(chamadas) as (keyof typeof chamadas)[])(
+    "%s: a chamada leva um sinal de cancelamento",
+    async (nome) => {
+      const sinais: (AbortSignal | null | undefined)[] = [];
+      const { storage } = storageWith((call) => {
+        sinais.push(call.init.signal);
+        return new Response(new Uint8Array([1]), { status: 200 });
+      });
+
+      await chamadas[nome](storage).catch(() => undefined);
+
+      expect(sinais[0]).toBeInstanceOf(AbortSignal);
+    },
+  );
+
+  it("o prazo de cada chamada é curto: as 3 do publish somam até 12 s", () => {
+    expect(STORAGE_TIMEOUT_MS).toBeGreaterThan(0);
+    expect(STORAGE_TIMEOUT_MS * 3).toBeLessThanOrEqual(12_000);
+  });
+
+  it("resposta de erro do Storage segue sendo um erro comum, não 'indisponível' (a causa é outra)", async () => {
+    const { storage } = storageWith(() => new Response("{}", { status: 409 }));
+
+    const erro = await chamadas.publicacao(storage).catch((e: unknown) => e);
+
+    expect(erro).toBeInstanceOf(Error);
+    expect(erro).not.toBeInstanceOf(PhotoStorageUnavailableError);
   });
 });
