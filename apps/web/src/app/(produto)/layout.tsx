@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { LojaTabBarComContador } from "@/components/geladeira/cabecalhos-com-contador";
+import { FocoAposTentarDeNovo } from "@/components/site/foco-apos-tentar-de-novo";
 import { ALTURA_ABAS_PX, ALTURA_BARRA_FIXA_PX, ProdutoHeader } from "@/components/ui";
 
 // A barra fixa do botão, acima das abas, publica a altura das duas: o toast flutua acima dela e a página reserva o espaço.
@@ -15,6 +16,7 @@ export default function ProdutoLayout({ children }: { children: ReactNode }) {
       style={ESTILO}
       className="flex min-h-dvh flex-col pb-[calc(var(--altura-barra-loja)+env(safe-area-inset-bottom,0px))]"
     >
+      <FocoAposTentarDeNovo />
       <ProdutoHeader />
       <div className="flex flex-1 flex-col">{children}</div>
       <LojaTabBarComContador />

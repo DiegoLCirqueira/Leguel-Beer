@@ -39,6 +39,7 @@ export default async function Catalogo({ searchParams }: Props) {
             {resultado.limite ? MENSAGEM_DE_LIMITE : "Não foi possível carregar o catálogo agora."}
           </p>
           <Link
+            data-tentar-de-novo
             href={queryString ? `/catalogo?${queryString}` : "/catalogo"}
             className="inline-flex min-h-11 items-center font-semibold text-primaria underline underline-offset-2"
           >
