@@ -1,4 +1,5 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/catalogo/mare-alta" }));
@@ -22,6 +23,33 @@ describe("layout do produto", () => {
     expect(within(barra).getByRole("link", { name: "Produtos" })).toHaveAttribute(
       "aria-current",
       "page",
+    );
+  });
+
+  it("depois de um Tentar de novo que dá certo, o foco vai ao título da página, e não ao body", async () => {
+    const pagina = (comErro: boolean) => (
+      <GeladeiraProvider>
+        <ProdutoLayout>
+          <main>
+            <h1>Maré Alta</h1>
+            {comErro ? (
+              <a href="#tentar" data-tentar-de-novo>
+                Tentar de novo
+              </a>
+            ) : (
+              <p>Pronto.</p>
+            )}
+          </main>
+        </ProdutoLayout>
+      </GeladeiraProvider>
+    );
+    const { rerender } = render(pagina(true));
+    await userEvent.click(screen.getByRole("link", { name: "Tentar de novo" }));
+
+    await act(async () => rerender(pagina(false)));
+
+    await waitFor(() =>
+      expect(screen.getByRole("heading", { level: 1, name: "Maré Alta" })).toHaveFocus(),
     );
   });
 

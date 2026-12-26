@@ -32,6 +32,11 @@ const cerveja: CervejaDetalhe = {
 const abrir = async (slug: string) =>
   render(await Produto({ params: Promise.resolve({ slug }) }), { wrapper: GeladeiraProvider });
 
+const expectRetryMarcado = () =>
+  expect(screen.getByRole("link", { name: "Tentar de novo" })).toHaveAttribute(
+    "data-tentar-de-novo",
+  );
+
 describe("/catalogo/[slug]", () => {
   beforeEach(() => buscar.mockReset());
 
@@ -63,6 +68,7 @@ describe("/catalogo/[slug]", () => {
     expect(screen.getByRole("alert")).toHaveTextContent(
       "Muitas tentativas. Aguarde um minuto e tente de novo.",
     );
+    expectRetryMarcado();
     expect(screen.getByRole("link", { name: "Tentar de novo" })).toHaveAttribute(
       "href",
       "/catalogo/mare-alta",
@@ -77,6 +83,7 @@ describe("/catalogo/[slug]", () => {
     expect(screen.getByRole("alert")).toHaveTextContent(
       "Não foi possível carregar a cerveja agora.",
     );
+    expectRetryMarcado();
     expect(screen.getByRole("link", { name: "Tentar de novo" })).toHaveAttribute(
       "href",
       "/catalogo/mare-alta",
