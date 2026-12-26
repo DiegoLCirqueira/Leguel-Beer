@@ -9,7 +9,8 @@ Sobrescrito pelo Orchestrator ao fim de cada ordem (regravado pelo Spec em 26 e 
 
 ## Estado em 26/12 à noite (e 27/12)
 
-- **`main` em `9fe3601b`**; **API em produção na `9fe3601`** (#653) com `/health` em `database: up` (verifica-pós-deploy OK); **site em `3ab40a98`** até o #654, que está **aberto** (retry de catálogo e produto, `1da9c587`). Entraram depois do handoff anterior: #650 (foco depois de "Tentar de novo" e alerta da Geladeira), **#651 (pool de no máximo 3 conexões e 1 criação de pedido por vez)** e #652 (runbook do pool). O **#653 (`/health` com prazo de 6 s e log de duração, `9fe3601b`)** também entrou. A lista por assunto está em [[2026-12-24]].
+- **`main` em `985941e6`**; **API em produção na `351f275`** (#656, log do cron com processados e `duracaoMs`; o deploy foi antes das 07:00Z do cron de 27/12) com `/health` em `database: up`. Desde o handoff anterior entraram: #654 (`487fbe3d`, "Tentar de novo" do catálogo e do produto), #655 (`417268c3`, daily dos #650 a #653), #656 (`351f2757`), #657 (`5dde4f55`, foco na página de erro) e #658 (`985941e6`, a11y do admin: foco nos formulários e retries). O **#659 está aberto** (CI rodando; `role="alert"` só no texto do admin) e **não está na `main`**; o SHA entra quando o Orchestrator avisar do merge. A lista por assunto está em [[2026-12-24]].
+- **Prazos finais:** pool com 5 s e 8 s, `/health` em 6 s (#653), keep-alive do cron em 5 s e `maxDuration` de 30 s; a fila em memória das criações de pedido **não tem prazo próprio e isso é aceito** ([[runbook-de-incidentes]], seção do pool).
 - **Pool:** a primeira versão (`max - 1`) estava errada porque cada criação segura 2 conexões; foi medido no carga-leve (20 clientes, rotas concorrentes) no CI, e o resultado final é pool de 3 e 1 criação por vez ([[licoes-aprendidas]]). A lentidão do `/health` (4,36 s e 4,01 s, ambas 200, `curl` total do Mac) tem causa **não confirmada**: conexão fria do pool, partida fria da função ou rede/Mac (DNS/TLS); o `SELECT` terminou antes dos 4 s.
 - **Incidente de 24/12 (Supabase pausado):** resolvido às 21:57Z; passos em [[runbook-de-incidentes]] (3.1 e os modos de falha novos); prevenção e monitor em [[monitor-externo-health]] e [[limites-e-custos-free]]. O keep-alive do cron é hipótese, não prova.
 - **Prazos em produção:** o `/health` responde "fora do ar" em 6 s (#653), o keep-alive do cron tem prazo total de 5 s e as rotas autenticadas da API devolvem 503 `AUTH_UNAVAILABLE` em até 3 s mais um retry (o login em si é no Supabase); todo caminho que sai do processo tem prazo ([[licoes-aprendidas]]).
@@ -18,13 +19,14 @@ Sobrescrito pelo Orchestrator ao fim de cada ordem (regravado pelo Spec em 26 e 
 
 ## Próximos passos
 
-1. **Diego:** responder os itens 27 a 34 abaixo. Os que destravam trabalho agora são o **28** (aplicar o ganho A do CI) e, só se ele quiser um pool maior, o **32** (porta da `DATABASE_URL`: só o Diego pode lê-la ou dizê-la; o valor completo é segredo).
+1. **Diego:** responder os itens 27 a 37 abaixo. Os que destravam trabalho agora são o **28** (aplicar o ganho A do CI) e, só se ele quiser um pool maior, o **32** (porta da `DATABASE_URL`: só o Diego pode lê-la ou dizê-la; o valor completo é segredo).
 2. **Diego confere as telas** pelo [[roteiro-de-conferencia-das-telas]] e devolve a lista numerada; Front e Back corrigem em PRs pequenos, em lote por tema (100 deploys por dia no Hobby).
-3. **Orchestrator:** merge do #654 quando o CI passar; PR desta daily; novo cronograma depois da nova data; limpeza final (revogar o token do GitHub, apagar segredos temporários) e dados de demonstração ao encerrar.
-4. **Devops:** rondas só confiáveis com o Mac acordado ou com o monitor externo (item 30); anotar na [[checklist-producao]] o monitor quando existir.
-5. **Spec:** conferir e corrigir o [[inventario-telas]] (rotas `/conta/dados-pessoais` e edição de endereço que o código tem); manter o [[mapa-do-projeto]] a cada nota nova.
+3. **Orchestrator:** merge do #659 quando o CI passar e o SHA na daily; PR desta daily; novo cronograma depois da nova data; limpeza final (revogar o token do GitHub, apagar segredos temporários) e dados de demonstração ao encerrar.
+4. **Front:** PR igual ao #659 (`role="alert"` só no texto) para loja, conta e produto (~11 pontos).
+5. **Devops:** ler o cron de 27/12 às 07:23Z (Logs do leguele-api, filtrando `/cron/expirar-pedidos`; o painel Cron Jobs mostra só o status; o keep-alive ainda é hipótese); rondas só confiáveis com o Mac acordado ou com o monitor externo (item 30); anotar na [[checklist-producao]] o monitor quando existir.
+6. **Spec:** conferir e corrigir o [[inventario-telas]] (rotas `/conta/dados-pessoais` e edição de endereço que o código tem); manter o [[mapa-do-projeto]] a cada nota nova.
 
-## Pendências do Diego (nota "Decisões pendentes", itens 27 a 34)
+## Pendências do Diego (nota "Decisões pendentes", itens 27 a 37)
 
 - **27.** Teste de cadastro em produção: criar UMA conta nova no site publicado e dizer se concluiu (o `POST /me/profile` agora confere o usuário no Auth; rollback é um clique na Vercel).
 - **28.** **Ganho A do CI pronto para aplicar** ([[ci-ganho-a-pronto]], filtro `^docs/`, fail-closed; o Reviewer achou um fail-open que já foi corrigido no #632). Workflow só ele cria.
@@ -33,6 +35,7 @@ Sobrescrito pelo Orchestrator ao fim de cada ordem (regravado pelo Spec em 26 e 
 - **31.** Falhas esporádicas do smoke: provável rede lenta e suspensão deste Mac; para descartar de vez, rodar o smoke de outra máquina ou usar o monitor externo.
 - **32.** A porta da `DATABASE_URL` de produção **não foi verificada**. O valor completo da `DATABASE_URL` de produção é segredo na Vercel; só a porta importa (`:6543` em modo transação ou `:5432` em modo sessão), e só o Diego pode lê-la ou dizê-la: não consegui ler pelo painel (a linha de produção aparece como segredo). O pool foi decidido com **max 3 por segurança nos dois modos**, decisão vetável do Orchestrator, já na `main` (#651). Se o Diego quiser um max maior, precisa dizer a porta; só ele troca a variável.
 - **33.** O portal "Supabase" do canvas está **deslogado**: sem o login, a ronda não consegue "Resume project" nem o Reviewer lê o uso; o login é só dele (ninguém usa a senha dele).
+- **37 (vetável):** a11y do admin (#658): sem `role="alert"` nos erros de campo (`aria-describedby` e foco, igual aos formulários de cliente). A tela do admin não foi verificada no navegador (exige login): conferir salvando uma cerveja vazia e um ajuste sem motivo, com o foco no primeiro campo com erro (conferência visual do admin, só o Diego).
 - **34 (resolvido, só registro):** o CI do #638 falhou por flake de rede do Docker no passo do Supabase local e passou ao repetir.
 - **Antes (16 a 26, ainda abertas):** e-mail de contato da Privacidade, versão de aceite 2026-12-15, encerramento (apagar dados), contraste sobre foto, decisão visual de performance, conta do monitor, dependências adiadas, página offline; mais as do [[plano-de-encerramento]] (backup, aceite dos ADRs, origem do frete, token do GitHub, chapéu do avatar, "Retirada" e "R$ 150", logo e arte, piso de 9 px, moldura da Geladeira, fotos de rótulos).
 
