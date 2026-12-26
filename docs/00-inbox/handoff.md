@@ -1,48 +1,44 @@
 ---
 tags: [handoff]
-atualizado: 2026-12-24
+atualizado: 2026-12-26
 ---
 
 # Handoff
 
-Sobrescrito pelo Orchestrator ao fim de cada ordem (regravado pelo Spec em 24/12 noite, a pedido). A próxima conversa começa lendo este arquivo, a daily mais recente ([[2026-12-24]]) e [[licoes-aprendidas]]. **Confirme o seu papel com `maestri list` antes de agir** (lição de 24/12).
+Sobrescrito pelo Orchestrator ao fim de cada ordem (regravado pelo Spec em 26/12, a pedido). A próxima conversa começa lendo este arquivo, a daily mais recente ([[2026-12-24]], com as seções "Depois da daily") e [[licoes-aprendidas]]. **Confirme o seu papel com `maestri list` antes de agir** (lição de 24/12).
 
-## Estado em 24/12 à noite
+## Estado em 26/12
 
-- **Auditoria final: "Ordem aprovada".** A `main` está em `fc6473c6` (de `4653aa7a` até aqui são os #604 a #623; lista em [[2026-12-24]]). Produção: `/health` com banco `up`, API em `e9a0ea2`, smoke 5 de 5.
-- **Incidente do dia:** o Supabase Free pausou o `leguele-beer` (~8 dias sem atividade); restaurado às 21:57Z por "Resume project", sem custo e sem perda de dados. O cron diário **não** evitou a pausa. Passos em [[runbook-de-incidentes]] (seção 3.1); explicação e prevenção em [[limites-e-custos-free]] e [[monitor-externo-health]].
-- **Entrou na `main` hoje:** keep-alive do Supabase no cron (hipótese, não prova), texto legal com data de nascimento (#611), roteiro de exclusão de conta por e-mail (#612), deps da API (#613), perf das boas-vindas (#614, #615), mensagem de 429, metadados, overrides do `pnpm audit`, `POST /me/profile` exigindo a conta no Auth (#616), testes de rotas protegidas e de foco visível, [[auditoria-de-consultas]], [[roteiro-de-conferencia-das-telas]].
-- **Prazo de 23/12 vencido:** ver [[plano-de-encerramento]], seção 0.2. O Diego define a nova data de entrega.
-- **Rondas de produção** (smoke com `/health`, CI da `main`, painel da Vercel só observando): a cada 30 minutos pelo Devops. Sem polling em laço; nunca forçar redeploy.
+- **`main` em `d688a4a7`**; **API em produção na `9e997fc`** (#636, JWKS com prazo) com `/health` em `database: up`; site em `9ea41e1` (#631, sitemap). Os PRs de 25 e 26/12 estão na daily: #625 a #627 (consumo medido, header do admin, 429 no admin) e #631 a #638 (sitemap, ganho A do CI, disparos simultâneos do cron, prazos do keep-alive, do `/health` e do JWKS, runbook dos modos de falha e a daily). A lista por assunto está em [[2026-12-24]].
+- **Incidente de 24/12 (Supabase pausado):** resolvido às 21:57Z; passos em [[runbook-de-incidentes]] (3.1 e os modos de falha novos); prevenção e monitor em [[monitor-externo-health]] e [[limites-e-custos-free]]. O keep-alive do cron é hipótese, não prova.
+- **Prazos em produção:** o `/health` responde "fora do ar" em 4 s (503), o keep-alive do cron tem prazo total de 5 s e as rotas autenticadas da API devolvem 503 `AUTH_UNAVAILABLE` em até 3 s mais um retry (o login em si é no Supabase); todo caminho que sai do processo tem prazo ([[licoes-aprendidas]]).
+- **Rondas do Devops desta máquina ficaram intermitentes:** o Mac suspende no meio dos comandos (medido em 1054 s numa ronda de 26/12) e a leitura sai vazia; falhas do smoke mudam de rota a cada rodada. **Provavelmente não é queda de produção** (as travadas de 25 e 26/12 não foram provadas), mas deixa buracos de horas sem conferir o CI e os painéis (itens 30 e 31).
+- **Prazo de 23/12 vencido, segundo a daily de 24/12:** o Diego define a nova data de entrega ([[plano-de-encerramento]], seção 0.2).
 
 ## Próximos passos
 
-1. **Diego:** responder os itens 16 a 27 abaixo; o mais curto e útil agora é o **27** (criar uma conta de teste no site publicado e dizer se o cadastro concluiu; rollback é um clique na Vercel).
-2. **Diego confere as telas** pelo [[roteiro-de-conferencia-das-telas]] e devolve a lista numerada; o Front e o Back corrigem em PRs pequenos, em lote por tema (100 deploys por dia no Hobby).
-3. **Spec:** conferir e corrigir o [[inventario-telas]] (as rotas `/conta/dados-pessoais` e a edição de endereço existem no código); atualizar o [[mapa-do-projeto]] a cada nota nova.
-4. **Devops:** manter as rondas; anotar na [[checklist-producao]] o monitor externo quando o Diego criar a conta.
-5. **Orchestrator:** novo cronograma depois da nova data; limpeza final (revogar o token do GitHub, apagar segredos temporários) e dados de demonstração ao encerrar.
+1. **Diego:** responder os itens 27 a 34 abaixo. Os que destravam trabalho agora são o **32** (porta da `DATABASE_URL`) e o **28** (aplicar o ganho A do CI).
+2. **Diego confere as telas** pelo [[roteiro-de-conferencia-das-telas]] e devolve a lista numerada; Front e Back corrigem em PRs pequenos, em lote por tema (100 deploys por dia no Hobby).
+3. **Orchestrator:** com a resposta do item 32, decidir o merge do ajuste do pool (parado até lá); novo cronograma depois da nova data; limpeza final (revogar o token do GitHub, apagar segredos temporários) e dados de demonstração ao encerrar.
+4. **Devops:** rondas só confiáveis com o Mac acordado ou com o monitor externo (item 30); anotar na [[checklist-producao]] o monitor quando existir.
+5. **Spec:** conferir e corrigir o [[inventario-telas]] (rotas `/conta/dados-pessoais` e edição de endereço que o código tem); manter o [[mapa-do-projeto]] a cada nota nova.
 
-## Pendências do Diego (nota "Decisões pendentes", itens 16 a 27)
+## Pendências do Diego (nota "Decisões pendentes", itens 27 a 34)
 
-- **16.** E-mail de contato da Privacidade (`apps/web/src/content/legal.ts`): confirmar se é o certo.
-- **17.** Versão de aceite mantida em `2026-12-15` (vetável): se quiser aceite fiel, subir web e API para `2026-12-24`.
-- **18.** Encerramento: apagar Auth e tabelas **ou** excluir o projeto Supabase (pausar não vale); escolher a data.
-- **19.** Contraste de texto sobre foto (boas-vindas, entrar, criar conta, produto, catálogo): só o olho dele prova.
-- **20.** Performance (decisão visual): produto com LCP de 2,6 s e fundo de barris de 94 KB; conferir o fundo das boas-vindas em tela larga.
-- **21.** CI (só ele cria workflow): passo do bundle da Vercel, `audit.yml` ([[pnpm-audit-no-ci-passo-a-passo]]) e ganhos A, C1 e C2 ([[ci-ganhos-de-tempo]]).
-- **22.** Conta do monitor externo (UptimeRobot ou Better Stack) e conferir se o Supabase avisa por e-mail antes de pausar.
-- **23.** Endurecimento opcional do `POST /me/profile` (já feito no #616).
-- **24.** Dependências com versão maior adiadas: helmet 9, prisma 8, TypeScript 7, Supabase CLI 3.
-- **25.** Página offline ou service worker: precisa de arte e texto de marca.
-- **26.** Consultas da API: só informativo (nada a ganhar no volume real).
-- **27.** Teste de cadastro em produção (depois do deploy do #616).
-- **Mais, do [[plano-de-encerramento]]:** backup (plano e 1º dump), aceite ou veto do ADR-019 e do ADR-025 ([[aceite-adrs-019-e-025]]), origem do frete em `/admin/entrega`, revogar o token do GitHub, chapéu do avatar, "Retirada" e "R$ 150" fixo nos textos, logo e arte, piso de 9 px, moldura da Geladeira, fotos de rótulos (LB-124), textos de sabor ([[textos-de-sabor-propostos]]) e decidir a exclusão e exportação de conta ([[estimativa-excluir-conta]]).
+- **27.** Teste de cadastro em produção: criar UMA conta nova no site publicado e dizer se concluiu (o `POST /me/profile` agora confere o usuário no Auth; rollback é um clique na Vercel).
+- **28.** **Ganho A do CI pronto para aplicar** ([[ci-ganho-a-pronto]], filtro `^docs/`, fail-closed; o Reviewer achou um fail-open que já foi corrigido no #632). Workflow só ele cria.
+- **29.** Sitemap só com `/termos` e `/privacidade`, por causa do age gate (decisão vetável do Orchestrator).
+- **30.** Rondas cegas quando o Mac suspende: manter o Mac acordado (`caffeinate -i` ou Ajustes de energia), monitor externo ou aceitar.
+- **31.** Falhas esporádicas do smoke: provável rede lenta e suspensão deste Mac; para descartar de vez, rodar o smoke de outra máquina ou usar o monitor externo.
+- **32.** **Porta da `DATABASE_URL` de produção** na Vercel (`leguele-api`): `:6543` (transação) ou `:5432` (sessão). A porta não é segredo; não mande senha nem host. **O PR do pool de conexões está parado até essa resposta.**
+- **33.** O portal "Supabase" do canvas está **deslogado**: sem o login, a ronda não consegue "Resume project" nem o Reviewer lê o uso; o login é só dele (ninguém usa a senha dele).
+- **34 (resolvido, só registro):** o CI do #638 falhou por flake de rede do Docker no passo do Supabase local e passou ao repetir.
+- **Antes (16 a 26, ainda abertas):** e-mail de contato da Privacidade, versão de aceite 2026-12-15, encerramento (apagar dados), contraste sobre foto, decisão visual de performance, conta do monitor, dependências adiadas, página offline; mais as do [[plano-de-encerramento]] (backup, aceite dos ADRs, origem do frete, token do GitHub, chapéu do avatar, "Retirada" e "R$ 150", logo e arte, piso de 9 px, moldura da Geladeira, fotos de rótulos).
 
 ## Ambiente e acessos
 
 - Repositório principal em `~/leguele/lb-data-priv/Código` (`main`, só leitura); worktrees irmãos em `~/leguele/`; imagens em `~/leguele/lb-data-priv/Imagens`. Portais do Maestri: "Leguelé iPhone 390" = localhost, "Leguelé Android" = site publicado.
-- Produção: site `leguele-web.vercel.app`, API `leguele-api.vercel.app` (Hobby, [[vercel-projetos-e-cron]]), Supabase `leguele-beer` (Free). Script de smoke fora do git em `~/leguele/scripts/smoke-producao.sh`.
+- Produção: site `leguele-web.vercel.app`, API `leguele-api.vercel.app` (Hobby, [[vercel-projetos-e-cron]]), Supabase `leguele-beer` (Free). Smoke fora do git em `~/leguele/scripts/smoke-producao.sh`.
 - **Só o Orchestrator faz push e merge**; agentes não criam nem revogam tokens; nenhum agente entra no painel do Supabase com a credencial do Diego sem ordem dele.
 
 ## Regras permanentes (da ordem do redesign, seguem valendo)
