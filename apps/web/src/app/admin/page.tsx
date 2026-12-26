@@ -86,8 +86,8 @@ export default async function Admin() {
       </header>
 
       {resultado.tipo === "erro" ? (
-        <div role="alert" className="flex flex-col items-center gap-3 py-8 text-center">
-          <p>Não foi possível carregar o resumo.</p>
+        <div className="flex flex-col items-center gap-3 py-8 text-center">
+          <p role="alert">Não foi possível carregar o resumo.</p>
           <Link
             data-tentar-de-novo
             href="/admin"
