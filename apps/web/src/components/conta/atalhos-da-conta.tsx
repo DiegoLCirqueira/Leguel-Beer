@@ -14,11 +14,13 @@ export function textoDosEnderecos(quantidade: number): string {
 type Props = {
   /** Quantidade de endereços; indefinida quando a lista não pôde ser lida. */
   enderecos?: number;
+  /** A lista de endereços falhou: o cartão avisa em vez de calar; tocar nele abre a lista, que tem Tentar de novo. */
+  erroEnderecos?: boolean;
   ultimoPedido?: PedidoDaLista;
 };
 
 /** Os dois cartões lado a lado da Conta: Meus endereços e Meus pedidos (cada um inteiro é um toque). */
-export function AtalhosDaConta({ enderecos, ultimoPedido }: Props) {
+export function AtalhosDaConta({ enderecos, erroEnderecos = false, ultimoPedido }: Props) {
   return (
     <div className="grid grid-cols-2 gap-3">
       <Link href="/conta/enderecos" className={CLASSE_DO_CARTAO}>
@@ -29,6 +31,10 @@ export function AtalhosDaConta({ enderecos, ultimoPedido }: Props) {
         <span className="text-lg font-bold leading-tight">Meus endereços</span>
         {enderecos !== undefined ? (
           <span className="text-sm text-texto-suave">{textoDosEnderecos(enderecos)}</span>
+        ) : erroEnderecos ? (
+          <span className="text-sm text-texto-suave">
+            Não foi possível carregar seus endereços agora.
+          </span>
         ) : null}
       </Link>
       <Link href="/conta/pedidos" className={CLASSE_DO_CARTAO}>

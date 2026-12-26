@@ -71,6 +71,7 @@ export default async function Conta() {
         <CartaoMeusDados perfil={dados} />
         <AtalhosDaConta
           {...(enderecos.tipo === "ok" ? { enderecos: enderecos.enderecos.length } : {})}
+          erroEnderecos={enderecos.tipo === "erro"}
           {...(pedidos[0] ? { ultimoPedido: pedidos[0] } : {})}
         />
         <PedidosRecentes pedidos={pedidos} erro={recentes.tipo === "erro"} />

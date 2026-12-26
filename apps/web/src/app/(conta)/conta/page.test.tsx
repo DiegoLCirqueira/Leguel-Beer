@@ -193,6 +193,26 @@ describe("/conta (Conta rica)", () => {
     expect(screen.getByRole("button", { name: "Sair da conta" })).toBeInTheDocument();
   });
 
+  it("erro no perfil oferece Tentar de novo dentro do cartão de dados", async () => {
+    buscarPerfil.mockResolvedValue({ tipo: "erro" });
+    render(await Conta());
+
+    const cartao = screen.getByRole("region", { name: "Meus dados" });
+    expect(within(cartao).getByRole("link", { name: "Tentar de novo" })).toHaveAttribute(
+      "href",
+      "/conta",
+    );
+  });
+
+  it("erro nos endereços avisa no cartão em vez de sumir calado, e o cartão segue levando à lista", async () => {
+    buscarEnderecos.mockResolvedValue({ tipo: "erro" });
+    render(await Conta());
+
+    const cartao = screen.getByRole("link", { name: /Meus endereços/ });
+    expect(cartao).toHaveAttribute("href", "/conta/enderecos");
+    expect(cartao).toHaveTextContent("Não foi possível carregar seus endereços agora.");
+  });
+
   it("'Sair da conta' é um botão que envia o formulário de saída", async () => {
     render(await Conta());
 
