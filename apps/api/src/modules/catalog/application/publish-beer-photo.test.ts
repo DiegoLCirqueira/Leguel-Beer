@@ -211,4 +211,73 @@ describe("PublishBeerPhoto", () => {
       expect(storage.published.size).toBe(0);
     });
   });
+
+  describe("foto inválida com o armazenamento falhando ao apagar o envio", () => {
+    const naoEWebp = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+
+    it("arquivo que não é WebP: segue INVALID_PHOTO (e não 503) e nada é publicado", async () => {
+      storage.uploads.set(path, naoEWebp);
+      storage.failDelete = true;
+
+      await expect(run()).rejects.toBeInstanceOf(InvalidPhotoError);
+
+      expect(storage.published.size).toBe(0);
+    });
+
+    it("arquivo acima do teto (Content-Length): segue INVALID_PHOTO", async () => {
+      storage.uploads.set(path, webp(FOTO_TAMANHO_MAXIMO_BYTES + 1));
+      storage.failDelete = true;
+
+      await expect(run()).rejects.toBeInstanceOf(InvalidPhotoError);
+    });
+
+    it("WebP acima do teto com o armazenamento sem teto: segue INVALID_PHOTO", async () => {
+      storage.ignoreMax = true;
+      storage.uploads.set(path, webp(FOTO_TAMANHO_MAXIMO_BYTES + 1));
+      storage.failDelete = true;
+
+      await expect(run()).rejects.toBeInstanceOf(InvalidPhotoError);
+    });
+
+    it("a falha da limpeza é avisada uma vez, com o erro", async () => {
+      storage.uploads.set(path, naoEWebp);
+      storage.failDelete = true;
+      const falhas: unknown[] = [];
+      const comAviso = new PublishBeerPhoto(
+        beers.repository,
+        uploads,
+        storage,
+        () => NOW,
+        () => "foto-nova",
+        (erro) => falhas.push(erro),
+      );
+
+      await expect(
+        comAviso.execute({ beerId: BEER_ID, adminId: ADMIN, token: TOKEN, path }),
+      ).rejects.toBeInstanceOf(InvalidPhotoError);
+
+      expect(falhas).toHaveLength(1);
+      expect(falhas[0]).toBeInstanceOf(PhotoStorageUnavailableError);
+    });
+
+    it("com o armazenamento respondendo, apaga o envio inválido e ninguém é avisado", async () => {
+      storage.uploads.set(path, naoEWebp);
+      const falhas: unknown[] = [];
+      const comAviso = new PublishBeerPhoto(
+        beers.repository,
+        uploads,
+        storage,
+        () => NOW,
+        () => "foto-nova",
+        (erro) => falhas.push(erro),
+      );
+
+      await expect(
+        comAviso.execute({ beerId: BEER_ID, adminId: ADMIN, token: TOKEN, path }),
+      ).rejects.toBeInstanceOf(InvalidPhotoError);
+
+      expect(storage.deleted).toEqual([path]);
+      expect(falhas).toEqual([]);
+    });
+  });
 });

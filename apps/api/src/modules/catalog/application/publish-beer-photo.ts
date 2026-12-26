@@ -46,18 +46,25 @@ export class PublishBeerPhoto {
     if (!bytes) throw new InvalidPhotoError();
     // Acima do teto o armazenamento recusa pelo Content-Length, sem baixar; os bytes decidem o resto.
     if (bytes === "too-large" || bytes.length > FOTO_TAMANHO_MAXIMO_BYTES || !ehWebp(bytes)) {
-      await this.storage.deleteUpload(input.path, input.token);
+      // A foto é inválida, e é isso que o admin precisa ouvir: apagar o envio é limpeza e, se o Storage
+      // falhar agora, o INVALID_PHOTO não vira 503 (o arquivo sobra no bucket privado até uma limpeza).
+      await this.cleanUpload(input);
       throw new InvalidPhotoError();
     }
 
     const url = await this.storage.publish(`${this.newName()}.webp`, bytes, input.token);
     // A foto pública já existe: apagar o envio é limpeza. Se falhar, a cerveja ainda recebe a imagem (o
     // envio sobra no bucket privado (~40 KB) até uma limpeza); derrubar o pedido aqui deixaria um arquivo público órfão.
+    await this.cleanUpload(input);
+    return this.beers.setImage(input.beerId, url);
+  }
+
+  /** Apaga o envio do bucket privado sem nunca lançar: a falha vai para onCleanupFailure. */
+  private async cleanUpload(input: PublishBeerPhotoInput): Promise<void> {
     try {
       await this.storage.deleteUpload(input.path, input.token);
     } catch (error) {
       this.onCleanupFailure(error);
     }
-    return this.beers.setImage(input.beerId, url);
   }
 }
