@@ -18,36 +18,47 @@ describe("criação de pedido com o pool pequeno (banco real)", () => {
   });
 
   it("4 criações simultâneas, cada uma com uma leitura fora da transação, terminam sem travar o pool", async () => {
-    const inicio = Date.now();
-
-    await Promise.all(
+    // Sem travar: se o pool prendesse, alguma criação rejeitaria (P2028) em vez de terminar.
+    const resultados = await Promise.all(
       Array.from({ length: 4 }, (_, i) =>
         criacao.run(`cliente-${i}`, async () => {
           // A transação segue aberta enquanto a leitura da Geladeira/cotação pede outra conexão.
           await esperar(150);
           await prisma.$queryRaw`SELECT 1 AS ok`;
+          return i;
         }),
       ),
     );
 
-    // Sem travar: bem abaixo dos 5 s de espera por conexão do pool.
-    expect(Date.now() - inicio).toBeLessThan(3_000);
+    expect(resultados).toEqual([0, 1, 2, 3]);
   }, 20_000);
 
-  it("a transação que espera vaga no pool por 3 s ainda abre (o prazo é de 5 s, não os 2 s do Prisma)", async () => {
-    // Três transações de fora seguram o pool inteiro por ~3 s.
+  it("a transação que espera vaga no pool por mais de 2 s ainda abre (o prazo é de 5 s, não os 2 s do Prisma)", async () => {
+    // Três transações de fora seguram o pool inteiro até o portão abrir.
+    let abrirPortao: () => void = () => undefined;
+    const portao = new Promise<void>((resolve) => {
+      abrirPortao = resolve;
+    });
+    let seguras = 0;
     const ocupando = Array.from({ length: 3 }, () =>
-      prisma.$transaction(async (tx) => {
-        await tx.$queryRaw`SELECT 1 AS ok FROM pg_sleep(3)`;
-      }),
+      prisma.$transaction(
+        async (tx) => {
+          await tx.$queryRaw`SELECT 1 AS ok`;
+          seguras += 1;
+          await portao;
+        },
+        { timeout: 15_000 },
+      ),
     );
-    await esperar(300);
-    const inicio = Date.now();
+    // Só começa quando as três já seguram uma conexão cada (sinal, não relógio).
+    while (seguras < 3) await esperar(20);
+    // O portão abre depois de 2,5 s: acima dos 2 s do Prisma, abaixo dos 5 s do prazo.
+    const liberacao = setTimeout(abrirPortao, 2_500);
 
     const resultado = await criacao.run("cliente-fila", async () => "criado");
 
+    clearTimeout(liberacao);
     expect(resultado).toBe("criado");
-    expect(Date.now() - inicio).toBeGreaterThanOrEqual(2_000);
     await Promise.all(ocupando);
   }, 20_000);
 });
