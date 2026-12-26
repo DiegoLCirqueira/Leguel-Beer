@@ -29,12 +29,16 @@ describe("EtapasDoPedido: a linha entre as etapas", () => {
       <EtapasDoPedido
         pedido={{
           status: "cancelado",
-          historico: [{ status: "pago", em: "2026-11-09T19:31:00.000Z" }],
+          historico: [
+            { status: "aguardando-pagamento", em: "2026-11-09T19:30:00.000Z" },
+            { status: "pago", em: "2026-11-09T19:31:00.000Z" },
+          ],
         }}
       />,
     );
 
     expect(ligacoes()).toEqual(["alcancada", "cancelada"]);
+    expect(screen.getAllByRole("listitem")).toHaveLength(3);
   });
 
   it("a linha é só decoração: fica fora da árvore de acessibilidade e a lista segue com 5 etapas", () => {

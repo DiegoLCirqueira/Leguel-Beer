@@ -36,7 +36,18 @@ function etapasDo(pedido: Pick<PedidoDoCliente, "status" | "historico">): Etapa[
   }));
 }
 
-/** As etapas do pedido em linha: concluídas em verde, a atual em destaque e as por vir apagadas. */
+/** A linha que chega a uma etapa: verde se a etapa foi alcançada, vermelha no cancelado, cinza se por vir. */
+const LIGACAO: Record<Etapa["estado"], "alcancada" | "futura" | "cancelada"> = {
+  concluida: "alcancada",
+  atual: "alcancada",
+  futura: "futura",
+  cancelada: "cancelada",
+};
+
+/**
+ * As etapas do pedido em linha: concluídas em verde, a atual em destaque e as por vir apagadas, ligadas
+ * por uma linha (verde até a atual, cinza depois, vermelha no cancelado; só decoração).
+ */
 export function EtapasDoPedido({
   pedido,
 }: {
@@ -44,29 +55,43 @@ export function EtapasDoPedido({
 }) {
   const etapas = etapasDo(pedido);
   return (
-    <ol aria-label="Andamento do pedido" className="flex items-start justify-between gap-1">
-      {etapas.map(({ status, estado }) => {
+    <ol aria-label="Andamento do pedido" className="isolate flex items-start justify-between gap-1">
+      {etapas.map(({ status, estado }, indice) => {
         const Icone = estado === "concluida" ? Check : ICONE[status];
         return (
           <li
             key={status}
             data-etapa={estado}
             {...(estado === "atual" ? { "aria-current": "step" as const } : {})}
-            className="flex min-w-0 flex-1 flex-col items-center gap-1 text-center text-xs"
+            className="relative flex min-w-0 flex-1 flex-col items-center gap-1 text-center text-xs"
           >
-            <span
-              aria-hidden="true"
-              className={cn(
-                "flex items-center justify-center rounded-full border-2",
-                estado === "atual"
-                  ? "size-11 border-primaria bg-primaria/20 text-primaria"
-                  : "size-9",
-                estado === "concluida" && "border-primaria bg-primaria text-fundo",
-                estado === "futura" && "border-borda text-texto-suave",
-                estado === "cancelada" && "border-erro bg-erro/20 text-erro",
-              )}
-            >
-              <Icone className="size-5" />
+            {indice > 0 ? (
+              <span
+                aria-hidden="true"
+                data-ligacao={LIGACAO[estado]}
+                className={cn(
+                  "absolute right-1/2 top-[21px] -z-10 h-0.5 w-full",
+                  LIGACAO[estado] === "alcancada" && "bg-primaria",
+                  LIGACAO[estado] === "futura" && "bg-borda",
+                  LIGACAO[estado] === "cancelada" && "bg-erro",
+                )}
+              />
+            ) : null}
+            <span className="flex h-11 items-center">
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "flex items-center justify-center rounded-full border-2 bg-fundo",
+                  estado === "atual"
+                    ? "size-11 border-primaria bg-gradient-to-b from-primaria/20 to-primaria/20 text-primaria"
+                    : "size-9",
+                  estado === "concluida" && "border-primaria bg-primaria text-fundo",
+                  estado === "futura" && "border-borda text-texto-suave",
+                  estado === "cancelada" && "border-erro bg-erro/20 text-erro",
+                )}
+              >
+                <Icone className="size-5" />
+              </span>
             </span>
             <span
               className={cn(
