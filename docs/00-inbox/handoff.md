@@ -23,7 +23,7 @@ Sobrescrito pelo Orchestrator ao fim de cada ordem (regravado pelo Spec em 26 e 
 2. **Diego confere as telas** pelo [[roteiro-de-conferencia-das-telas]] e devolve a lista numerada; Front e Back corrigem em PRs pequenos, em lote por tema (100 deploys por dia no Hobby).
 3. **Orchestrator:** merge do #659 quando o CI passar e o SHA na daily; PR desta daily; novo cronograma depois da nova data; limpeza final (revogar o token do GitHub, apagar segredos temporários) e dados de demonstração ao encerrar.
 4. **Front:** PR igual ao #659 (`role="alert"` só no texto) para loja, conta e produto (~11 pontos).
-5. **Devops:** ler o cron de 27/12 às 07:23Z (painel Cron Jobs; o keep-alive ainda é hipótese); rondas só confiáveis com o Mac acordado ou com o monitor externo (item 30); anotar na [[checklist-producao]] o monitor quando existir.
+5. **Devops:** ler o cron de 27/12 às 07:23Z (Logs do leguele-api, filtrando `/cron/expirar-pedidos`; o painel Cron Jobs mostra só o status; o keep-alive ainda é hipótese); rondas só confiáveis com o Mac acordado ou com o monitor externo (item 30); anotar na [[checklist-producao]] o monitor quando existir.
 6. **Spec:** conferir e corrigir o [[inventario-telas]] (rotas `/conta/dados-pessoais` e edição de endereço que o código tem); manter o [[mapa-do-projeto]] a cada nota nova.
 
 ## Pendências do Diego (nota "Decisões pendentes", itens 27 a 37)
