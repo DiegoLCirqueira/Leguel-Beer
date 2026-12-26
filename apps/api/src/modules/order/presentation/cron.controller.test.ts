@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ProjectKeepAlive } from "../../../common/keep-alive/project-keep-alive.js";
 import type { AppLogger } from "../../../common/logging/app-logger.js";
 import type { ExpireDueOrders } from "../application/expire-due-orders.js";
-import { CronController } from "./cron.controller.js";
+import { CronController, KEEP_ALIVE_DEADLINE_MS } from "./cron.controller.js";
 
 function controller(
   secret: string,
@@ -125,6 +125,44 @@ describe("CronController", () => {
     });
 
     expect(await cron.expire("Bearer segredo")).toEqual({ expirados: 2, falhas: 0 });
+  });
+
+  describe("prazo total do keep-alive", () => {
+    afterEach(() => vi.useRealTimers());
+
+    it("um ping que nunca resolve não segura a resposta: o cron responde com o resultado da expiração no prazo", async () => {
+      vi.useFakeTimers();
+      const { cron } = controller("segredo", [], 2, { ping: () => new Promise<void>(() => {}) });
+      let resposta: unknown;
+      const pendente = cron.expire("Bearer segredo").then((r) => (resposta = r));
+
+      await vi.advanceTimersByTimeAsync(KEEP_ALIVE_DEADLINE_MS - 1);
+      expect(resposta).toBeUndefined();
+      await vi.advanceTimersByTimeAsync(1);
+      await pendente;
+
+      expect(resposta).toEqual({ expirados: 2, falhas: 0 });
+    });
+
+    it("o prazo é curto (até 5 s) e a expiração não espera nem depende dele", async () => {
+      expect(KEEP_ALIVE_DEADLINE_MS).toBeLessThanOrEqual(5000);
+      vi.useFakeTimers();
+      const { cron, calls } = controller("segredo", [], 1, {
+        ping: () => new Promise<void>(() => {}),
+      });
+
+      void cron.expire("Bearer segredo");
+
+      expect(calls).toEqual([1]);
+    });
+
+    it("com o ping rápido responde na hora e não deixa temporizador pendente", async () => {
+      vi.useFakeTimers();
+      const { cron } = controller("segredo", [], 3);
+
+      expect(await cron.expire("Bearer segredo")).toEqual({ expirados: 3, falhas: 0 });
+      expect(vi.getTimerCount()).toBe(0);
+    });
   });
 
   it("avisa no boot que o cron fica mudo quando o segredo falta em produção", () => {

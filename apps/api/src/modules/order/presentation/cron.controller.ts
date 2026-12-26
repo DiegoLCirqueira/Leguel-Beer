@@ -12,6 +12,25 @@ import { Public } from "../../account/presentation/access.decorators.js";
 import { ExpireDueOrders } from "../application/expire-due-orders.js";
 import { CRON_SECRET } from "../order.tokens.js";
 
+/**
+ * Prazo total do keep-alive: o cron responde mesmo que o ping nunca volte. O ping já tem prazo por
+ * chamada (3 s); este é a rede de segurança, e a resposta nunca espera mais que isso por ele.
+ */
+export const KEEP_ALIVE_DEADLINE_MS = 5000;
+
+/** Espera o keep-alive no máximo `KEEP_ALIVE_DEADLINE_MS`; nunca lança e não deixa temporizador aberto. */
+async function keepAliveWithinDeadline(keepAlive: ProjectKeepAlive): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const deadline = new Promise<void>((resolve) => {
+    timer = setTimeout(resolve, KEEP_ALIVE_DEADLINE_MS);
+  });
+  try {
+    await Promise.race([keepAlive.ping().catch(() => undefined), deadline]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /** Tamanho mínimo recomendado do segredo (documentado no README da API). */
 const MIN_SECRET_LENGTH = 32;
 
@@ -56,7 +75,7 @@ export class CronController {
     // O keep-alive do Supabase roda junto e nunca derruba o cron: sem ele, o plano Free pausa o projeto.
     const [{ expired, failures }] = await Promise.all([
       this.expireDueOrders.execute(),
-      this.keepAlive.ping().catch(() => undefined),
+      keepAliveWithinDeadline(this.keepAlive),
     ]);
     for (const { orderId, error } of failures) {
       // Só o id do pedido e o tipo do erro: a mensagem pode carregar dado do cliente.
