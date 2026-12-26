@@ -1,25 +1,26 @@
 ---
 tags: [handoff]
-atualizado: 2026-12-26
+atualizado: 2026-12-27
 ---
 
 # Handoff
 
-Sobrescrito pelo Orchestrator ao fim de cada ordem (regravado pelo Spec em 26/12, a pedido). A próxima conversa começa lendo este arquivo, a daily mais recente ([[2026-12-24]], com as seções "Depois da daily") e [[licoes-aprendidas]]. **Confirme o seu papel com `maestri list` antes de agir** (lição de 24/12).
+Sobrescrito pelo Orchestrator ao fim de cada ordem (regravado pelo Spec em 26 e 27/12, a pedido). A próxima conversa começa lendo este arquivo, a daily mais recente ([[2026-12-24]], com as seções "Depois da daily") e [[licoes-aprendidas]]. **Confirme o seu papel com `maestri list` antes de agir** (lição de 24/12).
 
-## Estado em 26/12
+## Estado em 26/12 à noite (e 27/12)
 
-- **`main` em `d688a4a7`**; **API em produção na `9e997fc`** (#636, JWKS com prazo) com `/health` em `database: up`; site em `9ea41e1` (#631, sitemap). Os PRs de 25 e 26/12 estão na daily: #625 a #627 (consumo medido, header do admin, 429 no admin) e #631 a #638 (sitemap, ganho A do CI, disparos simultâneos do cron, prazos do keep-alive, do `/health` e do JWKS, runbook dos modos de falha e a daily). A lista por assunto está em [[2026-12-24]].
+- **`main` em `0233439b`**; **API em produção na `47d1a34`** (#651, pool do Prisma) com `/health` em `database: up`. Entraram depois do handoff anterior: #650 (foco depois de "Tentar de novo" e alerta da Geladeira), **#651 (pool de no máximo 3 conexões e 1 criação de pedido por vez)** e #652 (runbook do pool). O **#653 (`/health` com prazo de 6 s, hoje 4 s) está aberto**, com o CI rodando, e **não está na `main`**. A lista por assunto está em [[2026-12-24]].
+- **Pool:** a primeira versão (`max - 1`) estava errada porque cada criação segura 2 conexões; o teste de **carga leve** no CI achou, e o resultado final é pool de 3 e 1 criação por vez ([[licoes-aprendidas]]). Hipótese não medida: o `/health` lento (~4 s em duas leituras de 26/12) vem de conexão fria do pool depois de inatividade.
 - **Incidente de 24/12 (Supabase pausado):** resolvido às 21:57Z; passos em [[runbook-de-incidentes]] (3.1 e os modos de falha novos); prevenção e monitor em [[monitor-externo-health]] e [[limites-e-custos-free]]. O keep-alive do cron é hipótese, não prova.
-- **Prazos em produção:** o `/health` responde "fora do ar" em 4 s (503), o keep-alive do cron tem prazo total de 5 s e as rotas autenticadas da API devolvem 503 `AUTH_UNAVAILABLE` em até 3 s mais um retry (o login em si é no Supabase); todo caminho que sai do processo tem prazo ([[licoes-aprendidas]]).
+- **Prazos em produção:** o `/health` responde "fora do ar" em 4 s (503; o #653 propõe 6 s), o keep-alive do cron tem prazo total de 5 s e as rotas autenticadas da API devolvem 503 `AUTH_UNAVAILABLE` em até 3 s mais um retry (o login em si é no Supabase); todo caminho que sai do processo tem prazo ([[licoes-aprendidas]]).
 - **Rondas do Devops desta máquina ficaram intermitentes:** o Mac suspende no meio dos comandos (medido em 1054 s numa ronda de 26/12) e a leitura sai vazia; falhas do smoke mudam de rota a cada rodada. **Provavelmente não é queda de produção** (as travadas de 25 e 26/12 não foram provadas), mas deixa buracos de horas sem conferir o CI e os painéis (itens 30 e 31).
 - **Prazo de 23/12 vencido, segundo a daily de 24/12:** o Diego define a nova data de entrega ([[plano-de-encerramento]], seção 0.2).
 
 ## Próximos passos
 
-1. **Diego:** responder os itens 27 a 34 abaixo. Os que destravam trabalho agora são o **32** (porta da `DATABASE_URL`) e o **28** (aplicar o ganho A do CI).
+1. **Diego:** responder os itens 27 a 34 abaixo. Os que destravam trabalho agora são o **28** (aplicar o ganho A do CI) e o **32** (porta da `DATABASE_URL`); o pool já entrou (#651), então confirmar a porta continua valendo para o risco de conexões somadas.
 2. **Diego confere as telas** pelo [[roteiro-de-conferencia-das-telas]] e devolve a lista numerada; Front e Back corrigem em PRs pequenos, em lote por tema (100 deploys por dia no Hobby).
-3. **Orchestrator:** com a resposta do item 32, decidir o merge do ajuste do pool (parado até lá); novo cronograma depois da nova data; limpeza final (revogar o token do GitHub, apagar segredos temporários) e dados de demonstração ao encerrar.
+3. **Orchestrator:** merge do #653 quando o CI passar; conferir a porta do item 32 com o Diego; novo cronograma depois da nova data; limpeza final (revogar o token do GitHub, apagar segredos temporários) e dados de demonstração ao encerrar.
 4. **Devops:** rondas só confiáveis com o Mac acordado ou com o monitor externo (item 30); anotar na [[checklist-producao]] o monitor quando existir.
 5. **Spec:** conferir e corrigir o [[inventario-telas]] (rotas `/conta/dados-pessoais` e edição de endereço que o código tem); manter o [[mapa-do-projeto]] a cada nota nova.
 
@@ -30,7 +31,7 @@ Sobrescrito pelo Orchestrator ao fim de cada ordem (regravado pelo Spec em 26/12
 - **29.** Sitemap só com `/termos` e `/privacidade`, por causa do age gate (decisão vetável do Orchestrator).
 - **30.** Rondas cegas quando o Mac suspende: manter o Mac acordado (`caffeinate -i` ou Ajustes de energia), monitor externo ou aceitar.
 - **31.** Falhas esporádicas do smoke: provável rede lenta e suspensão deste Mac; para descartar de vez, rodar o smoke de outra máquina ou usar o monitor externo.
-- **32.** **Porta da `DATABASE_URL` de produção** na Vercel (`leguele-api`): `:6543` (transação) ou `:5432` (sessão). A porta não é segredo; não mande senha nem host. **O PR do pool de conexões está parado até essa resposta.**
+- **32.** **Porta da `DATABASE_URL` de produção** na Vercel (`leguele-api`): `:6543` (transação) ou `:5432` (sessão). A porta não é segredo; não mande senha nem host. **O pool já entrou (#651); a porta confirma o risco de conexões somadas das instâncias no pooler do Supabase Free.**
 - **33.** O portal "Supabase" do canvas está **deslogado**: sem o login, a ronda não consegue "Resume project" nem o Reviewer lê o uso; o login é só dele (ninguém usa a senha dele).
 - **34 (resolvido, só registro):** o CI do #638 falhou por flake de rede do Docker no passo do Supabase local e passou ao repetir.
 - **Antes (16 a 26, ainda abertas):** e-mail de contato da Privacidade, versão de aceite 2026-12-15, encerramento (apagar dados), contraste sobre foto, decisão visual de performance, conta do monitor, dependências adiadas, página offline; mais as do [[plano-de-encerramento]] (backup, aceite dos ADRs, origem do frete, token do GitHub, chapéu do avatar, "Retirada" e "R$ 150", logo e arte, piso de 9 px, moldura da Geladeira, fotos de rótulos).
