@@ -1,5 +1,5 @@
 import type { PedidoCriado } from "@leguele/shared";
-import { POOL_LIMITS } from "../../../common/prisma/pool-config.js";
+import { POOL_LIMITS, maxConcurrentCreations } from "../../../common/prisma/pool-config.js";
 import type { PrismaService } from "../../../common/prisma/prisma.service.js";
 import { isUniqueViolation } from "../../../common/prisma/unique-violation.js";
 import type { Prisma } from "../../../generated/prisma/client.js";
@@ -17,13 +17,11 @@ const TRANSACTION_TIMEOUT_MS = 15_000;
 /** Espera por uma conexão do pool para abrir a transação: igual ao prazo de conexão do pool (o padrão do Prisma é 2 s). */
 const TRANSACTION_MAX_WAIT_MS = 5_000;
 /**
- * Criações simultâneas por instância. Cada uma segura uma conexão na transação e, lá dentro, a Geladeira
- * e a cotação leem pelo pool em OUTRA conexão: precisa de 2 por criação. Para o pool nunca ficar todo
- * preso por transações que esperam a segunda conexão (travada até o prazo do pool), as criações são
- * no máximo `max - 1` (2 com o pool de 3), e sobra sempre uma conexão para a leitura de quem já está
- * dentro. As demais esperam nesta fila, antes de abrir a transação, e o resto da API ainda tem conexão.
+ * Criações simultâneas por instância, a partir do pool (`maxConcurrentCreations`: 1 com o pool de 3).
+ * Cada uma ocupa 2 conexões, a da transação e a da leitura da Geladeira/cotação lá dentro, e o resto da
+ * API precisa de pelo menos 1. As demais esperam nesta fila, antes de abrir a transação.
  */
-const MAX_CONCURRENT_CREATIONS = POOL_LIMITS.max - 1;
+const MAX_CONCURRENT_CREATIONS = maxConcurrentCreations(POOL_LIMITS.max);
 
 /**
  * Criação do pedido numa transação do Postgres, serializada por cliente com uma trava consultiva
