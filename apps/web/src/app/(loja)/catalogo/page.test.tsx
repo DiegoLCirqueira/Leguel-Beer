@@ -17,6 +17,11 @@ const dados: CatalogoResponse = {
 const abrir = async (busca: Record<string, string | string[] | undefined> = {}) =>
   render(await Catalogo({ searchParams: Promise.resolve(busca) }));
 
+const expectRetryMarcado = () =>
+  expect(screen.getByRole("link", { name: "Tentar de novo" })).toHaveAttribute(
+    "data-tentar-de-novo",
+  );
+
 describe("/catalogo", () => {
   beforeEach(() => buscar.mockReset());
 
@@ -63,6 +68,7 @@ describe("/catalogo", () => {
     expect(screen.getByRole("alert")).toHaveTextContent(
       "Muitas tentativas. Aguarde um minuto e tente de novo.",
     );
+    expectRetryMarcado();
     expect(screen.getByRole("link", { name: "Tentar de novo" })).toHaveAttribute(
       "href",
       "/catalogo",
@@ -77,6 +83,7 @@ describe("/catalogo", () => {
     expect(screen.getByRole("alert")).toHaveTextContent(
       "Não foi possível carregar o catálogo agora.",
     );
+    expectRetryMarcado();
     expect(screen.getByRole("link", { name: "Tentar de novo" })).toHaveAttribute(
       "href",
       "/catalogo?categoria=ipa",

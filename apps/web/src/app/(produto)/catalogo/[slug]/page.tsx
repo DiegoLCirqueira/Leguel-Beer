@@ -55,6 +55,7 @@ export default async function Produto({ params }: Props) {
               : "Não foi possível carregar a cerveja agora."}
           </p>
           <Link
+            data-tentar-de-novo
             href={`/catalogo/${encodeURIComponent(slug)}`}
             className="inline-flex min-h-11 items-center font-semibold text-primaria underline underline-offset-2"
           >
