@@ -25,8 +25,8 @@ export default async function Checkout() {
     return (
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 pb-6 pt-2 text-texto">
         <h1 className="font-titulo text-4xl">Finalizar pedido</h1>
-        <div role="alert" className="flex flex-col items-center gap-3 py-8 text-center">
-          <p>Não foi possível carregar seus endereços agora.</p>
+        <div className="flex flex-col items-center gap-3 py-8 text-center">
+          <p role="alert">Não foi possível carregar seus endereços agora.</p>
           <Link
             data-tentar-de-novo
             href="/checkout"

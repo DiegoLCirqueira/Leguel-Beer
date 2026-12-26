@@ -60,8 +60,8 @@ export function CartaoMeusDados({ perfil }: { perfil: PerfilResponse | null }) {
           />
         </dl>
       ) : (
-        <div role="alert" className="flex flex-col items-start gap-1 text-sm text-texto-suave">
-          <p>Não foi possível carregar seus dados agora.</p>
+        <div className="flex flex-col items-start gap-1 text-sm text-texto-suave">
+          <p role="alert">Não foi possível carregar seus dados agora.</p>
           <Link
             data-tentar-de-novo
             href="/conta"

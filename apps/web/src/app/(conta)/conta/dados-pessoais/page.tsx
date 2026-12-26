@@ -37,8 +37,8 @@ export default async function DadosPessoais({ searchParams }: Props) {
       {resultado.tipo === "ok" ? (
         <FormularioDeDadosPessoais perfil={resultado.perfil} retorno={retorno} />
       ) : (
-        <div role="alert" className="flex flex-col items-center gap-3 py-8 text-center">
-          <p>Não foi possível carregar seus dados agora.</p>
+        <div className="flex flex-col items-center gap-3 py-8 text-center">
+          <p role="alert">Não foi possível carregar seus dados agora.</p>
           <Link
             data-tentar-de-novo
             href="/conta/dados-pessoais"
