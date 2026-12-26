@@ -17,10 +17,13 @@ const dados: CatalogoResponse = {
 const abrir = async (busca: Record<string, string | string[] | undefined> = {}) =>
   render(await Catalogo({ searchParams: Promise.resolve(busca) }));
 
-const expectRetryMarcado = () =>
+const expectRetryMarcado = () => {
   expect(screen.getByRole("link", { name: "Tentar de novo" })).toHaveAttribute(
     "data-tentar-de-novo",
   );
+  // O aviso é só o texto: o retry fica fora do role=alert.
+  expect(screen.getByRole("alert").querySelector("a")).toBeNull();
+};
 
 describe("/catalogo", () => {
   beforeEach(() => buscar.mockReset());
@@ -73,6 +76,7 @@ describe("/catalogo", () => {
       "href",
       "/catalogo",
     );
+    expect(screen.getByRole("alert").querySelector("a")).toBeNull();
   });
 
   it("se a API falha mostra o erro com Tentar de novo na mesma URL, sem lançar", async () => {
@@ -88,5 +92,6 @@ describe("/catalogo", () => {
       "href",
       "/catalogo?categoria=ipa",
     );
+    expect(screen.getByRole("alert").querySelector("a")).toBeNull();
   });
 });

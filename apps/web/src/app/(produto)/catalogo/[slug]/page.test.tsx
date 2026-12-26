@@ -32,10 +32,13 @@ const cerveja: CervejaDetalhe = {
 const abrir = async (slug: string) =>
   render(await Produto({ params: Promise.resolve({ slug }) }), { wrapper: GeladeiraProvider });
 
-const expectRetryMarcado = () =>
+const expectRetryMarcado = () => {
   expect(screen.getByRole("link", { name: "Tentar de novo" })).toHaveAttribute(
     "data-tentar-de-novo",
   );
+  // O aviso é só o texto: o retry fica fora do role=alert.
+  expect(screen.getByRole("alert").querySelector("a")).toBeNull();
+};
 
 describe("/catalogo/[slug]", () => {
   beforeEach(() => buscar.mockReset());
@@ -73,6 +76,7 @@ describe("/catalogo/[slug]", () => {
       "href",
       "/catalogo/mare-alta",
     );
+    expect(screen.getByRole("alert").querySelector("a")).toBeNull();
   });
 
   it("se a API falha mostra o erro com Tentar de novo na mesma página, sem lançar", async () => {
@@ -88,6 +92,7 @@ describe("/catalogo/[slug]", () => {
       "href",
       "/catalogo/mare-alta",
     );
+    expect(screen.getByRole("alert").querySelector("a")).toBeNull();
   });
 
   it("o título e a descrição da página são da cerveja, com a foto no compartilhamento", async () => {

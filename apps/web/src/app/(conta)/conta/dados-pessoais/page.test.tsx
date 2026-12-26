@@ -73,6 +73,7 @@ describe("/conta/dados-pessoais", () => {
       "href",
       "/conta/dados-pessoais",
     );
+    expect(screen.getByRole("alert").querySelector("a")).toBeNull();
     expect(screen.queryByLabelText("Nome completo")).toBeNull();
   });
 });
