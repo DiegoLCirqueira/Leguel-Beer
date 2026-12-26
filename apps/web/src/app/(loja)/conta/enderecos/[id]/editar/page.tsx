@@ -39,6 +39,7 @@ export default async function EditarEnderecoPagina({ params }: Props) {
         <div role="alert" className="flex flex-col items-center gap-3 py-8 text-center">
           <p>Não foi possível carregar este endereço.</p>
           <Link
+            data-tentar-de-novo
             href={`/conta/enderecos/${encodeURIComponent(id)}/editar`}
             className="inline-flex min-h-11 items-center font-semibold text-primaria underline underline-offset-2"
           >

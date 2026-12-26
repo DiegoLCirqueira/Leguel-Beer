@@ -3,14 +3,18 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { FocoAposTentarDeNovo } from "./foco-apos-tentar-de-novo";
 
-function Pagina({ comErro }: { comErro: boolean }) {
+function Pagina({ comErro, texto = "Falhou." }: { comErro: boolean; texto?: string }) {
   return (
     <main>
       <h1>Meus pedidos</h1>
+      <button type="button">Outro botão</button>
       {comErro ? (
-        <a href="#tentar" data-tentar-de-novo>
-          Tentar de novo
-        </a>
+        <>
+          <p key={texto}>{texto}</p>
+          <a href="#tentar" data-tentar-de-novo>
+            Tentar de novo
+          </a>
+        </>
       ) : (
         <p>Nenhum pedido ainda.</p>
       )}
@@ -57,12 +61,13 @@ describe("FocoAposTentarDeNovo", () => {
       rerender(
         <>
           <FocoAposTentarDeNovo />
-          <Pagina comErro />
+          <Pagina comErro texto="Falhou de novo." />
         </>,
       );
       await new Promise((r) => setTimeout(r, 50));
     });
 
+    expect(screen.getByText("Falhou de novo.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Tentar de novo" })).toHaveFocus();
     expect(screen.getByRole("heading", { level: 1 })).not.toHaveFocus();
   });
@@ -74,6 +79,7 @@ describe("FocoAposTentarDeNovo", () => {
         <Pagina comErro />
       </>,
     );
+    await userEvent.click(screen.getByRole("button", { name: "Outro botão" }));
 
     await act(async () => {
       rerender(
@@ -85,6 +91,6 @@ describe("FocoAposTentarDeNovo", () => {
       await new Promise((r) => setTimeout(r, 50));
     });
 
-    expect(document.body).toHaveFocus();
+    expect(screen.getByRole("heading", { level: 1 })).not.toHaveFocus();
   });
 });

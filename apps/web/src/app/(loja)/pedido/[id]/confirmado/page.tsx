@@ -29,6 +29,7 @@ export default async function PedidoConfirmado({ params }: Props) {
         <div role="alert" className="flex flex-col items-center gap-3 text-center">
           <p className="text-texto">Não foi possível carregar o pedido agora.</p>
           <Link
+            data-tentar-de-novo
             href={`/pedido/${encodeURIComponent(id)}/confirmado`}
             className="inline-flex min-h-11 items-center font-semibold text-primaria underline underline-offset-2"
           >
