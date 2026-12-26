@@ -182,7 +182,9 @@ describe("/conta (Conta rica)", () => {
     expect(screen.getByRole("region", { name: "Meus dados" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Meus endereços/ })).toBeInTheDocument();
     expect(screen.getByText("Não foi possível carregar seus pedidos.")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Tentar de novo" })).toHaveAttribute("href", "/conta");
+    const retry = screen.getByRole("link", { name: "Tentar de novo" });
+    expect(retry).toHaveAttribute("href", "/conta");
+    expect(retry).toHaveAttribute("data-tentar-de-novo");
   });
 
   it("erro no perfil mostra o aviso no cartão de dados, sem derrubar a página", async () => {
@@ -201,6 +203,9 @@ describe("/conta (Conta rica)", () => {
     expect(within(cartao).getByRole("link", { name: "Tentar de novo" })).toHaveAttribute(
       "href",
       "/conta",
+    );
+    expect(within(cartao).getByRole("link", { name: "Tentar de novo" })).toHaveAttribute(
+      "data-tentar-de-novo",
     );
   });
 

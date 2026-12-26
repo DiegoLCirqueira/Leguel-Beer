@@ -36,6 +36,7 @@ export function PedidosRecentes({ pedidos, erro = false, agora }: Props) {
         <div role="alert" className="flex flex-col items-start gap-1 text-sm text-texto-suave">
           <p>Não foi possível carregar seus pedidos.</p>
           <Link
+            data-tentar-de-novo
             href="/conta"
             className="inline-flex min-h-11 items-center font-semibold text-primaria underline underline-offset-2"
           >
