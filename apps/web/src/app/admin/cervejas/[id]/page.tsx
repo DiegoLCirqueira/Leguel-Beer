@@ -28,8 +28,8 @@ export default async function EditarProduto({ params }: Props) {
   if (resultado.tipo === "nao-encontrado") notFound();
   if (resultado.tipo === "erro") {
     return (
-      <main role="alert" className="flex flex-col items-center gap-3 py-8 text-center">
-        <p>Não foi possível carregar este produto.</p>
+      <main className="flex flex-col items-center gap-3 py-8 text-center">
+        <p role="alert">Não foi possível carregar este produto.</p>
         <Link
           data-tentar-de-novo
           href={`/admin/cervejas/${id}`}

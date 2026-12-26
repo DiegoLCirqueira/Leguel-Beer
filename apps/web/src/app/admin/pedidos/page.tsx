@@ -30,8 +30,8 @@ export default async function PedidosDoAdmin({ searchParams }: Props) {
     <main className="flex flex-col gap-4">
       <h1 className="text-center font-titulo text-2xl leading-tight">Pedidos</h1>
       {resultado.tipo === "erro" ? (
-        <div role="alert" className="flex flex-col items-center gap-3 py-8 text-center">
-          <p>Não foi possível carregar os pedidos.</p>
+        <div className="flex flex-col items-center gap-3 py-8 text-center">
+          <p role="alert">Não foi possível carregar os pedidos.</p>
           <Link
             data-tentar-de-novo
             href={atualizar}
