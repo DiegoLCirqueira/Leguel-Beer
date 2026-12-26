@@ -42,7 +42,10 @@ function controller(
 }
 
 describe("CronController", () => {
-  afterEach(() => vi.unstubAllEnvs());
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.useRealTimers();
+  });
 
   it("sem segredo configurado recusa até o cabeçalho 'Bearer ' vazio e não expira nada", async () => {
     const { cron, calls } = controller("");
@@ -109,7 +112,6 @@ describe("CronController", () => {
     const resposta = cron.expire("Bearer segredo");
     await vi.advanceTimersByTimeAsync(1200);
     const result = await resposta;
-    vi.useRealTimers();
 
     expect(result).toEqual({ expirados: 2, falhas: 0 });
     expect(infos[0]?.context).toEqual({
