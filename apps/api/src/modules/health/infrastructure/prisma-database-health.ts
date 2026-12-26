@@ -21,6 +21,12 @@ type Outcome = "ok" | "lenta" | "prazo" | "erro";
 
 @Injectable()
 export class PrismaDatabaseHealth implements DatabaseHealth {
+  /**
+   * `instanciaFria` no log = primeiro /health desta instância, não "primeira conexão": uma instância
+   * reaproveitada depois de congelar (conexão morta no pool) sai false, e uma instância com o pool já
+   * quente por outras rotas sai true no primeiro /health. É só uma pista; confirme pelo horário e pela
+   * ociosidade.
+   */
   private cold = true;
 
   constructor(
