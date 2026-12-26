@@ -26,6 +26,7 @@ O que fazer, em ordem, quando algo quebra. Páginas relacionadas: [[vercel-proje
 | --- | --- | --- |
 | Página de erro da Vercel logo depois de um deploy | Deploy com falha de execução (variável ausente, erro de código) | **Voltar ao deploy anterior** pela Vercel (Instant Rollback do projeto `leguele-web`); depois corrigir na `main` com PR e as duas revisões. |
 | Home abre, mas listas e conta falham | A API ou o banco está fora (siga as seções 2 e 3) | Confirmar com `/live` e `/health`. |
+| Admin vê **404** em `/admin` durante uma queda da API ou do Auth | **Fail-closed de propósito** do proxy do site: sem conseguir confirmar o papel (a consulta à API/Auth falhou), a área admin "some" (404) em vez de abrir; a sessão e a conta continuam válidas | Não é bug nem conta perdida. Resolver a queda (seções 2, 2.6 e 3) e **recarregar a página** depois que a API voltar. |
 | Erro só ao entrar ou confirmar e-mail | Site URL e redirect do Supabase Auth não batem com o endereço do site | Conferir os dois no painel do Auth ([[vercel-projetos-e-cron]]). |
 | 429 na tela ("Muitas tentativas") | Limite de requisições | Esperar 1 minuto; se for rajada de um IP, olhar o log de avisos 429 e decidir. |
 | Nada abre, nem a página de erro da Vercel | Problema da plataforma | Conferir a página de status da Vercel; esperar; avisar o Diego se passar de 30 minutos. |
