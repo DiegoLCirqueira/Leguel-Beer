@@ -39,6 +39,12 @@ function matchesAlgorithm(jwk: Jwk, alg: string): boolean {
 
 const decode = <T>(part: string): T => JSON.parse(Buffer.from(part, "base64url").toString()) as T;
 
+/**
+ * Depois de uma busca que falhou (prazo, rede ou 5xx) a próxima tentativa vem em poucos segundos, não no
+ * intervalo cheio de 30 s: senão uma falha curta do Auth derrubaria todas as rotas autenticadas por meio minuto.
+ */
+export const JWKS_FAILURE_RETRY_MS = 3000;
+
 /** Prazo da busca do JWKS: um Auth lento não pode prender a primeira requisição autenticada. */
 export const JWKS_TIMEOUT_MS = 3000;
 
@@ -49,6 +55,7 @@ export const JWKS_TIMEOUT_MS = 3000;
 export class JwksTokenVerifier implements TokenVerifier {
   private keys: Jwk[] = [];
   private fetchedAt = 0;
+  private retryAfter = 0;
 
   constructor(
     private readonly jwksUrl: string,
@@ -108,22 +115,25 @@ export class JwksTokenVerifier implements TokenVerifier {
   private async findKey(kid: string | undefined): Promise<Jwk | undefined> {
     const find = () => this.keys.find((k) => k.kid === kid);
     const age = this.now() - this.fetchedAt;
-    if (age > CACHE_TTL_MS || (!find() && age > REFETCH_COOLDOWN_MS)) await this.refresh();
+    const stale = age > CACHE_TTL_MS || (!find() && age > REFETCH_COOLDOWN_MS);
+    if (stale && this.now() >= this.retryAfter) await this.refresh();
     return find();
   }
 
+  /** Só uma busca bem-sucedida arma o intervalo cheio; a que falha arma só o curto. */
   private async refresh(): Promise<void> {
     try {
       const response = await this.fetchFn(this.jwksUrl, {
         signal: AbortSignal.timeout(this.timeoutMs),
       });
-      if (!response.ok) return;
+      if (!response.ok) throw new Error("JWKS indisponível");
       const body = (await response.json()) as { keys?: Jwk[] };
       this.keys = body.keys ?? [];
-    } catch {
-      // Sem JWKS não há chave: o token é recusado (falha fechada).
-    } finally {
       this.fetchedAt = this.now();
+      this.retryAfter = 0;
+    } catch {
+      // Sem JWKS novo não há chave nova: as já conhecidas seguem valendo e o token sem chave é recusado.
+      this.retryAfter = this.now() + JWKS_FAILURE_RETRY_MS;
     }
   }
 }

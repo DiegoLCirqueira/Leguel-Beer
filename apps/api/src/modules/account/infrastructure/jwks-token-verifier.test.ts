@@ -285,19 +285,22 @@ describe("JwksTokenVerifier", () => {
       },
     );
 
-    it("dentro do intervalo curto depois da falha não busca de novo (nada de martelar o Auth que já está mal)", async () => {
-      const c = comAuthQueVolta("prazo");
-      await expect(c.verifier.verify(c.tokens.customer())).rejects.toBeInstanceOf(
-        InvalidTokenError,
-      );
-      c.voltar();
-      c.passar(JWKS_FAILURE_RETRY_MS - 1);
+    it.each(["prazo", "rede", "5xx"] as const)(
+      "dentro do intervalo curto depois da falha por %s não busca de novo (nada de martelar o Auth que já está mal)",
+      async (falha) => {
+        const c = comAuthQueVolta(falha);
+        await expect(c.verifier.verify(c.tokens.customer())).rejects.toBeInstanceOf(
+          InvalidTokenError,
+        );
+        c.voltar();
+        c.passar(JWKS_FAILURE_RETRY_MS - 1);
 
-      await expect(c.verifier.verify(c.tokens.customer())).rejects.toBeInstanceOf(
-        InvalidTokenError,
-      );
-      expect(c.buscas()).toBe(1);
-    });
+        await expect(c.verifier.verify(c.tokens.customer())).rejects.toBeInstanceOf(
+          InvalidTokenError,
+        );
+        expect(c.buscas()).toBe(1);
+      },
+    );
 
     it("o intervalo da falha é curto (2 a 5 s)", () => {
       expect(JWKS_FAILURE_RETRY_MS).toBeGreaterThanOrEqual(2000);
