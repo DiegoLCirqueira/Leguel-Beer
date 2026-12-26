@@ -204,5 +204,9 @@ describe("/admin (Resumo)", () => {
     expect(screen.getByRole("link", { name: "Tentar de novo" })).toHaveAttribute(
       "data-tentar-de-novo",
     );
+    // O aviso é só o texto: o link de retry fica fora do role=alert.
+    const alertaDaFalha = screen.getByRole("alert");
+    expect(alertaDaFalha).toHaveTextContent("Não foi possível carregar");
+    expect(alertaDaFalha.querySelector("a")).toBeNull();
   });
 });
