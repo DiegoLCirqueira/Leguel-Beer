@@ -1,7 +1,15 @@
 "use client";
 
 import { formatPriceBRL, type PedidoDoCliente } from "@leguele/shared";
-import { ArrowLeft, CalendarDays, CreditCard, MapPin, Package, Receipt } from "lucide-react";
+import {
+  ArrowLeft,
+  CalendarDays,
+  CreditCard,
+  MapPin,
+  Package,
+  Receipt,
+  RefreshCw,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -19,6 +27,10 @@ export function DetalheDoPedidoConteudo({ pedido }: { pedido: PedidoDoCliente })
   const roteador = useRouter();
   const [confirmando, setConfirmando] = useState(false);
   const [erro, setErro] = useState(false);
+  // A tela lê o pedido ao abrir (sem tempo real): "Atualizar" o relê e só avisa se algo mudou.
+  const assinatura = `${pedido.status}|${pedido.historico.length}`;
+  const [pedidaEm, setPedidaEm] = useState<string | null>(null);
+  const atualizado = pedidaEm !== null && pedidaEm !== assinatura;
   const retirada = pedido.modo === "retirada";
   const endereco = pedido.enderecoDeEntrega;
 
@@ -45,6 +57,23 @@ export function DetalheDoPedidoConteudo({ pedido }: { pedido: PedidoDoCliente })
           <p className="text-sm text-texto-suave">{dataRecenteDoPedido(pedido.criadoEm)}</p>
         </div>
         <SeloDoStatus status={pedido.status} />
+      </div>
+
+      <div className="flex items-center justify-end gap-3 text-sm">
+        <p role="status" className="text-texto-suave">
+          {atualizado ? "Pedido atualizado" : null}
+        </p>
+        <button
+          type="button"
+          onClick={() => {
+            setPedidaEm(assinatura);
+            roteador.refresh();
+          }}
+          className="inline-flex min-h-11 items-center gap-1 font-semibold text-primaria underline underline-offset-2"
+        >
+          <RefreshCw aria-hidden="true" className="size-4" />
+          Atualizar
+        </button>
       </div>
 
       <EtapasDoPedido pedido={pedido} />
