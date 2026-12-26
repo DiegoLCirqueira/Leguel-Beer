@@ -18,6 +18,7 @@ O que fazer, em ordem, quando algo quebra. Páginas relacionadas: [[vercel-proje
 3. **Perguntar o que mudou:** o último deploy de produção, a última migration, a última troca de variável. Quase todo incidente é uma dessas três coisas.
 4. **Não piorar:** nada de `db:reset`, de apagar projeto, de forçar vários redeploys seguidos nem de `force push`. Mudança de variável em produção é ação do Orchestrator, nunca escrita em nota, PR ou chat.
 5. **Registrar** na daily: hora, sintoma, causa, correção e, se foi erro da banda, a lição ([[licoes-aprendidas]]).
+6. **Antes de acusar a API, descartar o Mac do Devops:** ronda lenta, `time_total` absurdo (centenas ou milhares de segundos, o relógio pulou) ou **HTTP 000** com `/live` ok são o **Mac suspendendo no meio da chamada**, não a API (visto em 26/12: duas falhas do smoke assim). Regra: repetir a medição **uma vez**, agora, e só tratar como incidente se a repetição também falhar. Os scripts mostram `http=NNN`; 503 com corpo é resposta real da API, 000 é ausência de resposta.
 
 ## 1. Site fora (a home não abre ou dá erro 5xx)
 
@@ -36,10 +37,13 @@ O que fazer, em ordem, quando algo quebra. Páginas relacionadas: [[vercel-proje
 3. **Só uma rota falha com 500:** achar o `requestId` no log, ver o nome e o código do erro (a mensagem nunca é logada) e abrir a correção. Se for rota nova do último deploy, o rollback é o caminho rápido.
 4. **Erros de CORS no navegador:** `WEB_ORIGIN` da API diferente da origem do site (precisa ser uma única origem https, sem barra final). Corrigir a variável.
 5. **Pedidos aguardando pagamento não expiram:** o cron diário não rodou. Ver Cron Jobs do projeto da API (precisa de 200). Sem `CRON_SECRET` ele recusa tudo; a checagem no uso continua valendo, então o cliente não é prejudicado, só sobra pedido vencido na lista.
+6. **Rotas autenticadas respondem 503 `AUTH_UNAVAILABLE`:** a API não conseguiu buscar o JWKS do Supabase Auth (3 s de prazo) e não tem chave em cache, então não dá para dizer se o token vale; ela responde 503 em vez de 401 de propósito. É falha do **Auth do Supabase** (ou da rede até ele), não do token do cliente: **o site não deve deslogar** a pessoa (só 401 desloga) e a conta continua válida. O que fazer: esperar o retry automático (a API tenta de novo em **3 s**; a próxima requisição já refaz a busca) e conferir o `GET <SUPABASE_URL>/auth/v1/.well-known/jwks.json` (200 com chaves). Se persistir por minutos, ver o status do Supabase e o projeto no painel (pausado? seção 3.1). Token adulterado ou lixo continua 401, nunca 503.
 
 ## 3. Banco fora (Supabase)
 
-1. **`/health` 503:** abrir o projeto `leguele-beer` no painel do Supabase.
+1. **`/health` 503 com `database: down`:** o `/health` agora desiste da consulta em **4 s** e responde 503 (antes pendurava até o limite da função), então 503 rápido significa "o banco não respondeu em 4 s", não "a API caiu" (`/live` segue 200). Abrir o projeto `leguele-beer` no painel do Supabase:
+   - **Paused:** **Resume project** (ou Restore project), seção **3.1**;
+   - **Active:** olhar o pool e a conexão: o primeiro `/health` depois de inatividade pode dar 503 por conexão morta no pool (a instância serverless congela); repetir **uma vez** depois de alguns segundos. Se o 503 persistir com o projeto Active, ver o log da Vercel (erro de conexão ou de timeout) e a `DATABASE_URL`/pooler (variável é ação do Orchestrator, seção 0). O monitor externo só alerta com 2 falhas seguidas ([[monitor-externo-health]]).
 2. **Projeto pausado** (o plano Free pausa por inatividade): seguir a seção **3.1** abaixo (aconteceu em 24/12); leva alguns minutos; nada se perde. É a causa mais provável depois de semanas sem uso. Para evitar, o monitor de disponibilidade de [[observabilidade-producao]], que chama `/health` (consulta o banco), **pode** evitar a pausa (hipótese não provada; o cron diário também consultava o banco e não bastou); confirmar a regra de pausa no painel.
 ### 3.1 Projeto pausado (Supabase Free)
 
