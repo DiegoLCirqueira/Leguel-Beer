@@ -11,6 +11,11 @@
       "schedule": "0 7 * * *"
     }
   ],
+  "functions": {
+    "api/index.mjs": {
+      "maxDuration": 30
+    }
+  },
   "ignoreCommand": "bash ../../scripts/vercel-ignore-build.sh api",
   "git": {
     "deploymentEnabled": {
