@@ -1,7 +1,8 @@
-import type {
-  IssuedUploadPath,
-  PhotoStorage,
-  PhotoUploadRepository,
+import {
+  PhotoStorageUnavailableError,
+  type IssuedUploadPath,
+  type PhotoStorage,
+  type PhotoUploadRepository,
 } from "../domain/beer-photo.js";
 
 /** Caminhos emitidos em memória, com a mesma regra do banco (admin, validade e uso único). */
@@ -31,6 +32,8 @@ export class InMemoryPhotoStorage implements PhotoStorage {
   readonly deleted: string[] = [];
   readonly tokens: string[] = [];
   failPublish = false;
+  /** Faz o apagar do envio falhar como o Storage fora do ar (depois do publicar, a limpeza). */
+  failDelete = false;
   /** Quantas vezes os bytes foram baixados (recusar pelo tamanho não baixa). */
   readBytes = 0;
   /** Faz o armazenamento ignorar o teto, para provar a segunda conferência do caso de uso. */
@@ -51,6 +54,7 @@ export class InMemoryPhotoStorage implements PhotoStorage {
 
   async deleteUpload(path: string, token: string): Promise<void> {
     this.tokens.push(token);
+    if (this.failDelete) throw new PhotoStorageUnavailableError();
     this.deleted.push(path);
     this.uploads.delete(path);
   }
