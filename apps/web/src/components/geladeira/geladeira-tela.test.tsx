@@ -565,9 +565,10 @@ describe("GeladeiraTela", () => {
         </GeladeiraProvider>,
       );
 
-      const aviso = await screen.findByRole("alert");
-      expect(aviso.className).toMatch(/flex-row/);
-      expect(aviso.className).not.toMatch(/flex-col/);
+      // O alerta é só o texto; a linha compacta é o contêiner que o junta ao botão.
+      const linha = (await screen.findByRole("alert")).parentElement!;
+      expect(linha.className).toMatch(/flex-row/);
+      expect(linha.className).not.toMatch(/flex-col/);
     });
 
     it("durante o retry o botão vira 'Tentando...', desabilitado por aria-disabled (mantém o foco)", async () => {
