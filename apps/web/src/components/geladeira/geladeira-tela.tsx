@@ -178,11 +178,8 @@ export function GeladeiraTela({ cotarFrete, catalogo = [] }: Props) {
         <h1 className="sr-only">Geladeira</h1>
         <AvisosDaGeladeira ajustes={ajustes} />
         {falhouAoBuscar ? (
-          <div
-            role="alert"
-            className="flex flex-row flex-wrap items-center justify-center gap-x-3 gap-y-1 py-1 text-center text-sm"
-          >
-            <p>
+          <div className="flex flex-row flex-wrap items-center justify-center gap-x-3 gap-y-1 py-1 text-center text-sm">
+            <p role="alert">
               {falhouPorLimite
                 ? MENSAGEM_DE_LIMITE
                 : "Não foi possível carregar sua Geladeira agora."}
