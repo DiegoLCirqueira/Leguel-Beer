@@ -223,7 +223,7 @@ Implementado em `apps/web/src/lib/metadados.ts`, `app/manifest.ts`, `app/robots.
 - **Título e descrição por página:** `metadadosDaPagina` monta "Título | Leguelé Beer" (a home usa só "Leguelé Beer"), a descrição, o endereço canônico e o Open Graph e o Twitter inteiros, porque o Next **substitui** (não mescla) os do layout quando a página define os seus. A página de produto usa `generateMetadata` com os dados da cerveja. A origem pública vem de `SITE_URL` (padrão local em desenvolvimento).
 - **Manifest** (`/manifest.webmanifest`): nome "Leguelé Beer", nome curto "Leguelé", `lang` pt-BR, `display` standalone, cores literais iguais ao token `--color-fundo` (`#07120b`; o teste confere) e o ícone `/icon.png` (256 x 256).
 - **Robots e `noindex`:** `robots.txt` libera `/` e fecha `/admin`, `/conta`, `/checkout`, `/pedido`, `/auth`, `/entrar`, `/criar-conta`, `/recuperar-senha`, `/nova-senha`, `/boas-vindas` e `/maioridade`. Essas páginas privadas ou sem conteúdo próprio, e a de 404, também levam `robots: { index: false }` no próprio `metadata`.
-- **Fora de escopo:** sitemap, dados estruturados e imagem de compartilhamento própria por página (vale a logo do site).
+- **Sitemap (#631, `9ea41e1b`, 26/12):** só `/termos` e `/privacidade`, porque o resto cai no age gate (`/maioridade`, bloqueada no `robots`); produto individual fica de fora. **Fora de escopo:** dados estruturados e imagem de compartilhamento própria por página (vale a logo do site).
 
 ## Seams de teste
 
