@@ -20,13 +20,13 @@ Sobrescrito pelo Orchestrator ao fim de cada ordem (regravado pelo Spec em 26 e 
 
 ## Próximos passos
 
-1. **Diego:** responder os itens 27 a 37 abaixo. Os que destravam trabalho agora são o **28** (aplicar o ganho A do CI) e, só se ele quiser um pool maior, o **32** (porta da `DATABASE_URL`: só o Diego pode lê-la ou dizê-la; o valor completo é segredo).
+1. **Diego:** responder os itens 27 a 38 abaixo. Os que destravam trabalho agora são o **28** (aplicar o ganho A do CI) e, só se ele quiser um pool maior, o **32** (porta da `DATABASE_URL`: só o Diego pode lê-la ou dizê-la; o valor completo é segredo).
 2. **Diego confere as telas** pelo [[roteiro-de-conferencia-das-telas]] e devolve a lista numerada; Front e Back corrigem em PRs pequenos, em lote por tema (100 deploys por dia no Hobby).
 3. **Orchestrator:** só falta o PR desta daily; novo cronograma depois da nova data; limpeza final (revogar o token do GitHub, apagar segredos temporários) e dados de demonstração ao encerrar.
 4. **Devops:** ler o cron de 27/12 às 07:23Z (Logs do leguele-api, filtrando `/cron/expirar-pedidos`; o painel Cron Jobs mostra só o status; o keep-alive ainda é hipótese); rondas só confiáveis com o Mac acordado ou com o monitor externo (item 30); anotar na [[checklist-producao]] o monitor quando existir.
 5. **Spec:** conferir e corrigir o [[inventario-telas]] (rotas `/conta/dados-pessoais` e edição de endereço que o código tem); manter o [[mapa-do-projeto]] a cada nota nova.
 
-## Pendências do Diego (nota "Decisões pendentes", itens 27 a 37)
+## Pendências do Diego (nota "Decisões pendentes", itens 27 a 38)
 
 - **27.** Teste de cadastro em produção: criar UMA conta nova no site publicado e dizer se concluiu (o `POST /me/profile` agora confere o usuário no Auth; rollback é um clique na Vercel).
 - **28.** **Ganho A do CI pronto para aplicar** ([[ci-ganho-a-pronto]], filtro `^docs/`, fail-closed; o Reviewer achou um fail-open que já foi corrigido no #632). Workflow só ele cria.
