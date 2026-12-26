@@ -1,4 +1,5 @@
 import type { PedidoCriado } from "@leguele/shared";
+import { POOL_LIMITS, maxConcurrentCreations } from "../../../common/prisma/pool-config.js";
 import type { PrismaService } from "../../../common/prisma/prisma.service.js";
 import { isUniqueViolation } from "../../../common/prisma/unique-violation.js";
 import type { Prisma } from "../../../generated/prisma/client.js";
@@ -13,13 +14,14 @@ const IDEMPOTENCY_TTL_MS = 24 * 60 * 60_000;
 /** Sorteios seguidos do número do pedido antes de desistir (a colisão é de 1 em um milhão). */
 const NUMBER_ATTEMPTS = 3;
 const TRANSACTION_TIMEOUT_MS = 15_000;
+/** Espera por uma conexão do pool para abrir a transação: igual ao prazo de conexão do pool (o padrão do Prisma é 2 s). */
+const TRANSACTION_MAX_WAIT_MS = 5_000;
 /**
- * Criações simultâneas por instância. Cada uma segura uma conexão da transação e abre outra para a
- * Geladeira ou para a cotação; com o pool padrão do `pg` (10), 4 criações usam no máximo 8, e as
- * demais requisições da API ainda têm conexão. Sem o limite, 10 criações juntas poderiam prender o
- * pool inteiro esperando uma segunda conexão.
+ * Criações simultâneas por instância, a partir do pool (`maxConcurrentCreations`: 1 com o pool de 3).
+ * Cada uma ocupa 2 conexões, a da transação e a da leitura da Geladeira/cotação lá dentro, e o resto da
+ * API precisa de pelo menos 1. As demais esperam nesta fila, antes de abrir a transação.
  */
-const MAX_CONCURRENT_CREATIONS = 4;
+const MAX_CONCURRENT_CREATIONS = maxConcurrentCreations(POOL_LIMITS.max);
 
 /**
  * Criação do pedido numa transação do Postgres, serializada por cliente com uma trava consultiva
@@ -71,7 +73,7 @@ export class PrismaOrderCreation implements OrderCreation {
             await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${ownerId}, 0))`;
             return work(new PrismaCreateOrderUnit(tx, ownerId));
           },
-          { timeout: TRANSACTION_TIMEOUT_MS },
+          { timeout: TRANSACTION_TIMEOUT_MS, maxWait: TRANSACTION_MAX_WAIT_MS },
         );
       } catch (error) {
         // Número "#LB" sorteado igual ao de outro pedido: a transação inteira caiu, sorteia de novo.

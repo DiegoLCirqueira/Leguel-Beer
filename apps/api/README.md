@@ -180,6 +180,16 @@ O MVP não usa serviço externo de mapas (`enderecos-entrega`, decisão de 26/11
 - Para o ambiente local, defina `MAPS_ADAPTER=local` no `apps/api/.env` e reinicie a API (o watch não relê o `.env`); o Playwright já passa a variável à API que ele sobe.
 - O adaptador real (Geoapify ou outro, com conta e chave) é pós-MVP.
 
+## Pool de conexões (serverless)
+
+`src/common/prisma/pool-config.ts` fixa as opções do `PrismaPg`, que antes usava os padrões do `node-pg` (sem prazo e com até 10 conexões): `connectionTimeoutMillis` 5000 (conectar ou esperar vaga no pool), `query_timeout` 8000, `keepAlive` ligado e `max` **3**. A `DATABASE_URL` não muda aqui (é do Diego); 3 conexões por instância servem tanto ao pooler em modo de transação (porta 6543) quanto ao de sessão (5432), e várias instâncias serverless somam conexões no pooler.
+
+- **Por que 3 e 1 criação de pedido por vez:** cada criação ocupa 2 conexões, a da transação e a da leitura da Geladeira/cotação lá dentro, e o resto da API (catálogo, `/health`, frete) precisa de pelo menos 1. Por isso `maxConcurrentCreations(max)` é `floor((max - 1) / 2)` (3 -> 1, 5 -> 2, 10 -> 4), ou seja, `2 * criações < max`. As demais criações esperam numa fila em memória, antes de abrir a transação. Uma criação leva ~75 ms, então 20 em fila levam ~1,5 s.
+- **Correção:** a primeira versão deste PR limitava as criações a `max - 1` (2 com o pool de 3). Estava errado: o teste de carga (`carga-leve.integration.test.ts`, 20 clientes disputando 31 unidades) passou a dar respostas 500 (P2028 de `maxWait`, p95 de 5 a 10 s). Medido, 3 rodadas por configuração: `max` 3 com 2 criações 0/3, 4 com 3 0/3, 4 com 2 0/3, 5 com 4 2/3, 5 com 3 0/3, 5 com 2 3/3, 10 com 4 3/3 e 3 com 1 criação 6/6.
+- **Prazo de espera:** a criação abre a transação esperando até 5 s por uma conexão (`maxWait` 5000, o mesmo prazo do pool; o padrão do Prisma seria 2 s, e com o banco lento a criação falharia antes). Passou disso, falha (500) e o cliente tenta de novo.
+- **A fila em memória não tem prazo próprio:** com o banco degradado, o pior caso teórico de uma criação é a espera na fila (até ~15 s, 1 transação de cada vez à frente) mais 5 s de `maxWait` mais até 15 s de transação, acima dos 30 s do `maxDuration`; nesse caso a Vercel corta a requisição (504, sem `x-request-id`). O cliente tenta de novo com a mesma `Idempotency-Key`, que devolve o pedido se já foi criado, ou o cria uma vez só (se a Vercel cortou no meio da transação, ela faz rollback e o retry cria o pedido sem duplicar).
+- O `/health` e as rotas autenticadas usam o mesmo pool: durante um pico de criações, ficam na fila por milissegundos.
+
 ## Limite de requisições (THROTTLE_LIMIT)
 
 O limite global é de 100 requisições por IP por minuto, contado em memória. Quem roda vários E2E ou agentes no mesmo `127.0.0.1` pode receber `429` (o site mostra erro). Para o ambiente local, defina `THROTTLE_LIMIT` no `apps/api/.env` (ex.: `10000`) e reinicie a API (o watch não relê o `.env`); o Playwright já passa `THROTTLE_LIMIT=10000` à API que ele sobe fora do CI.
