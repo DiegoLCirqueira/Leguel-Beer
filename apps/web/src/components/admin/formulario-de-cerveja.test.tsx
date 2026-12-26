@@ -65,3 +65,28 @@ describe("FormularioDeCerveja: falhas do servidor ao salvar", () => {
     );
   });
 });
+
+describe("FormularioDeCerveja: erro de campo anunciado e com foco", () => {
+  it("cadastro vazio: o foco vai ao primeiro campo inválido (nome), que aponta para a mensagem", async () => {
+    render(<FormularioDeCerveja categorias={categorias} />);
+
+    await userEvent.click(screen.getByRole("button", { name: "Salvar produto" }));
+
+    const nome = screen.getByLabelText(/Nome/);
+    expect(nome).toHaveFocus();
+    expect(nome).toHaveAttribute("aria-invalid", "true");
+    expect(nome).toHaveAccessibleDescription(/\S/);
+  });
+
+  it("só o preço inválido: o foco vai ao preço, e os campos certos não ficam marcados", async () => {
+    render(<FormularioDeCerveja categorias={categorias} cerveja={cerveja} />);
+    const preco = screen.getByLabelText(/Preço \(R\$\) \*/);
+    await userEvent.clear(preco);
+
+    await userEvent.click(screen.getByRole("button", { name: "Salvar produto" }));
+
+    expect(preco).toHaveFocus();
+    expect(preco).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByLabelText(/Nome/)).not.toHaveAttribute("aria-invalid");
+  });
+});
