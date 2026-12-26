@@ -18,9 +18,9 @@ Sobrescrito pelo Orchestrator ao fim de cada ordem (regravado pelo Spec em 26 e 
 
 ## Próximos passos
 
-1. **Diego:** responder os itens 27 a 34 abaixo. Os que destravam trabalho agora são o **28** (aplicar o ganho A do CI) e o **32** (porta da `DATABASE_URL`); o pool já entrou (#651), então confirmar a porta continua valendo para o risco de conexões somadas.
+1. **Diego:** responder os itens 27 a 34 abaixo. Os que destravam trabalho agora são o **28** (aplicar o ganho A do CI) e, só se ele quiser um pool maior, o **32** (porta da `DATABASE_URL`, que ninguém consegue ler: é segredo).
 2. **Diego confere as telas** pelo [[roteiro-de-conferencia-das-telas]] e devolve a lista numerada; Front e Back corrigem em PRs pequenos, em lote por tema (100 deploys por dia no Hobby).
-3. **Orchestrator:** merge do #653 quando o CI passar; conferir a porta do item 32 com o Diego; novo cronograma depois da nova data; limpeza final (revogar o token do GitHub, apagar segredos temporários) e dados de demonstração ao encerrar.
+3. **Orchestrator:** merge do #653 quando o CI passar; novo cronograma depois da nova data; limpeza final (revogar o token do GitHub, apagar segredos temporários) e dados de demonstração ao encerrar.
 4. **Devops:** rondas só confiáveis com o Mac acordado ou com o monitor externo (item 30); anotar na [[checklist-producao]] o monitor quando existir.
 5. **Spec:** conferir e corrigir o [[inventario-telas]] (rotas `/conta/dados-pessoais` e edição de endereço que o código tem); manter o [[mapa-do-projeto]] a cada nota nova.
 
@@ -31,7 +31,7 @@ Sobrescrito pelo Orchestrator ao fim de cada ordem (regravado pelo Spec em 26 e 
 - **29.** Sitemap só com `/termos` e `/privacidade`, por causa do age gate (decisão vetável do Orchestrator).
 - **30.** Rondas cegas quando o Mac suspende: manter o Mac acordado (`caffeinate -i` ou Ajustes de energia), monitor externo ou aceitar.
 - **31.** Falhas esporádicas do smoke: provável rede lenta e suspensão deste Mac; para descartar de vez, rodar o smoke de outra máquina ou usar o monitor externo.
-- **32.** **Porta da `DATABASE_URL` de produção** na Vercel (`leguele-api`): `:6543` (transação) ou `:5432` (sessão). A porta não é segredo; não mande senha nem host. **O pool já entrou (#651); a porta confirma o risco de conexões somadas das instâncias no pooler do Supabase Free.**
+- **32.** A **porta da `DATABASE_URL` NÃO foi verificada** (o valor de produção é segredo na Vercel, sem botão de revelar); o pool foi decidido com **max 3 por segurança nos dois modos** (`:6543` e `:5432`), decisão vetável do Orchestrator, já na `main` (#651). Se o Diego quiser um max maior, precisa dizer a porta; só ele troca a variável. (O pool de 3 vale nos dois modos; a conta de conexões somadas entre instâncias só preocupa no `:5432`.)
 - **33.** O portal "Supabase" do canvas está **deslogado**: sem o login, a ronda não consegue "Resume project" nem o Reviewer lê o uso; o login é só dele (ninguém usa a senha dele).
 - **34 (resolvido, só registro):** o CI do #638 falhou por flake de rede do Docker no passo do Supabase local e passou ao repetir.
 - **Antes (16 a 26, ainda abertas):** e-mail de contato da Privacidade, versão de aceite 2026-12-15, encerramento (apagar dados), contraste sobre foto, decisão visual de performance, conta do monitor, dependências adiadas, página offline; mais as do [[plano-de-encerramento]] (backup, aceite dos ADRs, origem do frete, token do GitHub, chapéu do avatar, "Retirada" e "R$ 150", logo e arte, piso de 9 px, moldura da Geladeira, fotos de rótulos).
