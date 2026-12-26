@@ -4,7 +4,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const buscar = vi.hoisted(() => vi.fn());
 vi.mock("next/navigation", () => ({ usePathname: () => "/catalogo/mare-alta" }));
+const freteGratis = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/catalogo/cerveja", () => ({ buscarCerveja: buscar }));
+vi.mock("@/lib/entrega/frete-gratis", () => ({ buscarFreteGratisMinimo: freteGratis }));
 
 import { GeladeiraProvider } from "@/components/geladeira/geladeira-provider";
 import Produto, { generateMetadata } from "./page";
@@ -121,5 +123,23 @@ describe("/catalogo/[slug]", () => {
     const nao = await generateMetadata({ params: Promise.resolve({ slug: "x" }) });
     expect(nao.title).toBe("Cerveja não encontrada | Leguelé Beer");
     expect(nao.robots).toEqual({ index: false });
+  });
+
+  it("passa o limite do frete grátis da API para a linha da página", async () => {
+    buscar.mockResolvedValue({ tipo: "ok", cerveja });
+    freteGratis.mockResolvedValue(20000);
+
+    await abrir("mare-alta");
+
+    expect(screen.getByRole("link", { name: /frete grátis/i })).toHaveTextContent("R$ 200,00");
+  });
+
+  it("se a configuração da API falha, a página abre com a linha fixa de R$ 150,00", async () => {
+    buscar.mockResolvedValue({ tipo: "ok", cerveja });
+    freteGratis.mockResolvedValue(null);
+
+    await abrir("mare-alta");
+
+    expect(screen.getByText("Frete grátis em compras a partir de R$ 150,00")).toBeInTheDocument();
   });
 });

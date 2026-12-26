@@ -247,4 +247,47 @@ describe("ProdutoConteudo", () => {
     expect(screen.getByTestId("contador")).toHaveTextContent("3");
     expect(textosDeStatus()).toContain("Só temos 5 unidades");
   });
+
+  describe("linha do frete grátis (LB-44)", () => {
+    const linha = () => screen.getByRole("link", { name: /frete grátis/i });
+
+    it("sem o limite da API, fica a linha fixa de R$ 150,00, sem link", () => {
+      render(<ProdutoConteudo cerveja={cerveja()} />);
+
+      expect(screen.queryByRole("link", { name: /frete grátis/i })).toBeNull();
+      expect(screen.getByText("Frete grátis em compras a partir de R$ 150,00")).toBeInTheDocument();
+    });
+
+    it("com a Geladeira vazia, mostra o limite que a API mandou (não o valor fixo)", () => {
+      render(<ProdutoConteudo cerveja={cerveja()} freteGratisMinimoCentavos={20000} />);
+
+      expect(linha()).toHaveTextContent("Frete grátis em compras a partir de R$ 200,00");
+      expect(linha()).toHaveAttribute("href", "/geladeira");
+    });
+
+    it("com itens abaixo do limite, diz quanto falta e atualiza ao adicionar", async () => {
+      render(<ProdutoConteudo cerveja={cerveja()} freteGratisMinimoCentavos={15000} />);
+
+      await userEvent.click(screen.getByRole("button", { name: "Adicionar ao pedido" }));
+
+      expect(linha()).toHaveTextContent("Faltam R$ 118,00 para o frete grátis");
+    });
+
+    it("com o subtotal no limite ou acima, avisa que ganhou o frete grátis", async () => {
+      render(<ProdutoConteudo cerveja={cerveja()} freteGratisMinimoCentavos={3200} />);
+
+      await userEvent.click(screen.getByRole("button", { name: "Adicionar ao pedido" }));
+
+      expect(linha()).toHaveTextContent("Você ganhou frete grátis");
+    });
+
+    it("a mudança é anunciada (role=status só no texto) e a seta é decoração", async () => {
+      render(<ProdutoConteudo cerveja={cerveja()} freteGratisMinimoCentavos={15000} />);
+      await userEvent.click(screen.getByRole("button", { name: "Adicionar ao pedido" }));
+
+      const aviso = within(linha()).getByRole("status");
+      expect(aviso).toHaveTextContent("Faltam R$ 118,00 para o frete grátis");
+      expect(linha().querySelector("svg[aria-hidden='true']")).not.toBeNull();
+    });
+  });
 });
