@@ -74,7 +74,11 @@ describe("ExpireDueOrders", () => {
     const result = await expire.execute();
 
     expect(expired).toEqual(["order-1", "order-3"]);
-    expect(result).toEqual({ expired: 2, failures: [{ orderId: "order-2", error: boom }] });
+    expect(result).toEqual({
+      expired: 2,
+      processed: 3,
+      failures: [{ orderId: "order-2", error: boom }],
+    });
   });
 
   it("conta como expirado só o pedido que mudou de fato: o que outro disparo já cancelou ou que foi pago no limite não entra", async () => {
@@ -85,7 +89,7 @@ describe("ExpireDueOrders", () => {
       () => NOW,
     );
 
-    expect(await expire.execute()).toEqual({ expired: 1, failures: [] });
+    expect(await expire.execute()).toEqual({ expired: 1, processed: 1, failures: [] });
   });
 
   it("pede ao repositório no máximo 100 pedidos por varredura; o resto fica para o próximo disparo", async () => {
@@ -137,5 +141,16 @@ describe("ExpireDueOrders", () => {
 
     expect(expired).toEqual(["order-2"]);
     expect(result.failures.map((failure) => failure.orderId)).toEqual(["order-1"]);
+  });
+
+  it("conta os pedidos processados, inclusive os que o uso já tinha cancelado (não contam como expirados)", async () => {
+    const orders = repositoryWithDueOrders(["order-1", "order-2", "order-3"]);
+    const expire = new ExpireDueOrders(
+      orders,
+      { execute: async (orderId: string) => orderId !== "order-2" },
+      () => NOW,
+    );
+
+    expect(await expire.execute()).toEqual({ expired: 2, processed: 3, failures: [] });
   });
 });

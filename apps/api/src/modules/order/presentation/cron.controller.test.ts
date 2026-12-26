@@ -10,6 +10,8 @@ function controller(
   failures: { orderId: string; error: unknown }[] = [],
   expired = 0,
   keepAlive?: ProjectKeepAlive,
+  processed = expired + failures.length,
+  demoraMs = 0,
 ) {
   const calls: number[] = [];
   const pings: number[] = [];
@@ -19,7 +21,8 @@ function controller(
   const expirer = {
     execute: async () => {
       calls.push(1);
-      return { expired, failures };
+      if (demoraMs > 0) await new Promise((resolve) => setTimeout(resolve, demoraMs));
+      return { expired, processed, failures };
     },
   } as unknown as ExpireDueOrders;
   const logger = {
@@ -92,15 +95,41 @@ describe("CronController", () => {
 
     expect(result).toEqual({ expirados: 3, falhas: 1 });
     expect(infos).toEqual([
-      { message: "Cron de expiração concluído", context: { expirados: 3, falhas: 1 } },
+      {
+        message: "Cron de expiração concluído",
+        context: { expirados: 3, falhas: 1, processados: 4, duracaoMs: 0 },
+      },
     ]);
+  });
+
+  it("o log traz quantos foram processados (inclusive os já cancelados no uso) e a duração do disparo", async () => {
+    vi.useFakeTimers();
+    const { cron, infos } = controller("segredo", [], 2, undefined, 5, 1200);
+
+    const resposta = cron.expire("Bearer segredo");
+    await vi.advanceTimersByTimeAsync(1200);
+    const result = await resposta;
+    vi.useRealTimers();
+
+    expect(result).toEqual({ expirados: 2, falhas: 0 });
+    expect(infos[0]?.context).toEqual({
+      expirados: 2,
+      falhas: 0,
+      processados: 5,
+      duracaoMs: 1200,
+    });
   });
 
   it("sem pedido vencido ainda registra a varredura, com zero", async () => {
     const { cron, infos } = controller("segredo");
 
     expect(await cron.expire("Bearer segredo")).toEqual({ expirados: 0, falhas: 0 });
-    expect(infos[0]?.context).toEqual({ expirados: 0, falhas: 0 });
+    expect(infos[0]?.context).toEqual({
+      expirados: 0,
+      falhas: 0,
+      processados: 0,
+      duracaoMs: 0,
+    });
   });
 
   it("mantém o projeto do Supabase ativo a cada disparo autorizado", async () => {
