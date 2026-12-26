@@ -517,6 +517,24 @@ describe("GeladeiraTela", () => {
       expect(buscar).toHaveBeenCalledTimes(2);
     });
 
+    it("o aviso de falha é só o texto: o botão Tentar de novo fica fora do role=alert, para o leitor não reler o aviso a cada tentativa", async () => {
+      const conta: ContaDaGeladeira = {
+        buscar: async () => ({ tipo: "erro" }),
+        enviar: async () => ({ tipo: "erro" }),
+        validar: async () => ({ tipo: "erro" }),
+      };
+      render(
+        <GeladeiraProvider conta={conta}>
+          <GeladeiraTela />
+        </GeladeiraProvider>,
+      );
+
+      const aviso = await screen.findByRole("alert");
+      expect(aviso).toHaveTextContent("Não foi possível carregar sua Geladeira agora.");
+      expect(within(aviso).queryByRole("button")).not.toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Tentar de novo" })).toBeInTheDocument();
+    });
+
     it("busca que bateu no limite de requisições pede para esperar, com Tentar de novo", async () => {
       const conta: ContaDaGeladeira = {
         buscar: async () => ({ tipo: "limite" }),
