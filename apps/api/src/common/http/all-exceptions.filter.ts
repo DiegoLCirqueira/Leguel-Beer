@@ -8,6 +8,12 @@ import { REQUEST_ID_HEADER } from "./request-id.middleware.js";
 /** 401, 403, 413 e 429 viram aviso no log; 400 e 404 são ruído do uso normal. */
 const WATCHED_STATUS = new Set([401, 403, 413, 429]);
 
+/**
+ * 503 esperados de um serviço de apoio fora do ar (hoje só a queda do Auth): numa queda vêm um por
+ * requisição, então saem como aviso enxuto, sem a descrição do erro, e não disparam o alerta de erro.
+ */
+const EXPECTED_OUTAGE_CODES = new Set(["AUTH_UNAVAILABLE"]);
+
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
   constructor(private readonly logger: AppLogger) {}
@@ -20,7 +26,15 @@ export class AllExceptionsFilter implements ExceptionFilter {
 
     // Só o caminho: a query string traz busca e cursor, que podem ter dado pessoal.
     const path = req.originalUrl.split("?")[0];
-    if (status >= 500) {
+    if (status === 503 && EXPECTED_OUTAGE_CODES.has(body.code)) {
+      this.logger.warn("Serviço de apoio indisponível", {
+        requestId: req.header(REQUEST_ID_HEADER),
+        method: req.method,
+        path,
+        status,
+        code: body.code,
+      });
+    } else if (status >= 500) {
       this.logger.error("Erro não tratado", {
         requestId: req.header(REQUEST_ID_HEADER),
         method: req.method,

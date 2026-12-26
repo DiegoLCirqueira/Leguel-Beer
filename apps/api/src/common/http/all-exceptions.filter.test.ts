@@ -1,6 +1,7 @@
 import type { ArgumentsHost } from "@nestjs/common";
 import { describe, expect, it } from "vitest";
 import type { AppLogger } from "../logging/app-logger.js";
+import { CodedHttpError } from "../errors/coded-http-error.js";
 import { AllExceptionsFilter } from "./all-exceptions.filter.js";
 
 interface Registro {
@@ -94,5 +95,48 @@ describe("AllExceptionsFilter: o que o log de erro guarda da exceção", () => {
     const erro = Object.assign(new Error("x"), { code: 500 });
 
     expect(erroDoLog(erro)).toEqual({ name: "Error" });
+  });
+});
+
+describe("AllExceptionsFilter: queda do Auth não vira erro por requisição", () => {
+  const authFora = () =>
+    new CodedHttpError(503, "AUTH_UNAVAILABLE", "Não foi possível validar o login agora.");
+
+  it("503 AUTH_UNAVAILABLE vira um aviso (warn) só com requestId, método, caminho, status e código", () => {
+    const { registros, resposta } = executar(authFora());
+
+    expect(resposta.status).toBe(503);
+    expect(registros).toEqual([
+      {
+        nivel: "warn",
+        mensagem: "Serviço de apoio indisponível",
+        contexto: {
+          requestId: "req-1",
+          method: "GET",
+          path: "/pedidos",
+          status: 503,
+          code: "AUTH_UNAVAILABLE",
+        },
+      },
+    ]);
+  });
+
+  it("nenhum registro de nível error: o alerta de erro não dispara a cada requisição da queda", () => {
+    const { registros } = executar(authFora());
+
+    expect(registros.filter((r) => r.nivel === "error")).toEqual([]);
+  });
+
+  it("os outros 503 com código próprio seguem como erro (MAPS_UNAVAILABLE)", () => {
+    const { registros } = executar(new CodedHttpError(503, "MAPS_UNAVAILABLE", "Fora do ar."));
+
+    expect(registros.map((r) => r.nivel)).toEqual(["error"]);
+  });
+
+  it("erro interno comum segue como erro, com a descrição do erro", () => {
+    const { registros } = executar(new Error("falha"));
+
+    expect(registros.map((r) => r.nivel)).toEqual(["error"]);
+    expect(registros[0]?.contexto).toHaveProperty("error");
   });
 });
