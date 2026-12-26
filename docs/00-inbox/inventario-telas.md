@@ -32,15 +32,16 @@ Nenhuma outra tela do MVP falta. Telas de **erro de pagamento** (recusado, erro 
 
 > [!note] Como ler
 > O Diego quer **todas** as telas feitas, incluindo o milestone MVP+. A tabela cruza cada item com a spec (`docs/02-features/`), o design (`Imagens/design correto` e `Imagens/figma/telas`, só pelos **nomes de arquivo**: não abri as imagens) e o código da `main` (busca por rota e por termo em `apps/web/src`: nenhum dos itens abaixo existe). O estado das issues no GitHub **não foi conferido** (o `gh` não está neste Mac); os pontos vêm do [[mvp-corte]] (retrato de 28/10). Tamanho em pontos do card.
+>
+> **Já existe na `main` (não é falta):** a **linha do tempo do pedido (LB-68)**: `components/pedidos/etapas-do-pedido.tsx` (`<ol aria-label="Andamento do pedido">`, 5 etapas e o caso Cancelado) montada em `detalhe-do-pedido.tsx`; spec em [[acompanhar-pedido]]. Se a tela 09 do design tiver algo além das etapas, é ajuste visual, não tela nova (não abri a imagem). A primeira versão desta tabela listava o LB-68 como faltante por busca de termo errada.
 
 | Item | Card (pts) | Spec | Design | Depende do Diego? | Observação |
 | --- | --- | --- | --- | --- | --- |
-| Linha do tempo no detalhe do pedido | LB-68 (3) | Sim: [[acompanhar-pedido]] e [[pedidos-cliente]] (listam como MVP+) | Sim: `09-acompanhar-pedido` | Não | Só leitura do status que a API já devolve |
 | Quanto falta para o frete grátis | LB-44 (2) | Sim: [[produto]] | Só a linha de texto fixa (tela 28) | Não: o limite de R$ 150,00 já foi respondido | Precisa do total da Geladeira |
 | Sugestões do mesmo estilo | LB-45 (2) | Sim: [[produto]] | Parcial: `03-produto-especificacoes` ("Combina muito com") | Não | Consulta por categoria, sem dado novo |
 | Abas da ficha (Descrição, Ingredientes, Harmonização, Avaliações) | LB-43 (3) | Sim: [[produto]] | Sim: `03-produto-especificacoes` | **Em parte:** Avaliações (estrelas e nº) é pergunta aberta do canvas ("Telas sem design"); Ingredientes e Harmonização exigem dado no cadastro (**não verifiquei se existe**) | Dividir: abas sem Avaliações primeiro |
 | Comprar novamente | LB-70 (2) | Sim, como fora de escopo: [[pedidos-cliente]] | **Não:** a tela de Meus pedidos aprovada não tem o botão | Decisão vetável (botão e texto são marca) | Estoque ou preço mudados precisam de regra |
-| Banner rotativo da home | LB-32 (3) | Sim: [[destaques-home]] | Imagens prontas (`banner-catalogo`, `banner-clube`, `banner-mixmatch`, mobile e desktop); tela da home com banner **não verificada** | **Sim:** texto e quais banners (o do Clube e o do Mix & Match prometem o que ainda não existe) | Sem LB-79, banners fixos no código |
+| Banner rotativo da home | LB-32 (3) | Sim: [[destaques-home]] | Imagens prontas (`banner-catalogo`, `banner-clube`, `banner-mixmatch`, mobile e desktop); tela da home com banner **não verificada** | **Sim:** texto e quais banners (o do Clube e o do Mix & Match prometem o que ainda não existe) | Não é o `carrossel-de-destaques.tsx`: esse mostra **cards de cerveja** da home, não banners. Sem LB-79, banners fixos no código |
 | Categorias no admin | LB-74 (2) | Sim, como fora: [[admin]] | Não | Não (interno) | Hoje só há o seletor no cadastro de cerveja; as categorias vêm do seed |
 | Busca por nome, estilo e ingrediente | LB-37 (5) | **Só menção** em [[catalogo]] e [[home-topo]] (sem comportamento, sem cenários) | **Não** | Pouco: confirmar o escopo "ingrediente" | Spec e design primeiro; exige Back |
 | Chamada do Clube na home | LB-39 (1) | Só menção em [[destaques-home]] | `10-clube-do-leguele` | **Sim:** o Clube é Pós-MVP; a chamada promete algo que não existe | Produto e marca |
@@ -57,11 +58,10 @@ Nenhuma outra tela do MVP falta. Telas de **erro de pagamento** (recusado, erro 
 
 **A. O Front pode começar já (spec e design existem, sem custo, sem decisão do Diego):**
 
-1. **LB-68** linha do tempo do pedido (3).
-2. **LB-44** quanto falta para o frete grátis (2).
-3. **LB-45** sugestões do mesmo estilo (2).
-4. **LB-43**, só as abas sem Avaliações (3): primeiro verificar se Ingredientes e Harmonização têm dado no cadastro.
-5. **LB-74** categorias no admin (2): interno, sem design novo.
+1. **LB-44** quanto falta para o frete grátis (2).
+2. **LB-45** sugestões do mesmo estilo (2).
+3. **LB-43**, só as abas sem Avaliações (3): primeiro verificar se Ingredientes e Harmonização têm dado no cadastro.
+4. **LB-74** categorias no admin (2): interno, sem design novo.
 
 **B. Falta uma peça do Spec ou uma decisão vetável do Orchestrator antes:**
 
@@ -77,7 +77,7 @@ Nenhuma outra tela do MVP falta. Telas de **erro de pagamento** (recusado, erro 
 12. LB-26 login social (contas e segredos).
 13. Página offline e desktop: recomendo **não fazer** neste portfólio.
 
-Total do bloco A: 12 pontos; do bloco B: 10 pontos.
+Total do bloco A: 9 pontos; do bloco B: 10 pontos.
 
 ## 1. Lista sequencial do redesign (canvas e `lista-telas-redesign`)
 
