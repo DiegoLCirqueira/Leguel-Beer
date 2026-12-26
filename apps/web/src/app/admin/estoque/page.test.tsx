@@ -86,5 +86,8 @@ describe("/admin/estoque", () => {
       "href",
       "/admin/estoque",
     );
+    expect(screen.getByRole("link", { name: "Tentar de novo" })).toHaveAttribute(
+      "data-tentar-de-novo",
+    );
   });
 });

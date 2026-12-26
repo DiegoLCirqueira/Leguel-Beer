@@ -33,6 +33,7 @@ export default async function PedidosDoAdmin({ searchParams }: Props) {
         <div role="alert" className="flex flex-col items-center gap-3 py-8 text-center">
           <p>Não foi possível carregar os pedidos.</p>
           <Link
+            data-tentar-de-novo
             href={atualizar}
             className="inline-flex min-h-11 items-center font-semibold text-primaria underline underline-offset-2"
           >

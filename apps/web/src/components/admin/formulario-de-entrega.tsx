@@ -11,6 +11,19 @@ import { MENSAGEM_DE_LIMITE } from "@/lib/limite";
 const CAMPO =
   "min-h-11 w-full rounded-xl border-2 border-borda bg-fundo/60 px-3 text-texto outline-none focus-visible:border-primaria";
 
+/** Campos na ordem da tela (chave do erro, id do campo): o foco vai ao primeiro com erro. */
+const ORDEM_DOS_CAMPOS = [
+  ["cep", "cep"],
+  ["rua", "rua"],
+  ["numero", "numero"],
+  ["bairro", "bairro"],
+  ["cidade", "cidade"],
+  ["taxaBaseCentavos", "taxaBase"],
+  ["valorPorKmCentavos", "valorPorKm"],
+  ["raioMaximoKm", "raioMaximoKm"],
+  ["freteGratisMinimoCentavos", "freteGratisMinimo"],
+] as const;
+
 const MENSAGENS = {
   taxaBaseCentavos: "Informe um valor de R$ 0,00 a R$ 100,00.",
   valorPorKmCentavos: "Informe um valor de R$ 0,00 a R$ 100,00.",
@@ -98,6 +111,8 @@ export function FormularioDeEntrega({ inicial }: { inicial: ConfiguracoesDeEntre
         }
       }
       setErros(novos);
+      const primeiro = ORDEM_DOS_CAMPOS.find(([erro]) => novos[erro]);
+      if (primeiro) document.getElementById(`e-${primeiro[1]}`)?.focus();
       return;
     }
     setErros({});

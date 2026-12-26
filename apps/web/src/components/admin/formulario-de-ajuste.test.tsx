@@ -41,3 +41,28 @@ describe("FormularioDeAjuste: falhas do servidor", () => {
     );
   });
 });
+
+describe("FormularioDeAjuste: erro de campo anunciado e com foco", () => {
+  it("quantidade inválida: o foco vai à quantidade, que aponta para a mensagem de erro", async () => {
+    render(<FormularioDeAjuste cervejaId="c1" />);
+
+    await userEvent.click(screen.getByRole("button", { name: "Registrar ajuste" }));
+
+    const campo = screen.getByLabelText(/Quantidade/);
+    expect(campo).toHaveFocus();
+    expect(campo).toHaveAttribute("aria-invalid", "true");
+    expect(campo).toHaveAccessibleDescription("Informe uma quantidade inteira diferente de zero.");
+  });
+
+  it("perda sem motivo: o foco vai ao motivo, que aponta para a mensagem de erro", async () => {
+    render(<FormularioDeAjuste cervejaId="c1" />);
+    await userEvent.selectOptions(screen.getByLabelText("Tipo"), "perda");
+    await userEvent.type(screen.getByLabelText(/Quantidade/), "2");
+
+    await userEvent.click(screen.getByRole("button", { name: "Registrar ajuste" }));
+
+    const campo = screen.getByLabelText(/Motivo/);
+    expect(campo).toHaveFocus();
+    expect(campo).toHaveAccessibleDescription("Informe o motivo.");
+  });
+});

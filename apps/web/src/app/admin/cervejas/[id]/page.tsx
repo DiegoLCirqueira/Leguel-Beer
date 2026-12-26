@@ -31,6 +31,7 @@ export default async function EditarProduto({ params }: Props) {
       <main role="alert" className="flex flex-col items-center gap-3 py-8 text-center">
         <p>Não foi possível carregar este produto.</p>
         <Link
+          data-tentar-de-novo
           href={`/admin/cervejas/${id}`}
           className="inline-flex min-h-11 items-center font-semibold text-primaria underline"
         >

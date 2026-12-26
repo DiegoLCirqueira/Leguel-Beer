@@ -1,4 +1,5 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { caminho } = vi.hoisted(() => ({ caminho: vi.fn() }));
@@ -84,5 +85,33 @@ describe("layout do admin", () => {
 
     expect(screen.getByRole("link", { name: "Produtos" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("link", { name: "Resumo" })).not.toHaveAttribute("aria-current");
+  });
+});
+
+describe("layout do admin: foco depois do Tentar de novo", () => {
+  it("quando o retry dá certo e o link some, o foco vai ao título da página, e não ao body", async () => {
+    caminho.mockReturnValue("/admin/pedidos");
+    const pagina = (comErro: boolean) => (
+      <AdminLayout>
+        <main>
+          <h1>Pedidos</h1>
+          {comErro ? (
+            <a href="#tentar" data-tentar-de-novo>
+              Tentar de novo
+            </a>
+          ) : (
+            <p>Pronto.</p>
+          )}
+        </main>
+      </AdminLayout>
+    );
+    const { rerender } = render(pagina(true));
+    await userEvent.click(screen.getByRole("link", { name: "Tentar de novo" }));
+
+    await act(async () => rerender(pagina(false)));
+
+    await waitFor(() =>
+      expect(screen.getByRole("heading", { level: 1, name: "Pedidos" })).toHaveFocus(),
+    );
   });
 });

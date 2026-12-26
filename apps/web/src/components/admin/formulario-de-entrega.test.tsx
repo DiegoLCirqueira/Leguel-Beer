@@ -143,3 +143,24 @@ describe("FormularioDeEntrega", () => {
     liberar({ tipo: "ok" });
   });
 });
+
+describe("FormularioDeEntrega: foco no primeiro campo inválido", () => {
+  it("campos inválidos: o foco vai ao primeiro deles, na ordem da tela", async () => {
+    render(<FormularioDeEntrega inicial={inicial} />);
+    await trocar("Rua", "");
+    await trocar("Raio máximo (km)", "0");
+
+    await salvarForm();
+
+    expect(screen.getByLabelText("Rua")).toHaveFocus();
+  });
+
+  it("só um campo de frete inválido: o foco vai a ele", async () => {
+    render(<FormularioDeEntrega inicial={inicial} />);
+    await trocar("Raio máximo (km)", "0");
+
+    await salvarForm();
+
+    expect(screen.getByLabelText("Raio máximo (km)")).toHaveFocus();
+  });
+});

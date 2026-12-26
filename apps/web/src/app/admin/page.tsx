@@ -89,6 +89,7 @@ export default async function Admin() {
         <div role="alert" className="flex flex-col items-center gap-3 py-8 text-center">
           <p>Não foi possível carregar o resumo.</p>
           <Link
+            data-tentar-de-novo
             href="/admin"
             className="inline-flex min-h-11 items-center font-semibold text-primaria underline underline-offset-2"
           >

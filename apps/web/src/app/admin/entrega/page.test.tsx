@@ -66,6 +66,9 @@ describe("/admin/entrega", () => {
       "href",
       "/admin/entrega",
     );
+    expect(screen.getByRole("link", { name: "Tentar de novo" })).toHaveAttribute(
+      "data-tentar-de-novo",
+    );
     expect(screen.queryByLabelText("Taxa base (R$)")).toBeNull();
   });
 });

@@ -33,6 +33,7 @@ export default async function DetalheDoPedidoAdmin({ params }: Props) {
       <main role="alert" className="flex flex-col items-center gap-3 py-8 text-center">
         <p>Não foi possível carregar este pedido.</p>
         <Link
+          data-tentar-de-novo
           href={`/admin/pedidos/${encodeURIComponent(id)}`}
           className="inline-flex min-h-11 items-center font-semibold text-primaria underline underline-offset-2"
         >

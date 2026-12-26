@@ -3,6 +3,7 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import { sairAction } from "@/app/sair/actions";
 import { AbasDoAdmin } from "@/components/admin/abas-do-admin";
+import { FocoAposTentarDeNovo } from "@/components/site/foco-apos-tentar-de-novo";
 
 /** Moldura da área de admin: selo "Admin", Sair e as abas do Painel; sem a barra inferior da loja. */
 export default function AdminLayout({ children }: { children: ReactNode }) {
@@ -40,6 +41,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
             </button>
           </form>
         </header>
+        <FocoAposTentarDeNovo />
         <AbasDoAdmin />
         {children}
       </div>
