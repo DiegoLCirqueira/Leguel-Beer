@@ -10,6 +10,10 @@ describe("global-error.tsx (falha no layout raiz)", () => {
     expect(html()).toContain("<body");
   });
 
+  it("o título é focável por código (tabindex -1), para o foco ir a ele ao montar", () => {
+    expect(html()).toMatch(/<h1[^>]*tabindex="-1"/);
+  });
+
   it("mostra a mensagem neutra e os dois caminhos de saída", () => {
     const marcado = html();
 
