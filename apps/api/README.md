@@ -61,7 +61,7 @@ Todo erro sai como `{ code, message, details? }`, com `message` em pt-BR e `code
 | 429    | `TOO_MANY_REQUESTS` | Limite por IP (100/min) ou por conta estourado; tente de novo em instantes    |
 | 5xx    | `INTERNAL_ERROR`    | Erro interno, sem detalhe; procure o `x-request-id` nos logs                  |
 | 503    | `AUTH_UNAVAILABLE`  | Rota autenticada, token bem formado, e o JWKS do Supabase Auth fora do ar (prazo, rede ou 5xx) **sem nenhuma chave em cache**: não é token inválido, então o site não deve deslogar; tente de novo em instantes. Token realmente inválido, ou chave desconhecida com o cache válido, segue 401 |
-| 503    | com código próprio  | Serviço de apoio fora do ar: `MAPS_UNAVAILABLE`, `DELIVERY_SETTINGS_MISSING`, `STORAGE_UNAVAILABLE` (tabela abaixo) |
+| 503    | com código próprio  | Serviço de apoio fora do ar: `MAPS_UNAVAILABLE`, `DELIVERY_SETTINGS_MISSING`, `STORAGE_UNAVAILABLE` (não configurado, não respondeu em 4 s ou falha de rede; tabela abaixo) |
 | 4xx    | `HTTP_ERROR`        | Status que a API não mapeia (ex.: 405, 415, 422 sem código próprio); mensagem genérica |
 
 **Códigos de negócio do pedido e da conta** (o contrato do pedido está em `packages/shared/src/pedido/erros.ts`):
@@ -76,7 +76,7 @@ Todo erro sai como `{ code, message, details? }`, com `message` em pt-BR e `code
 | 401    | `ACCOUNT_NOT_FOUND`                                                                                    | `POST /me/profile`: o token ainda vale, mas a conta já foi excluída do Auth (não recria o perfil)
 | 422    | `IDEMPOTENCY_KEY_REUSED`                                                                               | A mesma `Idempotency-Key` com outro corpo                                                         |
 | 503    | `MAPS_UNAVAILABLE`, `DELIVERY_SETTINGS_MISSING`                                                        | Mapas fora do ar; entrega ainda não configurada pelo admin                                        |
-| 503    | `STORAGE_UNAVAILABLE`                                                                                  | Foto do admin: o armazenamento (Supabase Storage) não está configurado (faltam `SUPABASE_URL` ou `SUPABASE_ANON_KEY`)           |
+| 503    | `STORAGE_UNAVAILABLE`                                                                                  | Foto do admin: o armazenamento (Supabase Storage) não está configurado (faltam `SUPABASE_URL` ou `SUPABASE_ANON_KEY`), ou não respondeu em 4 s / falha de rede (cada chamada ao Storage tem prazo de 4 s; o caminho de envio já foi gasto, então o admin envia a foto de novo)           |
 | 409    | `ORDER_EXPIRED`, `PAYMENT_NOT_CONFIRMABLE`                                                             | Confirmar pagamento: o pedido venceu (e foi cancelado) ou já não aguarda pagamento                 |
 | 409    | `ORDER_STATUS_CONFLICT`                                                                                | Ação do admin sobre um pedido que já mudou de status                                              |
 | 409/422 | `ADDRESS_CONCURRENT_EDIT`, `ADDRESS_LIMIT_REACHED`, `ADDRESS_NOT_LOCATED`                             | Endereços: edição simultânea, limite por conta, endereço que o mapa não localiza                  |

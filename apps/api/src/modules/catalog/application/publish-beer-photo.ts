@@ -23,12 +23,21 @@ export class PublishBeerPhoto {
     private readonly storage: PhotoStorage,
     private readonly now: () => Date,
     private readonly newName: () => string,
+    /** A limpeza do envio é best-effort: se falhar, o erro vai para cá (o log guarda só o tipo). */
+    private readonly onCleanupFailure: (error: unknown) => void = () => undefined,
   ) {}
 
   /** `null` se a cerveja não existe (o caminho não é gasto). */
   async execute(input: PublishBeerPhotoInput): Promise<AdminBeer | null> {
     if (!(await this.beers.find(input.beerId))) return null;
     // Um caminho vale uma vez, para o admin que o recebeu, dentro dos 10 minutos.
+    // O consumo vem ANTES de qualquer chamada ao armazenamento: caminho de outro admin, vencido ou já usado
+    // é recusado (PHOTO_PATH_INVALID) sem gastar rede nem usar o token do admin num arquivo que não é dele,
+    // e o UPDATE atômico decide a corrida entre dois envios do mesmo caminho. Ler antes de consumir
+    // (read -> consume -> publish) também seria atômico e pouparia o caminho se o Storage caísse na
+    // leitura, mas a leitura passaria a vir antes da validação do caminho: o erro de um caminho inválido
+    // viraria INVALID_PHOTO e cada tentativa gastaria um download. Se o Storage cair depois do consumo
+    // (503), o caminho já foi gasto e o admin envia a foto de novo (40 KB).
     if (!(await this.uploads.consume(input.path, input.adminId, this.now()))) {
       throw new PhotoPathInvalidError();
     }
@@ -42,7 +51,13 @@ export class PublishBeerPhoto {
     }
 
     const url = await this.storage.publish(`${this.newName()}.webp`, bytes, input.token);
-    await this.storage.deleteUpload(input.path, input.token);
+    // A foto pública já existe: apagar o envio é limpeza. Se falhar, a cerveja ainda recebe a imagem (o
+    // envio sobra no bucket privado (~40 KB) até uma limpeza); derrubar o pedido aqui deixaria um arquivo público órfão.
+    try {
+      await this.storage.deleteUpload(input.path, input.token);
+    } catch (error) {
+      this.onCleanupFailure(error);
+    }
     return this.beers.setImage(input.beerId, url);
   }
 }

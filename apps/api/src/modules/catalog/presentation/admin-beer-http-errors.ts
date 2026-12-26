@@ -4,7 +4,11 @@ import {
   CategoryFullError,
   CategoryNotFoundError,
 } from "../domain/admin-beer.js";
-import { InvalidPhotoError, PhotoPathInvalidError } from "../domain/beer-photo.js";
+import {
+  InvalidPhotoError,
+  PhotoPathInvalidError,
+  PhotoStorageUnavailableError,
+} from "../domain/beer-photo.js";
 
 /** Traduz os erros do cadastro de cervejas para status e códigos; as mensagens são as do admin. */
 function toHttpError(error: unknown): unknown {
@@ -22,6 +26,9 @@ function toHttpError(error: unknown): unknown {
   }
   if (error instanceof InvalidPhotoError) {
     return new CodedHttpError(422, "INVALID_PHOTO", error.message);
+  }
+  if (error instanceof PhotoStorageUnavailableError) {
+    return new CodedHttpError(503, "STORAGE_UNAVAILABLE", error.message);
   }
   return error;
 }
