@@ -29,6 +29,9 @@ export class PublishBeerPhoto {
   async execute(input: PublishBeerPhotoInput): Promise<AdminBeer | null> {
     if (!(await this.beers.find(input.beerId))) return null;
     // Um caminho vale uma vez, para o admin que o recebeu, dentro dos 10 minutos.
+    // O consumo vem ANTES do armazenamento de propósito: é ele que decide, atômico no UPDATE, a corrida entre
+    // dois envios do mesmo caminho e confere o dono e a validade antes de qualquer chamada de rede. Se o
+    // Storage cair depois (503), o caminho já foi gasto e o admin envia a foto de novo (40 KB).
     if (!(await this.uploads.consume(input.path, input.adminId, this.now()))) {
       throw new PhotoPathInvalidError();
     }

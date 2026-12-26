@@ -44,3 +44,11 @@ export class InvalidPhotoError extends Error {
     this.name = "InvalidPhotoError";
   }
 }
+
+/** O armazenamento de fotos não respondeu a tempo (ou a rede até ele caiu): é o serviço, não a foto. */
+export class PhotoStorageUnavailableError extends Error {
+  constructor() {
+    super("Não conseguimos enviar a foto agora. Tente de novo em instantes.");
+    this.name = "PhotoStorageUnavailableError";
+  }
+}
