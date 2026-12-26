@@ -22,6 +22,7 @@ export default function ErroDaPagina({
     <PaginaDeErro
       icone={TriangleAlert}
       tituloRef={tituloRef}
+      focarTitulo
       titulo="Algo deu errado"
       texto="Não foi possível carregar esta página agora. Tente de novo em instantes."
       acao={<Button onClick={reset}>Tentar de novo</Button>}

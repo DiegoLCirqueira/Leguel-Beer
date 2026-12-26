@@ -6,7 +6,7 @@ import { useFocoNoTitulo } from "./use-foco-no-titulo";
 
 function ComFoco() {
   const ref = useFocoNoTitulo();
-  return <PaginaDeErro icone={SearchX} titulo="Algo deu errado" tituloRef={ref} />;
+  return <PaginaDeErro icone={SearchX} titulo="Algo deu errado" tituloRef={ref} focarTitulo />;
 }
 
 describe("foco no título da PaginaDeErro", () => {
