@@ -39,8 +39,8 @@ export default async function DetalheDoPedido({ params }: Props) {
         <FioComLupulo />
       </header>
       {resultado.tipo === "erro" ? (
-        <div role="alert" className="flex flex-col items-center gap-3 py-8 text-center">
-          <p>Não foi possível carregar este pedido.</p>
+        <div className="flex flex-col items-center gap-3 py-8 text-center">
+          <p role="alert">Não foi possível carregar este pedido.</p>
           <Link
             data-tentar-de-novo
             href={`/conta/pedidos/${encodeURIComponent(id)}`}

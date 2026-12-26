@@ -26,8 +26,10 @@ export default async function PedidoConfirmado({ params }: Props) {
   if (resultado.tipo === "erro") {
     return (
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center px-4 py-10">
-        <div role="alert" className="flex flex-col items-center gap-3 text-center">
-          <p className="text-texto">Não foi possível carregar o pedido agora.</p>
+        <div className="flex flex-col items-center gap-3 text-center">
+          <p role="alert" className="text-texto">
+            Não foi possível carregar o pedido agora.
+          </p>
           <Link
             data-tentar-de-novo
             href={`/pedido/${encodeURIComponent(id)}/confirmado`}

@@ -71,8 +71,8 @@ export default async function MeusEnderecos({ searchParams }: Props) {
         </div>
       ) : null}
       {resultado.tipo === "erro" ? (
-        <div role="alert" className="flex flex-col items-center gap-3 py-8 text-center">
-          <p>Não foi possível carregar seus endereços agora.</p>
+        <div className="flex flex-col items-center gap-3 py-8 text-center">
+          <p role="alert">Não foi possível carregar seus endereços agora.</p>
           <Link
             data-tentar-de-novo
             href="/conta/enderecos"

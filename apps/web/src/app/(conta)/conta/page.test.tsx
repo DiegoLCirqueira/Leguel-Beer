@@ -185,6 +185,9 @@ describe("/conta (Conta rica)", () => {
     const retry = screen.getByRole("link", { name: "Tentar de novo" });
     expect(retry).toHaveAttribute("href", "/conta");
     expect(retry).toHaveAttribute("data-tentar-de-novo");
+    const aviso = screen.getByRole("alert");
+    expect(aviso).toHaveTextContent("Não foi possível carregar seus pedidos.");
+    expect(aviso.querySelector("a")).toBeNull();
   });
 
   it("erro no perfil mostra o aviso no cartão de dados, sem derrubar a página", async () => {
@@ -207,6 +210,9 @@ describe("/conta (Conta rica)", () => {
     expect(within(cartao).getByRole("link", { name: "Tentar de novo" })).toHaveAttribute(
       "data-tentar-de-novo",
     );
+    const aviso = within(cartao).getByRole("alert");
+    expect(aviso).toHaveTextContent("Não foi possível carregar seus dados agora.");
+    expect(aviso.querySelector("a")).toBeNull();
   });
 
   it("erro nos endereços avisa no cartão em vez de sumir calado, e o cartão segue levando à lista", async () => {

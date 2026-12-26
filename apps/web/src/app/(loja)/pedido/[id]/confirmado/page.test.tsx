@@ -78,5 +78,6 @@ describe("/pedido/[id]/confirmado", () => {
 
     expect(screen.getByRole("alert")).toBeVisible();
     expect(screen.getByRole("link", { name: "Tentar de novo" })).toBeVisible();
+    expect(screen.getByRole("alert").querySelector("a")).toBeNull();
   });
 });

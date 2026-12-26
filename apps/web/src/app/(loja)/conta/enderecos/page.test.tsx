@@ -129,6 +129,7 @@ describe("/conta/enderecos", () => {
       "href",
       "/conta/enderecos",
     );
+    expect(screen.getByRole("alert").querySelector("a")).toBeNull();
   });
 
   it("sem sessão, manda para entrar e voltar para os endereços", async () => {

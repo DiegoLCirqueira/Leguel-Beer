@@ -36,8 +36,8 @@ export default async function EditarEnderecoPagina({ params }: Props) {
       {endereco ? (
         <EditarEndereco endereco={endereco} />
       ) : (
-        <div role="alert" className="flex flex-col items-center gap-3 py-8 text-center">
-          <p>Não foi possível carregar este endereço.</p>
+        <div className="flex flex-col items-center gap-3 py-8 text-center">
+          <p role="alert">Não foi possível carregar este endereço.</p>
           <Link
             data-tentar-de-novo
             href={`/conta/enderecos/${encodeURIComponent(id)}/editar`}

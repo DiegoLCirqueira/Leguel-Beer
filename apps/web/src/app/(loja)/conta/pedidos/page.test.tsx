@@ -133,6 +133,7 @@ describe("/conta/pedidos", () => {
       "href",
       "/conta/pedidos",
     );
+    expect(screen.getByRole("alert").querySelector("a")).toBeNull();
   });
 
   it("com próxima página, 'Carregar mais' acrescenta os pedidos no fim e some na última página", async () => {
