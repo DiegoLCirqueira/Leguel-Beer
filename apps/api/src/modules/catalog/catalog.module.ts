@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { Module } from "@nestjs/common";
 import { AppLogger } from "../../common/logging/app-logger.js";
+import { describeForLog } from "../../common/logging/describe-error.js";
 import { PrismaService } from "../../common/prisma/prisma.service.js";
 import { GetBeer } from "./application/get-beer.js";
 import { IssuePhotoPath } from "./application/issue-photo-path.js";
@@ -63,8 +64,19 @@ import { CatalogController } from "./presentation/catalog.controller.js";
         beers: AdminBeerRepository,
         uploads: PhotoUploadRepository,
         storage: PhotoStorage,
-      ) => new PublishBeerPhoto(beers, uploads, storage, () => new Date(), randomUUID),
-      inject: [ADMIN_BEER_REPOSITORY, PHOTO_UPLOAD_REPOSITORY, PHOTO_STORAGE],
+        logger: AppLogger,
+      ) =>
+        new PublishBeerPhoto(
+          beers,
+          uploads,
+          storage,
+          () => new Date(),
+          randomUUID,
+          // Só o tipo do erro: nada de caminho, token nem corpo.
+          (error) =>
+            logger.warn("Falha ao apagar o envio da foto", { error: describeForLog(error) }),
+        ),
+      inject: [ADMIN_BEER_REPOSITORY, PHOTO_UPLOAD_REPOSITORY, PHOTO_STORAGE, AppLogger],
     },
     {
       provide: GetBeer,
