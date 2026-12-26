@@ -2,7 +2,14 @@
 
 import { criarCervejaSchema, editarCervejaSchema, type CervejaDoAdmin } from "@leguele/shared";
 import { useRouter } from "next/navigation";
-import { useRef, useState, type FormEvent, type ReactNode } from "react";
+import {
+  cloneElement,
+  isValidElement,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import { criarCervejaAction, editarCervejaAction } from "@/app/admin/cervejas/actions";
 import { Button } from "@/components/ui";
 import { centavosParaCampo, reaisParaCentavos } from "@/lib/admin/reais";
@@ -36,11 +43,33 @@ function Linha({
       <label htmlFor={id} className="text-sm font-semibold">
         {rotulo}
       </label>
-      {children}
-      {erro ? <p className="text-sm text-erro">{erro}</p> : null}
+      {erro && isValidElement<Record<string, unknown>>(children)
+        ? cloneElement(children, { "aria-invalid": true, "aria-describedby": `${id}-erro` })
+        : children}
+      {erro ? (
+        <p id={`${id}-erro`} className="text-sm text-erro">
+          {erro}
+        </p>
+      ) : null}
     </div>
   );
 }
+
+/** Campos na ordem da tela (campo do contrato, id do controle): o foco vai ao primeiro com erro. */
+const ORDEM_DOS_CAMPOS: ReadonlyArray<readonly [string, string]> = [
+  ["nome", "c-nome"],
+  ["categoriaSlug", "c-categoria"],
+  ["estilo", "c-estilo"],
+  ["descricao", "c-descricao"],
+  ["notasDeSabor", "c-notas"],
+  ["precoCentavos", "c-preco"],
+  ["precoAnteriorCentavos", "c-anterior"],
+  ["volumeMl", "c-volume"],
+  ["teorAlcoolico", "c-teor"],
+  ["ibu", "c-ibu"],
+  ["estoqueMinimo", "c-minimo"],
+  ["estoqueInicial", "c-inicial"],
+];
 
 /** Texto da falha ao salvar: a recusa da API, o limite de escritas ou o aviso genérico. */
 function mensagemDaFalha(r: { tipo: string; mensagem?: string }): string {
@@ -120,7 +149,11 @@ export function FormularioDeCerveja({
       }
     }
     setErros(novosErros);
-    if (!lido.success || Object.keys(novosErros).length > 0) return;
+    if (!lido.success || Object.keys(novosErros).length > 0) {
+      const primeiro = ORDEM_DOS_CAMPOS.find(([campo]) => novosErros[campo]);
+      if (primeiro) document.getElementById(primeiro[1])?.focus();
+      return;
+    }
 
     emEnvio.current = true;
     setEnviando(true);

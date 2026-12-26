@@ -40,7 +40,10 @@ export function FormularioDeAjuste({
     setErroQuantidade(quantidadeOk ? "" : "Informe uma quantidade inteira diferente de zero.");
     const precisaMotivo = tipo !== "entrada";
     setErroMotivo(precisaMotivo && !motivoLimpo ? "Informe o motivo." : "");
-    if (!quantidadeOk || (precisaMotivo && !motivoLimpo)) return;
+    if (!quantidadeOk || (precisaMotivo && !motivoLimpo)) {
+      document.getElementById(quantidadeOk ? "motivo-do-ajuste" : "quantidade-do-ajuste")?.focus();
+      return;
+    }
     const ajuste = ajusteDeEstoqueSchema.safeParse({
       tipo,
       quantidade: numero,
@@ -48,6 +51,7 @@ export function FormularioDeAjuste({
     });
     if (!ajuste.success) {
       setErroQuantidade("Confira a quantidade e o motivo.");
+      document.getElementById("quantidade-do-ajuste")?.focus();
       return;
     }
     emEnvio.current = true;
@@ -105,9 +109,14 @@ export function FormularioDeAjuste({
           value={quantidade}
           onChange={(e) => setQuantidade(e.target.value)}
           aria-invalid={erroQuantidade ? true : undefined}
+          aria-describedby={erroQuantidade ? "quantidade-do-ajuste-erro" : undefined}
           className={CAMPO}
         />
-        {erroQuantidade ? <p className="text-sm text-erro">{erroQuantidade}</p> : null}
+        {erroQuantidade ? (
+          <p id="quantidade-do-ajuste-erro" className="text-sm text-erro">
+            {erroQuantidade}
+          </p>
+        ) : null}
       </div>
       <div className="flex flex-col gap-1">
         <label htmlFor="motivo-do-ajuste" className="text-sm font-semibold">
@@ -122,9 +131,14 @@ export function FormularioDeAjuste({
           value={motivo}
           onChange={(e) => setMotivo(e.target.value)}
           aria-invalid={erroMotivo ? true : undefined}
+          aria-describedby={erroMotivo ? "motivo-do-ajuste-erro" : undefined}
           className={CAMPO}
         />
-        {erroMotivo ? <p className="text-sm text-erro">{erroMotivo}</p> : null}
+        {erroMotivo ? (
+          <p id="motivo-do-ajuste-erro" className="text-sm text-erro">
+            {erroMotivo}
+          </p>
+        ) : null}
       </div>
       {recusa ? (
         <p role="alert" className="text-sm text-erro">
