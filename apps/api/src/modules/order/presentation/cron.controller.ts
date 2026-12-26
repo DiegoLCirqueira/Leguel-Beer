@@ -73,7 +73,8 @@ export class CronController {
       throw new UnauthorizedException();
     }
     // O keep-alive do Supabase roda junto e nunca derruba o cron: sem ele, o plano Free pausa o projeto.
-    const [{ expired, failures }] = await Promise.all([
+    const startedAt = Date.now();
+    const [{ expired, processed, failures }] = await Promise.all([
       this.expireDueOrders.execute(),
       keepAliveWithinDeadline(this.keepAlive),
     ]);
@@ -84,10 +85,13 @@ export class CronController {
         ...describeFailure(error),
       });
     }
-    // Só os números: o cron diário precisa deixar rastro mesmo quando nada venceu.
+    // Só os números: o cron diário precisa deixar rastro mesmo quando nada venceu. `processados` e
+    // `duracaoMs` mostram se o lote cabe nos 30 s do maxDuration (ver o runbook).
     this.logger.info("Cron de expiração concluído", {
       expirados: expired,
       falhas: failures.length,
+      processados: processed,
+      duracaoMs: Date.now() - startedAt,
     });
     return { expirados: expired, falhas: failures.length };
   }

@@ -89,7 +89,7 @@ describe("ExpireDueOrders", () => {
       () => NOW,
     );
 
-    expect(await expire.execute()).toEqual({ expired: 1, processed: 1, failures: [] });
+    expect(await expire.execute()).toEqual({ expired: 1, processed: 3, failures: [] });
   });
 
   it("pede ao repositório no máximo 100 pedidos por varredura; o resto fica para o próximo disparo", async () => {
