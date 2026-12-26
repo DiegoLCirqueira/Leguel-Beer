@@ -1,6 +1,6 @@
 ---
 tipo: inventario
-atualizado: 2026-12-24
+atualizado: 2026-12-26
 tags:
   - inbox
 ---
@@ -27,6 +27,57 @@ Fontes: (1) nota do canvas "lista-sequencial-do-redesign"; (2) "Páginas do proj
 **Fechado desde a primeira versão desta nota:** páginas 404, 500 e erro global (#541, `da14ab44`); esqueletos de carregamento de Meus pedidos, Detalhe do pedido e Endereços (#528, `3847d07e`) e de Conta, Dados pessoais, Endereços e Pedido confirmado (`c8f84051`). **Sem `loading.tsx` por decisão técnica:** a **Geladeira** mantém o esqueleto próprio, com a proporção da moldura (o genérico quebrava o E2E `geladeira-tela`), e o **Checkout** fica sem `loading.tsx` porque o streaming duplicava o conteúdo e quebrava o E2E de pagamento.
 
 Nenhuma outra tela do MVP falta. Telas de **erro de pagamento** (recusado, erro do gateway, Pix expirado) **não valem** depois do [[ADR-024-fluxo-direto-a-pagamento-confirmado]]: não há cobrança nem gateway.
+
+## 0. Telas e estados MVP+ que ainda faltam (reconciliação de 26/12, a pedido do Diego)
+
+> [!note] Como ler
+> O Diego quer **todas** as telas feitas, incluindo o milestone MVP+. A tabela cruza cada item com a spec (`docs/02-features/`), o design (`Imagens/design correto` e `Imagens/figma/telas`, só pelos **nomes de arquivo**: não abri as imagens) e o código da `main` (busca por rota e por termo em `apps/web/src`: nenhum dos itens abaixo existe). O estado das issues no GitHub **não foi conferido** (o `gh` não está neste Mac); os pontos vêm do [[mvp-corte]] (retrato de 28/10). Tamanho em pontos do card.
+>
+> **Já existe na `main` (não é falta):** a **linha do tempo do pedido (LB-68)**: `components/pedidos/etapas-do-pedido.tsx` (`<ol aria-label="Andamento do pedido">`, 5 etapas e o caso Cancelado) montada em `detalhe-do-pedido.tsx`; spec em [[acompanhar-pedido]]. Se a tela 09 do design tiver algo além das etapas, é ajuste visual, não tela nova (não abri a imagem). A primeira versão desta tabela listava o LB-68 como faltante por busca de termo errada.
+
+| Item | Card (pts) | Spec | Design | Depende do Diego? | Observação |
+| --- | --- | --- | --- | --- | --- |
+| Quanto falta para o frete grátis | LB-44 (2) | Sim: [[produto]] | Só a linha de texto fixa (tela 28) | Não: o limite de R$ 150,00 já foi respondido | Precisa do total da Geladeira |
+| Sugestões do mesmo estilo | LB-45 (2) | Sim: [[produto]] | Parcial: `03-produto-especificacoes` ("Combina muito com") | Não | Consulta por categoria, sem dado novo |
+| Abas da ficha (Descrição, Ingredientes, Harmonização, Avaliações) | LB-43 (3) | Sim: [[produto]] | Sim: `03-produto-especificacoes` | **Em parte:** Avaliações (estrelas e nº) é pergunta aberta do canvas ("Telas sem design"); Ingredientes e Harmonização exigem dado no cadastro (**não verifiquei se existe**) | Dividir: abas sem Avaliações primeiro |
+| Comprar novamente | LB-70 (2) | Sim, como fora de escopo: [[pedidos-cliente]] | **Não:** a tela de Meus pedidos aprovada não tem o botão | Decisão vetável (botão e texto são marca) | Estoque ou preço mudados precisam de regra |
+| Banner rotativo da home | LB-32 (3) | Sim: [[destaques-home]] | Imagens prontas (`banner-catalogo`, `banner-clube`, `banner-mixmatch`, mobile e desktop); tela da home com banner **não verificada** | **Sim:** texto e quais banners (o do Clube e o do Mix & Match prometem o que ainda não existe) | Não é o `carrossel-de-destaques.tsx`: esse mostra **cards de cerveja** da home, não banners. Sem LB-79, banners fixos no código |
+| Categorias no admin | LB-74 (2) | Sim, como fora: [[admin]] | Não | Não (interno) | Hoje só há o seletor no cadastro de cerveja; as categorias vêm do seed |
+| Busca por nome, estilo e ingrediente | LB-37 (5) | **Só menção** em [[catalogo]] e [[home-topo]] (sem comportamento, sem cenários) | **Não** | Pouco: confirmar o escopo "ingrediente" | Spec e design primeiro; exige Back |
+| Chamada do Clube na home | LB-39 (1) | Só menção em [[destaques-home]] | `10-clube-do-leguele` | **Sim:** o Clube é Pós-MVP; a chamada promete algo que não existe | Produto e marca |
+| Banner de cookies | LB-21 (3) | Só menção em [[termos-privacidade]] ("só há cookies necessários") | Não | **Sim (LGPD):** com só cookies necessários o banner pode nem ser exigido | Parecer do Diego primeiro |
+| Exportar e excluir os dados da conta | LB-23 (3) | Só menção em [[dados-pessoais]]; runbook manual em [[runbook-de-incidentes]] (#612) | Não | **Sim (LGPD, ação destrutiva)** | Só o obrigatório, pela regra do portfólio |
+| Login com Google e Facebook | LB-26 (3) | Só menção em [[cadastro-login]] | Não | **Sim:** contas externas, segredos e provedores | Custo e acesso |
+| Dashboard de vendas no admin | LB-78 (5) | Só menção em [[admin]] ("fora") | `23-painel-admin` (**conteúdo não aberto**) | **Sim:** quais números (a decisão A do Início do admin diz "sem faturamento nem comparativos") | Produto |
+| Banners no admin | LB-79 (3) | Só menção em [[admin]] | Não | Sim: depende do LB-32 e de upload (Storage Free) | Acompanha LB-32 |
+| Cupons (aplicar e gerenciar) | LB-53 (3) e LB-80 (3) | Só menção em [[checkout]] e [[admin]] | Não | **Sim:** regra de venda e totais | Produto |
+| Página offline (PWA) | sem card | [[erros-e-vazios]] a lista como **fora** do MVP | Não | Sim: decisão de escopo | Não recomendo agora |
+| Desktop dedicado | sem card | Não | Não | **Sim:** escopo grande, sem design | Fora do portfólio mobile-first |
+
+### Ordem proposta (menor risco e maior valor primeiro)
+
+**A. O Front pode começar já (spec e design existem, sem custo, sem decisão do Diego):**
+
+1. **LB-44** quanto falta para o frete grátis (2).
+2. **LB-45** sugestões do mesmo estilo (2).
+3. **LB-43**, só as abas sem Avaliações (3): primeiro verificar se Ingredientes e Harmonização têm dado no cadastro.
+4. **LB-74** categorias no admin (2): interno, sem design novo.
+
+**B. Falta uma peça do Spec ou uma decisão vetável do Orchestrator antes:**
+
+6. **LB-37** busca (5): o Spec escreve a spec com cenários e o Diego aprova o escopo; o design da tela falta (pode seguir o padrão de [[catalogo]]).
+7. **LB-70** comprar novamente (2): regra de estoque e preço mudados, mais o botão.
+8. **LB-32** banner rotativo (3): com os banners fixos e só o do catálogo, até o Diego dizer os textos.
+
+**C. Dependem do Diego (produto, marca, LGPD, contas), nesta ordem de pergunta:**
+
+9. LB-39 Clube e os banners do Clube e do Mix & Match (marca).
+10. LB-21 banner de cookies e LB-23 exportar e excluir dados (LGPD).
+11. LB-78 dashboard, LB-79 banners no admin, LB-53 e LB-80 cupons (produto).
+12. LB-26 login social (contas e segredos).
+13. Página offline e desktop: recomendo **não fazer** neste portfólio.
+
+Total do bloco A: 9 pontos; do bloco B: 10 pontos.
 
 ## 1. Lista sequencial do redesign (canvas e `lista-telas-redesign`)
 
