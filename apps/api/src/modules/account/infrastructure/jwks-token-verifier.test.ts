@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createTestTokens } from "../../../common/testing/tokens.js";
 import { InvalidTokenError } from "../domain/token-verifier.js";
-import { JwksTokenVerifier } from "./jwks-token-verifier.js";
+import { JWKS_TIMEOUT_MS, JwksTokenVerifier } from "./jwks-token-verifier.js";
 
 const ISSUER = "http://127.0.0.1:54321/auth/v1";
 const JWKS_URL = "http://127.0.0.1:54321/auth/v1/.well-known/jwks.json";
@@ -196,6 +196,44 @@ describe("JwksTokenVerifier", () => {
       await c.verifier.verify(c.antiga.customer());
 
       expect(c.buscas()).toBe(2);
+    });
+  });
+
+  describe("prazo da busca do JWKS", () => {
+    /** Um fetch que só termina se a busca for abortada: imita o Supabase Auth que não responde. */
+    const fetchQueNaoResponde = ((_url: unknown, init?: RequestInit) =>
+      new Promise((_resolve, reject) => {
+        init?.signal?.addEventListener("abort", () => reject(init.signal?.reason));
+      })) as typeof fetch;
+
+    it("JWKS lento: a verificação falha fechada, como token inválido, no prazo e não pendura", async () => {
+      const tokens = createTestTokens();
+      const verifier = new JwksTokenVerifier(JWKS_URL, ISSUER, fetchQueNaoResponde, Date.now, 50);
+      const inicio = Date.now();
+
+      await expect(verifier.verify(tokens.customer())).rejects.toBeInstanceOf(InvalidTokenError);
+
+      expect(Date.now() - inicio).toBeLessThan(2000);
+    });
+
+    it("o prazo padrão é curto (até 5 s)", () => {
+      expect(JWKS_TIMEOUT_MS).toBeLessThanOrEqual(5000);
+    });
+
+    it("a busca leva um sinal de cancelamento", async () => {
+      const tokens = createTestTokens();
+      let sinal: AbortSignal | null | undefined;
+      const verifier = new JwksTokenVerifier(JWKS_URL, ISSUER, ((
+        _url: unknown,
+        init?: RequestInit,
+      ) => {
+        sinal = init?.signal;
+        return Promise.resolve(new Response(JSON.stringify(tokens.jwks), { status: 200 }));
+      }) as typeof fetch);
+
+      await verifier.verify(tokens.customer());
+
+      expect(sinal).toBeInstanceOf(AbortSignal);
     });
   });
 });
