@@ -48,8 +48,8 @@ export default async function Produto({ params }: Props) {
   if (resultado.tipo === "erro" || resultado.tipo === "limite") {
     return (
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center px-4 py-10">
-        <div role="alert" className="flex flex-col items-center gap-3 text-center">
-          <p className="text-texto">
+        <div className="flex flex-col items-center gap-3 text-center">
+          <p role="alert" className="text-texto">
             {resultado.tipo === "limite"
               ? MENSAGEM_DE_LIMITE
               : "Não foi possível carregar a cerveja agora."}

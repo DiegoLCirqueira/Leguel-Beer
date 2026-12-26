@@ -85,6 +85,9 @@ describe("NovaSenhaForm", () => {
     expect(
       await screen.findByText("Não foi possível salvar a nova senha. Peça um novo link."),
     ).toBeInTheDocument();
+    const aviso = screen.getByRole("alert");
+    expect(aviso).toHaveTextContent("Não foi possível salvar a nova senha. Peça um novo link.");
+    expect(aviso.querySelector("a")).toBeNull(); // o aviso é só o texto; o link fica fora
     expect(screen.getByRole("link", { name: "Pedir novo link" })).toHaveAttribute(
       "href",
       "/recuperar-senha",
@@ -143,6 +146,7 @@ describe("NovaSenhaForm", () => {
     expect(cartao).toHaveTextContent(
       "O link de redefinição de senha não é mais válido. Solicite um novo link para continuar.",
     );
+    expect(cartao.querySelector("a")).toBeNull(); // o aviso é só o texto; o link fica fora
     expect(screen.getByRole("link", { name: "Pedir novo link" })).toHaveAttribute(
       "href",
       "/recuperar-senha",

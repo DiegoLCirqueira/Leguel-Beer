@@ -20,16 +20,15 @@ type Props = {
 
 export function LinkInvalido() {
   return (
-    <div
-      role="alert"
-      className="flex items-center gap-4 rounded-2xl border border-erro/70 bg-erro/10 px-4 py-4"
-    >
+    <div className="flex items-center gap-4 rounded-2xl border border-erro/70 bg-erro/10 px-4 py-4">
       <Link2Off aria-hidden="true" className="size-12 shrink-0 text-erro" />
       <div className="flex min-w-0 flex-1 flex-col gap-2 border-l border-erro/60 pl-4">
-        <p className="text-lg font-bold text-erro">Link inválido ou expirado</p>
-        <p className="text-sm text-texto">
-          O link de redefinição de senha não é mais válido. Solicite um novo link para continuar.
-        </p>
+        <div role="alert" className="flex flex-col gap-2">
+          <p className="text-lg font-bold text-erro">Link inválido ou expirado</p>
+          <p className="text-sm text-texto">
+            O link de redefinição de senha não é mais válido. Solicite um novo link para continuar.
+          </p>
+        </div>
         <Link
           href="/recuperar-senha"
           className={buttonVariants({ variant: "outline", className: "gap-2" })}
@@ -142,8 +141,8 @@ export function NovaSenhaForm({ salvar }: Props) {
         </div>
 
         {resposta === "senha-nao-salva" ? (
-          <div role="alert" className="flex flex-col items-center gap-1 text-center">
-            <p className="text-sm text-erro">
+          <div className="flex flex-col items-center gap-1 text-center">
+            <p role="alert" className="text-sm text-erro">
               Não foi possível salvar a nova senha. Peça um novo link.
             </p>
             <Link

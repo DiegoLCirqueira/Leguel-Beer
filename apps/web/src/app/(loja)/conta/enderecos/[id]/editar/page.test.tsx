@@ -86,5 +86,6 @@ describe("/conta/enderecos/[id]/editar", () => {
       "href",
       "/conta/enderecos/e2/editar",
     );
+    expect(screen.getByRole("alert").querySelector("a")).toBeNull();
   });
 });

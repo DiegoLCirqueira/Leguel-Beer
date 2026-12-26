@@ -29,6 +29,7 @@ describe("/nova-senha", () => {
         "/recuperar-senha",
       );
       expect(screen.queryByRole("button", { name: "Salvar nova senha" })).toBeNull();
+      expect(screen.getByRole("alert").querySelector("a")).toBeNull(); // o aviso é só o texto
     },
   );
 });

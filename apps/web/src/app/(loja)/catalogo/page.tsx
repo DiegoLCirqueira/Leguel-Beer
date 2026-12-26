@@ -34,8 +34,8 @@ export default async function Catalogo({ searchParams }: Props) {
       {resultado.ok ? (
         <CatalogoConteudo query={query} dados={resultado.dados} />
       ) : (
-        <div role="alert" className="flex flex-col items-center gap-3 py-8 text-center">
-          <p className="text-texto">
+        <div className="flex flex-col items-center gap-3 py-8 text-center">
+          <p role="alert" className="text-texto">
             {resultado.limite ? MENSAGEM_DE_LIMITE : "Não foi possível carregar o catálogo agora."}
           </p>
           <Link

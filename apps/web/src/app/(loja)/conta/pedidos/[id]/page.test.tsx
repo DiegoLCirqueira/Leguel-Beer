@@ -76,6 +76,7 @@ describe("/conta/pedidos/[id]", () => {
 
     expect(screen.getByText("Não foi possível carregar este pedido.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Tentar de novo" })).toBeInTheDocument();
+    expect(screen.getByRole("alert").querySelector("a")).toBeNull();
   });
 
   it("mostra título, cartão do pedido, itens, valores, endereço e forma de pagamento sem dado de cartão", async () => {

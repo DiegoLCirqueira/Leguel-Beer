@@ -76,5 +76,6 @@ describe("/checkout", () => {
       "href",
       "/checkout",
     );
+    expect(screen.getByRole("alert").querySelector("a")).toBeNull();
   });
 });
