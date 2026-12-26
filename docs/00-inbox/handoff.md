@@ -9,10 +9,10 @@ Sobrescrito pelo Orchestrator ao fim de cada ordem (regravado pelo Spec em 26 e 
 
 ## Estado em 26/12 à noite (e 27/12)
 
-- **`main` em `0233439b`**; **API em produção na `47d1a34`** (#651, pool do Prisma) com `/health` em `database: up`. Entraram depois do handoff anterior: #650 (foco depois de "Tentar de novo" e alerta da Geladeira), **#651 (pool de no máximo 3 conexões e 1 criação de pedido por vez)** e #652 (runbook do pool). O **#653 (`/health` com prazo de 6 s, hoje 4 s) está aberto**, com o CI rodando, e **não está na `main`**. A lista por assunto está em [[2026-12-24]].
+- **`main` em `9fe3601b`**; **API em produção na `9fe3601`** (#653) com `/health` em `database: up` (verifica-pós-deploy OK); **site em `3ab40a98`** até o #654, que está **aberto** (retry de catálogo e produto, `1da9c587`). Entraram depois do handoff anterior: #650 (foco depois de "Tentar de novo" e alerta da Geladeira), **#651 (pool de no máximo 3 conexões e 1 criação de pedido por vez)** e #652 (runbook do pool). O **#653 (`/health` com prazo de 6 s e log de duração, `9fe3601b`)** também entrou. A lista por assunto está em [[2026-12-24]].
 - **Pool:** a primeira versão (`max - 1`) estava errada porque cada criação segura 2 conexões; foi medido no carga-leve (20 clientes, rotas concorrentes) no CI, e o resultado final é pool de 3 e 1 criação por vez ([[licoes-aprendidas]]). A lentidão do `/health` (4,36 s e 4,01 s, ambas 200, `curl` total do Mac) tem causa **não confirmada**: conexão fria do pool, partida fria da função ou rede/Mac (DNS/TLS); o `SELECT` terminou antes dos 4 s.
 - **Incidente de 24/12 (Supabase pausado):** resolvido às 21:57Z; passos em [[runbook-de-incidentes]] (3.1 e os modos de falha novos); prevenção e monitor em [[monitor-externo-health]] e [[limites-e-custos-free]]. O keep-alive do cron é hipótese, não prova.
-- **Prazos em produção:** o `/health` responde "fora do ar" em 4 s (503; o #653 propõe 6 s), o keep-alive do cron tem prazo total de 5 s e as rotas autenticadas da API devolvem 503 `AUTH_UNAVAILABLE` em até 3 s mais um retry (o login em si é no Supabase); todo caminho que sai do processo tem prazo ([[licoes-aprendidas]]).
+- **Prazos em produção:** o `/health` responde "fora do ar" em 6 s (#653), o keep-alive do cron tem prazo total de 5 s e as rotas autenticadas da API devolvem 503 `AUTH_UNAVAILABLE` em até 3 s mais um retry (o login em si é no Supabase); todo caminho que sai do processo tem prazo ([[licoes-aprendidas]]).
 - **Rondas do Devops desta máquina ficaram intermitentes:** o Mac suspende no meio dos comandos (medido em 1054 s numa ronda de 26/12) e a leitura sai vazia; falhas do smoke mudam de rota a cada rodada. **Provavelmente não é queda de produção** (as travadas de 25 e 26/12 não foram provadas), mas deixa buracos de horas sem conferir o CI e os painéis (itens 30 e 31).
 - **Prazo de 23/12 vencido, segundo a daily de 24/12:** o Diego define a nova data de entrega ([[plano-de-encerramento]], seção 0.2).
 
@@ -20,7 +20,7 @@ Sobrescrito pelo Orchestrator ao fim de cada ordem (regravado pelo Spec em 26 e 
 
 1. **Diego:** responder os itens 27 a 34 abaixo. Os que destravam trabalho agora são o **28** (aplicar o ganho A do CI) e, só se ele quiser um pool maior, o **32** (porta da `DATABASE_URL`: só o Diego pode lê-la ou dizê-la; o valor completo é segredo).
 2. **Diego confere as telas** pelo [[roteiro-de-conferencia-das-telas]] e devolve a lista numerada; Front e Back corrigem em PRs pequenos, em lote por tema (100 deploys por dia no Hobby).
-3. **Orchestrator:** merge do #653 quando o CI passar; novo cronograma depois da nova data; limpeza final (revogar o token do GitHub, apagar segredos temporários) e dados de demonstração ao encerrar.
+3. **Orchestrator:** merge do #654 quando o CI passar; PR desta daily; novo cronograma depois da nova data; limpeza final (revogar o token do GitHub, apagar segredos temporários) e dados de demonstração ao encerrar.
 4. **Devops:** rondas só confiáveis com o Mac acordado ou com o monitor externo (item 30); anotar na [[checklist-producao]] o monitor quando existir.
 5. **Spec:** conferir e corrigir o [[inventario-telas]] (rotas `/conta/dados-pessoais` e edição de endereço que o código tem); manter o [[mapa-do-projeto]] a cada nota nova.
 
