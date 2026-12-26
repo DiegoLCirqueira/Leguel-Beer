@@ -243,3 +243,15 @@ describe("/admin/pedidos/[id]", () => {
     expect(screen.queryByText(/portf[óo]lio/i)).not.toBeInTheDocument();
   });
 });
+
+describe("/admin/pedidos/[id]: falha ao carregar", () => {
+  it("o Tentar de novo volta à mesma página e leva a marca do foco", async () => {
+    lerToken.mockResolvedValue("tok");
+    buscar.mockResolvedValue({ tipo: "erro" });
+    await abrir();
+
+    const retry = screen.getByRole("link", { name: "Tentar de novo" });
+    expect(retry).toHaveAttribute("href", `/admin/pedidos/${ID}`);
+    expect(retry).toHaveAttribute("data-tentar-de-novo");
+  });
+});

@@ -116,6 +116,8 @@ describe("/admin/cervejas (Produtos)", () => {
     listar.mockResolvedValue({ tipo: "erro" });
     await abrir();
     expect(screen.getByText("Não foi possível carregar os produtos.")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Tentar de novo" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Tentar de novo" })).toHaveAttribute(
+      "data-tentar-de-novo",
+    );
   });
 });

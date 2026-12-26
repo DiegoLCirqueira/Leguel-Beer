@@ -201,5 +201,8 @@ describe("/admin (Resumo)", () => {
 
     expect(screen.getByText("Não foi possível carregar o resumo.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Tentar de novo" })).toHaveAttribute("href", "/admin");
+    expect(screen.getByRole("link", { name: "Tentar de novo" })).toHaveAttribute(
+      "data-tentar-de-novo",
+    );
   });
 });

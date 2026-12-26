@@ -177,3 +177,15 @@ describe("/admin/cervejas/[id]", () => {
     );
   });
 });
+
+describe("/admin/cervejas/[id]: falha ao carregar", () => {
+  it("o Tentar de novo volta à mesma página e leva a marca do foco", async () => {
+    lerToken.mockResolvedValue("tok");
+    buscar.mockResolvedValue({ tipo: "erro" });
+    await abrir();
+
+    const retry = screen.getByRole("link", { name: "Tentar de novo" });
+    expect(retry).toHaveAttribute("href", `/admin/cervejas/${ID}`);
+    expect(retry).toHaveAttribute("data-tentar-de-novo");
+  });
+});

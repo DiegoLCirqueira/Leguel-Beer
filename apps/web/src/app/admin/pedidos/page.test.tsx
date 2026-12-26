@@ -94,6 +94,9 @@ describe("/admin/pedidos", () => {
     listar.mockResolvedValue({ tipo: "erro" });
     await abrir();
     expect(screen.getByText("Não foi possível carregar os pedidos.")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Tentar de novo" })).toHaveAttribute(
+      "data-tentar-de-novo",
+    );
   });
 
   it("Carregar mais acrescenta a próxima página sem repetir e some na última", async () => {
