@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { createTestTokens } from "../../../common/testing/tokens.js";
-import { InvalidTokenError } from "../domain/token-verifier.js";
-import { JwksTokenVerifier } from "./jwks-token-verifier.js";
+import { InvalidTokenError, JwksUnavailableError } from "../domain/token-verifier.js";
+import {
+  JWKS_FAILURE_RETRY_MS,
+  JWKS_TIMEOUT_MS,
+  JwksTokenVerifier,
+} from "./jwks-token-verifier.js";
 
 const ISSUER = "http://127.0.0.1:54321/auth/v1";
 const JWKS_URL = "http://127.0.0.1:54321/auth/v1/.well-known/jwks.json";
@@ -53,12 +57,12 @@ describe("JwksTokenVerifier", () => {
     expect(fetches()).toBe(1);
   });
 
-  it("falha fechado, como token inválido, quando o JWKS não responde", async () => {
+  it("JWKS fora do ar e sem chave em cache: erro de serviço indisponível, não de token inválido", async () => {
     const tokens = createTestTokens();
     const verifier = new JwksTokenVerifier(JWKS_URL, ISSUER, (() =>
       Promise.resolve(new Response("{}", { status: 503 }))) as typeof fetch);
 
-    await expect(verifier.verify(tokens.customer())).rejects.toBeInstanceOf(InvalidTokenError);
+    await expect(verifier.verify(tokens.customer())).rejects.toBeInstanceOf(JwksUnavailableError);
   });
 
   it.each([
@@ -196,6 +200,200 @@ describe("JwksTokenVerifier", () => {
       await c.verifier.verify(c.antiga.customer());
 
       expect(c.buscas()).toBe(2);
+    });
+  });
+
+  describe("prazo da busca do JWKS", () => {
+    /** Um fetch que só termina se a busca for abortada: imita o Supabase Auth que não responde. */
+    const fetchQueNaoResponde = ((_url: unknown, init?: RequestInit) =>
+      new Promise((_resolve, reject) => {
+        init?.signal?.addEventListener("abort", () => reject(init.signal?.reason));
+      })) as typeof fetch;
+
+    it("JWKS lento: a verificação falha como serviço indisponível, no prazo, e não pendura", async () => {
+      const tokens = createTestTokens();
+      const verifier = new JwksTokenVerifier(JWKS_URL, ISSUER, fetchQueNaoResponde, Date.now, 50);
+      const inicio = Date.now();
+
+      await expect(verifier.verify(tokens.customer())).rejects.toBeInstanceOf(JwksUnavailableError);
+
+      expect(Date.now() - inicio).toBeLessThan(2000);
+    });
+
+    it("o prazo padrão é curto (até 5 s)", () => {
+      expect(JWKS_TIMEOUT_MS).toBeLessThanOrEqual(5000);
+    });
+
+    it("a busca leva um sinal de cancelamento", async () => {
+      const tokens = createTestTokens();
+      let sinal: AbortSignal | null | undefined;
+      const verifier = new JwksTokenVerifier(JWKS_URL, ISSUER, ((
+        _url: unknown,
+        init?: RequestInit,
+      ) => {
+        sinal = init?.signal;
+        return Promise.resolve(new Response(JSON.stringify(tokens.jwks), { status: 200 }));
+      }) as typeof fetch);
+
+      await verifier.verify(tokens.customer());
+
+      expect(sinal).toBeInstanceOf(AbortSignal);
+    });
+  });
+
+  describe("falha da busca do JWKS: tenta de novo logo, sem martelar o Auth", () => {
+    /** O Auth falha nas primeiras buscas (prazo, rede ou 5xx) e depois volta. */
+    function comAuthQueVolta(falha: "prazo" | "rede" | "5xx") {
+      const tokens = createTestTokens();
+      let relogio = Date.now();
+      let buscas = 0;
+      let no_ar = false;
+      const fetchFake = (() => {
+        buscas++;
+        if (no_ar)
+          return Promise.resolve(new Response(JSON.stringify(tokens.jwks), { status: 200 }));
+        if (falha === "5xx") return Promise.resolve(new Response("{}", { status: 503 }));
+        if (falha === "rede") return Promise.reject(new TypeError("fetch failed"));
+        return Promise.reject(
+          new DOMException("The operation was aborted due to timeout", "TimeoutError"),
+        );
+      }) as typeof fetch;
+      const verifier = new JwksTokenVerifier(JWKS_URL, ISSUER, fetchFake, () => relogio);
+      return {
+        tokens,
+        verifier,
+        buscas: () => buscas,
+        voltar: () => (no_ar = true),
+        passar: (ms: number) => (relogio += ms),
+      };
+    }
+
+    it.each(["prazo", "rede", "5xx"] as const)(
+      "falha por %s com o cache vazio: depois do intervalo curto a busca é refeita e as rotas voltam, sem esperar 30 s",
+      async (falha) => {
+        const c = comAuthQueVolta(falha);
+        await expect(c.verifier.verify(c.tokens.customer())).rejects.toBeInstanceOf(
+          JwksUnavailableError,
+        );
+        c.voltar();
+        c.passar(JWKS_FAILURE_RETRY_MS + 1);
+
+        await expect(c.verifier.verify(c.tokens.customer())).resolves.toMatchObject({
+          email: "cliente@leguele.test",
+        });
+        expect(c.buscas()).toBe(2);
+      },
+    );
+
+    it.each(["prazo", "rede", "5xx"] as const)(
+      "dentro do intervalo curto depois da falha por %s não busca de novo (nada de martelar o Auth que já está mal)",
+      async (falha) => {
+        const c = comAuthQueVolta(falha);
+        await expect(c.verifier.verify(c.tokens.customer())).rejects.toBeInstanceOf(
+          JwksUnavailableError,
+        );
+        c.voltar();
+        c.passar(JWKS_FAILURE_RETRY_MS - 1);
+
+        await expect(c.verifier.verify(c.tokens.customer())).rejects.toBeInstanceOf(
+          JwksUnavailableError,
+        );
+        expect(c.buscas()).toBe(1);
+      },
+    );
+
+    it("o intervalo da falha é curto (2 a 5 s)", () => {
+      expect(JWKS_FAILURE_RETRY_MS).toBeGreaterThanOrEqual(2000);
+      expect(JWKS_FAILURE_RETRY_MS).toBeLessThanOrEqual(5000);
+    });
+
+    it("com o cache vencido e a busca falhando, a chave conhecida continua valendo", async () => {
+      const tokens = createTestTokens();
+      let relogio = Date.now();
+      let no_ar = true;
+      const fetchFake = (() =>
+        no_ar
+          ? Promise.resolve(new Response(JSON.stringify(tokens.jwks), { status: 200 }))
+          : Promise.reject(new TypeError("fetch failed"))) as typeof fetch;
+      const verifier = new JwksTokenVerifier(JWKS_URL, ISSUER, fetchFake, () => relogio);
+      await verifier.verify(tokens.customer());
+      no_ar = false;
+      relogio += 11 * 60_000;
+
+      await expect(verifier.verify(tokens.customer())).resolves.toMatchObject({
+        email: "cliente@leguele.test",
+      });
+    });
+  });
+
+  describe("serviço indisponível x token inválido", () => {
+    it.each(["prazo", "rede", "5xx"] as const)(
+      "falha por %s com o cache vazio: JwksUnavailableError, que não é InvalidTokenError",
+      async (falha) => {
+        const tokens = createTestTokens();
+        const fetchFake = (() => {
+          if (falha === "5xx") return Promise.resolve(new Response("{}", { status: 503 }));
+          if (falha === "rede") return Promise.reject(new TypeError("fetch failed"));
+          return Promise.reject(new DOMException("timeout", "TimeoutError"));
+        }) as typeof fetch;
+        const verifier = new JwksTokenVerifier(JWKS_URL, ISSUER, fetchFake);
+
+        const erro = await verifier.verify(tokens.customer()).catch((e: unknown) => e);
+
+        expect(erro).toBeInstanceOf(JwksUnavailableError);
+        expect(erro).not.toBeInstanceOf(InvalidTokenError);
+      },
+    );
+
+    it("chave desconhecida com cache válido e a nova busca falhando segue 401 (InvalidTokenError)", async () => {
+      const antiga = createTestTokens();
+      const outra = createTestTokens();
+      let relogio = Date.now();
+      let no_ar = true;
+      const fetchFake = (() =>
+        no_ar
+          ? Promise.resolve(new Response(JSON.stringify(antiga.jwks), { status: 200 }))
+          : Promise.reject(new TypeError("fetch failed"))) as typeof fetch;
+      const verifier = new JwksTokenVerifier(JWKS_URL, ISSUER, fetchFake, () => relogio);
+      await verifier.verify(antiga.customer());
+      no_ar = false;
+      relogio += 31_000;
+
+      await expect(verifier.verify(outra.customer())).rejects.toBeInstanceOf(InvalidTokenError);
+    });
+
+    it("JWKS que responde sem nenhuma chave é token inválido, não indisponibilidade", async () => {
+      const tokens = createTestTokens();
+      const verifier = new JwksTokenVerifier(JWKS_URL, ISSUER, (() =>
+        Promise.resolve(new Response('{"keys":[]}', { status: 200 }))) as typeof fetch);
+
+      await expect(verifier.verify(tokens.customer())).rejects.toBeInstanceOf(InvalidTokenError);
+    });
+
+    it("o Auth volta sem nenhuma chave depois de uma falha: passa a ser token inválido, não indisponibilidade", async () => {
+      const tokens = createTestTokens();
+      let relogio = Date.now();
+      let respostas = 0;
+      const fetchFake = (() =>
+        respostas++ === 0
+          ? Promise.reject(new TypeError("fetch failed"))
+          : Promise.resolve(new Response('{"keys":[]}', { status: 200 }))) as typeof fetch;
+      const verifier = new JwksTokenVerifier(JWKS_URL, ISSUER, fetchFake, () => relogio);
+      await expect(verifier.verify(tokens.customer())).rejects.toBeInstanceOf(JwksUnavailableError);
+      relogio += JWKS_FAILURE_RETRY_MS + 1;
+
+      await expect(verifier.verify(tokens.customer())).rejects.toBeInstanceOf(InvalidTokenError);
+    });
+
+    it("token malformado continua 401 com o JWKS fora do ar (nem chega a buscar a chave)", async () => {
+      let buscas = 0;
+      const verifier = new JwksTokenVerifier(JWKS_URL, ISSUER, (() => {
+        buscas++;
+        return Promise.reject(new TypeError("fetch failed"));
+      }) as typeof fetch);
+
+      await expect(verifier.verify("isto.nao.e-jwt")).rejects.toBeInstanceOf(InvalidTokenError);
+      expect(buscas).toBe(0);
     });
   });
 });

@@ -122,4 +122,52 @@ describe("proteção das rotas por token e papel", () => {
     expect(doBruno.body).toEqual(inexistente.body);
     expect(inexistente.status).toBe(404);
   });
+
+  describe("JWKS indisponível sem chave em cache", () => {
+    let appFora: INestApplication;
+
+    beforeAll(async () => {
+      const verifier = new JwksTokenVerifier("http://jwks.test", tokens.issuer, (() =>
+        Promise.reject(new TypeError("fetch failed"))) as typeof fetch);
+      const moduleRef = await Test.createTestingModule({
+        imports: [CommonModule, AccountModule],
+        controllers: [RoutesController],
+        providers: [{ provide: APP_FILTER, useClass: AllExceptionsFilter }],
+      })
+        .overrideProvider(TOKEN_VERIFIER)
+        .useValue(verifier)
+        .overrideProvider(PROFILE_REPOSITORY)
+        .useValue(profiles)
+        .overrideProvider(EMAIL_CONFIRMATION)
+        .useValue({ isConfirmed: () => Promise.resolve(true), exists: () => Promise.resolve(true) })
+        .compile();
+      appFora = moduleRef.createNestApplication();
+      await appFora.init();
+    });
+
+    afterAll(() => appFora.close());
+
+    it.each(["/me/profile", "/admin/ping"])(
+      "%s com token bem formado responde 503 AUTH_UNAVAILABLE, sem detalhe interno",
+      async (rota) => {
+        const response = await request(appFora.getHttpServer())
+          .get(rota)
+          .set({ Authorization: `Bearer ${tokens.customer()}` });
+
+        expect(response.status).toBe(503);
+        expect(response.body).toEqual({
+          code: "AUTH_UNAVAILABLE",
+          message: "Não foi possível validar o login agora. Tente novamente em instantes.",
+        });
+      },
+    );
+
+    it("sem token segue 401, e a rota pública segue 200", async () => {
+      const semToken = await request(appFora.getHttpServer()).get("/me/profile");
+      const publica = await request(appFora.getHttpServer()).get("/aberta");
+
+      expect(semToken.status).toBe(401);
+      expect(publica.status).toBe(200);
+    });
+  });
 });

@@ -60,6 +60,7 @@ Todo erro sai como `{ code, message, details? }`, com `message` em pt-BR e `code
 | 413    | `PAYLOAD_TOO_LARGE` | Corpo maior que o limite (100 KB no JSON, o padrão do Express)  |
 | 429    | `TOO_MANY_REQUESTS` | Limite por IP (100/min) ou por conta estourado; tente de novo em instantes    |
 | 5xx    | `INTERNAL_ERROR`    | Erro interno, sem detalhe; procure o `x-request-id` nos logs                  |
+| 503    | `AUTH_UNAVAILABLE`  | Rota autenticada, token bem formado, e o JWKS do Supabase Auth fora do ar (prazo, rede ou 5xx) **sem nenhuma chave em cache**: não é token inválido, então o site não deve deslogar; tente de novo em instantes. Token realmente inválido, ou chave desconhecida com o cache válido, segue 401 |
 | 503    | com código próprio  | Serviço de apoio fora do ar: `MAPS_UNAVAILABLE`, `DELIVERY_SETTINGS_MISSING`, `STORAGE_UNAVAILABLE` (tabela abaixo) |
 | 4xx    | `HTTP_ERROR`        | Status que a API não mapeia (ex.: 405, 415, 422 sem código próprio); mensagem genérica |
 

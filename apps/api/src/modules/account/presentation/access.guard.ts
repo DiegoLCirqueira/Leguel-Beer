@@ -10,7 +10,8 @@ import type { Request } from "express";
 import { AuthorizeRequest, type AuthorizedUser } from "../application/authorize-request.js";
 import { InsufficientRoleError } from "../domain/access.js";
 import type { Role } from "../domain/role.js";
-import { InvalidTokenError } from "../domain/token-verifier.js";
+import { CodedHttpError } from "../../../common/errors/coded-http-error.js";
+import { InvalidTokenError, JwksUnavailableError } from "../domain/token-verifier.js";
 import { IS_PUBLIC, REQUIRED_ROLE } from "./access.decorators.js";
 
 /** Guard global: toda rota exige token válido, exceto as marcadas com @Public(). */
@@ -34,6 +35,12 @@ export class AccessGuard implements CanActivate {
       });
     } catch (error) {
       if (error instanceof InvalidTokenError) throw new UnauthorizedException();
+      if (error instanceof JwksUnavailableError)
+        throw new CodedHttpError(
+          503,
+          "AUTH_UNAVAILABLE",
+          "Não foi possível validar o login agora. Tente novamente em instantes.",
+        );
       if (error instanceof InsufficientRoleError) throw new ForbiddenException();
       throw error;
     }
