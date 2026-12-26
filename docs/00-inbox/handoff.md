@@ -1,6 +1,6 @@
 ---
 tags: [handoff]
-atualizado: 2026-12-27
+atualizado: 2026-12-26
 ---
 
 # Handoff
@@ -9,7 +9,8 @@ Sobrescrito pelo Orchestrator ao fim de cada ordem (regravado pelo Spec em 26 e 
 
 ## Estado em 26/12 à noite (e 27/12)
 
-- **`main` em `985941e6`**; **API em produção na `351f275`** (#656, log do cron com processados e `duracaoMs`; o deploy foi antes das 07:00Z do cron de 27/12) com `/health` em `database: up`. Desde o handoff anterior entraram: #654 (`487fbe3d`, "Tentar de novo" do catálogo e do produto), #655 (`417268c3`, daily dos #650 a #653), #656 (`351f2757`), #657 (`5dde4f55`, foco na página de erro) e #658 (`985941e6`, a11y do admin: foco nos formulários e retries). O **#659 está aberto** (CI rodando; `role="alert"` só no texto do admin) e **não está na `main`**; o SHA entra quando o Orchestrator avisar do merge. A lista por assunto está em [[2026-12-24]].
+- **`main` em `53bc43f0`**; **API em produção na `351f275`** (#656, log do cron com processados e `duracaoMs`; o deploy foi antes das 07:00Z do cron de 27/12) com `/health` em `database: up`. Desde o handoff anterior entraram: #654 (`487fbe3d`, "Tentar de novo" do catálogo e do produto), #655 (`417268c3`, daily dos #650 a #653), #656 (`351f2757`), #657 (`5dde4f55`, foco na página de erro) #658 (`985941e6`, a11y do admin: foco nos formulários e retries), #659 (`f151a010`, `role="alert"` só no texto do admin), #660 (`511b8fca`, fonte e limite da medição de ~75 ms) e #661 (`53bc43f0`, a daily). O **#662 (a11y de loja, conta, produto e nova senha, 24 arquivos) está aberto**, com o CI rodando, e **não está na `main`**; o SHA entra quando o Orchestrator avisar do merge. A lista por assunto está em [[2026-12-24]].
+- **Decisão vetável do Orchestrator (#662):** `nova-senha` entrou no #662; `finalizar-pedido:384` (trecho com link e parte da frase dentro do alerta) **ficou como estava**.
 - **Prazos finais:** pool com 5 s e 8 s, `/health` em 6 s (#653), keep-alive do cron em 5 s e `maxDuration` de 30 s; a fila em memória das criações de pedido **não tem prazo próprio e isso é aceito** ([[runbook-de-incidentes]], seção do pool).
 - **Pool:** a primeira versão (`max - 1`) estava errada porque cada criação segura 2 conexões; foi medido no carga-leve (20 clientes, rotas concorrentes) no CI, e o resultado final é pool de 3 e 1 criação por vez ([[licoes-aprendidas]]). A lentidão do `/health` (4,36 s e 4,01 s, ambas 200, `curl` total do Mac) tem causa **não confirmada**: conexão fria do pool, partida fria da função ou rede/Mac (DNS/TLS); o `SELECT` terminou antes dos 4 s.
 - **Incidente de 24/12 (Supabase pausado):** resolvido às 21:57Z; passos em [[runbook-de-incidentes]] (3.1 e os modos de falha novos); prevenção e monitor em [[monitor-externo-health]] e [[limites-e-custos-free]]. O keep-alive do cron é hipótese, não prova.
@@ -21,10 +22,9 @@ Sobrescrito pelo Orchestrator ao fim de cada ordem (regravado pelo Spec em 26 e 
 
 1. **Diego:** responder os itens 27 a 37 abaixo. Os que destravam trabalho agora são o **28** (aplicar o ganho A do CI) e, só se ele quiser um pool maior, o **32** (porta da `DATABASE_URL`: só o Diego pode lê-la ou dizê-la; o valor completo é segredo).
 2. **Diego confere as telas** pelo [[roteiro-de-conferencia-das-telas]] e devolve a lista numerada; Front e Back corrigem em PRs pequenos, em lote por tema (100 deploys por dia no Hobby).
-3. **Orchestrator:** merge do #659 quando o CI passar e o SHA na daily; PR desta daily; novo cronograma depois da nova data; limpeza final (revogar o token do GitHub, apagar segredos temporários) e dados de demonstração ao encerrar.
-4. **Front:** PR igual ao #659 (`role="alert"` só no texto) para loja, conta e produto (~11 pontos).
-5. **Devops:** ler o cron de 27/12 às 07:23Z (Logs do leguele-api, filtrando `/cron/expirar-pedidos`; o painel Cron Jobs mostra só o status; o keep-alive ainda é hipótese); rondas só confiáveis com o Mac acordado ou com o monitor externo (item 30); anotar na [[checklist-producao]] o monitor quando existir.
-6. **Spec:** conferir e corrigir o [[inventario-telas]] (rotas `/conta/dados-pessoais` e edição de endereço que o código tem); manter o [[mapa-do-projeto]] a cada nota nova.
+3. **Orchestrator:** merge do #662 quando o CI passar e o SHA na daily; PR desta daily; novo cronograma depois da nova data; limpeza final (revogar o token do GitHub, apagar segredos temporários) e dados de demonstração ao encerrar.
+4. **Devops:** ler o cron de 27/12 às 07:23Z (Logs do leguele-api, filtrando `/cron/expirar-pedidos`; o painel Cron Jobs mostra só o status; o keep-alive ainda é hipótese); rondas só confiáveis com o Mac acordado ou com o monitor externo (item 30); anotar na [[checklist-producao]] o monitor quando existir.
+5. **Spec:** conferir e corrigir o [[inventario-telas]] (rotas `/conta/dados-pessoais` e edição de endereço que o código tem); manter o [[mapa-do-projeto]] a cada nota nova.
 
 ## Pendências do Diego (nota "Decisões pendentes", itens 27 a 37)
 
