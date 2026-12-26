@@ -30,11 +30,17 @@ export function DetalheDoPedidoConteudo({ pedido }: { pedido: PedidoDoCliente })
   // A tela lê o pedido ao abrir (sem tempo real): "Atualizar" o relê e só avisa se algo mudou.
   const assinatura = `${pedido.status}|${pedido.historico.length}`;
   const [pedidaEm, setPedidaEm] = useState<string | null>(null);
-  const atualizado = pedidaEm !== null && pedidaEm !== assinatura;
+  const [atualizado, setAtualizado] = useState(false);
+  // O toque vale uma vez: ao anunciar a mudança, o pedido deixa de esperar (outro refresh não anuncia).
+  if (pedidaEm !== null && pedidaEm !== assinatura) {
+    setPedidaEm(null);
+    setAtualizado(true);
+  }
   const retirada = pedido.modo === "retirada";
   const endereco = pedido.enderecoDeEntrega;
 
   async function confirmar() {
+    setPedidaEm(null);
     setConfirmando(true);
     setErro(false);
     try {
@@ -66,10 +72,11 @@ export function DetalheDoPedidoConteudo({ pedido }: { pedido: PedidoDoCliente })
         <button
           type="button"
           onClick={() => {
+            setAtualizado(false);
             setPedidaEm(assinatura);
             roteador.refresh();
           }}
-          className="inline-flex min-h-11 items-center gap-1 font-semibold text-primaria underline underline-offset-2"
+          className="inline-flex min-h-11 items-center gap-1 rounded-full px-2 font-semibold text-primaria underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
         >
           <RefreshCw aria-hidden="true" className="size-4" />
           Atualizar

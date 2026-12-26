@@ -83,11 +83,12 @@ export function EtapasDoPedido({
                 className={cn(
                   "flex items-center justify-center rounded-full border-2 bg-fundo",
                   estado === "atual"
-                    ? "size-11 border-primaria bg-gradient-to-b from-primaria/20 to-primaria/20 text-primaria"
+                    ? "size-11 border-primaria bg-gradient-to-b from-primaria/20 to-primaria/20 text-primaria [background-color:var(--color-fundo)]"
                     : "size-9",
                   estado === "concluida" && "border-primaria bg-primaria text-fundo",
                   estado === "futura" && "border-borda text-texto-suave",
-                  estado === "cancelada" && "border-erro bg-erro/20 text-erro",
+                  estado === "cancelada" &&
+                    "border-erro bg-gradient-to-b from-erro/20 to-erro/20 text-erro [background-color:var(--color-fundo)]",
                 )}
               >
                 <Icone className="size-5" />

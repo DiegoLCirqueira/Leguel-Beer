@@ -50,4 +50,25 @@ describe("EtapasDoPedido: a linha entre as etapas", () => {
     expect(screen.getAllByRole("listitem")).toHaveLength(5);
     expect(screen.getByRole("list", { name: "Andamento do pedido" })).toBeInTheDocument();
   });
+
+  it("o círculo de cada etapa tem fundo sólido: a linha não aparece por baixo dele", () => {
+    render(
+      <EtapasDoPedido
+        pedido={{
+          status: "cancelado",
+          historico: [
+            { status: "aguardando-pagamento", em: "2026-11-09T19:30:00.000Z" },
+            { status: "pago", em: "2026-11-09T19:31:00.000Z" },
+          ],
+        }}
+      />,
+    );
+    const { unmount } = render(<EtapasDoPedido pedido={{ status: "em-preparo", historico: [] }} />);
+
+    for (const circulo of document.querySelectorAll("li > span:not([data-ligacao]) > span")) {
+      // Sem uma cor de fundo opaca (fundo da página ou o verde cheio), a linha apareceria por baixo.
+      expect(circulo.className).toMatch(/bg-fundo|--color-fundo|(^|\s)bg-primaria(\s|$)/);
+    }
+    unmount();
+  });
 });
