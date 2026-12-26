@@ -39,6 +39,9 @@ function matchesAlgorithm(jwk: Jwk, alg: string): boolean {
 
 const decode = <T>(part: string): T => JSON.parse(Buffer.from(part, "base64url").toString()) as T;
 
+/** Prazo da busca do JWKS: um Auth lento não pode prender a primeira requisição autenticada. */
+export const JWKS_TIMEOUT_MS = 3000;
+
 /**
  * Valida o JWT do Supabase Auth pelas chaves públicas do JWKS (cache em memória).
  * Aceita só chaves assimétricas (ES256 e RS256): o segredo compartilhado (HS256) é recusado.
@@ -52,6 +55,7 @@ export class JwksTokenVerifier implements TokenVerifier {
     private readonly issuer: string,
     private readonly fetchFn: typeof fetch = fetch,
     private readonly now: () => number = Date.now,
+    private readonly timeoutMs: number = JWKS_TIMEOUT_MS,
   ) {}
 
   async verify(token: string): Promise<AuthenticatedUser> {
@@ -110,7 +114,9 @@ export class JwksTokenVerifier implements TokenVerifier {
 
   private async refresh(): Promise<void> {
     try {
-      const response = await this.fetchFn(this.jwksUrl);
+      const response = await this.fetchFn(this.jwksUrl, {
+        signal: AbortSignal.timeout(this.timeoutMs),
+      });
       if (!response.ok) return;
       const body = (await response.json()) as { keys?: Jwk[] };
       this.keys = body.keys ?? [];
