@@ -1,0 +1,49 @@
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { EtapasDoPedido } from "./etapas-do-pedido";
+
+const ligacoes = () =>
+  [...document.querySelectorAll("[data-ligacao]")].map((l) => l.getAttribute("data-ligacao"));
+
+describe("EtapasDoPedido: a linha entre as etapas", () => {
+  it("em preparo: verde até a etapa atual e cinza depois dela", () => {
+    render(<EtapasDoPedido pedido={{ status: "em-preparo", historico: [] }} />);
+
+    expect(ligacoes()).toEqual(["alcancada", "alcancada", "futura", "futura"]);
+  });
+
+  it("aguardando pagamento: a linha toda fica cinza", () => {
+    render(<EtapasDoPedido pedido={{ status: "aguardando-pagamento", historico: [] }} />);
+
+    expect(ligacoes()).toEqual(["futura", "futura", "futura", "futura"]);
+  });
+
+  it("entregue: a linha toda fica verde", () => {
+    render(<EtapasDoPedido pedido={{ status: "entregue", historico: [] }} />);
+
+    expect(ligacoes()).toEqual(["alcancada", "alcancada", "alcancada", "alcancada"]);
+  });
+
+  it("cancelado: verde até onde chegou e vermelha até o Cancelado", () => {
+    render(
+      <EtapasDoPedido
+        pedido={{
+          status: "cancelado",
+          historico: [{ status: "pago", em: "2026-11-09T19:31:00.000Z" }],
+        }}
+      />,
+    );
+
+    expect(ligacoes()).toEqual(["alcancada", "cancelada"]);
+  });
+
+  it("a linha é só decoração: fica fora da árvore de acessibilidade e a lista segue com 5 etapas", () => {
+    render(<EtapasDoPedido pedido={{ status: "em-preparo", historico: [] }} />);
+
+    for (const l of document.querySelectorAll("[data-ligacao]")) {
+      expect(l).toHaveAttribute("aria-hidden", "true");
+    }
+    expect(screen.getAllByRole("listitem")).toHaveLength(5);
+    expect(screen.getByRole("list", { name: "Andamento do pedido" })).toBeInTheDocument();
+  });
+});
