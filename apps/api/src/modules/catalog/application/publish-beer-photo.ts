@@ -52,7 +52,7 @@ export class PublishBeerPhoto {
 
     const url = await this.storage.publish(`${this.newName()}.webp`, bytes, input.token);
     // A foto pública já existe: apagar o envio é limpeza. Se falhar, a cerveja ainda recebe a imagem (o
-    // envio sobra no bucket privado e vence sozinho); derrubar o pedido aqui deixaria um arquivo público órfão.
+    // envio sobra no bucket privado (~40 KB) até uma limpeza); derrubar o pedido aqui deixaria um arquivo público órfão.
     try {
       await this.storage.deleteUpload(input.path, input.token);
     } catch (error) {
