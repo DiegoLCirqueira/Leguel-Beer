@@ -1,6 +1,7 @@
 import { createPublicKey, verify, type JsonWebKey } from "node:crypto";
 import {
   InvalidTokenError,
+  JwksUnavailableError,
   type AuthenticatedUser,
   type TokenVerifier,
 } from "../domain/token-verifier.js";
@@ -56,6 +57,7 @@ export class JwksTokenVerifier implements TokenVerifier {
   private keys: Jwk[] = [];
   private fetchedAt = 0;
   private retryAfter = 0;
+  private lastFetchFailed = false;
 
   constructor(
     private readonly jwksUrl: string,
@@ -117,7 +119,11 @@ export class JwksTokenVerifier implements TokenVerifier {
     const age = this.now() - this.fetchedAt;
     const stale = age > CACHE_TTL_MS || (!find() && age > REFETCH_COOLDOWN_MS);
     if (stale && this.now() >= this.retryAfter) await this.refresh();
-    return find();
+    const jwk = find();
+    // Sem nenhuma chave em cache e com a última busca falhada, o problema é o Auth, não o token.
+    if (!jwk && this.keys.length === 0 && this.lastFetchFailed)
+      throw new JwksUnavailableError("sem chave em cache");
+    return jwk;
   }
 
   /** Só uma busca bem-sucedida arma o intervalo cheio; a que falha arma só o curto. */
@@ -130,10 +136,11 @@ export class JwksTokenVerifier implements TokenVerifier {
       const body = (await response.json()) as { keys?: Jwk[] };
       this.keys = body.keys ?? [];
       this.fetchedAt = this.now();
-      this.retryAfter = 0;
+      this.lastFetchFailed = false;
     } catch {
       // Sem JWKS novo não há chave nova: as já conhecidas seguem valendo e o token sem chave é recusado.
       this.retryAfter = this.now() + JWKS_FAILURE_RETRY_MS;
+      this.lastFetchFailed = true;
     }
   }
 }

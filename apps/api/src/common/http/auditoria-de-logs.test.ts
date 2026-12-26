@@ -1,3 +1,5 @@
+import { TOKEN_VERIFIER } from "../../modules/account/account.tokens.js";
+import { InvalidTokenError } from "../../modules/account/domain/token-verifier.js";
 import { Controller, Get, Module, Post, type INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import request from "supertest";
@@ -66,7 +68,11 @@ describe("auditoria de logs e erros da API (logger real, sem dado pessoal e 5xx 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
       imports: [AppModule, AuditoriaModule],
-    }).compile();
+    })
+      // Hermético: o token falso é "inválido" sem depender de o JWKS do Supabase local estar de pé.
+      .overrideProvider(TOKEN_VERIFIER)
+      .useValue({ verify: () => Promise.reject(new InvalidTokenError("teste")) })
+      .compile();
     app = moduleRef.createNestApplication();
     await app.init();
   });

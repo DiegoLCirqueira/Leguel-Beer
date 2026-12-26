@@ -273,7 +273,7 @@ describe("JwksTokenVerifier", () => {
       async (falha) => {
         const c = comAuthQueVolta(falha);
         await expect(c.verifier.verify(c.tokens.customer())).rejects.toBeInstanceOf(
-          InvalidTokenError,
+          JwksUnavailableError,
         );
         c.voltar();
         c.passar(JWKS_FAILURE_RETRY_MS + 1);
@@ -290,13 +290,13 @@ describe("JwksTokenVerifier", () => {
       async (falha) => {
         const c = comAuthQueVolta(falha);
         await expect(c.verifier.verify(c.tokens.customer())).rejects.toBeInstanceOf(
-          InvalidTokenError,
+          JwksUnavailableError,
         );
         c.voltar();
         c.passar(JWKS_FAILURE_RETRY_MS - 1);
 
         await expect(c.verifier.verify(c.tokens.customer())).rejects.toBeInstanceOf(
-          InvalidTokenError,
+          JwksUnavailableError,
         );
         expect(c.buscas()).toBe(1);
       },
@@ -366,6 +366,21 @@ describe("JwksTokenVerifier", () => {
       const tokens = createTestTokens();
       const verifier = new JwksTokenVerifier(JWKS_URL, ISSUER, (() =>
         Promise.resolve(new Response('{"keys":[]}', { status: 200 }))) as typeof fetch);
+
+      await expect(verifier.verify(tokens.customer())).rejects.toBeInstanceOf(InvalidTokenError);
+    });
+
+    it("o Auth volta sem nenhuma chave depois de uma falha: passa a ser token inválido, não indisponibilidade", async () => {
+      const tokens = createTestTokens();
+      let relogio = Date.now();
+      let respostas = 0;
+      const fetchFake = (() =>
+        respostas++ === 0
+          ? Promise.reject(new TypeError("fetch failed"))
+          : Promise.resolve(new Response('{"keys":[]}', { status: 200 }))) as typeof fetch;
+      const verifier = new JwksTokenVerifier(JWKS_URL, ISSUER, fetchFake, () => relogio);
+      await expect(verifier.verify(tokens.customer())).rejects.toBeInstanceOf(JwksUnavailableError);
+      relogio += JWKS_FAILURE_RETRY_MS + 1;
 
       await expect(verifier.verify(tokens.customer())).rejects.toBeInstanceOf(InvalidTokenError);
     });
