@@ -5,8 +5,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { atualizar } = vi.hoisted(() => ({ atualizar: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: atualizar }) }));
+const { confirmar } = vi.hoisted(() => ({ confirmar: vi.fn() }));
 vi.mock("@/app/(loja)/conta/pedidos/[id]/actions", () => ({
-  confirmarPagamentoDoPedidoAction: vi.fn(),
+  confirmarPagamentoDoPedidoAction: confirmar,
 }));
 
 import { DetalheDoPedidoConteudo } from "./detalhe-do-pedido";
@@ -27,7 +28,10 @@ const pedido = (extra: Partial<PedidoDoCliente> = {}): PedidoDoCliente =>
     ...extra,
   }) as PedidoDoCliente;
 
-beforeEach(() => atualizar.mockReset());
+beforeEach(() => {
+  atualizar.mockReset();
+  confirmar.mockReset();
+});
 
 describe("DetalheDoPedidoConteudo: Atualizar", () => {
   it("tem o botão Atualizar, que relê o pedido e deixa o foco nele", async () => {
@@ -78,6 +82,50 @@ describe("DetalheDoPedidoConteudo: Atualizar", () => {
       rerender(<DetalheDoPedidoConteudo pedido={pedido({ status: "entregue" })} />),
     );
 
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+  });
+
+  it("tocou sem mudar e depois mudou por outro caminho (Confirmar pagamento): não anuncia", async () => {
+    confirmar.mockResolvedValue({ tipo: "ok" });
+    const aguardando = pedido({
+      status: "aguardando-pagamento",
+      historico: [{ status: "aguardando-pagamento", em: "2026-11-09T19:31:00.000Z" }],
+    });
+    const { rerender } = render(<DetalheDoPedidoConteudo pedido={aguardando} />);
+    await userEvent.click(screen.getByRole("button", { name: "Atualizar" }));
+    await act(async () => rerender(<DetalheDoPedidoConteudo pedido={aguardando} />));
+
+    await userEvent.click(screen.getByRole("button", { name: "Confirmar pagamento" }));
+    await act(async () =>
+      rerender(
+        <DetalheDoPedidoConteudo
+          pedido={pedido({
+            status: "pago",
+            historico: [
+              { status: "aguardando-pagamento", em: "2026-11-09T19:31:00.000Z" },
+              { status: "pago", em: "2026-11-09T19:35:00.000Z" },
+            ],
+          })}
+        />,
+      ),
+    );
+
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+  });
+
+  it("depois de anunciar, uma mudança seguinte sem novo toque não anuncia de novo", async () => {
+    const { rerender } = render(<DetalheDoPedidoConteudo pedido={pedido()} />);
+    await userEvent.click(screen.getByRole("button", { name: "Atualizar" }));
+    await act(async () =>
+      rerender(<DetalheDoPedidoConteudo pedido={pedido({ status: "saiu-para-entrega" })} />),
+    );
+    expect(screen.getByRole("status")).toHaveTextContent("Pedido atualizado");
+    await userEvent.click(screen.getByRole("button", { name: "Atualizar" }));
+    await act(async () =>
+      rerender(<DetalheDoPedidoConteudo pedido={pedido({ status: "saiu-para-entrega" })} />),
+    );
+
+    // O toque novo limpa o aviso antigo; nada mudou, então nada é anunciado.
     expect(screen.getByRole("status")).toBeEmptyDOMElement();
   });
 });
