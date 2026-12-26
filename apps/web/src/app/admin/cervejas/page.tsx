@@ -67,6 +67,7 @@ export default async function Produtos({ searchParams }: Props) {
         <div role="alert" className="flex flex-col items-center gap-3 py-8 text-center">
           <p>Não foi possível carregar os produtos.</p>
           <Link
+            data-tentar-de-novo
             href="/admin/cervejas"
             className="inline-flex min-h-11 items-center font-semibold text-primaria underline underline-offset-2"
           >
