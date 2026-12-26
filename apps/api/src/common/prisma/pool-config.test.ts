@@ -13,7 +13,7 @@ vi.mock("@prisma/adapter-pg", async (importOriginal) => {
 });
 
 import { PrismaService } from "./prisma.service.js";
-import { POOL_LIMITS, poolConfigFromEnv } from "./pool-config.js";
+import { POOL_LIMITS, poolConfigFromEnv, maxConcurrentCreations } from "./pool-config.js";
 
 describe("poolConfigFromEnv: prazos e tamanho do pool para serverless", () => {
   const config = poolConfigFromEnv({ DATABASE_URL: "postgresql://u:p@host:6543/db" });
@@ -48,5 +48,28 @@ describe("PrismaService", () => {
     new PrismaService();
 
     expect(adaptadores).toEqual([poolConfigFromEnv(process.env)]);
+  });
+});
+
+describe("maxConcurrentCreations", () => {
+  it.each([
+    [3, 1],
+    [5, 2],
+    [10, 4],
+  ])(
+    "pool de %i conexões: %i criações de pedido em paralelo (cada uma ocupa 2 conexões e sobra pelo menos 1 para o resto da API)",
+    (max, criacoes) => {
+      expect(maxConcurrentCreations(max)).toBe(criacoes);
+      expect(2 * maxConcurrentCreations(max)).toBeLessThan(max);
+    },
+  );
+
+  it("nunca zera: com um pool minúsculo ainda deixa 1 criação passar", () => {
+    expect(maxConcurrentCreations(1)).toBe(1);
+    expect(maxConcurrentCreations(2)).toBe(1);
+  });
+
+  it("o limite usado pela criação de pedido sai do pool configurado", () => {
+    expect(maxConcurrentCreations(POOL_LIMITS.max)).toBe(1);
   });
 });
