@@ -25,6 +25,13 @@ describe("500 do site (error.tsx)", () => {
     expect(screen.getByRole("link", { name: "Voltar ao início" })).toHaveAttribute("href", "/");
   });
 
+  it("ao cair na página de erro o foco vai ao título, e não fica no body", () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    render(<ErroDaPagina error={new Error("x")} reset={vi.fn()} />);
+
+    expect(screen.getByRole("heading", { level: 1, name: "Algo deu errado" })).toHaveFocus();
+  });
+
   it("registra o erro no console para quem for investigar", () => {
     const registro = vi.spyOn(console, "error").mockImplementation(() => undefined);
     const erro = new Error("falhou");
