@@ -180,6 +180,14 @@ O MVP não usa serviço externo de mapas (`enderecos-entrega`, decisão de 26/11
 - Para o ambiente local, defina `MAPS_ADAPTER=local` no `apps/api/.env` e reinicie a API (o watch não relê o `.env`); o Playwright já passa a variável à API que ele sobe.
 - O adaptador real (Geoapify ou outro, com conta e chave) é pós-MVP.
 
+## Pool de conexões (serverless)
+
+`src/common/prisma/pool-config.ts` fixa as opções do `PrismaPg`, que antes usava os padrões do `node-pg` (sem prazo e com até 10 conexões): `connectionTimeoutMillis` 5000 (conectar ou esperar vaga no pool), `query_timeout` 8000, `keepAlive` ligado e `max` **3**. A `DATABASE_URL` não muda aqui (é do Diego); 3 conexões por instância servem tanto ao pooler em modo de transação (porta 6543) quanto ao de sessão (5432), e várias instâncias serverless somam conexões no pooler.
+
+- **Por que 3 e não 4:** a criação de pedido permite até 4 transações em paralelo (`MAX_CONCURRENT_CREATIONS`), cada uma segura uma conexão. Com o pool de 3, a 4ª espera a vaga na fila do pool (medido em `pool-fila.integration.test.ts`: 4 transações de 0,4 s terminam em duas levas, ~0,8 s, sem erro). Uma transação normal de pedido dura milissegundos, então a espera é imperceptível.
+- **Risco, em condição ruim:** quem espera a vaga tem 2 s (padrão `maxWait` do Prisma para abrir a transação; a criação de pedido não o altera) e, para consultas fora de transação, 5 s (`connectionTimeoutMillis`). Com o banco lento, a ponto de as 3 transações ocuparem as conexões por mais de 2 s, a 4ª criação simultânea falha (500) em vez de esperar; o cliente tenta de novo. Subir o `maxWait` da criação para 5 s é um ajuste pequeno, se isso aparecer nos logs.
+- O `/health` e as rotas autenticadas usam o mesmo pool: durante um pico de criações, ficam na fila por milissegundos.
+
 ## Limite de requisições (THROTTLE_LIMIT)
 
 O limite global é de 100 requisições por IP por minuto, contado em memória. Quem roda vários E2E ou agentes no mesmo `127.0.0.1` pode receber `429` (o site mostra erro). Para o ambiente local, defina `THROTTLE_LIMIT` no `apps/api/.env` (ex.: `10000`) e reinicie a API (o watch não relê o `.env`); o Playwright já passa `THROTTLE_LIMIT=10000` à API que ele sobe fora do CI.
