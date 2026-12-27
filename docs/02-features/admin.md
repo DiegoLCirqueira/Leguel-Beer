@@ -131,15 +131,15 @@ Funcionalidade: Admin
 ### Cervejas (LB-73, tela 22)
 
 - **Categorias (LB-74), contrato da API:** `GET /admin/categorias` (por ordem, com `totalDeCervejas` e `cervejasAtivas`), `POST` (o slug nasce do nome e `-2` se ocupado; sem `ordem`, entra depois da última), `PATCH :id` (só nome e ordem: **o slug nunca muda**, o catálogo público filtra por ele) e `DELETE :id` (204; com cervejas, ativas ou inativas, `409 CATEGORY_HAS_BEERS` "A categoria X ainda tem N cervejas. Passe todas para outra categoria antes de apagar."). Nome repetido, sem diferenciar maiúsculas: `409 CATEGORY_NAME_TAKEN` "Já existe uma categoria com este nome.". Só admin, 30 gravações por conta por minuto, sem migration. Os textos das mensagens são vetáveis pelo Diego.
-- **Tela de categorias (LB-74, web: a caminho; desenho proposto, ainda não está na `main`)** em `/admin/categorias`, mesmo layout do admin, sem tela de design do Diego (segue o padrão das telas de Produtos e Estoque):
+- **Tela de categorias (LB-74, web: no PR do Front, ainda não está na `main`)** em `/admin/categorias`, mesmo layout do admin, sem tela de design do Diego (segue o padrão das telas de Produtos e Estoque). Conferida contra a branch `feat/web-categorias-do-admin` no commit `a18d4989` (código lido, sem rodar a tela):
   - **Entrada:** um link **"Categorias"** na tela **Produtos** (`/admin/cervejas`); não é aba nova do Painel.
-  - **Lista:** cada categoria na ordem da API, com o nome, "N cervejas" (`totalDeCervejas`) e, se houver, "M ativas" (`cervejasAtivas`).
-  - **Nova categoria:** campo de nome e botão **"Nova categoria"**; o slug nasce do nome (a tela não mostra nem edita o slug).
-  - **Editar:** nome e ordem, botão **"Salvar"**; o slug nunca muda.
-  - **Apagar:** botão **"Apagar"**, **desabilitado enquanto a categoria tem cervejas** (ativas ou inativas), com o **motivo visível** ao lado ("Passe as N cervejas para outra categoria antes de apagar."); a API continua conferindo e responde `409 CATEGORY_HAS_BEERS`.
-  - **Erros** (`CATEGORY_NAME_TAKEN` e `CATEGORY_HAS_BEERS`) mostram a mensagem da API em `role="alert"`, só no texto; 429 mostra a mensagem de limite.
+  - **Lista:** cada categoria na ordem da API, com "N cerveja(s)" e, **quando N > 0**, "(M ativa(s))" ao lado, inclusive "(0 ativas)" se todas estiverem inativas; com 0 cervejas mostra só "0 cervejas".
+  - **Nova categoria:** bloco "Nova categoria" com os campos **"Nome da nova categoria"** e **"Ordem (opcional)"** e o botão **"Criar categoria"**; o slug nasce do nome (a tela não mostra nem edita o slug). O aviso de sucesso fica em `role="status"`.
+  - **Editar:** o botão **"Editar"** (ícone de lápis) abre o nome e a ordem na linha, com **"Salvar"** e **"Cancelar"**; o slug nunca muda.
+  - **Apagar:** o botão **"Apagar"** fica **desabilitado enquanto a categoria tem cervejas** (ativas ou inativas), com o motivo ao lado: **"Tem N cervejas; passe todas para outra categoria antes."** (com 1 cerveja: "Tem 1 cerveja; passe a para outra categoria antes."). Sem cervejas, tocar em "Apagar" **abre a confirmação "Apagar a categoria X?"** com os botões **"Apagar"** (confirma) e **"Manter"** (cancela); a API continua conferindo e responde `409 CATEGORY_HAS_BEERS`.
+  - **Erros** (`CATEGORY_NAME_TAKEN` e `CATEGORY_HAS_BEERS`) e a falha geral mostram a mensagem em `role="alert"`; erro de campo vai junto do campo (`aria-describedby`); 429 mostra a mensagem de limite.
   - **Formulário da cerveja:** o seletor de categoria lê `GET /admin/categorias`, então uma categoria criada aparece nele sem mexer no código.
-  - **Textos** ("Categorias", "Nova categoria", "Salvar", "Apagar", o motivo do botão desabilitado e as mensagens de erro) são **propostos** e vetáveis pelo Diego (item 43 da nota "Decisões pendentes"). Não conferi no código do Front se saíram iguais; o Front ainda não abriu o PR.
+  - **Textos** são **propostos** e vetáveis pelo Diego (item 43 da nota "Decisões pendentes"); os citados acima são os do código do Front no commit `a18d4989`.
 
 ```gherkin
 # language: pt
@@ -147,13 +147,20 @@ Funcionalidade: Categorias no admin (tela)
 
   Cenário: Criar uma categoria
     Dado que sou admin em "/admin/categorias"
-    Quando digito "Sour" e toco em "Nova categoria"
+    Quando digito "Sour" em "Nome da nova categoria" e toco em "Criar categoria"
     Então "Sour" aparece na lista com "0 cervejas"
     E o seletor do formulário de cerveja já oferece "Sour"
 
   Cenário: Apagar com cervejas
     Dado a categoria "IPA" com 3 cervejas
-    Então o botão "Apagar" de "IPA" está desabilitado e mostra o motivo
+    Então o botão "Apagar" de "IPA" está desabilitado
+    E vejo "Tem 3 cervejas; passe todas para outra categoria antes."
+
+  Cenário: Apagar uma categoria vazia
+    Dado a categoria "Sour" sem cervejas
+    Quando toco em "Apagar"
+    Então vejo "Apagar a categoria Sour?" com "Apagar" e "Manter"
+    E ao tocar em "Manter" nada é apagado
 
   Cenário: Nome repetido
     Quando crio "ipa" e já existe "IPA"
