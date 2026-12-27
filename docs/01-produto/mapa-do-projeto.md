@@ -34,6 +34,9 @@ Nota de entrada do vault da Leguelé Beer: por onde começar e onde está cada c
 - [[layout-loja]]: cabeçalho (perfil à esquerda, logo menor, sem ícone da Geladeira) e barra inferior flutuante de 3 abas (Início, Produtos, Geladeira com contador no selo); decisão do Diego de 1/12 sobre o design de 28/11.
 - [[conta]]: página Minha Conta (`/conta`), "Conta rica" com cartões de endereços e pedidos e Pedidos recentes (1/12).
 - [[destaques-home]]: seção "Destaques da Leguelé" da home.
+- [[banner-da-home]]: banner de marketing da home (LB-32, MVP+; mini-spec de decisão, não é o carrossel de destaques).
+- [[busca-no-catalogo]]: busca por nome, estilo e texto no catálogo (LB-37, MVP+; mini-spec de decisão).
+- [[comprar-novamente]]: repetir um pedido anterior pelo detalhe do pedido (LB-70, MVP+; mini-spec de decisão).
 - [[home-topo]]: topo da home (herói, cabeçalho com logo e faixa de categorias).
 - [[acompanhar-pedido]]: Detalhe do pedido: 5 etapas, itens, endereço e "Confirmar pagamento" simulado (1/12; sem tempo real).
 - [[erros-e-vazios]]: páginas 404 e de erro, falhas de carregamento e estados vazios.
