@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -65,7 +65,7 @@ describe("SeusDados", () => {
     expect(ancora.getAttribute("href")).toBe("blob:arquivo");
     expect(revogarUrl).toHaveBeenCalledWith("blob:arquivo");
     expect(screen.getByRole("status")).toHaveTextContent("Arquivo baixado.");
-    expect(botao()).toHaveFocus();
+    await waitFor(() => expect(botao()).toHaveFocus());
   });
 
   it("nome de arquivo estranho no cabeçalho cai no padrão", async () => {
@@ -127,7 +127,7 @@ describe("SeusDados", () => {
     terminar(arquivo());
 
     await screen.findByText("Arquivo baixado.");
-    expect(botao()).toHaveFocus();
+    await waitFor(() => expect(botao()).toHaveFocus());
     fora.remove();
   });
 
@@ -141,7 +141,7 @@ describe("SeusDados", () => {
     expect(alerta).toHaveTextContent("Muitas tentativas. Aguarde um minuto e tente de novo.");
     const tentar = screen.getByRole("button", { name: "Tentar de novo" });
     expect(alerta).not.toContainElement(tentar);
-    expect(tentar).toHaveFocus();
+    await waitFor(() => expect(tentar).toHaveFocus());
     expect(clicar).not.toHaveBeenCalled();
   });
 
