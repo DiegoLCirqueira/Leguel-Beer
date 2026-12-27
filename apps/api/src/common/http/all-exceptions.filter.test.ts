@@ -127,6 +127,27 @@ describe("AllExceptionsFilter: queda do Auth não vira erro por requisição", (
     expect(registros.filter((r) => r.nivel === "error")).toEqual([]);
   });
 
+  it("503 ORDER_BUSY (criação de pedido ocupada) também vira só um aviso, com a própria mensagem", () => {
+    const { registros, resposta } = executar(
+      new CodedHttpError(503, "ORDER_BUSY", "Muitos pedidos agora, tente de novo"),
+    );
+
+    expect(resposta.status).toBe(503);
+    expect(registros).toEqual([
+      {
+        nivel: "warn",
+        mensagem: "Criação de pedido ocupada",
+        contexto: {
+          requestId: "req-1",
+          method: "GET",
+          path: "/pedidos",
+          status: 503,
+          code: "ORDER_BUSY",
+        },
+      },
+    ]);
+  });
+
   it("os outros 503 com código próprio seguem como erro (MAPS_UNAVAILABLE)", () => {
     const { registros } = executar(new CodedHttpError(503, "MAPS_UNAVAILABLE", "Fora do ar."));
 

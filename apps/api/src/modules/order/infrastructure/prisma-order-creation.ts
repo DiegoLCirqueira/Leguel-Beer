@@ -1,4 +1,5 @@
 import type { PedidoCriado } from "@leguele/shared";
+import { CodedHttpError } from "../../../common/errors/coded-http-error.js";
 import { POOL_LIMITS, maxConcurrentCreations } from "../../../common/prisma/pool-config.js";
 import type { PrismaService } from "../../../common/prisma/prisma.service.js";
 import { isUniqueViolation } from "../../../common/prisma/unique-violation.js";
@@ -22,6 +23,15 @@ const TRANSACTION_MAX_WAIT_MS = 5_000;
  * API precisa de pelo menos 1. As demais esperam nesta fila, antes de abrir a transação.
  */
 const MAX_CONCURRENT_CREATIONS = maxConcurrentCreations(POOL_LIMITS.max);
+/**
+ * Espera máxima na fila em memória antes de abrir a transação. Com os 5 s de `maxWait` e os 15 s da
+ * transação, o pior caso de uma criação fica em 8 + 5 + 15 = 28 s, abaixo dos 30 s do `maxDuration`.
+ */
+export const ORDER_QUEUE_TIMEOUT_MS = 8_000;
+/** Texto vetável pelo Diego (mensagem do 503 ORDER_BUSY; o checkout mostra a mensagem genérica). */
+export const ORDER_BUSY_MESSAGE = "Muitos pedidos agora, tente de novo";
+
+const orderBusy = () => new CodedHttpError(503, "ORDER_BUSY", ORDER_BUSY_MESSAGE);
 
 /**
  * Criação do pedido numa transação do Postgres, serializada por cliente com uma trava consultiva
@@ -52,8 +62,20 @@ export class PrismaOrderCreation implements OrderCreation {
       this.active += 1;
       return;
     }
-    // A vaga passa direto para quem espera há mais tempo, sem soltar e pegar de novo.
-    await new Promise<void>((resolve) => this.waiting.push(resolve));
+    // A vaga passa direto para quem espera há mais tempo, sem soltar e pegar de novo. Quem passa do
+    // prazo sai da fila (para `release` não entregar a vaga a quem já desistiu) e recebe 503.
+    await new Promise<void>((resolve, reject) => {
+      const vaga = () => {
+        clearTimeout(timer);
+        resolve();
+      };
+      const timer = setTimeout(() => {
+        const posicao = this.waiting.indexOf(vaga);
+        if (posicao >= 0) this.waiting.splice(posicao, 1);
+        reject(orderBusy());
+      }, ORDER_QUEUE_TIMEOUT_MS);
+      this.waiting.push(vaga);
+    });
   }
 
   private release(): void {
@@ -77,10 +99,19 @@ export class PrismaOrderCreation implements OrderCreation {
         );
       } catch (error) {
         // Número "#LB" sorteado igual ao de outro pedido: a transação inteira caiu, sorteia de novo.
+        // P2028: sem conexão no prazo (maxWait) ou transação expirada; nada foi gravado, o retry com a
+        // mesma Idempotency-Key cria o pedido uma vez só.
+        if (isTransactionUnavailable(error)) throw orderBusy();
         if (!isOrderNumberCollision(error) || attempt >= NUMBER_ATTEMPTS) throw error;
       }
     }
   }
+}
+
+function isTransactionUnavailable(error: unknown): boolean {
+  return (
+    typeof error === "object" && error !== null && (error as { code?: unknown }).code === "P2028"
+  );
 }
 
 function isOrderNumberCollision(error: unknown): boolean {

@@ -9,10 +9,13 @@ import { REQUEST_ID_HEADER } from "./request-id.middleware.js";
 const WATCHED_STATUS = new Set([401, 403, 413, 429]);
 
 /**
- * 503 esperados de um serviço de apoio fora do ar (hoje só a queda do Auth): numa queda vêm um por
+ * 503 esperados (queda do Auth ou criação de pedido ocupada): numa queda ou sobrecarga vêm um por
  * requisição, então saem como aviso enxuto, sem a descrição do erro, e não disparam o alerta de erro.
  */
-const EXPECTED_OUTAGE_CODES = new Set(["AUTH_UNAVAILABLE"]);
+const EXPECTED_OUTAGE_MESSAGES = new Map([
+  ["AUTH_UNAVAILABLE", "Serviço de apoio indisponível"],
+  ["ORDER_BUSY", "Criação de pedido ocupada"],
+]);
 
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
@@ -26,8 +29,9 @@ export class AllExceptionsFilter implements ExceptionFilter {
 
     // Só o caminho: a query string traz busca e cursor, que podem ter dado pessoal.
     const path = req.originalUrl.split("?")[0];
-    if (status === 503 && EXPECTED_OUTAGE_CODES.has(body.code)) {
-      this.logger.warn("Serviço de apoio indisponível", {
+    const outageMessage = status === 503 ? EXPECTED_OUTAGE_MESSAGES.get(body.code) : undefined;
+    if (outageMessage) {
+      this.logger.warn(outageMessage, {
         requestId: req.header(REQUEST_ID_HEADER),
         method: req.method,
         path,
