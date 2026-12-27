@@ -131,4 +131,11 @@ describe("apagarCategoria", () => {
     responder(404);
     expect(await apagarCategoria("tok", ID)).toEqual({ tipo: "nao-encontrada" });
   });
+
+  it("id que não é UUID não chama a API", async () => {
+    responder(204);
+
+    expect(await apagarCategoria("tok", "../admin")).toEqual({ tipo: "nao-encontrada" });
+    expect(fetch).not.toHaveBeenCalled();
+  });
 });
