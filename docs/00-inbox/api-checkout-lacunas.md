@@ -18,7 +18,7 @@ Mapeamento só de leitura feito pelo Back em 2026-12-14, a pedido do Orchestrato
 | Geladeira ao vivo (stepper, revalidação) | `GET` e `PUT /me/geladeira`, `POST /geladeira/validar` | schemas de `geladeira` | Existe. |
 | Criar o pedido (entrega ou retirada, Pix, cartão ou boleto) | `POST /me/pedidos`, cabeçalho `Idempotency-Key` (16 a 128 caracteres `[A-Za-z0-9_-]`), limite de 10 por conta por minuto | `criarPedidoRequestSchema`, `chaveDeIdempotenciaSchema`, `pedidoCriadoSchema` | Existe e segue a spec (ver abaixo). |
 | Confirmar o pagamento visual | `POST /me/pedidos/:id/confirmar-pagamento` | `confirmacaoDoPagamentoSchema` (`emailEnviado`), `erroDaConfirmacaoSchema` | Existe. Repetir em pedido pago dá 200 sem novo efeito. |
-| Ler um pedido | `GET /me/pedidos/:id` | `pedidoDoClienteSchema` (inclui `enderecoDeEntrega` opcional e `historico`) | Existe. Expira o pedido vencido na leitura; pedido alheio e inexistente dão o mesmo 404. |
+| Ler um pedido | `GET /me/pedidos/:id` | `pedidoDoClienteSchema` (inclui `enderecoDeEntrega` opcional, `historico` e, por item, `volumeMl` e `imagemUrl` de hoje, não da compra) | Existe. Expira o pedido vencido na leitura; pedido alheio e inexistente dão o mesmo 404. |
 | Achar o pedido pendente ao abrir o checkout | `GET /me/pedidos?status=aguardando-pagamento&limite=1` | `listaDePedidosSchema` | Existe. A lista aplica a expiração, então um pendente que volta está dentro da validade. |
 | Confirmar pelo admin | `POST /admin/pedidos/:id/confirmar-pagamento` | igual | Existe, fora da tela do cliente. |
 

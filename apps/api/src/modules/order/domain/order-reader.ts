@@ -26,7 +26,15 @@ export interface OrderDetailRow {
   /** Entrega ou retirada; pedido antigo vale entrega. */
   mode: ModoDeEntrega;
   payment: { tipo: "pix" } | { tipo: "boleto" } | { tipo: "cartao"; parcelas: number };
-  items: { beerId: string; name: string; priceCents: number; quantity: number }[];
+  items: {
+    beerId: string;
+    name: string;
+    priceCents: number;
+    quantity: number;
+    /** Volume e imagem ATUAIS da cerveja (nome e preço são os da compra); imagem nula = padrão da categoria. */
+    volumeMl: number;
+    imageUrl: string | null;
+  }[];
   subtotalCents: number;
   shippingCents: number;
   totalCents: number;
