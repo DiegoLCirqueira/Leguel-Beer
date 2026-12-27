@@ -55,6 +55,7 @@ test.describe("Acessibilidade do admin e da conta (axe e teclado, 360x640)", () 
     const telas = [
       "/admin",
       "/admin/cervejas",
+      "/admin/categorias",
       "/admin/estoque",
       "/admin/pedidos",
       "/admin/entrega",

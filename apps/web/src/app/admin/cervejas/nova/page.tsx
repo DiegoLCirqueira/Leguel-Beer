@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default async function NovoProduto() {
   const token = await lerTokenDeAcesso();
   if (!token) redirect("/entrar?retorno=%2Fadmin%2Fcervejas%2Fnova");
-  const categorias = await categoriasParaOFormulario();
+  const { categorias, falhou } = await categoriasParaOFormulario(token);
 
   return (
     <main className="flex flex-col gap-4">
@@ -25,7 +25,11 @@ export default async function NovoProduto() {
         ← Produtos
       </Link>
       <h1 className="text-center font-titulo text-2xl leading-tight">Novo produto</h1>
-      <FormularioDeCerveja categorias={categorias} />
+      <FormularioDeCerveja
+        categorias={categorias}
+        categoriasIndisponiveis={falhou}
+        tentarDeNovoHref="/admin/cervejas/nova"
+      />
     </main>
   );
 }
