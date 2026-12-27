@@ -6,7 +6,7 @@ import type {
   AdminOrderReader,
 } from "../domain/admin-order-reader.js";
 import type { OrderCursor } from "../domain/order-reader.js";
-import { orderDetailRowOf } from "./prisma-order-reader.js";
+import { ITEM_BEER_PRESENTATION, orderDetailRowOf } from "./prisma-order-reader.js";
 import { ROW_BY_STATUS, STATUS_BY_ROW } from "./prisma-order-repository.js";
 
 export class PrismaAdminOrderReader implements AdminOrderReader {
@@ -57,7 +57,10 @@ export class PrismaAdminOrderReader implements AdminOrderReader {
     const row = await this.prisma.order.findUnique({
       where: { id: orderId },
       include: {
-        items: { orderBy: [{ name: "asc" }, { id: "asc" }] },
+        items: {
+          orderBy: [{ name: "asc" }, { id: "asc" }],
+          include: { beer: ITEM_BEER_PRESENTATION },
+        },
         statusHistory: { orderBy: [{ createdAt: "asc" }, { id: "asc" }] },
       },
     });
