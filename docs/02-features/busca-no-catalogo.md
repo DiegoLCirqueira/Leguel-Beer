@@ -11,8 +11,8 @@ tags:
 
 # Busca no catálogo (LB-37)
 
-> [!success] API feita; web em CI
-> API no **#683** (`cea2e1b0`, na `main` e em produção) e web no **#687** (em CI, **ainda não está na `main`**; o SHA entra quando o Orchestrator avisar do merge; branch `feat/web-busca-no-catalogo`, commit `5622d3f9` na leitura que fiz do código). As seções "Cenários" e "Interface" abaixo descrevem o **desenho real**, conferido lendo o código do Front (sem rodar a tela). O que difere da proposta original está marcado.
+> [!success] Feita (API, docs e web na `main`)
+> API no **#683** (`cea2e1b0`), docs no **#686** (`e9e6ed86`) e web no **#687** (`41d13209`), todos na `main`. As seções "Cenários" e "Interface" abaixo descrevem o **desenho real**, conferido lendo o código do Front no commit `5622d3f9` (antes do squash) e **não relido depois do merge**, sem rodar a tela. O que difere da proposta original está marcado.
 
 > [!info] Mini-spec de decisão
 > Escrita pelo Spec a pedido do Orchestrator (27/12). Cada ponto aberto traz as opções e a **recomendada**; o Orchestrator a aplica como decisão vetável (itens 1, 2 e 9 de "Decisões que são do Diego"). Conferido contra a `main` com `rg` em 27/12. Design: **não há tela de busca**; vale o padrão do catálogo ([[catalogo]]) e o estado vazio de `Imagens/figma/telas/25-catalogo-sem-resultado.png` (só pelo nome do arquivo; imagem não aberta).
@@ -112,9 +112,9 @@ Funcionalidade: Busca no catálogo
 
 | Parte | O que | Estado |
 | --- | --- | --- |
-| `packages/shared` | `busca` no `catalogoQuerySchema` (`trim`, de 2 a 60 letras, `.catch(undefined)`) e no `paraQueryString` do web | #687, em CI |
+| `packages/shared` | `busca` no `catalogoQuerySchema` (`trim`, de 2 a 60 letras, `.catch(undefined)`) e no `paraQueryString` do web | #687 (`41d13209`), feito |
 | API | filtro por texto no `filterBeers` (sem acento, todas as palavras, comparação por texto puro: `%`, `_`, `\` e parênteses valem como letra) | #683 (`cea2e1b0`), feito |
-| Web | campo e botão "Buscar", "Digite ao menos 2 letras", "Nenhuma cerveja para “X”.", "Limpar busca" e `noindex` | #687, em CI |
+| Web | campo e botão "Buscar", "Digite ao menos 2 letras", "Nenhuma cerveja para “X”.", "Limpar busca" e `noindex` | #687 (`41d13209`), feito |
 | Doc | [[catalogo]] e [[home-topo]] | #686 (`e9e6ed86`), feito |
 
 Total do card: 5 pontos (LB-37). **Precisa do Diego:** os textos ("Buscar", "Buscar cerveja", "Digite ao menos 2 letras", "Nenhuma cerveja para “X”.", "Limpar busca") e, se quiser, a lupa colapsada (opção B da interface). O escopo "ingrediente" segue cobrindo só o texto livre (opção 1-A); campo estruturado exige migration em produção (item 42).
