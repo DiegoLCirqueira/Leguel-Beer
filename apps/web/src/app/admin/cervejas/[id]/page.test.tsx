@@ -174,6 +174,20 @@ describe("/admin/cervejas/[id]", () => {
       expect(empurrar).toHaveBeenCalledWith(`/entrar?retorno=%2Fadmin%2Fcervejas%2F${ID}`),
     );
   });
+
+  it("se GET /admin/categorias falha, avisa no formulário e Tentar de novo volta a esta cerveja", async () => {
+    catalogo.mockResolvedValue({ tipo: "erro" });
+
+    await abrir();
+
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Não foi possível carregar as categorias.",
+    );
+    expect(screen.getByRole("link", { name: "Tentar de novo" })).toHaveAttribute(
+      "href",
+      `/admin/cervejas/${ID}`,
+    );
+  });
 });
 
 describe("/admin/cervejas/[id]: falha ao carregar", () => {
@@ -190,19 +204,5 @@ describe("/admin/cervejas/[id]: falha ao carregar", () => {
     expect(alertaDaFalha).toHaveTextContent("Não foi possível carregar");
     expect(alertaDaFalha.querySelector("a")).toBeNull();
     expect(screen.getByRole("main")).toBeInTheDocument();
-  });
-
-  it("se GET /admin/categorias falha, avisa no formulário e Tentar de novo volta a esta cerveja", async () => {
-    catalogo.mockResolvedValue({ tipo: "erro" });
-
-    await abrir();
-
-    expect(screen.getByRole("status")).toHaveTextContent(
-      "Não foi possível carregar as categorias.",
-    );
-    expect(screen.getByRole("link", { name: "Tentar de novo" })).toHaveAttribute(
-      "href",
-      `/admin/cervejas/${ID}`,
-    );
   });
 });
