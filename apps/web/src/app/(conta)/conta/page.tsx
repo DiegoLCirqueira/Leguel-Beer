@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { AtalhosDaConta } from "@/components/conta/atalhos-da-conta";
 import { CartaoMeusDados } from "@/components/conta/cartao-meus-dados";
 import { PedidosRecentes } from "@/components/conta/pedidos-recentes";
+import { SeusDados } from "@/components/conta/seus-dados";
 import { SiteFooter } from "@/components/site/site-footer";
 import { Button, FioComLupulo, TituloComFaiscas } from "@/components/ui";
 import { lerTokenDeAcesso } from "@/lib/auth/servidor";
@@ -75,6 +76,7 @@ export default async function Conta() {
           {...(pedidos[0] ? { ultimoPedido: pedidos[0] } : {})}
         />
         <PedidosRecentes pedidos={pedidos} erro={recentes.tipo === "erro"} />
+        <SeusDados />
         <form action={sairAction} className="px-4 pt-2">
           <Button
             type="submit"

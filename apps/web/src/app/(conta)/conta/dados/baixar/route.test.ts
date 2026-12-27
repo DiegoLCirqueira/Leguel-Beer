@@ -63,6 +63,14 @@ describe("GET /conta/dados/baixar", () => {
     expect(r.headers.get("Content-Type")).toMatch(/application\/json/);
   });
 
+  it("repassa o Content-Disposition que a API mandou (não o padrão)", async () => {
+    api(200, CORPO, { "Content-Disposition": 'attachment; filename="outro-nome.json"' });
+
+    const r = await GET();
+
+    expect(r.headers.get("Content-Disposition")).toBe('attachment; filename="outro-nome.json"');
+  });
+
   it("sem Content-Disposition da API, usa o nome de arquivo padrão", async () => {
     api(200);
 

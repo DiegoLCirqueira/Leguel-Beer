@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -89,16 +89,46 @@ describe("SeusDados", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Baixar meus dados" }));
 
-    const preparando = screen.getByRole("button", { name: "Preparando..." });
+    const preparando = screen.getByRole("button", { name: /Preparando\.\.\./ });
     expect(preparando).toBeDisabled();
     expect(preparando).toHaveAttribute("aria-busy", "true");
-    expect(screen.getByRole("status")).toHaveTextContent("Preparando seu arquivo");
+    // O Button em carregamento anuncia "Carregando" no próprio role=status.
+    expect(screen.getByText("Carregando")).toBeInTheDocument();
     await userEvent.click(preparando);
     expect(fetchMock).toHaveBeenCalledTimes(1);
 
     terminar(arquivo());
     expect(await screen.findByText("Arquivo baixado.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Baixar meus dados" })).toBeEnabled();
+  });
+
+  it("dois cliques no mesmo instante pedem o arquivo uma vez só", async () => {
+    fetchMock.mockReturnValue(new Promise<Response>(() => {}));
+    render(<SeusDados />);
+    const b = screen.getByRole("button", { name: "Baixar meus dados" });
+
+    fireEvent.click(b);
+    fireEvent.click(b);
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("o navegador tira o foco do botão desabilitado enquanto prepara: ao terminar, o foco volta a ele", async () => {
+    let terminar: (r: Response) => void = () => {};
+    fetchMock.mockReturnValue(new Promise<Response>((resolve) => (terminar = resolve)));
+    render(<SeusDados />);
+    await userEvent.click(screen.getByRole("button", { name: "Baixar meus dados" }));
+    // O jsdom não solta o foco de um botão desabilitado; um elemento de fora faz o papel do navegador.
+    const fora = document.createElement("button");
+    document.body.append(fora);
+    fora.focus();
+    expect(fora).toHaveFocus();
+
+    terminar(arquivo());
+
+    await screen.findByText("Arquivo baixado.");
+    expect(botao()).toHaveFocus();
+    fora.remove();
   });
 
   it("429: a mensagem da casa em role=alert só no texto, 'Tentar de novo' fora dele e com o foco", async () => {
