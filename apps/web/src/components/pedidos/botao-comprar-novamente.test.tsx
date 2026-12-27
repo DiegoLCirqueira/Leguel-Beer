@@ -205,4 +205,39 @@ describe("BotaoComprarNovamente", () => {
     expect(screen.queryByRole("button", { name: "Desfazer" })).toBeNull();
     expect(total()).toBe("50");
   });
+
+  it("cortou no estoque (pediu 5, há 3): entra 3 e o texto avisa que ficou com quantidade menor", async () => {
+    buscar.mockResolvedValue({ tipo: "ok", cervejas: [card("a", { quantidadeDisponivel: 3 })] });
+    abrir([{ cervejaId: "a", quantidade: 5 }]);
+
+    await tocar();
+
+    expect(
+      await screen.findByText("1 item ficou com quantidade menor (estoque)"),
+    ).toBeInTheDocument();
+    expect(total()).toBe("3");
+  });
+
+  it("vários cortados: plural; sem corte, o aviso não aparece", async () => {
+    buscar.mockResolvedValue({
+      tipo: "ok",
+      cervejas: [card("a", { quantidadeDisponivel: 1 }), card("b", { quantidadeDisponivel: 1 })],
+    });
+    const { unmount } = abrir([
+      { cervejaId: "a", quantidade: 2 },
+      { cervejaId: "b", quantidade: 2 },
+    ]);
+    await tocar();
+    expect(
+      await screen.findByText("2 itens ficaram com quantidade menor (estoque)"),
+    ).toBeInTheDocument();
+    unmount();
+    localStorage.clear();
+
+    buscar.mockResolvedValue({ tipo: "ok", cervejas: [card("a")] });
+    abrir([{ cervejaId: "a", quantidade: 1 }]);
+    await tocar();
+    await screen.findByText("1 item foi para a geladeira");
+    expect(screen.queryByText(/quantidade menor/)).toBeNull();
+  });
 });

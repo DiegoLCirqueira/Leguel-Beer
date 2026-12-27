@@ -29,6 +29,7 @@ describe("planejarRecompra", () => {
 
     expect(plano.adicionar).toEqual([{ cerveja: hoje, quantidade: 2 }]);
     expect(plano.indisponiveis).toBe(0);
+    expect(plano.reduzidos).toBe(0);
   });
 
   it("corta no estoque: pediu 5, há 3 → entram 3", () => {
@@ -40,6 +41,7 @@ describe("planejarRecompra", () => {
 
     expect(plano.adicionar.map((p) => p.quantidade)).toEqual([3]);
     expect(plano.indisponiveis).toBe(0);
+    expect(plano.reduzidos).toBe(1);
   });
 
   it("desconta o que já está na Geladeira: estoque 3, já tem 2 → entra 1", () => {
