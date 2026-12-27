@@ -83,10 +83,10 @@ describe("/conta (Conta rica)", () => {
     expect(screen.getByText("Gerencie seus dados, endereços e pedidos.")).toBeInTheDocument();
   });
 
-  it("tem o item Seus dados com o botão Baixar meus dados, depois do cartão Meus dados", async () => {
+  it("tem o item Cópia dos seus dados com o botão Baixar meus dados, depois do cartão Meus dados", async () => {
     render(await Conta());
 
-    const seus = screen.getByRole("region", { name: "Seus dados" });
+    const seus = screen.getByRole("region", { name: "Cópia dos seus dados" });
     expect(within(seus).getByRole("button", { name: "Baixar meus dados" })).toBeInTheDocument();
     const meus = screen.getByRole("region", { name: "Meus dados" });
     expect(meus.compareDocumentPosition(seus) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

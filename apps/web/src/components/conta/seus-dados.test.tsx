@@ -38,7 +38,7 @@ describe("SeusDados", () => {
   it("explica o que vem no arquivo e aponta a Privacidade para excluir a conta, sem prometer exclusão", () => {
     render(<SeusDados />);
 
-    const secao = screen.getByRole("region", { name: "Seus dados" });
+    const secao = screen.getByRole("region", { name: "Cópia dos seus dados" });
     expect(secao).toHaveTextContent("perfil, endereços, Geladeira e pedidos");
     expect(screen.getByRole("link", { name: "Política de Privacidade" })).toHaveAttribute(
       "href",
