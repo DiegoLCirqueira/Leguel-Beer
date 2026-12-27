@@ -40,7 +40,7 @@ export function BuscaDoCatalogo({
           {...(termoCurto
             ? { "aria-invalid": true, "aria-describedby": ID_DO_AVISO, autoFocus: true }
             : {})}
-          className="min-h-11 min-w-0 flex-1 rounded-full border-2 border-borda bg-fundo/60 px-4 text-texto outline-none focus-visible:border-primaria"
+          className="min-h-11 min-w-0 flex-1 rounded-full border-2 border-borda bg-fundo/60 px-4 text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
         />
         <button
           type="submit"
