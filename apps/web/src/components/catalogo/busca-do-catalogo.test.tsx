@@ -52,6 +52,18 @@ describe("BuscaDoCatalogo", () => {
     expect(campo.getAttribute("aria-describedby")).toBe(aviso.id);
   });
 
+  it("com termo curto o campo recebe o foco (a página recarregou), para o leitor ouvir o aviso", () => {
+    render(<BuscaDoCatalogo query={padrao} termoCurto="a" />);
+
+    expect(screen.getByRole("searchbox", { name: "Buscar cerveja" })).toHaveFocus();
+  });
+
+  it("sem termo curto o campo não rouba o foco", () => {
+    render(<BuscaDoCatalogo query={{ ...padrao, busca: "maré" }} />);
+
+    expect(screen.getByRole("searchbox", { name: "Buscar cerveja" })).not.toHaveFocus();
+  });
+
   it("sem termo curto não há aviso nem aria-invalid", () => {
     render(<BuscaDoCatalogo query={{ ...padrao, busca: "maré" }} />);
 
