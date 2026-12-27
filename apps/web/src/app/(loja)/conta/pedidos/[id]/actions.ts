@@ -16,8 +16,9 @@ export async function confirmarPagamentoDoPedidoAction(
 
 /** Catálogo de hoje (só disponíveis) para a recompra; o catálogo é público, então não pede sessão. */
 export async function buscarDisponiveisAction(): Promise<
-  { tipo: "ok"; cervejas: CervejaCard[] } | { tipo: "erro" }
+  { tipo: "ok"; cervejas: CervejaCard[] } | { tipo: "limite" } | { tipo: "erro" }
 > {
   const resultado = await buscarCatalogo(catalogoQuerySchema.parse({ disponiveis: "true" }));
-  return resultado.ok ? { tipo: "ok", cervejas: resultado.dados.itens } : { tipo: "erro" };
+  if (resultado.ok) return { tipo: "ok", cervejas: resultado.dados.itens };
+  return resultado.limite ? { tipo: "limite" } : { tipo: "erro" };
 }

@@ -5,28 +5,37 @@ import { useState } from "react";
 import { buscarDisponiveisAction } from "@/app/(loja)/conta/pedidos/[id]/actions";
 import { useGeladeira } from "@/components/geladeira/geladeira-provider";
 import { Button, Toast } from "@/components/ui";
+import { MENSAGEM_DE_LIMITE } from "@/lib/limite";
 import { planejarRecompra, type ItemParaRecomprar } from "@/lib/pedidos/recompra";
 
 type Aviso = { toque: number; mensagem: string; desfazer: () => void };
 
+const MENSAGEM_ERRO = "Não foi possível comprar novamente agora.";
 const itens = (n: number) => `${n} ${n === 1 ? "item" : "itens"}`;
 
 /** "Comprar novamente": soma à Geladeira o que ainda há dos itens do pedido, ao preço de hoje. */
 export function BotaoComprarNovamente({ itens: doPedido }: { itens: ItemParaRecomprar[] }) {
   const { estado, adicionarVarias, reverterAdicoes } = useGeladeira();
   const [ocupado, setOcupado] = useState(false);
+  // `aviso`: resultado normal (role=status); `erro`: a recompra falhou (role=alert, só no texto).
   const [texto, setTexto] = useState<string | null>(null);
+  const [erro, setErro] = useState<string | null>(null);
   const [aviso, setAviso] = useState<Aviso | null>(null);
   const [toques, setToques] = useState(0);
 
   async function comprarNovamente() {
     setOcupado(true);
     setTexto(null);
+    setErro(null);
     setAviso(null);
     try {
       const catalogo = await buscarDisponiveisAction();
+      if (catalogo.tipo === "limite") {
+        setErro(MENSAGEM_DE_LIMITE);
+        return;
+      }
       if (catalogo.tipo === "erro") {
-        setTexto("Não foi possível comprar novamente agora.");
+        setErro(MENSAGEM_ERRO);
         return;
       }
       const plano = planejarRecompra(doPedido, catalogo.cervejas, estado);
@@ -35,6 +44,11 @@ export function BotaoComprarNovamente({ itens: doPedido }: { itens: ItemParaReco
         return;
       }
       const { feitos, geracao } = adicionarVarias(plano.adicionar);
+      if (feitos.length === 0) {
+        // O plano achou espaço, mas a Geladeira recusou tudo (50 itens, por exemplo): nada foi adicionado.
+        setTexto("Não coube nenhum item na geladeira.");
+        return;
+      }
       setToques(toques + 1);
       setAviso({
         toque: toques + 1,
@@ -46,7 +60,7 @@ export function BotaoComprarNovamente({ itens: doPedido }: { itens: ItemParaReco
         setTexto(`${itens(n)} ${n === 1 ? "não está disponível" : "não estão disponíveis"} agora`);
       }
     } catch {
-      setTexto("Não foi possível comprar novamente agora.");
+      setErro(MENSAGEM_ERRO);
     } finally {
       setOcupado(false);
     }
@@ -65,6 +79,11 @@ export function BotaoComprarNovamente({ itens: doPedido }: { itens: ItemParaReco
       <p role="status" className="text-center text-sm text-texto-suave">
         {texto}
       </p>
+      {erro ? (
+        <p role="alert" className="text-center text-sm text-texto">
+          {erro}
+        </p>
+      ) : null}
       {aviso ? (
         <Toast
           key={aviso.toque}
