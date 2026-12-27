@@ -16,6 +16,14 @@ describe("BannerDoCatalogo", () => {
     );
   });
 
+  it("a imagem tem prioridade (é a primeira coisa visual acima da dobra): não carrega em lazy", () => {
+    const { container } = render(<BannerDoCatalogo />);
+
+    const imagem = container.querySelector("img");
+    expect(imagem).not.toHaveAttribute("loading", "lazy");
+    expect(imagem).toHaveAttribute("fetchpriority", "high");
+  });
+
   it("reserva a proporção da arte (o layout não pula) e corta em vez de esticar", () => {
     const { container } = render(<BannerDoCatalogo />);
 
