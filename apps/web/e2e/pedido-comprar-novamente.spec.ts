@@ -144,7 +144,7 @@ test.describe("Pedido da conta: confirmado, Meus pedidos, detalhe e Comprar nova
       await outra.goto(new URL(`/conta/pedidos/${id}`, page.url()).toString());
 
       // O status HTTP é 200 (a página já começou a transmitir); o que vale é o conteúdo.
-      await expect(outra.locator("body")).toContainText(/não encontr|não existe|404/i);
+      await expect(outra.getByRole("heading", { name: /Página não encontrada/ })).toBeVisible();
       await expect(outra.getByText(numero)).toHaveCount(0);
       await expect(outra.getByRole("button", { name: "Comprar novamente" })).toHaveCount(0);
     } finally {
