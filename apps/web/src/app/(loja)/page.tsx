@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { BannerDaHome } from "@/components/home/banner-da-home";
 import { FaixaDeCategoriasServidor } from "@/components/home/faixa-de-categorias-servidor";
 import { FaixaDeConfianca } from "@/components/home/faixa-de-confianca";
 import { DestaquesServidor } from "@/components/home/destaques-servidor";
@@ -45,6 +46,7 @@ export default async function Home({ searchParams }: Props = {}) {
         <Suspense fallback={<Skeleton className="h-16 w-full rounded-campo" />}>
           <FaixaDeCategoriasServidor />
         </Suspense>
+        <BannerDaHome />
         <Suspense fallback={<DestaquesSkeleton />}>
           <DestaquesServidor />
         </Suspense>

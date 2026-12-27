@@ -86,4 +86,17 @@ describe("Home", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Leguelé Beer" })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Destaques de exemplo" })).toBeInTheDocument();
   });
+
+  it("o banner do catálogo fica entre a faixa de categorias e os destaques", async () => {
+    cookieStore.guest = true;
+
+    render(await Home());
+
+    const categorias = screen.getByRole("navigation", { name: "Categorias de exemplo" });
+    const banner = screen.getByRole("link", { name: "Ver o catálogo da Leguelé Beer" });
+    const destaques = screen.getByRole("region", { name: "Destaques de exemplo" });
+    const depois = Node.DOCUMENT_POSITION_FOLLOWING;
+    expect(categorias.compareDocumentPosition(banner) & depois).toBeTruthy();
+    expect(banner.compareDocumentPosition(destaques) & depois).toBeTruthy();
+  });
 });
