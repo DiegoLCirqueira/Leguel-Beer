@@ -12,7 +12,7 @@ tags:
 # Busca no catálogo (LB-37)
 
 > [!success] Feita (API, docs e web na `main`)
-> API no **#683** (`cea2e1b0`), docs no **#686** (`e9e6ed86`) e web no **#687** (`41d13209`), todos na `main`. As seções "Cenários" e "Interface" abaixo descrevem o **desenho real**, conferido lendo o código do Front no commit `5622d3f9` (antes do squash) e **não relido depois do merge**, sem rodar a tela. O que difere da proposta original está marcado.
+> API no **#683** (`cea2e1b0`), docs no **#686** (`e9e6ed86`) e web no **#687** (`41d13209`), todos na `main`. As seções "Cenários" e "Interface" abaixo descrevem o **desenho real**, conferido lendo o código da `main` no commit `41d13209`, sem rodar a tela. O que difere da proposta original está marcado.
 
 > [!info] Mini-spec de decisão
 > Escrita pelo Spec a pedido do Orchestrator (27/12). Cada ponto aberto traz as opções e a **recomendada**; o Orchestrator a aplica como decisão vetável (itens 1, 2 e 9 de "Decisões que são do Diego"). Conferido contra a `main` com `rg` em 27/12. Design: **não há tela de busca**; vale o padrão do catálogo ([[catalogo]]) e o estado vazio de `Imagens/figma/telas/25-catalogo-sem-resultado.png` (só pelo nome do arquivo; imagem não aberta).
@@ -95,6 +95,7 @@ Funcionalidade: Busca no catálogo
 ### 3. Interface
 
 - **A (a implementada, escolha do Front):** **campo e botão "Buscar" com ícone de lupa, sempre visíveis logo abaixo do cabeçalho do catálogo**. É um formulário `GET /catalogo` com `role="search"`, sem JavaScript obrigatório e sem busca a cada tecla. Campo `type="search"` com rótulo "Buscar cerveja" (escondido na tela, lido pelo leitor de tela), placeholder "Buscar cerveja", `maxLength` 60 e `autoComplete` desligado. Cada envio é uma navegação.
+- **Foco (código da `main`):** campo e botão têm contorno de foco visível (`focus-visible:outline-2`, `outline-offset-2`, cor primária). Com termo de 1 letra, o campo recebe o foco sozinho (`autoFocus`), junto com o aviso "Digite ao menos 2 letras".
 - **B (opção do Diego, não implementada): lupa colapsada** no cabeçalho que abre o campo ao tocar. Ocupa menos altura, mas exige JavaScript e um toque a mais; só vale se o Diego preferir o cabeçalho mais limpo (arte e texto são marca).
 - C: busca ao vivo com atraso (debounce). Mais requisições na API da Vercel Hobby e mais código; **não recomendado**.
 

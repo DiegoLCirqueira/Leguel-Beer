@@ -20,13 +20,13 @@ Sobrescrito pelo Orchestrator ao fim de cada ordem (regravado pelo Spec em 26 e 
 
 ## Próximos passos
 
-1. **Diego:** responder os itens 27 a 43 abaixo. Os que destravam trabalho agora são o **28** (aplicar o ganho A do CI) e, só se ele quiser um pool maior, o **32** (porta da `DATABASE_URL`: só o Diego pode lê-la ou dizê-la; o valor completo é segredo).
+1. **Diego:** responder os itens 27 a 46 abaixo. Os que destravam trabalho agora são o **28** (aplicar o ganho A do CI) e, só se ele quiser um pool maior, o **32** (porta da `DATABASE_URL`: só o Diego pode lê-la ou dizê-la; o valor completo é segredo).
 2. **Diego confere as telas** pelo [[roteiro-de-conferencia-das-telas]] e devolve a lista numerada; Front e Back corrigem em PRs pequenos, em lote por tema (100 deploys por dia no Hobby).
 3. **Orchestrator:** merge do #681 (esta daily); novo cronograma depois da nova data; limpeza final (revogar o token do GitHub, apagar segredos temporários) e dados de demonstração ao encerrar.
 4. **Devops:** **banco de teste por agente** (README no #673 e seed do admin no #674 já entraram; o `carga-leve` zera `leguele_test` e falhou 3 de 6 vezes quando outros agentes usavam o mesmo banco); ler o cron de 27/12 às 07:23Z (Logs do leguele-api, filtrando `/cron/expirar-pedidos`; o painel Cron Jobs mostra só o status; o keep-alive ainda é hipótese); rondas só confiáveis com o Mac acordado ou com o monitor externo (item 30); anotar na [[checklist-producao]] o monitor quando existir.
 5. **Spec:** conferir e corrigir o [[inventario-telas]] (rotas `/conta/dados-pessoais` e edição de endereço que o código tem); manter o [[mapa-do-projeto]] a cada nota nova.
 
-## Pendências do Diego (nota "Decisões pendentes", itens 27 a 43)
+## Pendências do Diego (nota "Decisões pendentes", itens 27 a 46)
 
 - **27.** Teste de cadastro em produção: criar UMA conta nova no site publicado e dizer se concluiu (o `POST /me/profile` agora confere o usuário no Auth; rollback é um clique na Vercel).
 - **28.** **Ganho A do CI pronto para aplicar** ([[ci-ganho-a-pronto]], filtro `^docs/`, fail-closed; o Reviewer achou um fail-open que já foi corrigido no #632). Workflow só ele cria.
@@ -42,6 +42,9 @@ Sobrescrito pelo Orchestrator ao fim de cada ordem (regravado pelo Spec em 26 e 
 - **41 (vetável):** textos do frete grátis (#668): "Faltam R$ X para o frete grátis" e "Você ganhou frete grátis", propostos pelo Front/Orchestrator.
 - **42 (vetável):** abas Ingredientes e Harmonização da ficha (LB-43): **não existe dado** no schema, na API nem no admin (só descrição e notas de sabor); sem Avaliações, as abas abririam vazias. Exige campos novos no cadastro (**migration em produção**, decisão do Diego) e o conteúdo de cada cerveja (marca). Recomendada: fazer depois, com os textos que ele ditar; a ficha segue como está. A banda não mexe nisso.
 - **43 (vetável):** textos de **"Comprar novamente"** (LB-70: botão só em pedido entregue ou cancelado, soma à Geladeira, preço de hoje; #679, `1c34cf15`), de **categorias no admin** (LB-74: título "Nova categoria", botão "Criar categoria", "Salvar", "Apagar", "Manter" e as mensagens de erro) e da **busca** (LB-37, feito: API #683 `cea2e1b0`, docs #686 `e9e6ed86` e web #687 `41d13209`: parâmetro `busca` no `/catalogo`, por nome, estilo, categoria, descrição e notas de sabor, sem acento e com todas as palavras; campo "Buscar cerveja" e botão "Buscar" com lupa abaixo do cabeçalho; "Digite ao menos 2 letras"; "Nenhuma cerveja para “X”." com "Limpar busca"; `noindex` com `?busca=`; ingrediente não existe como dado, vira texto livre; a lupa colapsada é opção do Diego, ver [[busca-no-catalogo]]). Todos propostos; recomendada: manter.
+- **44 (vetável):** Clube (LB-39): opções A a D no rascunho [[clube-chamada-da-home]]; recomendada **B** (cartão "Em breve" neutro), só com a arte do Diego.
+- **45 (vetável):** visual da busca (LB-37): campo + botão "Buscar" sempre visíveis em vez da lupa colapsada, com os textos propostos em [[busca-no-catalogo]].
+- **46:** excluir conta (LB-23) precisa da chave de serviço do Supabase (segredo do Diego) e da decisão apagar x guardar pedidos; recomendada: manter o runbook manual.
 - **34 (resolvido, só registro):** o CI do #638 falhou por flake de rede do Docker no passo do Supabase local e passou ao repetir.
 - **Antes (16 a 26, ainda abertas):** e-mail de contato da Privacidade, versão de aceite 2026-12-15, encerramento (apagar dados), contraste sobre foto, decisão visual de performance, conta do monitor, dependências adiadas, página offline; mais as do [[plano-de-encerramento]] (backup, aceite dos ADRs, origem do frete, token do GitHub, chapéu do avatar, "Retirada" e "R$ 150", logo e arte, piso de 9 px, moldura da Geladeira, fotos de rótulos).
 
