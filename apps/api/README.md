@@ -41,6 +41,8 @@ A Data API (PostgREST) do Supabase fica desligada (`[api] enabled = false` em `s
 
 Os testes de integração (`*.integration.test.ts`) usam o banco `leguele_test`, separado do de desenvolvimento, no mesmo Postgres. O `test/global-setup.ts` cria o banco se faltar e aplica as migrations. Ajuste com `TEST_DATABASE_URL`; o nome do banco deve terminar em `_test`. `pnpm test` roda só a unidade (sem Docker); `pnpm test:integration` roda a integração; `pnpm test:coverage` mede as linhas de `domain` e `application` (mínimo de 80%, o CI falha abaixo). O setup recusa um `TEST_DATABASE_URL` igual ao `DATABASE_URL` e, com o banco parado, falha dizendo como subi-lo (`pnpm db:start`). Entre os testes, `resetDatabase` (`src/common/testing/database.ts`) esvazia as tabelas; `createTestTokens` (`src/common/testing/tokens.ts`) gera os JWT de teste e o JWKS falso para os guards.
 
+**Exceção: as políticas das fotos.** `photo-storage-policies.integration.test.ts` precisa do esquema `storage` e dos papéis do Supabase, que só existem no banco `postgres` (o de desenvolvimento): não dá para usar um banco `_test`. Ela roda numa transação que nunca é confirmada (nada fica gravado) e com `lock_timeout` de 3 s, e só roda **no CI** ou com `TEST_STORAGE_DATABASE_URL` explícita (fora disso falha, dizendo o valor a usar; no Docker, `host.docker.internal` no lugar de `127.0.0.1`).
+
 ## Contrato de erro
 
 Esta seção é o **único** lugar com a lista dos códigos; o Swagger (`/docs`) repete o formato de cada erro com exemplo em todo endpoint, e o teste `common/errors/codigos-de-erro.test.ts` falha se a API devolver um código que não esteja aqui ou se um código do `@leguele/shared` sair do ar.

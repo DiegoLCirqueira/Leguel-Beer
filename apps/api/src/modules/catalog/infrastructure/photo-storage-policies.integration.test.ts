@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import pg from "pg";
+import { storageDatabaseUrl } from "../../../common/testing/storage-database-url.js";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 /**
@@ -7,9 +8,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
  * `authenticated`), então o teste roda no Postgres do Supabase local, dentro de uma transação que
  * nunca é confirmada ([[ADR-017-fotos-com-sessao-do-admin]]).
  */
-const STORAGE_DB_URL =
-  process.env.TEST_STORAGE_DATABASE_URL ??
-  "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
+const STORAGE_DB_URL = storageDatabaseUrl(process.env);
 
 const MIGRATION = readFileSync(
   new URL(
@@ -32,6 +31,8 @@ describe("buckets e políticas das fotos das cervejas (Supabase local)", () => {
   beforeEach(async () => {
     await client.query("ROLLBACK");
     await client.query("BEGIN");
+    // Banco de dev: nunca segura um lock por mais de 3 s (o Storage do dev não fica esperando a suíte).
+    await client.query("SET LOCAL lock_timeout = '3s'");
     await client.query(MIGRATION);
     await client.query(
       `INSERT INTO public.profiles (id, email, role, updated_at) VALUES ($1, 'adm-pol@x.test', 'ADMIN', now()), ($2, 'cli-pol@x.test', 'CUSTOMER', now())`,
@@ -65,6 +66,12 @@ describe("buckets e políticas das fotos das cervejas (Supabase local)", () => {
 
   const upload = (bucket: string, name: string) =>
     attempt(`INSERT INTO storage.objects (bucket_id, name) VALUES ($1, $2)`, [bucket, name]);
+
+  it("a transação da suíte não segura lock por mais de 3 s no banco de desenvolvimento", async () => {
+    const { rows } = await client.query("SHOW lock_timeout");
+
+    expect(rows).toEqual([{ lock_timeout: "3s" }]);
+  });
 
   it("cria o bucket de envio privado e o das fotos público, os dois só com WebP de até 40 KB", async () => {
     const { rows } = await client.query(
