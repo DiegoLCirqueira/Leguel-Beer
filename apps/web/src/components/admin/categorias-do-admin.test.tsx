@@ -3,18 +3,19 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { criar, editar, apagar, atualizar } = vi.hoisted(() => ({
+const { criar, editar, apagar, atualizar, empurrar } = vi.hoisted(() => ({
   criar: vi.fn(),
   editar: vi.fn(),
   apagar: vi.fn(),
   atualizar: vi.fn(),
+  empurrar: vi.fn(),
 }));
 vi.mock("@/app/admin/categorias/actions", () => ({
   criarCategoriaAction: criar,
   editarCategoriaAction: editar,
   apagarCategoriaAction: apagar,
 }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: atualizar }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: atualizar, push: empurrar }) }));
 
 import { CategoriasDoAdmin } from "./categorias-do-admin";
 
@@ -31,6 +32,7 @@ beforeEach(() => {
   editar.mockReset();
   apagar.mockReset();
   atualizar.mockReset();
+  empurrar.mockReset();
 });
 
 describe("CategoriasDoAdmin: lista", () => {
@@ -253,6 +255,53 @@ describe("CategoriasDoAdmin: apagar", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "A categoria Sours ainda tem 1 cerveja.",
     );
-    expect(atualizar).not.toHaveBeenCalled();
+    // A lista pode estar velha (a categoria ganhou cerveja): recarrega, e a confirmação segue aberta.
+    expect(atualizar).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("button", { name: "Confirmar: apagar Sours" })).toBeEnabled();
+  });
+
+  it("apagar uma categoria que já não existe (404): avisa e recarrega a lista", async () => {
+    apagar.mockResolvedValue({ tipo: "nao-encontrada" });
+    render(<CategoriasDoAdmin categorias={categorias} />);
+    await userEvent.click(screen.getByRole("button", { name: "Apagar Sours" }));
+
+    await userEvent.click(screen.getByRole("button", { name: "Confirmar: apagar Sours" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Esta categoria não existe mais.");
+    expect(atualizar).toHaveBeenCalledTimes(1);
+  });
+
+  it("ao abrir a confirmação de apagar, o foco vai para 'Manter' (o botão Apagar sumiu)", async () => {
+    render(<CategoriasDoAdmin categorias={categorias} />);
+
+    await userEvent.click(screen.getByRole("button", { name: "Apagar Sours" }));
+
+    expect(screen.getByRole("button", { name: "Cancelar: manter Sours" })).toHaveFocus();
+  });
+
+  it("sessão vencida no meio (401) em criar, editar ou apagar leva a entrar e volta às categorias", async () => {
+    const entrar = "/entrar?retorno=%2Fadmin%2Fcategorias";
+    criar.mockResolvedValue({ tipo: "sem-sessao" });
+    editar.mockResolvedValue({ tipo: "sem-sessao" });
+    apagar.mockResolvedValue({ tipo: "sem-sessao" });
+    render(<CategoriasDoAdmin categorias={categorias} />);
+
+    await userEvent.type(screen.getByLabelText("Nome da nova categoria"), "Lagers");
+    await userEvent.click(screen.getByRole("button", { name: "Criar categoria" }));
+    await vi.waitFor(() => expect(empurrar).toHaveBeenLastCalledWith(entrar));
+
+    empurrar.mockClear();
+    await userEvent.click(screen.getByRole("button", { name: "Editar Sours" }));
+    await userEvent.clear(screen.getByLabelText("Nome de Sours"));
+    await userEvent.type(screen.getByLabelText("Nome de Sours"), "Azedas");
+    await userEvent.click(screen.getByRole("button", { name: "Salvar Sours" }));
+    await vi.waitFor(() => expect(empurrar).toHaveBeenLastCalledWith(entrar));
+
+    empurrar.mockClear();
+    await userEvent.click(screen.getByRole("button", { name: "Cancelar edição de Sours" }));
+    await userEvent.click(screen.getByRole("button", { name: "Apagar Sours" }));
+    await userEvent.click(screen.getByRole("button", { name: "Confirmar: apagar Sours" }));
+    await vi.waitFor(() => expect(empurrar).toHaveBeenLastCalledWith(entrar));
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 });
