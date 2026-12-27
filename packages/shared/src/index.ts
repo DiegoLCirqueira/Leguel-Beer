@@ -116,6 +116,18 @@ export { MENSAGENS_DE_PAGAMENTO } from "./pagamento/mensagens.js";
 export { confirmacaoDoPagamentoSchema } from "./pedido/confirmacao.js";
 export type { ConfirmacaoDoPagamento } from "./pedido/confirmacao.js";
 export { gerarSlug } from "./admin/slug.js";
+export {
+  categoriaDoAdminSchema,
+  criarCategoriaSchema,
+  editarCategoriaSchema,
+  listaDeCategoriasDoAdminSchema,
+} from "./admin/categoria.js";
+export type {
+  CategoriaDoAdmin,
+  CriarCategoria,
+  EditarCategoria,
+  ListaDeCategoriasDoAdmin,
+} from "./admin/categoria.js";
 export { criarCervejaSchema, editarCervejaSchema } from "./admin/cerveja.js";
 export type { CriarCerveja, EditarCerveja } from "./admin/cerveja.js";
 export { ajusteDeEstoqueSchema, variacaoDoAjuste } from "./admin/estoque.js";

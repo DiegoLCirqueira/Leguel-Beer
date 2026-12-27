@@ -130,10 +130,11 @@ Funcionalidade: Admin
 
 ### Cervejas (LB-73, tela 22)
 
+- **Categorias (LB-74), contrato da API:** `GET /admin/categorias` (por ordem, com `totalDeCervejas` e `cervejasAtivas`), `POST` (o slug nasce do nome e `-2` se ocupado; sem `ordem`, entra depois da última), `PATCH :id` (só nome e ordem: **o slug nunca muda**, o catálogo público filtra por ele) e `DELETE :id` (204; com cervejas, ativas ou inativas, `409 CATEGORY_HAS_BEERS` "A categoria X ainda tem N cervejas. Passe todas para outra categoria antes de apagar."). Nome repetido, sem diferenciar maiúsculas: `409 CATEGORY_NAME_TAKEN` "Já existe uma categoria com este nome.". Só admin, 30 gravações por conta por minuto, sem migration. Os textos das mensagens são vetáveis pelo Diego.
 - **Lista** `/admin/cervejas`: todas as cervejas, ativas e inativas, com foto, nome, categoria, preço, disponível e o selo "Inativa"; busca por nome e filtro Todas / Ativas / Inativas; botão **"Novo produto"** (design exato do Diego, 29/11; era "Nova cerveja").
 - **Formulário** (novo e editar), com o mesmo schema na API e no site ([[ADR-010-validacao-com-zod]]):
   - **Nome**, obrigatório, até 80 caracteres, único (sem diferenciar maiúsculas).
-  - **Categoria**, obrigatória, uma das categorias do cadastro (vêm do seed; LB-74 fora).
+  - **Categoria**, obrigatória, uma das categorias do cadastro (nascem do seed e o admin as gerencia por `/admin/categorias`, LB-74: contrato da API acima; a tela vem depois).
   - **Estilo**, obrigatório, texto até 40 caracteres (ex.: "American IPA").
   - **Descrição curta**, opcional, até 200 caracteres ([[produto]]).
   - **Preço**, obrigatório, maior que zero. **Preço anterior**, opcional; se informado, maior que o preço: "O preço anterior deve ser maior que o atual" (texto do card). O design chama de "Preço promocional" e inverte os valores; vale o [[produto]] (desconto calculado a partir do preço anterior).
@@ -217,7 +218,7 @@ Todas as rotas são só do admin (`@Roles('admin')`: sem token 401, cliente 403)
 
 ## Fora de escopo
 
-- Categorias no admin (LB-74), dashboard de vendas (LB-78), banners (LB-79), cupons (LB-80), Clube.
+- Tela de categorias no admin (a API do LB-74 já existe), dashboard de vendas (LB-78), banners (LB-79), cupons (LB-80), Clube.
 - Fila em tempo real, som de novo pedido, impressão de comanda, lançar pedido manual.
 - Reembolso automático; várias fotos por cerveja; importação por planilha; variantes de volume; lote e validade.
 - Tempo de preparo, horário de funcionamento, WhatsApp, bairros atendidos e pedido mínimo (o frete é por distância).
