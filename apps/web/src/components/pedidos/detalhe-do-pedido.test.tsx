@@ -1,5 +1,5 @@
 import type { PedidoDoCliente } from "@leguele/shared";
-import { act, render, screen } from "@testing-library/react";
+import { act, render as renderizar, screen, type RenderOptions } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -16,6 +16,10 @@ vi.mock("@/app/(loja)/conta/pedidos/[id]/actions", () => ({
 
 import { GeladeiraProvider } from "@/components/geladeira/geladeira-provider";
 import { DetalheDoPedidoConteudo } from "./detalhe-do-pedido";
+
+// O botão "Comprar novamente" (pedido entregue/cancelado) lê a Geladeira.
+const render = (ui: React.ReactElement, opcoes?: RenderOptions) =>
+  renderizar(ui, { wrapper: GeladeiraProvider, ...opcoes });
 
 const pedido = (extra: Partial<PedidoDoCliente> = {}): PedidoDoCliente =>
   ({
@@ -87,7 +91,8 @@ describe("DetalheDoPedidoConteudo: Atualizar", () => {
       rerender(<DetalheDoPedidoConteudo pedido={pedido({ status: "entregue" })} />),
     );
 
-    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+    // O 1º role=status é o do Atualizar (o do "Comprar novamente" vem depois, no fim da tela).
+    expect(screen.getAllByRole("status")[0]).toBeEmptyDOMElement();
   });
 
   it("tocou sem mudar e depois mudou por outro caminho (Confirmar pagamento): não anuncia", async () => {

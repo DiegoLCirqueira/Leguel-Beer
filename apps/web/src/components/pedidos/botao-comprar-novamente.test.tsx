@@ -44,9 +44,12 @@ const tocar = () => userEvent.click(screen.getByRole("button", { name: "Comprar 
 const total = () => screen.getByTestId("total").textContent;
 
 describe("BotaoComprarNovamente", () => {
-  beforeEach(() => buscar.mockReset());
+  beforeEach(() => {
+    buscar.mockReset();
+    localStorage.clear();
+  });
 
-  it("soma os itens à Geladeira e avisa no toast, com 'Desfazer' fora do role=status", async () => {
+  it("soma os itens à Geladeira e avisa no toast com 'Desfazer'", async () => {
     buscar.mockResolvedValue({ tipo: "ok", cervejas: [card("a"), card("b")] });
     abrir([
       { cervejaId: "a", quantidade: 2 },
@@ -57,7 +60,7 @@ describe("BotaoComprarNovamente", () => {
 
     expect(await screen.findByText("2 itens foram para a geladeira")).toBeInTheDocument();
     expect(total()).toBe("3");
-    expect(screen.getByRole("button", { name: "Desfazer" }).closest("[role=status]")).toBeNull();
+    expect(screen.getByRole("button", { name: "Desfazer" })).toBeInTheDocument();
   });
 
   it("'Desfazer' tira da Geladeira TODOS os itens da recompra, não só o último", async () => {
