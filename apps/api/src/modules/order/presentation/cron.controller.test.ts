@@ -88,6 +88,8 @@ describe("CronController", () => {
   });
 
   it("devolve e loga quantos pedidos expirou e quantos falharam, só os números", async () => {
+    // Relógio parado: a duração do disparo é zero de verdade, não "zero se a máquina for rápida".
+    vi.useFakeTimers();
     const { cron, infos } = controller(
       "segredo",
       [{ orderId: "order-9", error: new Error("x") }],
@@ -123,6 +125,7 @@ describe("CronController", () => {
   });
 
   it("sem pedido vencido ainda registra a varredura, com zero", async () => {
+    vi.useFakeTimers();
     const { cron, infos } = controller("segredo");
 
     expect(await cron.expire("Bearer segredo")).toEqual({ expirados: 0, falhas: 0 });
