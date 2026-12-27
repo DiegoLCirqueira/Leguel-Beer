@@ -13,7 +13,7 @@ tags:
 # Exportar os dados da conta (LB-23, só a exportação)
 
 > [!success] Feita (API e site na `main`)
-> API no **#691** (`6342ec2a`) e site no **#692** (`25db030f`), em produção. Revisada pelo Spec contra o código da `main` (`25db030f`) em 27/12, sem rodar a tela; o que difere da mini-spec original está marcado. O teste do limite (#693) e o E2E do download (#694) estavam em revisão.
+> API no **#691** (`6342ec2a`) e site no **#692** (`25db030f`), em produção. Entraram depois: o teste do limite de 5 por hora (#693, `e1f5f122`), o E2E do download (#694, `b63a3655`), estes docs (#695, `b88302ee`) e a mensagem própria do 429 (#696, `c336fb05`). Revisada pelo Spec contra o código da `main` em 27/12 (`25db030f`; o 429 conferido no `c336fb05`), sem rodar a tela; o que difere da mini-spec original está marcado.
 
 > [!info] Mini-spec do Back, aprovada pelo Orchestrator (27/12)
 > Só o **essencial** de LGPD para o portfólio (sem venda real): o titular baixa uma cópia dos próprios dados. **Excluir a conta não entra aqui**: depende do Diego (item 46: apagar o usuário no Supabase Auth exige a chave de serviço em produção, e apagar ou guardar os pedidos é decisão dele; por ora vale o roteiro manual da seção 6 de [[runbook-de-incidentes]]). O **texto de lei** da Privacidade continua do Diego ([[termos-privacidade]]).
@@ -83,7 +83,7 @@ Funcionalidade: Exportar os dados da conta
 - **Rota do servidor:** `GET /conta/dados/baixar`. O token fica no cookie HttpOnly: só o servidor do site lê o cookie e chama `GET /me/dados`; o navegador recebe o arquivo e nunca o token. O corpo de um erro da API não vai para o navegador.
 - **Pedido de outra origem:** se o cabeçalho `Sec-Fetch-Site` existir e não for `same-origin`, a rota responde **403** (`origem`) sem chamar a API, para que uma imagem ou link de outro site não gaste as 5 cópias por hora da conta. Navegador sem o cabeçalho passa (a API confere o token).
 - **Respostas da rota:** 401 `sem-sessao` (a tela manda para `/entrar` com retorno a `/conta`), 404 `sem-perfil`, 429 `limite`, 502 `erro` (falha da API, tempo de 15 s vencido ou corpo fora do formato). Todas sem cache. No 200 o arquivo sai com `Cache-Control: no-store` e o nome vindo da API **só se for simples** (`[\w.-]+`); senão vale `leguele-meus-dados.json`.
-- **Estados da tela:** "Preparando..." (botão desabilitado), "Arquivo baixado." (`role="status"`), erro em `role="alert"` com o botão virando "Tentar de novo". 429: "Muitas tentativas. Aguarde um minuto e tente de novo."; qualquer outra falha: "Não foi possível preparar seus dados agora." O foco volta ao botão ao terminar.
+- **Estados da tela:** "Preparando..." (botão desabilitado), "Arquivo baixado." (`role="status"`), erro em `role="alert"` com o botão virando "Tentar de novo". 429 (o limite é de **5 cópias por hora** por conta): "Você já baixou seus dados várias vezes. Tente de novo mais tarde." (mensagem própria da cópia, desde o #696; a frase "Aguarde um minuto" das outras telas não serve, porque a janela é de uma hora); o botão continua "Tentar de novo" (decisão do Reviewer); qualquer outra falha: "Não foi possível preparar seus dados agora." O foco volta ao botão ao terminar.
 
 > [!info] Textos
 > Os textos da seção e do botão são **proposta do Front**; texto do site é marca e conteúdo do Diego (vetável pelo Orchestrator). O texto de lei da Privacidade continua do Diego.
