@@ -63,23 +63,26 @@ describe("SeusDados", () => {
     const ancora = clicar.mock.contexts[0] as HTMLAnchorElement;
     expect(ancora.getAttribute("download")).toBe("leguele-meus-dados.json");
     expect(ancora.getAttribute("href")).toBe("blob:arquivo");
-    expect(revogarUrl).toHaveBeenCalledWith("blob:arquivo");
     expect(screen.getByRole("status")).toHaveTextContent("Arquivo baixado.");
     await waitFor(() => expect(botao()).toHaveFocus());
   });
 
-  it("nome de arquivo estranho no cabeçalho cai no padrão", async () => {
-    fetchMock.mockResolvedValue(
-      arquivo({ "Content-Disposition": 'attachment; filename="../../x y.json"' }),
-    );
-    render(<SeusDados />);
+  it("o endereço temporário do arquivo só é revogado depois de um instante (o download já começou)", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      fetchMock.mockResolvedValue(arquivo());
+      render(<SeusDados />);
 
-    await userEvent.click(screen.getByRole("button", { name: "Baixar meus dados" }));
+      await userEvent.click(screen.getByRole("button", { name: "Baixar meus dados" }));
+      await screen.findByText("Arquivo baixado.");
 
-    await screen.findByText("Arquivo baixado.");
-    expect((clicar.mock.contexts[0] as HTMLAnchorElement).getAttribute("download")).toBe(
-      "leguele-meus-dados.json",
-    );
+      expect(clicar).toHaveBeenCalledTimes(1);
+      expect(revogarUrl).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(1500);
+      expect(revogarUrl).toHaveBeenCalledWith("blob:arquivo");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("enquanto prepara: botão 'Preparando...' desabilitado e ocupado, e um segundo clique não pede de novo", async () => {

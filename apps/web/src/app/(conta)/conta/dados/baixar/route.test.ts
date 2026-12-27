@@ -26,6 +26,9 @@ const exportacao = {
 const CORPO = JSON.stringify(exportacao);
 const DISPOSICAO = 'attachment; filename="leguele-meus-dados.json"';
 
+const PEDIDO = (cabecalhos: Record<string, string> = {}) =>
+  new Request("http://localhost/conta/dados/baixar", { headers: cabecalhos });
+
 const fetchMock = vi.fn();
 vi.stubGlobal("fetch", fetchMock);
 
@@ -42,7 +45,7 @@ describe("GET /conta/dados/baixar", () => {
   it("sem sessão responde 401 e nem chama a API", async () => {
     lerToken.mockResolvedValue(undefined);
 
-    const r = await GET();
+    const r = await GET(PEDIDO());
 
     expect(r.status).toBe(401);
     expect(await r.json()).toEqual({ erro: "sem-sessao" });
@@ -50,7 +53,7 @@ describe("GET /conta/dados/baixar", () => {
   });
 
   it("pede GET /me/dados com o token no servidor, sem cache, e repassa o arquivo como veio", async () => {
-    const r = await GET();
+    const r = await GET(PEDIDO());
 
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(url).toBe("http://api.test/me/dados");
@@ -66,21 +69,56 @@ describe("GET /conta/dados/baixar", () => {
   it("repassa o Content-Disposition que a API mandou (não o padrão)", async () => {
     api(200, CORPO, { "Content-Disposition": 'attachment; filename="outro-nome.json"' });
 
-    const r = await GET();
+    const r = await GET(PEDIDO());
 
     expect(r.headers.get("Content-Disposition")).toBe('attachment; filename="outro-nome.json"');
+  });
+
+  it.each([
+    'attachment; filename="../../x y.json"',
+    'attachment; filename="a/b.json"',
+    "inline",
+    'attachment; filename="ok.json"; extra="<script>"',
+  ])(
+    "nome de arquivo fora de [\\w.-] (%s) é trocado, no servidor, pelo padrão",
+    async (cabecalho) => {
+      api(200, CORPO, { "Content-Disposition": cabecalho });
+
+      const r = await GET(PEDIDO());
+
+      const saida = r.headers.get("Content-Disposition");
+      if (cabecalho.includes('filename="ok.json"'))
+        expect(saida).toBe('attachment; filename="ok.json"');
+      else expect(saida).toBe(DISPOSICAO);
+    },
+  );
+
+  it("só um pedido da própria origem gasta o limite: Sec-Fetch-Site de outro site, mesmo site ou nenhum é 403 e nem chama a API", async () => {
+    for (const site of ["cross-site", "same-site", "none"]) {
+      const r = await GET(PEDIDO({ "Sec-Fetch-Site": site }));
+      expect(r.status).toBe(403);
+      expect(await r.json()).toEqual({ erro: "origem" });
+      expect(r.headers.get("Cache-Control")).toBe("no-store");
+    }
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(lerToken).not.toHaveBeenCalled();
+  });
+
+  it("Sec-Fetch-Site same-origin passa; sem o cabeçalho (cliente que não o envia) também passa", async () => {
+    expect((await GET(PEDIDO({ "Sec-Fetch-Site": "same-origin" }))).status).toBe(200);
+    expect((await GET(PEDIDO())).status).toBe(200);
   });
 
   it("sem Content-Disposition da API, usa o nome de arquivo padrão", async () => {
     api(200);
 
-    const r = await GET();
+    const r = await GET(PEDIDO());
 
     expect(r.headers.get("Content-Disposition")).toBe(DISPOSICAO);
   });
 
   it("o token nunca vai na resposta (corpo nem cabeçalhos)", async () => {
-    const r = await GET();
+    const r = await GET(PEDIDO());
 
     expect(await r.text()).not.toContain(TOKEN);
     expect(JSON.stringify([...r.headers.entries()])).not.toContain(TOKEN);
@@ -96,7 +134,7 @@ describe("GET /conta/dados/baixar", () => {
     async (de, para, erro) => {
       api(de, '{"message":"detalhe interno"}');
 
-      const r = await GET();
+      const r = await GET(PEDIDO());
 
       expect(r.status).toBe(para);
       expect(await r.json()).toEqual({ erro });
@@ -107,15 +145,15 @@ describe("GET /conta/dados/baixar", () => {
 
   it("API fora do ar, ou resposta fora do formato, é 502 'erro' (nunca repassa o que não conferiu)", async () => {
     fetchMock.mockRejectedValue(new Error("rede"));
-    const fora = await GET();
+    const fora = await GET(PEDIDO());
     expect(fora.status).toBe(502);
     expect(await fora.json()).toEqual({ erro: "erro" });
 
     api(200, JSON.stringify({ ...exportacao, versao: 2 }));
-    const versaoNova = await GET();
+    const versaoNova = await GET(PEDIDO());
     expect(versaoNova.status).toBe(502);
 
     api(200, "isto não é json");
-    expect((await GET()).status).toBe(502);
+    expect((await GET(PEDIDO())).status).toBe(502);
   });
 });
