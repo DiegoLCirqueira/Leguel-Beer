@@ -5,10 +5,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui";
-import { MENSAGEM_DE_LIMITE } from "@/lib/limite";
 
 const ARQUIVO_PADRAO = "leguele-meus-dados.json";
 const ID_DO_BOTAO = "baixar-meus-dados";
+/** A cópia tem limite de 5 por hora por conta: a mensagem dos outros fluxos ("aguarde um minuto") enganaria. */
+const MENSAGEM_DO_LIMITE_DA_COPIA =
+  "Você já baixou seus dados várias vezes. Tente de novo mais tarde.";
 const ERRO_GERAL = "Não foi possível preparar seus dados agora.";
 
 /** O nome já chega limpo da rota do servidor (ela troca o que não for simples pelo padrão). */
@@ -48,7 +50,7 @@ export function SeusDados() {
       if (!resposta.ok) {
         setEstado({
           tipo: "falhou",
-          mensagem: resposta.status === 429 ? MENSAGEM_DE_LIMITE : ERRO_GERAL,
+          mensagem: resposta.status === 429 ? MENSAGEM_DO_LIMITE_DA_COPIA : ERRO_GERAL,
         });
         return;
       }

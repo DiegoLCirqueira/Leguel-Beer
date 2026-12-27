@@ -134,14 +134,18 @@ describe("SeusDados", () => {
     fora.remove();
   });
 
-  it("429: a mensagem da casa em role=alert só no texto, 'Tentar de novo' fora dele e com o foco", async () => {
+  it("429: a mensagem própria da exportação (limite de 5 por hora) em role=alert só no texto, 'Tentar de novo' fora dele e com o foco", async () => {
     fetchMock.mockResolvedValue(erro(429, { erro: "limite" }));
     render(<SeusDados />);
 
     await userEvent.click(screen.getByRole("button", { name: "Baixar meus dados" }));
 
     const alerta = await screen.findByRole("alert");
-    expect(alerta).toHaveTextContent("Muitas tentativas. Aguarde um minuto e tente de novo.");
+    expect(alerta).toHaveTextContent(
+      "Você já baixou seus dados várias vezes. Tente de novo mais tarde.",
+    );
+    // O limite é de 5 por hora: "aguarde um minuto" (a mensagem dos outros fluxos) enganaria.
+    expect(alerta).not.toHaveTextContent(/minuto/);
     const tentar = screen.getByRole("button", { name: "Tentar de novo" });
     expect(alerta).not.toContainElement(tentar);
     await waitFor(() => expect(tentar).toHaveFocus());
