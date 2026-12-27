@@ -13,7 +13,10 @@ describe("seedAdmin (banco real)", () => {
     ADMIN_SEED_PASSWORD: "senha-de-teste-123456",
     SUPABASE_URL: "http://127.0.0.1:54321",
     SUPABASE_SERVICE_ROLE_KEY: "chave-de-teste",
-    DATABASE_URL: "postgresql://postgres:postgres@127.0.0.1:54322/leguele_test",
+    // O seed só confere que o banco é local (o host precisa estar em LOCAL_HOSTS; no Docker o de verdade é
+    // host.docker.internal, que não vale): o host fica local e o NOME é o do banco de teste do agente, que a
+    // config de integração põe em DATABASE_URL (vem de TEST_DATABASE_URL).
+    DATABASE_URL: `postgresql://postgres:postgres@127.0.0.1:54322${new URL(process.env["DATABASE_URL"] ?? "postgresql://x@127.0.0.1/leguele_test").pathname}`,
   };
 
   afterAll(async () => {
