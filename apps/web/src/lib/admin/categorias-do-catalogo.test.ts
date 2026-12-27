@@ -21,17 +21,20 @@ describe("categoriasParaOFormulario", () => {
       categorias: [cat("ipa", "IPAs", 2), cat("sour", "Sours", 0)],
     });
 
-    expect(await categoriasParaOFormulario("tok")).toEqual([
-      { slug: "ipa", nome: "IPAs" },
-      { slug: "sour", nome: "Sours" },
-    ]);
+    expect(await categoriasParaOFormulario("tok")).toEqual({
+      categorias: [
+        { slug: "ipa", nome: "IPAs" },
+        { slug: "sour", nome: "Sours" },
+      ],
+      falhou: false,
+    });
     expect(buscar).toHaveBeenCalledWith("tok");
   });
 
-  it("sem a lista (erro ou sem sessão), devolve lista vazia", async () => {
+  it("sem a lista (erro ou sem sessão), devolve lista vazia e marca que falhou", async () => {
     buscar.mockResolvedValue({ tipo: "erro" });
-    expect(await categoriasParaOFormulario("tok")).toEqual([]);
+    expect(await categoriasParaOFormulario("tok")).toEqual({ categorias: [], falhou: true });
     buscar.mockResolvedValue({ tipo: "sem-sessao" });
-    expect(await categoriasParaOFormulario("tok")).toEqual([]);
+    expect(await categoriasParaOFormulario("tok")).toEqual({ categorias: [], falhou: true });
   });
 });

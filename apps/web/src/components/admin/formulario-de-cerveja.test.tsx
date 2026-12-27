@@ -90,3 +90,29 @@ describe("FormularioDeCerveja: erro de campo anunciado e com foco", () => {
     expect(screen.getByLabelText(/Nome/)).not.toHaveAttribute("aria-invalid");
   });
 });
+
+describe("FormularioDeCerveja: categorias indisponíveis", () => {
+  it("sem a lista de categorias avisa em role=status e oferece Tentar de novo, fora do aviso", () => {
+    render(
+      <FormularioDeCerveja
+        categorias={[]}
+        categoriasIndisponiveis
+        tentarDeNovoHref="/admin/cervejas/nova"
+      />,
+    );
+
+    const aviso = screen.getByRole("status");
+    expect(aviso).toHaveTextContent("Não foi possível carregar as categorias.");
+    const tentar = screen.getByRole("link", { name: "Tentar de novo" });
+    expect(tentar).toHaveAttribute("href", "/admin/cervejas/nova");
+    expect(tentar).toHaveAttribute("data-tentar-de-novo");
+    expect(aviso).not.toContainElement(tentar);
+  });
+
+  it("com as categorias, não há aviso", () => {
+    render(<FormularioDeCerveja categorias={categorias} />);
+
+    expect(screen.queryByText("Não foi possível carregar as categorias.")).toBeNull();
+    expect(screen.queryByRole("link", { name: "Tentar de novo" })).toBeNull();
+  });
+});

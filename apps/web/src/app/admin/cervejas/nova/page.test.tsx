@@ -144,4 +144,18 @@ describe("/admin/cervejas/nova", () => {
     expect(criar).toHaveBeenCalledTimes(1);
     liberar({ tipo: "ok", id: "x" });
   });
+
+  it("se GET /admin/categorias falha, o formulário avisa e leva o Tentar de novo de volta a esta tela", async () => {
+    catalogo.mockResolvedValue({ tipo: "erro" });
+
+    await abrir();
+
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Não foi possível carregar as categorias.",
+    );
+    expect(screen.getByRole("link", { name: "Tentar de novo" })).toHaveAttribute(
+      "href",
+      "/admin/cervejas/nova",
+    );
+  });
 });
