@@ -52,6 +52,18 @@ describe("BuscaDoCatalogo", () => {
     expect(campo.getAttribute("aria-describedby")).toBe(aviso.id);
   });
 
+  it("o campo e o botão têm indicador de foco de teclado (contorno), como o resto da loja", () => {
+    render(<BuscaDoCatalogo query={padrao} />);
+
+    for (const el of [
+      screen.getByRole("searchbox", { name: "Buscar cerveja" }),
+      screen.getByRole("button", { name: "Buscar" }),
+    ]) {
+      expect(el).toHaveClass("focus-visible:outline-2", "focus-visible:outline-primaria");
+      expect(el).not.toHaveClass("outline-none");
+    }
+  });
+
   it("com termo curto o campo recebe o foco (a página recarregou), para o leitor ouvir o aviso", () => {
     render(<BuscaDoCatalogo query={padrao} termoCurto="a" />);
 
