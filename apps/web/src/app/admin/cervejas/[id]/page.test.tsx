@@ -16,7 +16,7 @@ const { lerToken, buscar, catalogo, editar, enviarFoto, comprimir, atualizar, em
   }));
 vi.mock("@/lib/auth/servidor", () => ({ lerTokenDeAcesso: lerToken }));
 vi.mock("@/lib/admin/cervejas", () => ({ buscarCervejaDoAdmin: buscar }));
-vi.mock("@/lib/catalogo/buscar", () => ({ buscarCatalogo: catalogo }));
+vi.mock("@/lib/admin/categorias", () => ({ buscarCategorias: catalogo }));
 vi.mock("../actions", () => ({ editarCervejaAction: editar, enviarFotoAction: enviarFoto }));
 vi.mock("@/lib/admin/comprimir-foto", () => ({ comprimirFotoParaWebp: comprimir }));
 vi.mock("next/navigation", () => ({
@@ -59,12 +59,10 @@ describe("/admin/cervejas/[id]", () => {
     lerToken.mockResolvedValue("tok");
     buscar.mockResolvedValue({ tipo: "ok", cerveja });
     catalogo.mockResolvedValue({
-      ok: true,
-      dados: {
-        itens: [],
-        total: 0,
-        categorias: [{ slug: "ipa", nome: "IPAs", ordem: 1, quantidade: 3 }],
-      },
+      tipo: "ok",
+      categorias: [
+        { id: "ipa", slug: "ipa", nome: "IPAs", ordem: 1, totalDeCervejas: 3, cervejasAtivas: 3 },
+      ],
     });
     editar.mockReset();
     enviarFoto.mockReset();

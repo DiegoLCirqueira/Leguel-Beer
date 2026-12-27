@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default async function NovoProduto() {
   const token = await lerTokenDeAcesso();
   if (!token) redirect("/entrar?retorno=%2Fadmin%2Fcervejas%2Fnova");
-  const categorias = await categoriasParaOFormulario();
+  const categorias = await categoriasParaOFormulario(token);
 
   return (
     <main className="flex flex-col gap-4">

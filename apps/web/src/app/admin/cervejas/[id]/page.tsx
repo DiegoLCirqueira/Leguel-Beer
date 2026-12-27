@@ -22,7 +22,7 @@ export default async function EditarProduto({ params }: Props) {
   if (!token) redirect(entrar);
   const [resultado, categoriasDoCatalogo] = await Promise.all([
     buscarCervejaDoAdmin(token, id),
-    categoriasParaOFormulario(),
+    categoriasParaOFormulario(token),
   ]);
   if (resultado.tipo === "sem-sessao") redirect(entrar);
   if (resultado.tipo === "nao-encontrado") notFound();
