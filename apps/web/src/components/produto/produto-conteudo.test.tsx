@@ -258,6 +258,13 @@ describe("ProdutoConteudo", () => {
       expect(screen.getByText("Frete grátis em compras a partir de R$ 150,00")).toBeInTheDocument();
     });
 
+    it("limite 0 (configuração sem sentido) cai na linha fixa, sem prometer 'a partir de R$ 0,00'", () => {
+      render(<ProdutoConteudo cerveja={cerveja()} freteGratisMinimoCentavos={0} />);
+
+      expect(screen.queryByRole("link", { name: /frete grátis/i })).toBeNull();
+      expect(screen.getByText("Frete grátis em compras a partir de R$ 150,00")).toBeInTheDocument();
+    });
+
     it("com a Geladeira vazia, mostra o limite que a API mandou (não o valor fixo)", () => {
       render(<ProdutoConteudo cerveja={cerveja()} freteGratisMinimoCentavos={20000} />);
 
@@ -291,6 +298,8 @@ describe("ProdutoConteudo", () => {
         screen.getByRole("link", { name: /^Faltam R\$\s118,00 para o frete grátis$/ }),
       ).toBeInTheDocument();
       expect(linha().querySelector("svg[aria-hidden='true']")).not.toBeNull();
+      // role=status dentro do link deixava o link sem nome no Chromium: só aria-live.
+      expect(linha().querySelector("[role=status]")).toBeNull();
     });
   });
 });

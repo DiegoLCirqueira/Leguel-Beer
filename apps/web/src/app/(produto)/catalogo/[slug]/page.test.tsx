@@ -142,4 +142,19 @@ describe("/catalogo/[slug]", () => {
 
     expect(screen.getByText("Frete grátis em compras a partir de R$ 150,00")).toBeInTheDocument();
   });
+
+  it("busca o limite do frete grátis junto com a cerveja, sem esperar uma pela outra", async () => {
+    let liberar: (r: unknown) => void = () => undefined;
+    buscar.mockReturnValue(new Promise((resolve) => (liberar = resolve)));
+    freteGratis.mockResolvedValue(15000);
+    freteGratis.mockClear();
+
+    const pagina = Produto({ params: Promise.resolve({ slug: "mare-alta" }) });
+    await new Promise((r) => setTimeout(r, 0));
+
+    // A cerveja ainda não respondeu e o limite já foi pedido.
+    expect(freteGratis).toHaveBeenCalledTimes(1);
+    liberar({ tipo: "ok", cerveja });
+    await pagina;
+  });
 });

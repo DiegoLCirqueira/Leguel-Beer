@@ -40,4 +40,23 @@ describe("buscarFreteGratisMinimo", () => {
     fetchFalso.mockRejectedValueOnce(new Error("rede"));
     expect(await buscarFreteGratisMinimo()).toBeNull();
   });
+
+  it("API lenta não segura a página: passado o prazo curto (3 s) a busca é abortada e vira null", async () => {
+    vi.useFakeTimers();
+    try {
+      fetchFalso.mockImplementation(
+        (_url: string, opcoes: RequestInit) =>
+          new Promise((_resolve, rejeitar) => {
+            opcoes.signal?.addEventListener("abort", () => rejeitar(new Error("abortada")));
+          }),
+      );
+      const busca = buscarFreteGratisMinimo();
+
+      await vi.advanceTimersByTimeAsync(3000);
+
+      expect(await busca).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
