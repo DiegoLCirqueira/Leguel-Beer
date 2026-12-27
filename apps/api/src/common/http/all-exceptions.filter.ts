@@ -9,10 +9,9 @@ import { REQUEST_ID_HEADER } from "./request-id.middleware.js";
 const WATCHED_STATUS = new Set([401, 403, 413, 429]);
 
 /**
- * 503 esperados de um serviço de apoio fora do ar (hoje só a queda do Auth): numa queda vêm um por
+ * 503 esperados (queda do Auth ou criação de pedido ocupada): numa queda ou sobrecarga vêm um por
  * requisição, então saem como aviso enxuto, sem a descrição do erro, e não disparam o alerta de erro.
  */
-/** 503 esperados (queda ou sobrecarga passageira): viram aviso enxuto, não erro por requisição. */
 const EXPECTED_OUTAGE_MESSAGES = new Map([
   ["AUTH_UNAVAILABLE", "Serviço de apoio indisponível"],
   ["ORDER_BUSY", "Criação de pedido ocupada"],
