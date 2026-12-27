@@ -131,10 +131,39 @@ Funcionalidade: Admin
 ### Cervejas (LB-73, tela 22)
 
 - **Categorias (LB-74), contrato da API:** `GET /admin/categorias` (por ordem, com `totalDeCervejas` e `cervejasAtivas`), `POST` (o slug nasce do nome e `-2` se ocupado; sem `ordem`, entra depois da última), `PATCH :id` (só nome e ordem: **o slug nunca muda**, o catálogo público filtra por ele) e `DELETE :id` (204; com cervejas, ativas ou inativas, `409 CATEGORY_HAS_BEERS` "A categoria X ainda tem N cervejas. Passe todas para outra categoria antes de apagar."). Nome repetido, sem diferenciar maiúsculas: `409 CATEGORY_NAME_TAKEN` "Já existe uma categoria com este nome.". Só admin, 30 gravações por conta por minuto, sem migration. Os textos das mensagens são vetáveis pelo Diego.
+- **Tela de categorias (LB-74, web: a caminho; desenho proposto, ainda não está na `main`)** em `/admin/categorias`, mesmo layout do admin, sem tela de design do Diego (segue o padrão das telas de Produtos e Estoque):
+  - **Entrada:** um link **"Categorias"** na tela **Produtos** (`/admin/cervejas`); não é aba nova do Painel.
+  - **Lista:** cada categoria na ordem da API, com o nome, "N cervejas" (`totalDeCervejas`) e, se houver, "M ativas" (`cervejasAtivas`).
+  - **Nova categoria:** campo de nome e botão **"Nova categoria"**; o slug nasce do nome (a tela não mostra nem edita o slug).
+  - **Editar:** nome e ordem, botão **"Salvar"**; o slug nunca muda.
+  - **Apagar:** botão **"Apagar"**, **desabilitado enquanto a categoria tem cervejas** (ativas ou inativas), com o **motivo visível** ao lado ("Passe as N cervejas para outra categoria antes de apagar."); a API continua conferindo e responde `409 CATEGORY_HAS_BEERS`.
+  - **Erros** (`CATEGORY_NAME_TAKEN` e `CATEGORY_HAS_BEERS`) mostram a mensagem da API em `role="alert"`, só no texto; 429 mostra a mensagem de limite.
+  - **Formulário da cerveja:** o seletor de categoria lê `GET /admin/categorias`, então uma categoria criada aparece nele sem mexer no código.
+  - **Textos** ("Categorias", "Nova categoria", "Salvar", "Apagar", o motivo do botão desabilitado e as mensagens de erro) são **propostos** e vetáveis pelo Diego (item 43 da nota "Decisões pendentes"). Não conferi no código do Front se saíram iguais; o Front ainda não abriu o PR.
+
+```gherkin
+# language: pt
+Funcionalidade: Categorias no admin (tela)
+
+  Cenário: Criar uma categoria
+    Dado que sou admin em "/admin/categorias"
+    Quando digito "Sour" e toco em "Nova categoria"
+    Então "Sour" aparece na lista com "0 cervejas"
+    E o seletor do formulário de cerveja já oferece "Sour"
+
+  Cenário: Apagar com cervejas
+    Dado a categoria "IPA" com 3 cervejas
+    Então o botão "Apagar" de "IPA" está desabilitado e mostra o motivo
+
+  Cenário: Nome repetido
+    Quando crio "ipa" e já existe "IPA"
+    Então vejo "Já existe uma categoria com este nome."
+```
+
 - **Lista** `/admin/cervejas`: todas as cervejas, ativas e inativas, com foto, nome, categoria, preço, disponível e o selo "Inativa"; busca por nome e filtro Todas / Ativas / Inativas; botão **"Novo produto"** (design exato do Diego, 29/11; era "Nova cerveja").
 - **Formulário** (novo e editar), com o mesmo schema na API e no site ([[ADR-010-validacao-com-zod]]):
   - **Nome**, obrigatório, até 80 caracteres, único (sem diferenciar maiúsculas).
-  - **Categoria**, obrigatória, uma das categorias do cadastro (nascem do seed e o admin as gerencia por `/admin/categorias`, LB-74: contrato da API acima; a tela vem depois).
+  - **Categoria**, obrigatória, uma das categorias do cadastro (nascem do seed e o admin as gerencia por `/admin/categorias`, LB-74: contrato da API acima e tela descrita logo abaixo; o seletor do formulário passa a ler `GET /admin/categorias`).
   - **Estilo**, obrigatório, texto até 40 caracteres (ex.: "American IPA").
   - **Descrição curta**, opcional, até 200 caracteres ([[produto]]).
   - **Preço**, obrigatório, maior que zero. **Preço anterior**, opcional; se informado, maior que o preço: "O preço anterior deve ser maior que o atual" (texto do card). O design chama de "Preço promocional" e inverte os valores; vale o [[produto]] (desconto calculado a partir do preço anterior).
@@ -218,7 +247,7 @@ Todas as rotas são só do admin (`@Roles('admin')`: sem token 401, cliente 403)
 
 ## Fora de escopo
 
-- Tela de categorias no admin (a API do LB-74 já existe), dashboard de vendas (LB-78), banners (LB-79), cupons (LB-80), Clube.
+- Dashboard de vendas (LB-78), banners (LB-79), cupons (LB-80), Clube.
 - Fila em tempo real, som de novo pedido, impressão de comanda, lançar pedido manual.
 - Reembolso automático; várias fotos por cerveja; importação por planilha; variantes de volume; lote e validade.
 - Tempo de preparo, horário de funcionamento, WhatsApp, bairros atendidos e pedido mínimo (o frete é por distância).
