@@ -12,7 +12,7 @@ vi.mock("@/app/geladeira/actions", () => ({
   validarGeladeiraAction: vi.fn(),
 }));
 
-import { metadata as catalogo } from "./(loja)/catalogo/page";
+import { generateMetadata as metadadosDoCatalogo } from "./(loja)/catalogo/page";
 import { metadata as geladeira } from "./(loja)/geladeira/page";
 import { metadata as home } from "./(loja)/page";
 import { metadata as boasVindas } from "./boas-vindas/page";
@@ -22,6 +22,8 @@ import { metadata as entrar } from "./entrar/page";
 import { metadata as recuperarSenha } from "./recuperar-senha/page";
 import { metadata as privacidade } from "./privacidade/page";
 import { metadata as termos } from "./termos/page";
+
+const catalogo = await metadadosDoCatalogo({ searchParams: Promise.resolve({}) });
 
 describe("metadados das páginas públicas", () => {
   it.each([
