@@ -20,12 +20,12 @@ test.describe("Pedido da conta: confirmado, Meus pedidos, detalhe e Comprar nova
   });
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test("pedido pago: Pagamento confirmado -> Meus pedidos -> detalhe; entregue ganha Comprar novamente, que soma à Geladeira e Desfazer desfaz", async ({
-    page,
-  }) => {
-    // Conta nova (e-mail único por execução), Geladeira da conta com 2 Maré Alta, retirada (sem endereço).
+  type Pagina = import("@playwright/test").Page;
+
+  /** Conta nova (e-mail único por execução) com um pedido pago de 2 Maré Alta, por retirada (sem endereço). */
+  async function criarPedidoPago(page: Pagina, apelido: string) {
     const mare = await (await page.request.get(`${apiUrl}/catalogo/mare-alta`)).json();
-    const email = emailUnico("pedido-recompra");
+    const email = emailUnico(apelido);
     const senha = "senha-segura-123";
     await criarContaConfirmada(email, senha);
     await page.goto("/entrar?retorno=%2Fconta");
@@ -54,6 +54,14 @@ test.describe("Pedido da conta: confirmado, Meus pedidos, detalhe e Comprar nova
     const numero = (await page.getByText(/^#LB\d{6}$/).textContent()) ?? "";
     const id = page.url().split("/")[4]!;
     await expect(page.getByRole("region", { name: "Resumo do pedido" })).toBeVisible();
+
+    return { mare, cabecalho, id, numero };
+  }
+
+  test("pedido pago: Pagamento confirmado -> Meus pedidos -> detalhe; entregue ganha Comprar novamente, que soma à Geladeira e Desfazer desfaz", async ({
+    page,
+  }) => {
+    const { mare, cabecalho, id, numero } = await criarPedidoPago(page, "pedido-recompra");
 
     // Meus pedidos: o pedido está na lista e abre o detalhe.
     await page.getByRole("link", { name: "Meus pedidos" }).click();
@@ -92,5 +100,55 @@ test.describe("Pedido da conta: confirmado, Meus pedidos, detalhe e Comprar nova
 
     await page.getByRole("button", { name: "Desfazer" }).click();
     await expect.poll(async () => (await geladeira()).length).toBe(0);
+  });
+  test("pedido cancelado: o detalhe mostra o cancelamento e oferece Comprar novamente", async ({
+    page,
+  }) => {
+    const { id } = await criarPedidoPago(page, "pedido-cancelado");
+    // O cancelamento é do admin/da expiração; aqui direto no banco, só deste pedido.
+    expect(
+      psql(`update orders set status = 'CANCELLED' where id = '${id}' returning id`),
+    ).toContain(id);
+
+    await page.goto(`/conta/pedidos/${id}`);
+
+    await expect(page.getByRole("list", { name: "Andamento do pedido" })).toContainText(
+      /cancelad/i,
+    );
+    await expect(page.getByRole("button", { name: "Comprar novamente" })).toBeVisible();
+  });
+
+  test("outra conta não vê o pedido pelo endereço do detalhe (404)", async ({ page, browser }) => {
+    const { id, numero } = await criarPedidoPago(page, "pedido-dono");
+
+    // Outra conta, em outro contexto (outros cookies), abre o detalhe do pedido alheio.
+    const contexto = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const outra = await contexto.newPage();
+    try {
+      const email = emailUnico("pedido-intruso");
+      const senha = "senha-segura-123";
+      await criarContaConfirmada(email, senha);
+      await outra.context().addCookies([
+        {
+          name: "leguele_maioridade",
+          value: String(Date.now()),
+          url: new URL(page.url()).origin,
+        },
+      ]);
+      await outra.goto(new URL("/entrar?retorno=%2Fconta", page.url()).toString());
+      await outra.getByLabel("E-mail").fill(email);
+      await outra.getByLabel("Senha", { exact: true }).fill(senha);
+      await outra.getByRole("button", { name: "Entrar", exact: true }).click();
+      await expect(outra).toHaveURL(/\/conta$/);
+
+      await outra.goto(new URL(`/conta/pedidos/${id}`, page.url()).toString());
+
+      // O status HTTP é 200 (a página já começou a transmitir); o que vale é o conteúdo.
+      await expect(outra.getByRole("heading", { name: /Página não encontrada/ })).toBeVisible();
+      await expect(outra.getByText(numero)).toHaveCount(0);
+      await expect(outra.getByRole("button", { name: "Comprar novamente" })).toHaveCount(0);
+    } finally {
+      await contexto.close();
+    }
   });
 });
