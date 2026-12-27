@@ -13,6 +13,7 @@ vi.mock("@/lib/auth/servidor", () => ({ lerTokenDeAcesso: lerToken }));
 vi.mock("@/lib/pedidos/buscar", () => ({ buscarPedido: buscar }));
 vi.mock("./actions", () => ({ confirmarPagamentoDoPedidoAction: confirmar }));
 vi.mock("next/navigation", () => ({
+  usePathname: () => "/conta/pedidos/1",
   redirect: (destino: string) => {
     throw new Error(`REDIRECT:${destino}`);
   },
@@ -22,6 +23,7 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: atualizar }),
 }));
 
+import { GeladeiraProvider } from "@/components/geladeira/geladeira-provider";
 import DetalheDoPedido from "./page";
 
 const ID = "0f8fad5b-d9cb-469f-a165-70867728950e";
@@ -52,7 +54,10 @@ const pedido = (extra: Partial<PedidoDoCliente> = {}): PedidoDoCliente =>
     ...extra,
   }) as PedidoDoCliente;
 
-const abrir = async () => render(await DetalheDoPedido({ params: Promise.resolve({ id: ID }) }));
+const abrir = async () =>
+  render(await DetalheDoPedido({ params: Promise.resolve({ id: ID }) }), {
+    wrapper: GeladeiraProvider,
+  });
 
 describe("/conta/pedidos/[id]", () => {
   beforeEach(() => {

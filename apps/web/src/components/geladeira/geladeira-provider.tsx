@@ -26,6 +26,9 @@ import {
 import { resolverAoEntrar } from "@/lib/geladeira/ao-entrar";
 import {
   adicionar as adicionarOp,
+  adicionarVarias as adicionarVariasOp,
+  reverterAdicoes as reverterAdicoesOp,
+  type AdicaoFeita,
   alterarQuantidade as alterarOp,
   desfazer as desfazerOp,
   reverterAdicao as reverterAdicaoOp,
@@ -65,6 +68,13 @@ export type GeladeiraContexto = {
   limparAjustes: () => void;
   /** `geracao` é a da Geladeira logo depois do toque: o "Desfazer" só vale se ela não mudou. */
   adicionar: (cerveja: CervejaCard, quantidade?: number) => Resultado & { geracao: number };
+  /** Soma várias de uma vez (a recompra); `geracao` e `feitos` servem ao "Desfazer" do grupo. */
+  adicionarVarias: (pares: { cerveja: CervejaCard; quantidade: number }[]) => {
+    feitos: AdicaoFeita[];
+    geracao: number;
+  };
+  /** Desfaz o grupo de uma vez, só se a Geladeira não mudou de identidade desde o toque. */
+  reverterAdicoes: (feitos: AdicaoFeita[], geracao: number) => void;
   alterarQuantidade: (cervejaId: string, quantidade: number) => Resultado;
   remover: (cervejaId: string) => Desfazer | null;
   desfazer: (d: Desfazer) => void;
@@ -277,6 +287,22 @@ export function GeladeiraProvider({
           sincronizar();
         }
         return { ...resultado, geracao: geracao.current };
+      },
+      adicionarVarias: (pares) => {
+        const { estado: proximo, feitos } = adicionarVariasOp(atual.current, pares);
+        if (proximo !== atual.current) {
+          aplicar(proximo);
+          sincronizar();
+        }
+        return { feitos, geracao: geracao.current };
+      },
+      reverterAdicoes: (feitos, daGeracao) => {
+        if (daGeracao !== geracao.current) return;
+        const proximo = reverterAdicoesOp(atual.current, feitos);
+        if (proximo !== atual.current) {
+          aplicar(proximo);
+          sincronizar();
+        }
       },
       alterarQuantidade: (cervejaId, quantidade) => {
         const resultado = alterarOp(atual.current, cervejaId, quantidade);
