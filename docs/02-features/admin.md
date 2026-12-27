@@ -173,6 +173,7 @@ Funcionalidade: Categorias no admin (tela)
   - **Categoria**, obrigatória, uma das categorias do cadastro (nascem do seed e o admin as gerencia por `/admin/categorias`, LB-74: contrato da API acima e tela descrita logo abaixo; o seletor do formulário passa a ler `GET /admin/categorias`).
   - **Estilo**, obrigatório, texto até 40 caracteres (ex.: "American IPA").
   - **Descrição curta**, opcional, até 200 caracteres ([[produto]]).
+  - **Ingredientes** e **Harmonização**, opcionais, até 500 caracteres cada, para as abas da ficha (LB-43, [[produto]]); a tela do cadastro ganha os dois campos depois que a API estiver na `main`.
   - **Preço**, obrigatório, maior que zero. **Preço anterior**, opcional; se informado, maior que o preço: "O preço anterior deve ser maior que o atual" (texto do card). O design chama de "Preço promocional" e inverte os valores; vale o [[produto]] (desconto calculado a partir do preço anterior).
   - **Volume** em ml, inteiro de 100 a 2000. **Teor alcoólico** em %, de 0,0 a 20,0, uma casa decimal. **IBU**, inteiro de 0 a 150.
   - **Estoque inicial** e **estoque mínimo** só no cadastro (inteiros, 0 ou mais; mínimo padrão 6, pergunta 3); depois, o estoque muda só pela tela de Estoque e o mínimo pode ser editado aqui.
