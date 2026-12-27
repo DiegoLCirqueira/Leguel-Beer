@@ -281,12 +281,15 @@ describe("ProdutoConteudo", () => {
       expect(linha()).toHaveTextContent("Você ganhou frete grátis");
     });
 
-    it("a mudança é anunciada (role=status só no texto) e a seta é decoração", async () => {
+    it("a mudança é anunciada (aria-live no texto, que segue dando nome ao link) e a seta é decoração", async () => {
       render(<ProdutoConteudo cerveja={cerveja()} freteGratisMinimoCentavos={15000} />);
       await userEvent.click(screen.getByRole("button", { name: "Adicionar ao pedido" }));
 
-      const aviso = within(linha()).getByRole("status");
+      const aviso = linha().querySelector("[aria-live='polite']");
       expect(aviso).toHaveTextContent("Faltam R$ 118,00 para o frete grátis");
+      expect(
+        screen.getByRole("link", { name: /^Faltam R\$\s118,00 para o frete grátis$/ }),
+      ).toBeInTheDocument();
       expect(linha().querySelector("svg[aria-hidden='true']")).not.toBeNull();
     });
   });

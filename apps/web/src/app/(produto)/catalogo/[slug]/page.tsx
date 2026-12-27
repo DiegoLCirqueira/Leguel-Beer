@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ProdutoConteudo } from "@/components/produto/produto-conteudo";
 import { CervejaNaoEncontrada } from "@/components/ui";
 import { buscarCerveja } from "@/lib/catalogo/cerveja";
+import { buscarFreteGratisMinimo } from "@/lib/entrega/frete-gratis";
 import { MENSAGEM_DE_LIMITE } from "@/lib/limite";
 import { DESCRICAO_DO_SITE, metadadosDaPagina } from "@/lib/metadados";
 
@@ -65,5 +66,11 @@ export default async function Produto({ params }: Props) {
       </main>
     );
   }
-  return <ProdutoConteudo cerveja={resultado.cerveja} />;
+  const freteGratisMinimoCentavos = await buscarFreteGratisMinimo();
+  return (
+    <ProdutoConteudo
+      cerveja={resultado.cerveja}
+      freteGratisMinimoCentavos={freteGratisMinimoCentavos}
+    />
+  );
 }
