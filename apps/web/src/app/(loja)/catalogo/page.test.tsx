@@ -6,7 +6,7 @@ const buscar = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/catalogo/buscar", () => ({ buscarCatalogo: buscar }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
-import Catalogo from "./page";
+import Catalogo, { generateMetadata } from "./page";
 
 const dados: CatalogoResponse = {
   itens: [],
@@ -93,5 +93,45 @@ describe("/catalogo", () => {
       "/catalogo?categoria=ipa",
     );
     expect(screen.getByRole("alert").querySelector("a")).toBeNull();
+  });
+
+  it("passa a busca à API, mostra o campo com o termo e não tem aviso", async () => {
+    buscar.mockResolvedValue({ ok: true, dados });
+
+    await abrir({ busca: "  maré  " });
+
+    expect(buscar).toHaveBeenCalledWith({ busca: "maré", disponiveis: false, ordem: "relevancia" });
+    expect(screen.getByRole("searchbox", { name: "Buscar cerveja" })).toHaveValue("maré");
+    expect(screen.queryByText("Digite ao menos 2 letras")).toBeNull();
+  });
+
+  it("uma letra: a API recebe o catálogo sem busca e o campo avisa", async () => {
+    buscar.mockResolvedValue({ ok: true, dados });
+
+    await abrir({ busca: "a" });
+
+    expect(buscar).toHaveBeenCalledWith({ disponiveis: false, ordem: "relevancia" });
+    expect(screen.getByRole("searchbox", { name: "Buscar cerveja" })).toHaveValue("a");
+    expect(screen.getByText("Digite ao menos 2 letras")).toBeInTheDocument();
+  });
+
+  it("o campo de busca continua na tela quando a API falha, e Tentar de novo leva a busca", async () => {
+    buscar.mockResolvedValue({ ok: false });
+
+    await abrir({ busca: "ipa" });
+
+    expect(screen.getByRole("searchbox", { name: "Buscar cerveja" })).toHaveValue("ipa");
+    expect(screen.getByRole("link", { name: "Tentar de novo" })).toHaveAttribute(
+      "href",
+      "/catalogo?busca=ipa",
+    );
+  });
+
+  it("página com busca não é indexada; sem busca, é", async () => {
+    const comBusca = await generateMetadata({ searchParams: Promise.resolve({ busca: "ipa" }) });
+    const semBusca = await generateMetadata({ searchParams: Promise.resolve({}) });
+
+    expect(comBusca.robots).toEqual({ index: false });
+    expect(semBusca.robots).toBeUndefined();
   });
 });
