@@ -72,3 +72,12 @@ describe("EtapasDoPedido: a linha entre as etapas", () => {
     unmount();
   });
 });
+
+describe("EtapasDoPedido: rótulos em telas estreitas", () => {
+  it("o rótulo encolhe com a largura da tela (de 11 a 12 px) para 'Aguardando' caber na 1ª célula", () => {
+    render(<EtapasDoPedido pedido={{ status: "em-preparo", historico: [] }} />);
+
+    const rotulo = screen.getByText("Aguardando pagamento");
+    expect(rotulo.className).toContain("text-[clamp(11px,3vw,12px)]");
+  });
+});
