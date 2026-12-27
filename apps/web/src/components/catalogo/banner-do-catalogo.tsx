@@ -12,6 +12,7 @@ export function BannerDoCatalogo() {
         src="/home/banner-catalogo.webp"
         alt=""
         fill
+        priority
         sizes="(min-width: 448px) 416px, 100vw"
         className="object-cover object-[50%_38%]"
       />

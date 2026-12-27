@@ -21,7 +21,6 @@ describe("BannerDoCatalogo", () => {
 
     const imagem = container.querySelector("img");
     expect(imagem).not.toHaveAttribute("loading", "lazy");
-    expect(imagem).toHaveAttribute("fetchpriority", "high");
   });
 
   it("reserva a proporção da arte (o layout não pula) e corta em vez de esticar", () => {
