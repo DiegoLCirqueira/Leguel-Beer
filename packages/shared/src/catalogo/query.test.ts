@@ -50,4 +50,24 @@ describe("catalogoQuerySchema", () => {
       "malt-especial",
     );
   });
+
+  it("lê a busca sem espaços nas pontas, de 2 a 60 letras", () => {
+    expect(catalogoQuerySchema.parse({ busca: "  Maré alta " }).busca).toBe("Maré alta");
+    expect(catalogoQuerySchema.parse({ busca: "ab" }).busca).toBe("ab");
+    expect(catalogoQuerySchema.parse({ busca: "a".repeat(60) }).busca).toBe("a".repeat(60));
+  });
+
+  it.each([
+    ["curta demais", "a"],
+    ["só espaços", "    "],
+    ["longa demais", "a".repeat(61)],
+    ["repetida na URL", ["ipa", "sour"]],
+    ["número", 42],
+  ])("ignora a busca %s em vez de rejeitar, e o resto do catálogo segue", (_nome, busca) => {
+    const resultado = catalogoQuerySchema.safeParse({ busca, categoria: "ipa" });
+
+    expect(resultado.success).toBe(true);
+    expect(resultado.data?.busca).toBeUndefined();
+    expect(resultado.data?.categoria).toBe("ipa");
+  });
 });

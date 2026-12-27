@@ -183,6 +183,48 @@ describe("GET /catalogo (banco real)", () => {
     ]);
   });
 
+  it("busca pelo texto, sem acento e com todas as palavras, junto com categoria e só disponíveis, pela URL", async () => {
+    await addBeer("ipa", "mare-alta", { name: "Maré Alta", tastingNotes: "Cítrico e resina" });
+    await addBeer("ipa", "mare-baixa", { name: "Maré Baixa", stock: 0 });
+    await addBeer("lager", "mare-lager", { name: "Maré Lager", style: "Pilsen" });
+    await addBeer("frutas", "brisa-leve", { name: "Brisa Leve", style: "Witbier" });
+    await addBeer("ipa", "oculta", { name: "Maré Oculta", active: false });
+
+    const todas = catalogoResponseSchema.parse((await get("?busca=MAR%C3%89")).body);
+    const palavras = catalogoResponseSchema.parse((await get("?busca=mare%20citrico")).body);
+    const combinada = catalogoResponseSchema.parse(
+      (await get("?busca=mare&categoria=ipa&disponiveis=true")).body,
+    );
+    const nada = await get("?busca=xyz");
+
+    expect(todas.itens.map((i) => i.slug).sort()).toEqual([
+      "mare-alta",
+      "mare-baixa",
+      "mare-lager",
+    ]);
+    expect(palavras.itens.map((i) => i.slug)).toEqual(["mare-alta"]);
+    expect(combinada.itens.map((i) => i.slug)).toEqual(["mare-alta"]);
+    expect(combinada.categorias.map((c) => [c.slug, c.quantidade])).toEqual([
+      ["ipa", 2],
+      ["frutas", 1],
+      ["lager", 1],
+    ]);
+    expect(nada.status).toBe(200);
+    expect(catalogoResponseSchema.parse(nada.body)).toMatchObject({ itens: [], total: 0 });
+  });
+
+  it("busca curta ou repetida é ignorada: o catálogo abre inteiro, sem erro", async () => {
+    await addBeer("ipa", "mare-alta");
+    await addBeer("lager", "sol");
+
+    const curta = await get("?busca=a");
+    const repetida = await get("?busca=mare&busca=sol");
+
+    expect(curta.status).toBe(200);
+    expect(catalogoResponseSchema.parse(curta.body).total).toBe(2);
+    expect(catalogoResponseSchema.parse(repetida.body).total).toBe(2);
+  });
+
   it("nunca mostra cerveja inativa, nem filtrando pela categoria dela, e não a conta", async () => {
     await addBeer("ipa", "ipa-ativa");
     await addBeer("ipa", "ipa-inativa", { active: false });

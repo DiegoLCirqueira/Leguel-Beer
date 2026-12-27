@@ -67,4 +67,81 @@ describe("filterBeers", () => {
       "Esgotada",
     ]);
   });
+
+  describe("busca por texto", () => {
+    const mare = makeBeer({
+      name: "Maré Alta",
+      style: "American IPA",
+      category: CATEGORIES.ipa,
+      description: "Uma IPA lupulada do litoral",
+      tastingNotes: "Cítrico, maracujá e resina",
+    });
+    const brisa = makeBeer({
+      name: "Brisa Leve",
+      style: "Witbier",
+      category: CATEGORIES.frutas,
+      description: null,
+      tastingNotes: null,
+    });
+
+    it("não diferencia maiúscula nem acento, nos dois sentidos", () => {
+      expect(names(filterBeers([mare, brisa], { search: "MARE" }))).toEqual(["Maré Alta"]);
+      expect(names(filterBeers([mare, brisa], { search: "maré" }))).toEqual(["Maré Alta"]);
+      expect(names(filterBeers([mare, brisa], { search: "CITRICO" }))).toEqual(["Maré Alta"]);
+    });
+
+    it.each([
+      ["o nome", "brisa"],
+      ["o estilo", "witbier"],
+      ["o nome da categoria", "frutas"],
+    ])("acha pelo texto de %s", (_campo, search) => {
+      expect(names(filterBeers([mare, brisa], { search }))).toEqual(["Brisa Leve"]);
+    });
+
+    it.each([
+      ["a descrição", "litoral"],
+      ["as notas de sabor", "maracuja"],
+    ])("acha por %s, e a cerveja sem esses textos não quebra a busca", (_campo, search) => {
+      expect(names(filterBeers([mare, brisa], { search }))).toEqual(["Maré Alta"]);
+    });
+
+    it("exige todas as palavras (E), em qualquer ordem e em campos diferentes", () => {
+      expect(names(filterBeers([mare, brisa], { search: "ipa citrico" }))).toEqual(["Maré Alta"]);
+      expect(names(filterBeers([mare, brisa], { search: "resina alta" }))).toEqual(["Maré Alta"]);
+      expect(filterBeers([mare, brisa], { search: "ipa witbier" })).toEqual([]);
+    });
+
+    it("trata %, _, \\ e parênteses como texto comum, nunca como curinga ou padrão", () => {
+      const cem = makeBeer({ name: "100% Malte" });
+      const sublinhado = makeBeer({ name: "Pale_Ale" });
+
+      expect(names(filterBeers([mare, cem, sublinhado], { search: "100%" }))).toEqual([
+        "100% Malte",
+      ]);
+      expect(names(filterBeers([mare, cem, sublinhado], { search: "%" }))).toEqual(["100% Malte"]);
+      expect(names(filterBeers([mare, cem, sublinhado], { search: "_" }))).toEqual(["Pale_Ale"]);
+      expect(filterBeers([mare, cem, sublinhado], { search: "(" })).toEqual([]);
+      expect(filterBeers([mare, cem, sublinhado], { search: ".*" })).toEqual([]);
+    });
+
+    it("sem resultado devolve vazio, e sem busca (ou só espaços) não filtra", () => {
+      expect(filterBeers([mare, brisa], { search: "xyz" })).toEqual([]);
+      expect(filterBeers([mare, brisa], { search: "   " })).toHaveLength(2);
+      expect(filterBeers([mare, brisa], {})).toHaveLength(2);
+    });
+
+    it("combina com categoria e só disponíveis", () => {
+      const esgotada = makeBeer({ name: "Maré Baixa", category: CATEGORIES.ipa, stock: 0 });
+      const lager = makeBeer({ name: "Maré Lager", category: CATEGORIES.lager });
+      const todas = [mare, esgotada, lager, brisa];
+
+      expect(names(filterBeers(todas, { search: "mare", categorySlug: "ipa" }))).toEqual([
+        "Maré Alta",
+        "Maré Baixa",
+      ]);
+      expect(
+        names(filterBeers(todas, { search: "mare", categorySlug: "ipa", onlyAvailable: true })),
+      ).toEqual(["Maré Alta"]);
+    });
+  });
 });
