@@ -35,6 +35,8 @@ function lerOrdem(texto: string): number | undefined {
 type Falha = { tipo: string; mensagem?: string };
 
 /** O texto de uma falha que não é de campo: o 429 tem a mensagem da casa, o resto é genérico. */
+const IR_ENTRAR = "/entrar?retorno=%2Fadmin%2Fcategorias";
+
 const textoDaFalha = (r: Falha) => (r.tipo === "limite" ? MENSAGEM_DE_LIMITE : FALHA);
 
 function MensagemDoCampo({ id, texto }: { id: string; texto?: string }) {
@@ -101,13 +103,25 @@ export function CategoriasDoAdmin({ categorias }: { categorias: CategoriaDoAdmin
         setErros({ nome: r.mensagem });
         focar("nova-categoria-nome");
       } else {
-        setErroGeral(textoDaFalha(r));
+        tratarFalha(r);
       }
     } catch {
       setErroGeral(FALHA);
     } finally {
       emEnvio.current = false;
       setEnviando(false);
+    }
+  }
+
+  /** 401 no meio da sessão leva a entrar; 404 avisa e recarrega; o resto é texto geral. */
+  function tratarFalha(r: Falha) {
+    if (r.tipo === "sem-sessao") {
+      roteador.push(IR_ENTRAR);
+    } else if (r.tipo === "nao-encontrada") {
+      setErroGeral("Esta categoria não existe mais.");
+      roteador.refresh();
+    } else {
+      setErroGeral(textoDaFalha(r));
     }
   }
 
@@ -164,7 +178,7 @@ export function CategoriasDoAdmin({ categorias }: { categorias: CategoriaDoAdmin
         setErrosDaEdicao({ nome: r.mensagem });
         focar(`edit-nome-${c.id}`);
       } else {
-        setErroGeral(textoDaFalha(r));
+        tratarFalha(r);
       }
     } catch {
       setErroGeral(FALHA);
@@ -186,9 +200,11 @@ export function CategoriasDoAdmin({ categorias }: { categorias: CategoriaDoAdmin
         roteador.refresh();
         focar("titulo-categorias");
       } else if (r.tipo === "recusado") {
+        // A categoria pode ter ganhado cerveja desde que a lista foi carregada.
         setErroGeral(r.mensagem);
+        roteador.refresh();
       } else {
-        setErroGeral(textoDaFalha(r));
+        tratarFalha(r);
       }
     } catch {
       setErroGeral(FALHA);
@@ -361,6 +377,7 @@ export function CategoriasDoAdmin({ categorias }: { categorias: CategoriaDoAdmin
                             </Button>
                             <Button
                               type="button"
+                              id={`manter-${c.id}`}
                               variant="outline"
                               onClick={() => {
                                 setConfirmando(null);
@@ -392,6 +409,7 @@ export function CategoriasDoAdmin({ categorias }: { categorias: CategoriaDoAdmin
                             onClick={() => {
                               setErroGeral(null);
                               setConfirmando(c.id);
+                              focar(`manter-${c.id}`);
                             }}
                             aria-label={`Apagar ${c.nome}`}
                             className={BOTAO_DE_TEXTO}
