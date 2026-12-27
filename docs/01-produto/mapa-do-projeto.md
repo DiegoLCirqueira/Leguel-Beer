@@ -36,6 +36,7 @@ Nota de entrada do vault da Leguelé Beer: por onde começar e onde está cada c
 - [[destaques-home]]: seção "Destaques da Leguelé" da home.
 - [[banner-da-home]]: banner de marketing da home (LB-32, MVP+; mini-spec de decisão, não é o carrossel de destaques).
 - [[busca-no-catalogo]]: busca por nome, estilo e texto no catálogo (LB-37, MVP+; mini-spec de decisão).
+- [[exportar-dados-da-conta]]: baixar a cópia dos dados da conta, `GET /me/dados` (LB-23, só a exportação; a exclusão é do Diego).
 - [[comprar-novamente]]: repetir um pedido anterior pelo detalhe do pedido (LB-70, MVP+; mini-spec de decisão).
 - [[clube-chamada-da-home]]: chamada do Clube na home (LB-39, MVP+; rascunho vetável para o Diego, não decide produto).
 - [[home-topo]]: topo da home (herói, cabeçalho com logo e faixa de categorias).
