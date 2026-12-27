@@ -10,6 +10,7 @@ import { ListFeaturedBeers } from "./application/list-featured-beers.js";
 import { PublishBeerPhoto } from "./application/publish-beer-photo.js";
 import {
   ADMIN_BEER_REPOSITORY,
+  ADMIN_CATEGORY_REPOSITORY,
   BEER_REPOSITORY,
   PHOTO_STORAGE,
   PHOTO_UPLOAD_REPOSITORY,
@@ -18,16 +19,18 @@ import type { AdminBeerRepository } from "./domain/admin-beer.js";
 import type { BeerRepository } from "./domain/beer-repository.js";
 import type { PhotoStorage, PhotoUploadRepository } from "./domain/beer-photo.js";
 import { PrismaAdminBeerRepository } from "./infrastructure/prisma-admin-beer-repository.js";
+import { PrismaAdminCategoryRepository } from "./infrastructure/prisma-admin-category-repository.js";
 import { PrismaBeerRepository } from "./infrastructure/prisma-beer-repository.js";
 import { PrismaPhotoUploadRepository } from "./infrastructure/prisma-photo-upload-repository.js";
 import { SupabasePhotoStorage } from "./infrastructure/supabase-photo-storage.js";
 import { UnconfiguredPhotoStorage } from "./infrastructure/unconfigured-photo-storage.js";
 import { AdminBeerController } from "./presentation/admin-beer.controller.js";
+import { AdminCategoryController } from "./presentation/admin-category.controller.js";
 import { CatalogController } from "./presentation/catalog.controller.js";
 
 @Module({
   exports: [BEER_REPOSITORY],
-  controllers: [CatalogController, AdminBeerController],
+  controllers: [CatalogController, AdminBeerController, AdminCategoryController],
   providers: [
     {
       provide: BEER_REPOSITORY,
@@ -38,6 +41,11 @@ import { CatalogController } from "./presentation/catalog.controller.js";
     {
       provide: ADMIN_BEER_REPOSITORY,
       useFactory: (prisma: PrismaService) => new PrismaAdminBeerRepository(prisma),
+      inject: [PrismaService],
+    },
+    {
+      provide: ADMIN_CATEGORY_REPOSITORY,
+      useFactory: (prisma: PrismaService) => new PrismaAdminCategoryRepository(prisma),
       inject: [PrismaService],
     },
     {

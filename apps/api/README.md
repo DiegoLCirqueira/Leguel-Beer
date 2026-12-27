@@ -80,7 +80,7 @@ Todo erro sai como `{ code, message, details? }`, com `message` em pt-BR e `code
 | 409    | `ORDER_EXPIRED`, `PAYMENT_NOT_CONFIRMABLE`                                                             | Confirmar pagamento: o pedido venceu (e foi cancelado) ou já não aguarda pagamento                 |
 | 409    | `ORDER_STATUS_CONFLICT`                                                                                | Ação do admin sobre um pedido que já mudou de status                                              |
 | 409/422 | `ADDRESS_CONCURRENT_EDIT`, `ADDRESS_LIMIT_REACHED`, `ADDRESS_NOT_LOCATED`                             | Endereços: edição simultânea, limite por conta, endereço que o mapa não localiza                  |
-| 409/422 | `BEER_NAME_TAKEN`, `CATEGORY_FULL`, `CATEGORY_NOT_FOUND`, `STOCK_NEGATIVE`, `STOCK_BELOW_RESERVED`, `INVALID_PHOTO`, `PHOTO_PATH_INVALID` | Admin (catálogo, estoque e fotos)                                    |
+| 409/422 | `BEER_NAME_TAKEN`, `CATEGORY_FULL`, `CATEGORY_NOT_FOUND`, `CATEGORY_NAME_TAKEN`, `CATEGORY_HAS_BEERS`, `STOCK_NEGATIVE`, `STOCK_BELOW_RESERVED`, `INVALID_PHOTO`, `PHOTO_PATH_INVALID` | Admin (catálogo, categorias, estoque e fotos) |
 
 ## Como criar um módulo
 
