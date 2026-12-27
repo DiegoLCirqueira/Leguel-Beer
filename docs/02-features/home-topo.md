@@ -85,7 +85,7 @@ Funcionalidade: Topo da home
 
 ## Fora de escopo
 
-- Banner rotativo (LB-32, MVP+), banner do Clube, busca e lupa (LB-37, MVP+), coração de favoritar.
+- Banner rotativo (LB-32, MVP+), banner do Clube, coração de favoritar. A **busca** (LB-37) mora no catálogo, não na home: [[busca-no-catalogo]].
 - Seção de destaques e seus cards: [[destaques-home]].
 
 ## Seams de teste
@@ -113,7 +113,7 @@ Candidatos a ADR: nenhum.
 Recomendações aplicadas em 21/11; qualquer uma pode ser vetada.
 
 - **Textos do herói** como estão no design do Diego (decisão vetável dele).
-- **Lupa fora** até a busca (LB-37), por não haver o que buscar.
+- **Lupa fora da home**: a busca (LB-37) é o campo "Buscar cerveja" do catálogo ([[busca-no-catalogo]]); o cabeçalho da loja não ganhou ícone de lupa.
 - **Herói fixo**, sem rotação.
 - **Faixa de categorias** reaproveitada do catálogo, com números da API.
 - **Spec separada** de [[destaques-home]], pelo limite de 6 cenários.

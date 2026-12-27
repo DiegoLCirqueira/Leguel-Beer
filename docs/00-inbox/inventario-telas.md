@@ -44,7 +44,7 @@ Nenhuma outra tela do MVP falta. Telas de **erro de pagamento** (recusado, erro 
 | Comprar novamente | LB-70 (2) | Sim, como fora de escopo: [[pedidos-cliente]] | **Não:** a tela de Meus pedidos aprovada não tem o botão | Decisão vetável (botão e texto são marca) | Estoque ou preço mudados precisam de regra |
 | Banner rotativo da home | LB-32 (3) | Sim: [[destaques-home]] | Imagens prontas (`banner-catalogo`, `banner-clube`, `banner-mixmatch`, mobile e desktop); tela da home com banner **não verificada** | **Sim:** texto e quais banners (o do Clube e o do Mix & Match prometem o que ainda não existe) | Não é o `carrossel-de-destaques.tsx`: esse mostra **cards de cerveja** da home, não banners. Sem LB-79, banners fixos no código |
 | Categorias no admin | LB-74 (2) | Sim: [[admin]] (API e tela) | Não | Não (interno) | **API feita (#682); tela a caminho.** Antes só havia o seletor no cadastro de cerveja; as categorias vêm do seed |
-| Busca por nome, estilo e ingrediente | LB-37 (5) | **Só menção** em [[catalogo]] e [[home-topo]] (sem comportamento, sem cenários) | **Não** | Pouco: confirmar o escopo "ingrediente" | Spec e design primeiro; exige Back |
+| Busca por nome, estilo e ingrediente | LB-37 (5) | Sim: [[busca-no-catalogo]] (desenho real) e [[catalogo]] | Não há tela do Diego; segue o padrão do catálogo | Só os textos e, se quiser, a lupa colapsada; "ingrediente" cobre só texto livre | **Feito** (API #683 e web, em revisão; ainda não na `main`) |
 | Chamada do Clube na home | LB-39 (1) | Só menção em [[destaques-home]] | `10-clube-do-leguele` | **Sim:** o Clube é Pós-MVP; a chamada promete algo que não existe | Produto e marca |
 | Banner de cookies | LB-21 (3) | Só menção em [[termos-privacidade]] ("só há cookies necessários") | Não | **Sim (LGPD):** com só cookies necessários o banner pode nem ser exigido | Parecer do Diego primeiro |
 | Exportar e excluir os dados da conta | LB-23 (3) | Só menção em [[dados-pessoais]]; runbook manual em [[runbook-de-incidentes]] (#612) | Não | **Sim (LGPD, ação destrutiva)** | Só o obrigatório, pela regra do portfólio |
@@ -65,7 +65,7 @@ Nenhuma outra tela do MVP falta. Telas de **erro de pagamento** (recusado, erro 
 
 **B. Falta uma peça do Spec ou uma decisão vetável do Orchestrator antes:**
 
-6. **LB-37** busca (5) (**em andamento depois do LB-74**; spec em [[busca-no-catalogo]]): o Spec escreve a spec com cenários e o Diego aprova o escopo; o design da tela falta (pode seguir o padrão de [[catalogo]]).
+6. **LB-37** busca (5): **feita** (API #683 e web, em revisão, ainda não na `main`; spec com o desenho real em [[busca-no-catalogo]]); falta só a decisão dos textos e da lupa colapsada, do Diego.
 7. **LB-70** comprar novamente (2): **feito** (#679, `1c34cf15`; spec em [[comprar-novamente]]).
 8. **LB-32** banner rotativo (3): com os banners fixos e só o do catálogo, até o Diego dizer os textos.
 
