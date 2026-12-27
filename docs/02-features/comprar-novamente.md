@@ -77,10 +77,19 @@ Funcionalidade: Comprar novamente
 
 ### 2. Onde fica o botão
 
-- **A (recomendada):** só no **detalhe do pedido**, abaixo dos itens, como botão secundário (do `ui`), em qualquer pedido **menos** `aguardando-pagamento` (esse pede para continuar o pagamento, não repetir).
+- **A (recomendada):** só no **detalhe do pedido**, abaixo dos itens, como botão secundário (do `ui`), **só** em pedido `entregue` ou `cancelado` (decisão vetável do Orchestrator, item 43 da nota "Decisões pendentes"). Nos demais status (`aguardando-pagamento`, `pago`, `em-preparo`, `saiu-para-entrega`) o pedido ainda está em andamento e o botão não aparece.
 - B: também em cada card de "Meus pedidos". Mais toques e mais ruído; deixar para depois.
 
-### 3. Texto (marca, vetável)
+### 3. De onde vêm preço e estoque de hoje (o Front escolhe)
+
+Ambas as opções **não pedem endpoint novo**. O **Front decide** depois de conferir o `validar`; marque aqui a escolhida: [ ] A  [ ] B.
+
+- **A: `POST /geladeira/validar`** com `[{ cervejaId, quantidade, precoVistoCentavos }]`. Já devolve os itens à venda, a quantidade reduzida ao disponível, o preço atual e os `ajustes` (`preco-mudou`, `quantidade-reduzida`, `indisponivel`) prontos para a Geladeira mostrar. Uma chamada, regras já escritas; `precoVistoCentavos` é o preço congelado do pedido.
+- **B: `GET /catalogo?disponiveis=true`** (preferência declarada do Front: **1 fetch**). Traz os `CervejaCard` das cervejas à venda e com estoque, com `precoCentavos` e `quantidadeDisponivel`; o Front casa cada item do pedido pelo `cervejaId` (`card.id`) e **calcula** os avisos. Atenção: o filtro `disponiveis=true` esconde as esgotadas, então "ausente da lista" mistura "esgotada", "desativada" e "id desconhecido" (o aviso fica genérico: "não está mais disponível"); o aviso de preço mudado e a redução de quantidade passam a ser regra do Front (e dos testes dele), não da API.
+
+Em qualquer das duas, quem soma à Geladeira usa o `CervejaCard` e respeita o teto de 99 por item e 50 itens.
+
+### 4. Texto (marca, vetável)
 
 - **Recomendada:** "Comprar novamente". Avisos curtos como nos cenários acima.
 
@@ -88,14 +97,14 @@ Funcionalidade: Comprar novamente
 
 - O preço da compra nunca é reaplicado: vale o **preço de hoje** (a Geladeira já avisa a mudança).
 - Frete, endereço e forma de pagamento **não** são copiados; o cliente refaz o "Finalizar pedido".
-- Item fora de venda, sem estoque ou com quantidade reduzida segue o contrato de `/geladeira/validar`; o botão não inventa regra nova.
+- Item fora de venda, sem estoque ou com quantidade reduzida segue o contrato da fonte escolhida em "De onde vêm preço e estoque" (abaixo); o botão não inventa regra nova.
 - Sem cupom e sem Clube (fora do MVP+ atual).
 
 ## O que falta fazer
 
 | Parte | O que | Tamanho |
 | --- | --- | --- |
-| API | **nada novo**: usa `POST /geladeira/validar` (conferir o caso de id desconhecido) | zero |
+| API | **nada novo**: usa uma das duas fontes de "De onde vêm preço e estoque" (conferir o caso de id desconhecido) | zero |
 | Web, lógica | função que adiciona **vários** itens validados à Geladeira, ajustando a quantidade ao que cabe (hoje `adicionar` recusa a soma inteira que passa do teto) | pequeno |
 | Web, tela | botão no detalhe, carregando, avisos e erro | pequeno |
 | Doc | atualizar [[pedidos-cliente]] e [[acompanhar-pedido]] (hoje listam como fora) | pequeno |
