@@ -172,7 +172,7 @@ Telas do design (fora do repo, em `Imagens/figma/telas/`), só como referência 
 ## Fora de escopo
 
 - Paginação (desnecessária para 16 cervejas).
-- Busca textual (LB-37, #26): **feita**, ver [[busca-no-catalogo]] (#683 API e PR do web, em revisão no momento desta nota).
+- Busca textual (LB-37, #26): **feita**, ver [[busca-no-catalogo]] (API #683, `cea2e1b0`; web #687, `41d13209`).
 - Banner rotativo de destaques (LB-32, #21, milestone MVP+).
 - Página de produto (épico E10: LB-40, LB-41, LB-42), que terá spec própria.
 - "Avise-me quando chegar" para cervejas esgotadas.
