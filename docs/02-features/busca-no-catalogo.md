@@ -11,6 +11,9 @@ tags:
 
 # Busca no catálogo (LB-37)
 
+> [!success] Implementada, em revisão
+> API no **#683** e web no **#684** (branch `feat/web-busca-no-catalogo`, commit `5622d3f9`, **ainda não está na `main`**; os SHAs entram quando o Orchestrator avisar do merge). As seções "Cenários" e "Interface" abaixo descrevem o **desenho real**, conferido lendo o código do Front (sem rodar a tela). O que difere da proposta original está marcado.
+
 > [!info] Mini-spec de decisão
 > Escrita pelo Spec a pedido do Orchestrator (27/12). Cada ponto aberto traz as opções e a **recomendada**; o Orchestrator a aplica como decisão vetável (itens 1, 2 e 9 de "Decisões que são do Diego"). Conferido contra a `main` com `rg` em 27/12. Design: **não há tela de busca**; vale o padrão do catálogo ([[catalogo]]) e o estado vazio de `Imagens/figma/telas/25-catalogo-sem-resultado.png` (só pelo nome do arquivo; imagem não aberta).
 
@@ -27,9 +30,9 @@ tags:
 - Campos de texto da cerveja: `name`, `style`, `description`, `tastingNotes` e a categoria (`category.name`). **Não existe campo de ingredientes** (nem de lúpulo ou malte).
 - O catálogo da loja (`/catalogo`) é renderizado no servidor e lê os filtros da URL; já tem "Nenhuma cerveja encontrada com esses filtros." e o botão "Limpar filtros", além de "Tentar de novo" para falha.
 - A busca por nome do **admin** (`/admin/cervejas?busca=`) usa `contains` sem acento; é outra tela e não serve de base para a loja.
-- **Não existe lupa** em nenhuma tela da loja.
+- **Antes do #684 não existia lupa** em nenhuma tela da loja.
 
-## Cenários (recomendada)
+## Cenários (desenho real)
 
 ```gherkin
 # language: pt
@@ -37,32 +40,43 @@ Funcionalidade: Busca no catálogo
 
   Cenário: Buscar pelo nome
     Dado que estou em "/catalogo"
-    Quando busco "maré"
+    Quando digito "maré" no campo "Buscar cerveja" e toco em "Buscar"
     Então vejo só as cervejas cujo nome, estilo, categoria, descrição ou notas de sabor contêm "maré"
     E a URL fica "/catalogo?busca=mar%C3%A9"
+    E a contagem existente mostra "N cervejas encontradas"
 
   Cenário: Acento e maiúscula não atrapalham
     Quando busco "MARE"
     Então "Maré Alta" aparece
 
+  Cenário: Mais de uma palavra
+    Quando busco "ipa citrico"
+    Então vejo só as cervejas em que as duas palavras aparecem (em qualquer dos campos)
+
   Cenário: Busca junto com filtros
     Dado que filtrei a categoria "IPAs"
     Quando busco "citrico"
-    Então vejo só IPAs que combinam com "citrico"
+    Então o formulário leva a categoria, a ordem e os filtros em campos escondidos
+    E vejo só IPAs que combinam com "citrico"
 
   Cenário: Sem resultado
     Quando busco "xyz"
-    Então vejo "Nenhuma cerveja encontrada para “xyz”."
-    E o botão "Limpar busca" volta ao catálogo com os mesmos filtros
+    Então vejo "Nenhuma cerveja para “xyz”."
+    E o botão "Limpar busca" tira só a busca e mantém os filtros
 
   Cenário: Termo curto demais
     Quando busco "a"
-    Então a busca não filtra e o campo avisa "Digite ao menos 2 letras"
+    Então a busca não filtra, o campo mantém "a" e mostra "Digite ao menos 2 letras"
+    E o campo fica com aria-invalid e aria-describedby apontando para o aviso
 
   Cenário: Falha da API
     Dado que a API não responde
     Quando busco "ipa"
     Então vejo o aviso de falha do catálogo e "Tentar de novo" (o que já existe)
+
+  Cenário: Buscadores
+    Dado uma URL com "?busca="
+    Então a página sai com noindex (o termo é da pessoa, não do catálogo)
 ```
 
 ## Pontos de decisão
@@ -80,8 +94,12 @@ Funcionalidade: Busca no catálogo
 
 ### 3. Interface
 
-- **A (recomendada):** lupa no cabeçalho do catálogo que abre um campo `type="search"` num formulário `GET /catalogo` com `role="search"` e rótulo "Buscar cerveja". Sem JavaScript obrigatório e sem busca a cada tecla (cada envio é uma navegação, o que cabe no limite de requisições). A contagem "N cervejas" fica num `role="status"` fora de links.
-- B: busca ao vivo com atraso (debounce). Mais requisições na API da Vercel Hobby e mais código; **não recomendado**.
+- **A (a implementada, escolha do Front):** **campo e botão "Buscar" com ícone de lupa, sempre visíveis logo abaixo do cabeçalho do catálogo**. É um formulário `GET /catalogo` com `role="search"`, sem JavaScript obrigatório e sem busca a cada tecla. Campo `type="search"` com rótulo "Buscar cerveja" (escondido na tela, lido pelo leitor de tela), placeholder "Buscar cerveja", `maxLength` 60 e `autoComplete` desligado. Cada envio é uma navegação.
+- **B (opção do Diego, não implementada): lupa colapsada** no cabeçalho que abre o campo ao tocar. Ocupa menos altura, mas exige JavaScript e um toque a mais; só vale se o Diego preferir o cabeçalho mais limpo (arte e texto são marca).
+- C: busca ao vivo com atraso (debounce). Mais requisições na API da Vercel Hobby e mais código; **não recomendado**.
+
+> [!info] Diferença da proposta original
+> A mini-spec propunha a lupa colapsada (B acima) e "Nenhuma cerveja encontrada para “xyz”.". O Front implementou o campo sempre visível e o texto **"Nenhuma cerveja para “xyz”."** (sem "encontrada"). Registrado como decisão vetável (item 43).
 
 ## Regras de negócio
 
@@ -90,16 +108,16 @@ Funcionalidade: Busca no catálogo
 - Página com `?busca=` leva `noindex` (não deve entrar em buscadores); o sitemap não muda.
 - O termo vai na URL e pode aparecer no log de acesso da Vercel; **não gravamos histórico** de buscas nem associamos ao cliente.
 
-## O que falta fazer
+## O que foi feito e o que falta
 
-| Parte | O que | Tamanho |
+| Parte | O que | Estado |
 | --- | --- | --- |
-| `packages/shared` | `busca` no `catalogoQuerySchema` e no `paraQueryString` do web | pequeno |
-| API | filtro por texto em `filterBeers` e testes (acento, E, mínimo, junto com filtros) | pequeno |
-| Web | lupa, campo, "Limpar busca", estado vazio e `noindex` | médio |
-| Doc | atualizar [[catalogo]] e [[home-topo]] (hoje listam busca como fora) | pequeno |
+| `packages/shared` | `busca` no `catalogoQuerySchema` (`trim`, de 2 a 60 letras, `.catch(undefined)`) e no `paraQueryString` do web | no PR do Front (#684) |
+| API | filtro por texto no `filterBeers` (sem acento, todas as palavras, comparação por texto puro: `%`, `_`, `\` e parênteses valem como letra) | #683, em revisão |
+| Web | campo e botão "Buscar", "Digite ao menos 2 letras", "Nenhuma cerveja para “X”.", "Limpar busca" e `noindex` | #684, em revisão |
+| Doc | [[catalogo]] e [[home-topo]] | este PR |
 
-Total do card: 5 pontos (LB-37). **Precisa do Diego:** só a escolha do escopo "ingrediente" (opção 1-A cobre pelo texto; 1-C é migration).
+Total do card: 5 pontos (LB-37). **Precisa do Diego:** os textos ("Buscar", "Buscar cerveja", "Digite ao menos 2 letras", "Nenhuma cerveja para “X”.", "Limpar busca") e, se quiser, a lupa colapsada (opção B da interface). O escopo "ingrediente" segue cobrindo só o texto livre (opção 1-A); campo estruturado exige migration em produção (item 42).
 
 ## Fora de escopo
 

@@ -148,7 +148,7 @@ Telas do design (fora do repo, em `Imagens/figma/telas/`), só como referência 
 - Sliders de teor, IBU e preço: viram faixas fixas.
 - "Mais vendidos": não há dado de venda no MVP; a ordenação padrão é a relevância, que a tela chama de **"Mais populares"** (só rótulo do design, não é ranking de vendas).
 - "Só disponíveis" ligado: começa desligado.
-- Busca e a lupa (LB-37, MVP+), coração de favoritar (Pós-MVP), "Mix & Match", abas extras e o banner do Clube.
+- Coração de favoritar (Pós-MVP), "Mix & Match", abas extras e o banner do Clube.
 - "Carrinho": o termo é Geladeira.
 - Preço riscado: promoção ainda não tem spec (vem com o admin).
 - Barra de status do iPhone.
@@ -172,7 +172,7 @@ Telas do design (fora do repo, em `Imagens/figma/telas/`), só como referência 
 ## Fora de escopo
 
 - Paginação (desnecessária para 16 cervejas).
-- Busca textual (LB-37, #26, milestone MVP+).
+- Busca textual (LB-37, #26): **feita**, ver [[busca-no-catalogo]] (#683 API e #684 web, em revisão no momento desta nota).
 - Banner rotativo de destaques (LB-32, #21, milestone MVP+).
 - Página de produto (épico E10: LB-40, LB-41, LB-42), que terá spec própria.
 - "Avise-me quando chegar" para cervejas esgotadas.
@@ -278,7 +278,7 @@ Depois do contrato (fatia 1), as fatias 2 a 4 (Back) e 5 a 7 (Front) andam em pa
 
 - **Ordem do Front:** LB-15, LB-14, LB-13, LB-33 (chips), LB-36 (filtros e ordem) e LB-34 (destaques), como na tabela.
 - **Adicionar desabilitado:** o botão do card fica desabilitado até o LB-47 e o LB-35 (item 3 da [[sequencia-telas]], onde o Adicionar passa a funcionar); o esgotado já nasce desabilitado.
-- **Fora:** busca (LB-37) e a ordenação "Mais vendidos".
+- **Fora:** a ordenação "Mais vendidos" (a busca, LB-37, entrou depois: [[busca-no-catalogo]]).
 - **Selo "Esgotado":** feito com os tokens existentes, sem cor nova.
 - **Sem rodapé na loja** (decisão do Diego, 2026-11-08, [[termos-privacidade]]): a barra inferior fixa fica sem rodapé acima dela.
 - **Bottom sheet:** em tela baixa ou com zoom de 200% rola por dentro e fecha com Esc.
@@ -345,3 +345,7 @@ Valores inventados para o seed; a coluna "Referência de estilo" mostra só a fa
 ### A confirmar
 
 - **Fotos das garrafas** (LB-124): as 9 cervejas com foto do Diego já a usam (PR #249), inclusive as de rótulo com marca de terceiros (Cupuaçu Ale, Avermelhou, Cajupá Sour e Maré Alta), que o Diego autorizou em 2026-11-12 e não precisam mais ser refeitas. As fotos das 7 cervejas novas (Jaraguá Hazy IPA, Umbu Gose, Graviola Witbier, Rapadura Brown Ale, Barra Nova, Pajuçara Amber Ale e Ponta Verde Pilsen) entraram com o PR #267.
+
+## Busca (LB-37)
+
+O catálogo ganhou o parâmetro `busca` (texto, de 2 a 60 letras) na URL e na API, combinável com categoria, faixas, "Só disponíveis" e ordem; campo e botão "Buscar" abaixo do cabeçalho. Contrato, textos, estados e `noindex` em [[busca-no-catalogo]].
