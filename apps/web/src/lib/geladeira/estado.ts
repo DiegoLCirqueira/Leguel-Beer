@@ -63,6 +63,36 @@ export function reverterAdicao(
   };
 }
 
+export type AdicaoFeita = { cervejaId: string; antes: number; depois: number };
+
+/**
+ * Soma várias cervejas de uma vez (a recompra). A que passa do teto fica de fora, como em `adicionar`; as
+ * outras entram. `feitos` guarda o antes/depois de cada uma para o "Desfazer" do grupo.
+ */
+export function adicionarVarias(
+  estado: EstadoDaGeladeira,
+  pares: readonly { cerveja: CervejaCard; quantidade: number }[],
+): { estado: EstadoDaGeladeira; feitos: AdicaoFeita[] } {
+  let atual = estado;
+  const feitos: AdicaoFeita[] = [];
+  for (const { cerveja, quantidade } of pares) {
+    const antes = atual.itens.find((i) => i.cerveja.id === cerveja.id)?.quantidade ?? 0;
+    const resultado = adicionar(atual, cerveja, quantidade);
+    if (resultado.limite !== undefined) continue;
+    atual = resultado.estado;
+    feitos.push({ cervejaId: cerveja.id, antes, depois: antes + quantidade });
+  }
+  return { estado: atual, feitos };
+}
+
+/** Desfaz o grupo: cada cerveja volta ao `antes`, e só se ainda está no `depois` (como `reverterAdicao`). */
+export function reverterAdicoes(
+  estado: EstadoDaGeladeira,
+  feitos: readonly AdicaoFeita[],
+): EstadoDaGeladeira {
+  return feitos.reduce((atual, f) => reverterAdicao(atual, f.cervejaId, f), estado);
+}
+
 /** Troca a quantidade de uma cerveja que já está na Geladeira (de 1 até o que cabe). */
 export function alterarQuantidade(
   estado: EstadoDaGeladeira,
