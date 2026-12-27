@@ -11,7 +11,7 @@ import {
 import { ArrowRight, Beaker, Beer, Hop, Layers, Refrigerator, Truck } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { BlocoDePreco, Button, SeloEsgotado, Stepper, StyleBadge } from "@/components/ui";
 import { useGeladeira } from "@/components/geladeira/geladeira-provider";
 import { useAdicionarComToast } from "@/components/geladeira/use-adicionar-com-toast";
@@ -60,10 +60,13 @@ function LinhaDeFreteGratis({ minimoCentavos }: { minimoCentavos: number | null 
 export function ProdutoConteudo({
   cerveja,
   freteGratisMinimoCentavos = null,
+  sugestoes,
 }: {
   cerveja: CervejaDetalhe;
   /** Mínimo do frete grátis vindo da API; `null` (ou ausente) mantém a linha fixa. */
   freteGratisMinimoCentavos?: number | null;
+  /** Bloco do fim da ficha (outras cervejas do estilo); a página o monta no servidor. */
+  sugestoes?: ReactNode;
 }) {
   const idMotivo = useId();
   const [quantidade, setQuantidade] = useState(1);
@@ -248,6 +251,7 @@ export function ProdutoConteudo({
           </span>
         ) : null}
         <LinhaDeFreteGratis minimoCentavos={freteGratisMinimoCentavos} />
+        {sugestoes}
       </main>
       {toast}
     </>
