@@ -137,6 +137,23 @@ describe("GET /me/dados (banco real)", () => {
     expect((await get(null)).status).toBe(401);
   });
 
+  it("o cabeçalho de download só vem no 200: 401, 404 (sem perfil) e 429 respondem sem ele", async () => {
+    const semToken = await get(null);
+    await prisma.profile.delete({ where: { id: tokens.customerId } });
+    const semPerfil = await get();
+    await profile(tokens.customerId, "ana@leguele.test", "Ana Souza");
+    for (let i = 0; i < 5; i += 1) await get();
+    const acima = await get();
+
+    expect(semToken.status).toBe(401);
+    expect(semPerfil.status).toBe(404);
+    expect(acima.status).toBe(429);
+    for (const response of [semToken, semPerfil, acima]) {
+      expect(response.headers["content-disposition"]).toBeUndefined();
+      expect(response.headers["content-type"]).toMatch(/application\/json/);
+    }
+  });
+
   it("devolve a cópia como arquivo para baixar, sem cache, no contrato versionado", async () => {
     const response = await get();
 
