@@ -37,7 +37,9 @@ export function BuscaDoCatalogo({
           autoComplete="off"
           placeholder="Buscar cerveja"
           defaultValue={query.busca ?? termoCurto ?? ""}
-          {...(termoCurto ? { "aria-invalid": true, "aria-describedby": ID_DO_AVISO } : {})}
+          {...(termoCurto
+            ? { "aria-invalid": true, "aria-describedby": ID_DO_AVISO, autoFocus: true }
+            : {})}
           className="min-h-11 min-w-0 flex-1 rounded-full border-2 border-borda bg-fundo/60 px-4 text-texto outline-none focus-visible:border-primaria"
         />
         <button
