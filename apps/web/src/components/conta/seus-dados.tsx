@@ -23,7 +23,7 @@ type Estado =
   | { tipo: "baixado" }
   | { tipo: "falhou"; mensagem: string };
 
-/** Item "Seus dados" da Conta: baixa a cópia dos dados (LGPD) pela rota do servidor, que guarda o token. */
+/** Item "Cópia dos seus dados" da Conta: baixa a cópia dos dados (LGPD) pela rota do servidor, que guarda o token. */
 export function SeusDados() {
   const roteador = useRouter();
   const [estado, setEstado] = useState<Estado>({ tipo: "parado" });
@@ -71,7 +71,7 @@ export function SeusDados() {
     >
       <h2 id="titulo-seus-dados" className="flex items-center gap-3 text-lg font-bold text-texto">
         <Download aria-hidden="true" className="size-7 text-primaria" />
-        Seus dados
+        Cópia dos seus dados
       </h2>
       <p className="text-sm text-texto">
         Baixe uma cópia em arquivo (JSON) com seu perfil, endereços, Geladeira e pedidos. Para
