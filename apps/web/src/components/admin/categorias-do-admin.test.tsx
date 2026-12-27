@@ -88,6 +88,24 @@ describe("CategoriasDoAdmin: nova categoria", () => {
     expect(campo).toHaveAccessibleDescription("O nome precisa ter letra ou número.");
   });
 
+  it("ordem que não é número de 0 a 999: mensagem no campo da ordem, com foco, sem chamar a ação", async () => {
+    render(<CategoriasDoAdmin categorias={categorias} />);
+    await userEvent.type(screen.getByLabelText("Nome da nova categoria"), "Lagers");
+    const ordem = screen.getByLabelText("Ordem (opcional)");
+
+    await userEvent.type(ordem, "abc");
+    await userEvent.click(screen.getByRole("button", { name: "Criar categoria" }));
+
+    expect(criar).not.toHaveBeenCalled();
+    expect(ordem).toHaveFocus();
+    expect(ordem).toHaveAccessibleDescription("Informe uma ordem de 0 a 999.");
+
+    await userEvent.clear(ordem);
+    await userEvent.type(ordem, "1000");
+    await userEvent.click(screen.getByRole("button", { name: "Criar categoria" }));
+    expect(criar).not.toHaveBeenCalled();
+  });
+
   it("nome repetido (409): a mensagem da API vai no campo, com foco; a lista não é recarregada", async () => {
     criar.mockResolvedValue({
       tipo: "recusado",
@@ -145,6 +163,9 @@ describe("CategoriasDoAdmin: editar", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Salvar IPAs" }));
     expect(editar).not.toHaveBeenCalled();
+    // Sem mudança, Salvar só fecha os campos.
+    expect(screen.queryByLabelText("Ordem de IPAs")).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Editar IPAs" }));
 
     const ordem = screen.getByLabelText("Ordem de IPAs");
     await userEvent.clear(ordem);
