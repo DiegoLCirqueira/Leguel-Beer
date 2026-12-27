@@ -27,6 +27,11 @@ describe("cervejaDoAdminSchema", () => {
   });
 
   it("traz as notas de sabor, ou null quando a cerveja não tem", () => {
+    expect(cervejaDoAdminSchema.parse({ ...CERVEJA, ingredientes: "Malte", harmonizacao: null })).toMatchObject({
+      ingredientes: "Malte",
+      harmonizacao: null,
+    });
+    expect(cervejaDoAdminSchema.parse(CERVEJA).ingredientes).toBeUndefined();
     expect(cervejaDoAdminSchema.parse({ ...CERVEJA, notasDeSabor: null }).notasDeSabor).toBeNull();
     expect(
       cervejaDoAdminSchema.parse({ ...CERVEJA, notasDeSabor: "Cítrico e resinoso." }).notasDeSabor,

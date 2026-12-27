@@ -57,6 +57,19 @@ describe("criarCervejaSchema", () => {
     expect(criarCervejaSchema.parse(VALIDA).notasDeSabor).toBeUndefined();
   });
 
+  it.each(["ingredientes", "harmonizacao"] as const)(
+    "%s é opcional, até 500 caracteres, sem espaços nas pontas, e vazio vira ausente",
+    (campo) => {
+      const texto = (valor: string) => criarCervejaSchema.safeParse({ ...VALIDA, [campo]: valor });
+
+      expect(texto("a".repeat(500)).success).toBe(true);
+      expect(texto("a".repeat(501)).success).toBe(false);
+      expect(texto("  ").data?.[campo]).toBeUndefined();
+      expect(texto(" Malte e lúpulo ").data?.[campo]).toBe("Malte e lúpulo");
+      expect(criarCervejaSchema.parse(VALIDA)[campo]).toBeUndefined();
+    },
+  );
+
   it("o preço deve ser maior que zero e o anterior, maior que o atual", () => {
     expect(criarCervejaSchema.safeParse({ ...VALIDA, precoCentavos: 0 }).success).toBe(false);
     const igual = criarCervejaSchema.safeParse({ ...VALIDA, precoAnteriorCentavos: 3_900 });
