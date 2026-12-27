@@ -37,6 +37,7 @@ Nota de entrada do vault da Leguelé Beer: por onde começar e onde está cada c
 - [[banner-da-home]]: banner de marketing da home (LB-32, MVP+; mini-spec de decisão, não é o carrossel de destaques).
 - [[busca-no-catalogo]]: busca por nome, estilo e texto no catálogo (LB-37, MVP+; mini-spec de decisão).
 - [[comprar-novamente]]: repetir um pedido anterior pelo detalhe do pedido (LB-70, MVP+; mini-spec de decisão).
+- [[clube-chamada-da-home]]: chamada do Clube na home (LB-39, MVP+; rascunho vetável para o Diego, não decide produto).
 - [[home-topo]]: topo da home (herói, cabeçalho com logo e faixa de categorias).
 - [[acompanhar-pedido]]: Detalhe do pedido: 5 etapas, itens, endereço e "Confirmar pagamento" simulado (1/12; sem tempo real).
 - [[erros-e-vazios]]: páginas 404 e de erro, falhas de carregamento e estados vazios.
