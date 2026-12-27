@@ -1,5 +1,6 @@
 import type { CervejaCard } from "@leguele/shared";
 import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const buscar = vi.hoisted(() => vi.fn());
@@ -54,5 +55,22 @@ describe("SugestoesDoMesmoEstilo", () => {
     const { container } = await abrir();
 
     expect(container).toBeEmptyDOMElement();
+  });
+
+  it("o Adicionar do card manda a cerveja para a Geladeira e mostra o aviso", async () => {
+    buscar.mockResolvedValue([card("onda", "Onda Cheia")]);
+    await abrir();
+
+    await userEvent.click(screen.getByRole("button", { name: "Adicionar" }));
+
+    expect(screen.getByText(/Onda Cheia foi para a geladeira/)).toBeInTheDocument();
+  });
+
+  it("os cards são h3 sob o h2 do bloco (a ordem dos títulos da página não pula nível)", async () => {
+    buscar.mockResolvedValue([card("onda", "Onda Cheia")]);
+    await abrir();
+
+    expect(screen.getByRole("heading", { level: 2, name: "Do mesmo estilo" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 3, name: "Onda Cheia" })).toBeInTheDocument();
   });
 });
