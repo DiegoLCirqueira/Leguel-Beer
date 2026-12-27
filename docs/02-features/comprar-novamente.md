@@ -59,14 +59,29 @@ Funcionalidade: Comprar novamente
   Cenário: Quantidade além do que cabe
     Dado que já tenho 98 unidades da Maré Alta na Geladeira
     Quando toco em "Comprar novamente" num pedido com 2
-    Então entra só o que cabe (1) e vejo o aviso de quantidade reduzida
+    Então entra só o que cabe (1) e vejo o aviso "1 item ficou com quantidade menor (estoque)" (no plural, "N itens ficaram com quantidade menor (estoque)"), em `role="status"`
 
-  Cenário: Falha de rede ou limite
-    Dado que a API não responde ou responde 429
+  Cenário: Geladeira cheia
+    Dado que a Geladeira já tem 50 itens ou o teto de cada cerveja do pedido
     Quando toco em "Comprar novamente"
-    Então vejo o aviso em "role=alert" ("Não foi possível montar sua Geladeira agora." ou a mensagem de limite) e "Tentar de novo"
+    Então vejo "Não coube nenhum item na geladeira." e a Geladeira não muda
+
+  Cenário: Falha de rede
+    Dado que o catálogo não responde
+    Quando toco em "Comprar novamente"
+    Então vejo "Não foi possível comprar novamente agora." em `role="alert"` (só o texto dentro do alerta)
+    E o próprio botão "Comprar novamente" é a nova tentativa (não há outro botão "Tentar de novo")
+    E a Geladeira não muda
+
+  Cenário: Limite de requisições (429)
+    Dado que o catálogo responde 429
+    Quando toco em "Comprar novamente"
+    Então vejo a mensagem de limite ("Muitas tentativas. Aguarde um minuto e tente de novo.") em `role="alert"`
     E a Geladeira não muda
 ```
+
+> [!info] Textos e papéis (alinhados ao que o Front implementou)
+> Erros ficam em `role="alert"` **só no texto**; avisos (quantidade menor, item indisponível) em `role="status"`. Os textos "Não foi possível comprar novamente agora.", "Não coube nenhum item na geladeira." e "N itens ficaram com quantidade menor (estoque)" são os do Front. Os demais textos dos cenários (por exemplo, "Nenhuma cerveja deste pedido está disponível agora." e o aviso por cerveja) **seguem como propostos**: não conferi no código se saíram iguais.
 
 ## Pontos de decisão
 
@@ -82,10 +97,10 @@ Funcionalidade: Comprar novamente
 
 ### 3. De onde vêm preço e estoque de hoje (o Front escolhe)
 
-Ambas as opções **não pedem endpoint novo**. O **Front decide** depois de conferir o `validar`; marque aqui a escolhida: [ ] A  [ ] B.
+Ambas as opções **não pedem endpoint novo**. O Front conferiu e usou a **B**; **escolhida pelo Front: B** (`[ ] A  [x] B`).
 
 - **A: `POST /geladeira/validar`** com `[{ cervejaId, quantidade, precoVistoCentavos }]`. Já devolve os itens à venda, a quantidade reduzida ao disponível, o preço atual e os `ajustes` (`preco-mudou`, `quantidade-reduzida`, `indisponivel`) prontos para a Geladeira mostrar. Uma chamada, regras já escritas; `precoVistoCentavos` é o preço congelado do pedido.
-- **B: `GET /catalogo?disponiveis=true`** (preferência declarada do Front: **1 fetch**). Traz os `CervejaCard` das cervejas à venda e com estoque, com `precoCentavos` e `quantidadeDisponivel`; o Front casa cada item do pedido pelo `cervejaId` (`card.id`) e **calcula** os avisos. Atenção: o filtro `disponiveis=true` esconde as esgotadas, então "ausente da lista" mistura "esgotada", "desativada" e "id desconhecido" (o aviso fica genérico: "não está mais disponível"); o aviso de preço mudado e a redução de quantidade passam a ser regra do Front (e dos testes dele), não da API.
+- **B (escolhida e implementada): `GET /catalogo?disponiveis=true`** (**1 fetch**). Traz os `CervejaCard` das cervejas à venda e com estoque, com `precoCentavos` e `quantidadeDisponivel`; o Front casa cada item do pedido pelo `cervejaId` (`card.id`) e **calcula** os avisos. Atenção: o filtro `disponiveis=true` esconde as esgotadas, então "ausente da lista" mistura "esgotada", "desativada" e "id desconhecido" (o aviso fica genérico: "não está mais disponível"); o aviso de preço mudado e a redução de quantidade passam a ser regra do Front (e dos testes dele), não da API.
 
 Em qualquer das duas, quem soma à Geladeira usa o `CervejaCard` e respeita o teto de 99 por item e 50 itens.
 

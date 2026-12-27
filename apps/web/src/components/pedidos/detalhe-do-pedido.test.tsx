@@ -1,16 +1,25 @@
 import type { PedidoDoCliente } from "@leguele/shared";
-import { act, render, screen } from "@testing-library/react";
+import { act, render as renderizar, screen, type RenderOptions } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { atualizar } = vi.hoisted(() => ({ atualizar: vi.fn() }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: atualizar }) }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh: atualizar }),
+  usePathname: () => "/conta/pedidos/1",
+}));
 const { confirmar } = vi.hoisted(() => ({ confirmar: vi.fn() }));
 vi.mock("@/app/(loja)/conta/pedidos/[id]/actions", () => ({
   confirmarPagamentoDoPedidoAction: confirmar,
+  buscarDisponiveisAction: vi.fn(),
 }));
 
+import { GeladeiraProvider } from "@/components/geladeira/geladeira-provider";
 import { DetalheDoPedidoConteudo } from "./detalhe-do-pedido";
+
+// O botão "Comprar novamente" (pedido entregue/cancelado) lê a Geladeira.
+const render = (ui: React.ReactElement, opcoes?: RenderOptions) =>
+  renderizar(ui, { wrapper: GeladeiraProvider, ...opcoes });
 
 const pedido = (extra: Partial<PedidoDoCliente> = {}): PedidoDoCliente =>
   ({
@@ -82,7 +91,8 @@ describe("DetalheDoPedidoConteudo: Atualizar", () => {
       rerender(<DetalheDoPedidoConteudo pedido={pedido({ status: "entregue" })} />),
     );
 
-    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+    // O 1º role=status é o do Atualizar (o do "Comprar novamente" vem depois, no fim da tela).
+    expect(screen.getAllByRole("status")[0]).toBeEmptyDOMElement();
   });
 
   it("tocou sem mudar e depois mudou por outro caminho (Confirmar pagamento): não anuncia", async () => {
@@ -179,5 +189,26 @@ describe("DetalheDoPedidoConteudo: Atualizar", () => {
       expect(item).not.toHaveTextContent("ml");
       expect(item.querySelector("img")).not.toBeNull();
     });
+  });
+
+  describe("Comprar novamente", () => {
+    it.each(["entregue", "cancelado"] as const)("aparece no pedido %s", (status) => {
+      render(<DetalheDoPedidoConteudo pedido={pedido({ status })} />, {
+        wrapper: GeladeiraProvider,
+      });
+
+      expect(screen.getByRole("button", { name: "Comprar novamente" })).toBeInTheDocument();
+    });
+
+    it.each(["aguardando-pagamento", "pago", "em-preparo", "saiu-para-entrega"] as const)(
+      "não aparece no pedido %s",
+      (status) => {
+        render(<DetalheDoPedidoConteudo pedido={pedido({ status })} />, {
+          wrapper: GeladeiraProvider,
+        });
+
+        expect(screen.queryByRole("button", { name: "Comprar novamente" })).toBeNull();
+      },
+    );
   });
 });

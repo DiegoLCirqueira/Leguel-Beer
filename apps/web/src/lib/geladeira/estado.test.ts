@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import {
   GELADEIRA_VAZIA,
   adicionar,
+  adicionarVarias,
+  reverterAdicoes,
   mensagemDoLimite,
   reverterAdicao,
   alterarQuantidade,
@@ -235,5 +237,59 @@ describe("mensagemDoLimite", () => {
     expect(mensagemDoLimite(2)).toBe("Só temos 2 unidades");
     expect(mensagemDoLimite(1)).toBe("Só temos 1 unidade");
     expect(mensagemDoLimite(0)).toBe("A Geladeira está cheia.");
+  });
+});
+
+describe("adicionarVarias e reverterAdicoes", () => {
+  const a = cerveja("a");
+  const b = cerveja("b");
+
+  it("soma todas de uma vez e devolve o antes/depois de cada uma", () => {
+    const inicial = adicionar(GELADEIRA_VAZIA, a, 1).estado;
+
+    const { estado, feitos } = adicionarVarias(inicial, [
+      { cerveja: a, quantidade: 2 },
+      { cerveja: b, quantidade: 3 },
+    ]);
+
+    expect(quantidadeTotal(estado)).toBe(6);
+    expect(feitos).toEqual([
+      { cervejaId: "a", antes: 1, depois: 3 },
+      { cervejaId: "b", antes: 0, depois: 3 },
+    ]);
+  });
+
+  it("o que passa do teto não entra nem aparece em 'feitos' (as outras entram)", () => {
+    const { estado, feitos } = adicionarVarias(GELADEIRA_VAZIA, [
+      { cerveja: a, quantidade: 99 },
+      { cerveja: b, quantidade: 1 },
+    ]);
+
+    expect(quantidadeTotal(estado)).toBe(1);
+    expect(feitos.map((f) => f.cervejaId)).toEqual(["b"]);
+  });
+
+  it("reverterAdicoes desfaz todas; cada uma só se não mudou desde o toque (como reverterAdicao)", () => {
+    const { estado, feitos } = adicionarVarias(GELADEIRA_VAZIA, [
+      { cerveja: a, quantidade: 2 },
+      { cerveja: b, quantidade: 1 },
+    ]);
+
+    expect(quantidadeTotal(reverterAdicoes(estado, feitos))).toBe(0);
+
+    const mexida = alterarQuantidade(estado, "a", 4).estado;
+    const revertido = reverterAdicoes(mexida, feitos);
+    expect(revertido.itens.map((i) => [i.cerveja.id, i.quantidade])).toEqual([["a", 4]]);
+  });
+
+  it("o Desfazer de UMA cerveja (reverterAdicao) segue como era", () => {
+    const { estado } = adicionarVarias(GELADEIRA_VAZIA, [
+      { cerveja: a, quantidade: 2 },
+      { cerveja: b, quantidade: 1 },
+    ]);
+
+    const revertido = reverterAdicao(estado, "b", { antes: 0, depois: 1 });
+
+    expect(revertido.itens.map((i) => i.cerveja.id)).toEqual(["a"]);
   });
 });
