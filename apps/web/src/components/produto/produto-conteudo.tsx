@@ -20,14 +20,14 @@ import { IMAGEM_PADRAO, formatarTeor } from "@/lib/catalogo/formato";
 const avisoDeEstoque = (n: number) =>
   n === 1 ? "Última unidade em estoque!" : `Últimas ${n} unidades em estoque!`;
 
-/** Página de produto: ficha, preço com desconto, aviso de estoque, quantidade e o botão de adicionar. */
 /**
  * Linha do frete grátis: com o limite da API e itens na Geladeira, diz quanto falta (ou que ganhou) e leva
  * à Geladeira; sem o limite (a API falhou) ou com a Geladeira vazia, é a linha informativa de sempre.
  */
 function LinhaDeFreteGratis({ minimoCentavos }: { minimoCentavos: number | null }) {
   const { pronta, estado } = useGeladeira();
-  if (minimoCentavos === null) {
+  // Sem limite, ou com limite sem sentido (0): a linha informativa de sempre.
+  if (minimoCentavos === null || minimoCentavos <= 0) {
     return (
       <p className="flex items-center gap-3 rounded-2xl border border-borda px-4 py-3 text-texto">
         <Truck aria-hidden="true" className="size-6 shrink-0 text-primaria" />
@@ -56,6 +56,7 @@ function LinhaDeFreteGratis({ minimoCentavos }: { minimoCentavos: number | null 
   );
 }
 
+/** Página de produto: ficha, preço com desconto, aviso de estoque, quantidade e o botão de adicionar. */
 export function ProdutoConteudo({
   cerveja,
   freteGratisMinimoCentavos = null,

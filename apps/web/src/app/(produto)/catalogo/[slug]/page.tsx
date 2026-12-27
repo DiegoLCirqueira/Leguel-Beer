@@ -37,7 +37,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 /** Página de produto no servidor: a busca é na API; 404 vira "Cerveja não encontrada". */
 export default async function Produto({ params }: Props) {
   const { slug } = await params;
-  const resultado = await buscarCerveja(slug);
+  // Em paralelo: a linha do frete grátis (prazo curto, nunca lança) não espera a cerveja nem a atrasa.
+  const [resultado, freteGratisMinimoCentavos] = await Promise.all([
+    buscarCerveja(slug),
+    buscarFreteGratisMinimo(),
+  ]);
 
   if (resultado.tipo === "nao-encontrada") {
     return (
@@ -66,7 +70,6 @@ export default async function Produto({ params }: Props) {
       </main>
     );
   }
-  const freteGratisMinimoCentavos = await buscarFreteGratisMinimo();
   return (
     <ProdutoConteudo
       cerveja={resultado.cerveja}
