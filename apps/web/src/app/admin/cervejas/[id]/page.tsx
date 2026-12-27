@@ -20,7 +20,7 @@ export default async function EditarProduto({ params }: Props) {
   const entrar = `/entrar?retorno=${encodeURIComponent(`/admin/cervejas/${id}`)}`;
   const token = await lerTokenDeAcesso();
   if (!token) redirect(entrar);
-  const [resultado, categoriasDoCatalogo] = await Promise.all([
+  const [resultado, listaDeCategorias] = await Promise.all([
     buscarCervejaDoAdmin(token, id),
     categoriasParaOFormulario(token),
   ]);
@@ -41,6 +41,7 @@ export default async function EditarProduto({ params }: Props) {
     );
   }
   const { cerveja } = resultado;
+  const categoriasDoCatalogo = listaDeCategorias.categorias;
   // Inativa ou de categoria sem cerveja ativa: a categoria atual precisa estar no seletor.
   const categorias = categoriasDoCatalogo.some((c) => c.slug === cerveja.categoria.slug)
     ? categoriasDoCatalogo
@@ -63,7 +64,12 @@ export default async function EditarProduto({ params }: Props) {
         )
       </p>
       <FotoDaCerveja id={cerveja.id} imagemUrl={cerveja.imagemUrl} nome={cerveja.nome} />
-      <FormularioDeCerveja categorias={categorias} cerveja={cerveja} />
+      <FormularioDeCerveja
+        categorias={categorias}
+        categoriasIndisponiveis={listaDeCategorias.falhou}
+        tentarDeNovoHref={`/admin/cervejas/${id}`}
+        cerveja={cerveja}
+      />
     </main>
   );
 }
