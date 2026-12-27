@@ -10,6 +10,7 @@ import {
   Receipt,
   RefreshCw,
 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -94,11 +95,25 @@ export function DetalheDoPedidoConteudo({ pedido }: { pedido: PedidoDoCliente })
           {pedido.itens.map((item) => (
             <li
               key={item.cervejaId}
-              className="flex items-center justify-between gap-3 rounded-xl border border-primaria/50 px-3 py-2"
+              className="flex items-center gap-3 rounded-xl border border-primaria/50 px-3 py-2"
             >
-              <span className="min-w-0">
+              {item.imagemUrl ? (
+                <span className="relative h-12 w-7 shrink-0">
+                  <Image
+                    src={item.imagemUrl}
+                    alt=""
+                    fill
+                    sizes="56px"
+                    className="object-contain object-bottom"
+                  />
+                </span>
+              ) : null}
+              <span className="min-w-0 flex-1">
                 <span className="block font-semibold">{item.nome}</span>
-                <span className="text-sm text-texto-suave">{item.quantidade} un</span>
+                <span className="text-sm text-texto-suave">
+                  {item.volumeMl ? `${item.volumeMl} ml • ` : ""}
+                  {item.quantidade} un
+                </span>
               </span>
               <span className="font-bold">
                 {formatPriceBRL(item.precoCentavos * item.quantidade)}
