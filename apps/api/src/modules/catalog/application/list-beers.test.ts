@@ -116,4 +116,34 @@ describe("ListBeers", () => {
 
     expect(names(result.items)).toEqual(["IPA", "Lager"]);
   });
+
+  it("filtra pela busca da query; o total é o do resultado e os contadores seguem os de todas as categorias", async () => {
+    const repository = new InMemoryBeerRepository([
+      makeBeer({ name: "Maré Alta", category: CATEGORIES.ipa }),
+      makeBeer({ name: "Maré Lager", category: CATEGORIES.lager }),
+      makeBeer({ name: "Brisa Leve", category: CATEGORIES.ipa }),
+    ]);
+
+    const result = await new ListBeers(repository).execute(
+      query({ busca: "mare", categoria: "ipa" }),
+    );
+
+    expect(names(result.items)).toEqual(["Maré Alta"]);
+    expect(result.total).toBe(1);
+    expect(result.categories.map((c) => [c.slug, c.quantity])).toEqual([
+      ["ipa", 2],
+      ["lager", 1],
+    ]);
+  });
+
+  it("busca curta demais é ignorada e lista tudo", async () => {
+    const repository = new InMemoryBeerRepository([
+      makeBeer({ name: "A" }),
+      makeBeer({ name: "B" }),
+    ]);
+
+    const result = await new ListBeers(repository).execute(query({ busca: "a" }));
+
+    expect(result.total).toBe(2);
+  });
 });
