@@ -96,7 +96,7 @@ export function EtapasDoPedido({
             </span>
             <span
               className={cn(
-                "break-words font-semibold",
+                "break-words font-semibold text-[clamp(11px,3vw,12px)]",
                 estado === "atual" && "text-primaria",
                 estado === "futura" && "text-texto-suave",
                 estado === "cancelada" && "text-erro",
