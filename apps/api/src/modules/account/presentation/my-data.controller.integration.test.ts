@@ -5,6 +5,7 @@ import { Test } from "@nestjs/testing";
 import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { CommonModule } from "../../../common/common.module.js";
+import { AccountRateLimiter } from "../../../common/http/account-rate-limiter.js";
 import { AllExceptionsFilter } from "../../../common/http/all-exceptions.filter.js";
 import { PrismaModule } from "../../../common/prisma/prisma.module.js";
 import { PrismaService } from "../../../common/prisma/prisma.service.js";
@@ -103,6 +104,7 @@ describe("GET /me/dados (banco real)", () => {
     });
 
   beforeEach(async () => {
+    app.get(AccountRateLimiter).reset();
     await resetDatabase(prisma);
     await profile(tokens.customerId, "ana@leguele.test", "Ana Souza");
     await profile(otherId, "bruno@leguele.test", "Bruno Lima");

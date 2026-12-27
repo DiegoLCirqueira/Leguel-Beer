@@ -116,6 +116,8 @@ export { MENSAGENS_DE_PAGAMENTO } from "./pagamento/mensagens.js";
 export { confirmacaoDoPagamentoSchema } from "./pedido/confirmacao.js";
 export type { ConfirmacaoDoPagamento } from "./pedido/confirmacao.js";
 export { gerarSlug } from "./admin/slug.js";
+export { exportacaoDeDadosSchema, VERSAO_DA_EXPORTACAO } from "./conta/exportacao.js";
+export type { ExportacaoDeDados } from "./conta/exportacao.js";
 export {
   categoriaDoAdminSchema,
   criarCategoriaSchema,

@@ -10,7 +10,12 @@ import { createTestTokens } from "../../../common/testing/tokens.js";
 import { JwksTokenVerifier } from "../infrastructure/jwks-token-verifier.js";
 import { InMemoryProfileRepository } from "../testing/in-memory.js";
 import { AccountModule } from "../account.module.js";
-import { EMAIL_CONFIRMATION, PROFILE_REPOSITORY, TOKEN_VERIFIER } from "../account.tokens.js";
+import {
+  ACCOUNT_DATA_READER,
+  EMAIL_CONFIRMATION,
+  PROFILE_REPOSITORY,
+  TOKEN_VERIFIER,
+} from "../account.tokens.js";
 import { CurrentUser, Public, Roles } from "./access.decorators.js";
 
 const coisas = [{ id: "coisa-do-bruno", ownerId: "bruno" }];
@@ -61,6 +66,8 @@ describe("proteção das rotas por token e papel", () => {
       .useValue(verifier)
       .overrideProvider(PROFILE_REPOSITORY)
       .useValue(profiles)
+      .overrideProvider(ACCOUNT_DATA_READER)
+      .useValue({})
       .overrideProvider(EMAIL_CONFIRMATION)
       .useValue({ isConfirmed: () => Promise.resolve(true), exists: () => Promise.resolve(true) })
       .compile();
@@ -138,6 +145,8 @@ describe("proteção das rotas por token e papel", () => {
         .useValue(verifier)
         .overrideProvider(PROFILE_REPOSITORY)
         .useValue(profiles)
+        .overrideProvider(ACCOUNT_DATA_READER)
+        .useValue({})
         .overrideProvider(EMAIL_CONFIRMATION)
         .useValue({ isConfirmed: () => Promise.resolve(true), exists: () => Promise.resolve(true) })
         .compile();
