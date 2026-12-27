@@ -2,24 +2,36 @@ import { catalogoQuerySchema } from "@leguele/shared";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CatalogoConteudo } from "@/components/catalogo/catalogo-conteudo";
+import { BuscaDoCatalogo } from "@/components/catalogo/busca-do-catalogo";
 import { CabecalhoDoCatalogo } from "@/components/catalogo/cabecalho-do-catalogo";
 import { buscarCatalogo } from "@/lib/catalogo/buscar";
 import { MENSAGEM_DE_LIMITE } from "@/lib/limite";
 import { paraQueryString } from "@/lib/catalogo/url";
 import { metadadosDaPagina } from "@/lib/metadados";
 
-export const metadata: Metadata = metadadosDaPagina({
-  titulo: "Catálogo",
-  descricao:
-    "As cervejas artesanais do projeto Leguelé Beer, com estilo, teor, volume e preço. Filtre por categoria e monte sua Geladeira.",
-  caminho: "/catalogo",
-});
+const DESCRICAO =
+  "As cervejas artesanais do projeto Leguelé Beer, com estilo, teor, volume e preço. Filtre por categoria e monte sua Geladeira.";
+
+/** Com busca na URL a página não entra em buscadores (o termo é da pessoa, não do catálogo). */
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const { busca } = catalogoQuerySchema.parse(await searchParams);
+  return metadadosDaPagina({
+    titulo: "Catálogo",
+    descricao: DESCRICAO,
+    caminho: "/catalogo",
+    indexar: !busca,
+  });
+}
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 /** Catálogo no servidor: filtros e ordem vêm da URL (valor inválido é ignorado) e a busca é na API. */
 export default async function Catalogo({ searchParams }: Props) {
-  const pedida = catalogoQuerySchema.parse(await searchParams);
+  const parametros = await searchParams;
+  const pedida = catalogoQuerySchema.parse(parametros);
+  // Menos de 2 letras a API ignora; a tela mantém o texto e avisa.
+  const bruto = Array.isArray(parametros.busca) ? parametros.busca[0] : parametros.busca;
+  const termoCurto = !pedida.busca && bruto?.trim().length === 1 ? bruto.trim() : undefined;
   // A API já ignora categoria desconhecida; a interface também não a mantém (Todas marcada).
   const resultado = await buscarCatalogo(pedida);
   const query =
@@ -31,6 +43,7 @@ export default async function Catalogo({ searchParams }: Props) {
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 pb-6 pt-2">
       <CabecalhoDoCatalogo />
+      <BuscaDoCatalogo query={query} {...(termoCurto ? { termoCurto } : {})} />
       {resultado.ok ? (
         <CatalogoConteudo query={query} dados={resultado.dados} />
       ) : (

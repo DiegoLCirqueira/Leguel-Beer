@@ -1,6 +1,7 @@
 "use client";
 
 import { criarCervejaSchema, editarCervejaSchema, type CervejaDoAdmin } from "@leguele/shared";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   cloneElement,
@@ -81,9 +82,14 @@ function mensagemDaFalha(r: { tipo: string; mensagem?: string }): string {
 /** Cadastro e edição de cerveja. Preço em reais, teor com vírgula; a API confere o resto. */
 export function FormularioDeCerveja({
   categorias,
+  categoriasIndisponiveis = false,
+  tentarDeNovoHref,
   cerveja,
 }: {
   categorias: Categoria[];
+  /** GET /admin/categorias falhou: o seletor avisa e oferece tentar de novo. */
+  categoriasIndisponiveis?: boolean;
+  tentarDeNovoHref?: string;
   cerveja?: CervejaDoAdmin;
 }) {
   const roteador = useRouter();
@@ -204,6 +210,22 @@ export function FormularioDeCerveja({
             </option>
           ))}
         </select>
+        {categoriasIndisponiveis ? (
+          <div className="flex flex-wrap items-center gap-x-3">
+            <p role="status" className="text-sm text-texto">
+              Não foi possível carregar as categorias.
+            </p>
+            {tentarDeNovoHref ? (
+              <Link
+                data-tentar-de-novo
+                href={tentarDeNovoHref}
+                className="inline-flex min-h-11 items-center font-semibold text-primaria underline underline-offset-2"
+              >
+                Tentar de novo
+              </Link>
+            ) : null}
+          </div>
+        ) : null}
       </Linha>
       <Linha id="c-estilo" rotulo="Estilo *" erro={erros.estilo}>
         <input

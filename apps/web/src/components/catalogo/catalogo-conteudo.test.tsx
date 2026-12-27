@@ -164,6 +164,40 @@ describe("CatalogoConteudo", () => {
     expect(push).toHaveBeenCalledWith("/catalogo");
   });
 
+  it("busca sem resultado diz 'Nenhuma cerveja para “X”.' e Limpar busca volta com os mesmos filtros", async () => {
+    render(
+      <CatalogoConteudo query={{ ...padrao, busca: "xyz", categoria: "ipa" }} dados={dados([])} />,
+    );
+
+    expect(screen.getByText("Nenhuma cerveja para “xyz”.")).toBeInTheDocument();
+    expect(screen.queryByText("Nenhuma cerveja encontrada com esses filtros.")).toBeNull();
+    // O contador de categorias não muda com a busca: os chips seguem os de todas.
+    expect(screen.getByRole("button", { name: "IPA" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Limpar busca" }));
+
+    expect(push).toHaveBeenCalledWith("/catalogo?categoria=ipa");
+  });
+
+  it("trocar a categoria ou a ordem mantém a busca na URL", async () => {
+    render(
+      <CatalogoConteudo
+        query={{ ...padrao, busca: "maré" }}
+        dados={dados([cerveja("1", "Maré Alta")])}
+      />,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "IPA" }));
+    expect(push).toHaveBeenLastCalledWith("/catalogo?busca=mar%C3%A9&categoria=ipa");
+    await userEvent.selectOptions(screen.getByLabelText("Ordenar por:"), "menor-preco");
+    expect(push).toHaveBeenLastCalledWith("/catalogo?busca=mar%C3%A9&ordem=menor-preco");
+  });
+
+  it("sem busca não há Limpar busca", () => {
+    render(<CatalogoConteudo query={padrao} dados={dados([])} />);
+
+    expect(screen.queryByRole("button", { name: "Limpar busca" })).toBeNull();
+  });
+
   it("'Limpar filtros' só aparece quando a URL traz um filtro que a tela não mostra (teor, IBU, preço ou só disponíveis)", () => {
     const itens = dados([cerveja("1", "Maré Alta IPA")]);
     const { rerender } = render(

@@ -9,7 +9,7 @@ const { lerToken, catalogo, criar, empurrar } = vi.hoisted(() => ({
   empurrar: vi.fn(),
 }));
 vi.mock("@/lib/auth/servidor", () => ({ lerTokenDeAcesso: lerToken }));
-vi.mock("@/lib/catalogo/buscar", () => ({ buscarCatalogo: catalogo }));
+vi.mock("@/lib/admin/categorias", () => ({ buscarCategorias: catalogo }));
 vi.mock("../actions", () => ({ criarCervejaAction: criar }));
 vi.mock("next/navigation", () => ({
   redirect: (d: string) => {
@@ -36,15 +36,18 @@ describe("/admin/cervejas/nova", () => {
   beforeEach(() => {
     lerToken.mockResolvedValue("tok");
     catalogo.mockResolvedValue({
-      ok: true,
-      dados: {
-        itens: [],
-        total: 0,
-        categorias: [
-          { slug: "ipa", nome: "IPAs", ordem: 1, quantidade: 3 },
-          { slug: "sour", nome: "Sours", ordem: 2, quantidade: 1 },
-        ],
-      },
+      tipo: "ok",
+      categorias: [
+        { id: "ipa", slug: "ipa", nome: "IPAs", ordem: 1, totalDeCervejas: 3, cervejasAtivas: 3 },
+        {
+          id: "sour",
+          slug: "sour",
+          nome: "Sours",
+          ordem: 2,
+          totalDeCervejas: 0,
+          cervejasAtivas: 0,
+        },
+      ],
     });
     criar.mockReset();
     empurrar.mockReset();
@@ -140,5 +143,19 @@ describe("/admin/cervejas/nova", () => {
 
     expect(criar).toHaveBeenCalledTimes(1);
     liberar({ tipo: "ok", id: "x" });
+  });
+
+  it("se GET /admin/categorias falha, o formulário avisa e leva o Tentar de novo de volta a esta tela", async () => {
+    catalogo.mockResolvedValue({ tipo: "erro" });
+
+    await abrir();
+
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Não foi possível carregar as categorias.",
+    );
+    expect(screen.getByRole("link", { name: "Tentar de novo" })).toHaveAttribute(
+      "href",
+      "/admin/cervejas/nova",
+    );
   });
 });

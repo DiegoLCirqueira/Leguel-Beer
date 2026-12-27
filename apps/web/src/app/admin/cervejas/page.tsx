@@ -37,6 +37,12 @@ export default async function Produtos({ searchParams }: Props) {
   return (
     <main className="flex flex-col gap-4">
       <h1 className="text-center font-titulo text-2xl leading-tight">Produtos</h1>
+      <Link
+        href="/admin/categorias"
+        className="inline-flex min-h-11 items-center self-end font-semibold text-primaria underline underline-offset-2"
+      >
+        Categorias
+      </Link>
       <form action="/admin/cervejas" role="search" className="flex flex-col gap-2">
         <input type="hidden" name="estado" value={estado} />
         <input

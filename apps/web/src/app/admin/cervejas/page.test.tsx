@@ -71,6 +71,15 @@ describe("/admin/cervejas (Produtos)", () => {
     );
   });
 
+  it("tem o link Categorias para gerenciar as categorias (não é uma aba nova do Painel)", async () => {
+    await abrir({});
+
+    expect(screen.getByRole("link", { name: "Categorias" })).toHaveAttribute(
+      "href",
+      "/admin/categorias",
+    );
+  });
+
   it("tem o botão Novo produto, a busca por nome e o filtro Todas / Ativas / Inativas", async () => {
     await abrir({ estado: "ativas", busca: "maré" });
 
