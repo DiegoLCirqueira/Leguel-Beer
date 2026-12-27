@@ -48,6 +48,7 @@ export class ListBeers {
       ibu: rangeOf(faixasDeFiltro.ibu, query.ibu),
       priceCents: rangeOf(faixasDeFiltro.preco, query.preco),
       onlyAvailable: query.disponiveis,
+      search: query.busca,
     });
     const items = sortBeers(filtered, query.ordem);
     return { items, total: items.length, categories };

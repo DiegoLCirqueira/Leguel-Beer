@@ -22,6 +22,8 @@ export const catalogoQuerySchema = z.object({
   teor: idDeFaixa(faixasDeFiltro.teor).optional().catch(undefined),
   ibu: idDeFaixa(faixasDeFiltro.ibu).optional().catch(undefined),
   preco: idDeFaixa(faixasDeFiltro.preco).optional().catch(undefined),
+  /** Texto livre (2 a 60 letras, sem espaços nas pontas); fora disso é ignorado, como os outros filtros. */
+  busca: z.string().trim().min(2).max(60).optional().catch(undefined),
   disponiveis: z.stringbool({ truthy: ["true"], falsy: ["false"], case: "sensitive" }).catch(false),
   ordem: z.enum(ORDENS_DO_CATALOGO).catch("relevancia"),
 });

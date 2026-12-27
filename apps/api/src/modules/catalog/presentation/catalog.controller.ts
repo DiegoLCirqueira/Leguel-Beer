@@ -54,7 +54,7 @@ export class CatalogController {
   @ApiOperation({
     summary: "Lista as cervejas ativas do catálogo",
     description:
-      "Público. Filtros (categoria, teor, ibu, preco, disponiveis) e ordem (relevancia, menor-preco, maior-preco, mais-novas) na query; valor inválido é ignorado. As esgotadas vêm sempre no fim.",
+      "Público. Filtros (busca, categoria, teor, ibu, preco, disponiveis) e ordem (relevancia, menor-preco, maior-preco, mais-novas) na query; valor inválido é ignorado. As esgotadas vêm sempre no fim.",
   })
   @ApiOkResponse({ schema: responseSchema })
   async list(@Query() query: CatalogoQueryDto): Promise<CatalogoResponse> {
