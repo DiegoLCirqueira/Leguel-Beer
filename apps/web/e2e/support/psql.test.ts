@@ -36,6 +36,43 @@ describe("bancoDoE2E: o E2E só roda SQL em banco local", () => {
     expect(erro?.message).toContain(new URL(url).hostname);
   });
 
+  it.each([
+    "postgresql://u:p@localhost/db?host=db.exemplo.supabase.co",
+    "postgresql://u:p@localhost/db?hostaddr=10.0.0.5",
+    "postgresql://u:p@[::1]/db?host=db.exemplo.supabase.co",
+    "postgresql://u:p@[::1]/db?hostaddr=10.0.0.5",
+    "postgresql://u:p@127.0.0.1/db?service=producao",
+    "postgresql://u:p@127.0.0.1/db?sslmode=require&HOST=db.exemplo.supabase.co",
+    "postgresql://u:p@127.0.0.1/db?%68ost=db.exemplo.supabase.co",
+    "postgresql://u:p@localhost/db?passfile=/tmp/x",
+  ])(
+    "recusa parâmetro de query que o libpq usa no lugar do host (%s), sem mostrar a URL",
+    (url) => {
+      let erro: Error | undefined;
+      try {
+        bancoDoE2E({ DATABASE_URL: url });
+      } catch (e) {
+        erro = e as Error;
+      }
+
+      expect(erro?.message).toMatch(/DATABASE_URL/);
+      expect(erro?.message).toMatch(/parâmetro/);
+      expect(erro?.message).not.toContain("exemplo.supabase.co");
+      expect(erro?.message).not.toContain(":p@");
+    },
+  );
+
+  it("aceita só o parâmetro sslmode na query (o service container do CI)", () => {
+    const url = "postgresql://postgres:postgres@127.0.0.1:5432/postgres?sslmode=disable";
+    expect(bancoDoE2E({ DATABASE_URL: url })).toBe(url);
+  });
+
+  it("userinfo parecido com host local não engana: o host real é o que vem depois do @", () => {
+    expect(() => bancoDoE2E({ DATABASE_URL: "postgresql://localhost@evil.example/db" })).toThrow(
+      /evil\.example/,
+    );
+  });
+
   it("uma URL que nem dá para ler também é recusada, sem repetir o texto recebido", () => {
     expect(() => bancoDoE2E({ DATABASE_URL: "postgres senha=abc123 host=x" })).toThrow(
       /DATABASE_URL/,
