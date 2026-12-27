@@ -33,7 +33,7 @@ Nenhuma outra tela do MVP falta. Telas de **erro de pagamento** (recusado, erro 
 > [!note] Como ler
 > O Diego quer **todas** as telas feitas, incluindo o milestone MVP+. A tabela cruza cada item com a spec (`docs/02-features/`), o design (`Imagens/design correto` e `Imagens/figma/telas`, só pelos **nomes de arquivo**: não abri as imagens) e o código da `main` (busca por rota e por termo em `apps/web/src`: nenhum dos itens abaixo existe). O estado das issues no GitHub **não foi conferido** (o `gh` não está neste Mac); os pontos vêm do [[mvp-corte]] (retrato de 28/10). Tamanho em pontos do card.
 >
-> **Feitos:** LB-44 (frete grátis, #668, `23dc7df3`) e LB-45 ("Do mesmo estilo", #672, `538a6d18`). **LB-70** (comprar novamente) está implementado, com o **#679 aberto**, ainda fora da `main`. **LB-43** está **bloqueado** (migration e conteúdo, item 42). **LB-74** está em andamento (Back, sem migration) e o **LB-37** vem depois.
+> **Feitos:** LB-44 (frete grátis, #668, `23dc7df3`) e LB-45 ("Do mesmo estilo", #672, `538a6d18`). **LB-70** (comprar novamente) está **feito** (#679, `1c34cf15`). **LB-43** está **bloqueado** (migration e conteúdo, item 42). **LB-74** está em andamento (Back, sem migration) e o **LB-37** vem depois.
 >
 > **Já existe na `main` (não é falta):** a **linha do tempo do pedido (LB-68)**: `components/pedidos/etapas-do-pedido.tsx` (`<ol aria-label="Andamento do pedido">`, 5 etapas e o caso Cancelado) montada em `detalhe-do-pedido.tsx`; spec em [[acompanhar-pedido]]. Se a tela 09 do design tiver algo além das etapas, é ajuste visual, não tela nova (não abri a imagem). A primeira versão desta tabela listava o LB-68 como faltante por busca de termo errada.
 
@@ -66,7 +66,7 @@ Nenhuma outra tela do MVP falta. Telas de **erro de pagamento** (recusado, erro 
 **B. Falta uma peça do Spec ou uma decisão vetável do Orchestrator antes:**
 
 6. **LB-37** busca (5) (**em andamento depois do LB-74**; spec em [[busca-no-catalogo]]): o Spec escreve a spec com cenários e o Diego aprova o escopo; o design da tela falta (pode seguir o padrão de [[catalogo]]).
-7. **LB-70** comprar novamente (2): **implementado, #679 aberto** (spec em [[comprar-novamente]]).
+7. **LB-70** comprar novamente (2): **feito** (#679, `1c34cf15`; spec em [[comprar-novamente]]).
 8. **LB-32** banner rotativo (3): com os banners fixos e só o do catálogo, até o Diego dizer os textos.
 
 **C. Dependem do Diego (produto, marca, LGPD, contas), nesta ordem de pergunta:**
