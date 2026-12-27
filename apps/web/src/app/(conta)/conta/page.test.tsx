@@ -17,7 +17,10 @@ vi.mock("@/lib/auth/servidor", () => ({ lerTokenDeAcesso: lerToken }));
 vi.mock("@/lib/conta/buscar-perfil", () => ({ buscarPerfil }));
 vi.mock("@/lib/enderecos/buscar", () => ({ buscarEnderecos }));
 vi.mock("@/lib/pedidos/listar-recentes", () => ({ listarPedidosRecentes: listarRecentes }));
-vi.mock("next/navigation", () => ({ redirect: redirecionar }));
+vi.mock("next/navigation", () => ({
+  redirect: redirecionar,
+  useRouter: () => ({ push: vi.fn() }),
+}));
 vi.mock("../../sair/actions", () => ({ sairAction: vi.fn() }));
 
 import Conta from "./page";
@@ -78,6 +81,15 @@ describe("/conta (Conta rica)", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Minha Conta" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: "Olá, Diego!" })).toBeInTheDocument();
     expect(screen.getByText("Gerencie seus dados, endereços e pedidos.")).toBeInTheDocument();
+  });
+
+  it("tem o item Cópia dos seus dados com o botão Baixar meus dados, depois do cartão Meus dados", async () => {
+    render(await Conta());
+
+    const seus = screen.getByRole("region", { name: "Cópia dos seus dados" });
+    expect(within(seus).getByRole("button", { name: "Baixar meus dados" })).toBeInTheDocument();
+    const meus = screen.getByRole("region", { name: "Meus dados" });
+    expect(meus.compareDocumentPosition(seus) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("Meus dados tem o botão Editar que abre Dados pessoais", async () => {
