@@ -43,6 +43,21 @@ Os testes de integração (`*.integration.test.ts`) usam o banco `leguele_test`,
 
 **Exceção: as políticas das fotos.** `photo-storage-policies.integration.test.ts` precisa do esquema `storage` e dos papéis do Supabase, que só existem no banco `postgres` (o de desenvolvimento): não dá para usar um banco `_test`. Ela roda numa transação que nunca é confirmada (nada fica gravado) e com `lock_timeout` de 3 s, e só roda **no CI** ou com `TEST_STORAGE_DATABASE_URL` explícita (fora disso falha, dizendo o valor a usar; no Docker, `host.docker.internal` no lugar de `127.0.0.1`).
 
+### Banco de teste por agente
+
+Vários agentes e o `pnpm dev` dividem o **mesmo Postgres local** (porta 54322). Se todos usassem o banco `leguele_test`, o `resetDatabase` de uma suíte zeraria os dados da outra (o `carga-leve`, por exemplo, deu falhas com outra suíte rodando ao mesmo tempo e passou limpo com o ambiente quieto). Por isso **cada agente usa o seu banco de teste**, `leguele_<agente>_test` (ex.: `leguele_back_test`, `leguele_devops_test`, `leguele_front_test`, `leguele_reviewer_test`):
+
+- **Como:** `~/leguele/scripts/teste-integracao.sh <agente> [argumentos do vitest]`, rodado dentro do worktree (script local do Mac do Devops, fora do git; `<agente> --mostra` só imprime o nome do banco). O equivalente à mão é `TEST_DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/leguele_<agente>_test pnpm --filter @leguele/api test:integration` (dentro do docker, o host é `host.docker.internal`). Não precisa mudar código nem schema: `test/test-database-url.ts` já lê a variável.
+- **O nome importa:** o guarda (`test/database-guard.ts`) exige que o banco **termine em `_test`** e que não seja o do `DATABASE_URL`; `leguele_test_<agente>` é recusado, `leguele_<agente>_test` passa.
+- **Primeira execução de cada banco:** o `global-setup` cria o banco e aplica as migrations (cerca de 1 minuto); as seguintes reaproveitam. Se aparecer `source database "template1" is being accessed by other users` (dois agentes criando banco ao mesmo tempo), **é só rodar de novo**.
+- **Worktree novo:** depois do `pnpm install`, rode **antes** `pnpm --filter @leguele/shared build` (gera o `dist` do `@leguele/shared`); sem isso a suíte falha com `Failed to resolve entry for package "@leguele/shared"`.
+- **Custo:** cada banco ocupa uns 13 MB, e cada suíte usa um pool de 3 conexões, então cabem folgadamente 5 ou 6 agentes no limite de 100 conexões do Postgres local. Apagar os bancos que sobrarem (`DROP DATABASE`) é decisão do Orchestrator, ao encerrar.
+- **CI:** não muda; o service container tem o seu próprio `leguele_test`.
+- **Validado em 27/12** com o `carga-leve` em `leguele_devopsa_test` e `leguele_devopsb_test` **ao mesmo tempo**: 2 de 2 testes em cada, em duas rodadas.
+- **Fora do isolamento por agente:** `photo-storage-policies.integration.test.ts` precisa do esquema `storage` do Supabase (banco `postgres`), então não usa banco `_test`: ver a exceção acima (transação desfeita, `lock_timeout` de 3 s e só roda no CI ou com `TEST_STORAGE_DATABASE_URL`). O `seed-admin.integration.test.ts` passou a usar o banco do agente (`DATABASE_URL` da config de integração).
+
+Nota sobre a ADR-007 (banco de teste separado): a ADR está aceita e não é editada; esta seção a complementa com a regra de um banco por agente.
+
 ## Contrato de erro
 
 Esta seção é o **único** lugar com a lista dos códigos; o Swagger (`/docs`) repete o formato de cada erro com exemplo em todo endpoint, e o teste `common/errors/codigos-de-erro.test.ts` falha se a API devolver um código que não esteja aqui ou se um código do `@leguele/shared` sair do ar.
