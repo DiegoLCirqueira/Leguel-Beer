@@ -6,6 +6,8 @@ export type PlanoDaRecompra = {
   adicionar: { cerveja: CervejaCard; quantidade: number }[];
   /** Itens do pedido que não entram: esgotados, fora do catálogo ou sem espaço sobrando. */
   indisponiveis: number;
+  /** Itens que entram com menos do que o pedido tinha (cortados no estoque). */
+  reduzidos: number;
 };
 
 /**
@@ -19,6 +21,7 @@ export function planejarRecompra(
 ): PlanoDaRecompra {
   const adicionar: PlanoDaRecompra["adicionar"] = [];
   let indisponiveis = 0;
+  let reduzidos = 0;
   for (const item of itens) {
     const cerveja = cervejasDisponiveis.find((c) => c.id === item.cervejaId);
     const jaNaGeladeira =
@@ -29,7 +32,8 @@ export function planejarRecompra(
       indisponiveis += 1;
       continue;
     }
+    if (quantidade < item.quantidade) reduzidos += 1;
     adicionar.push({ cerveja, quantidade });
   }
-  return { adicionar, indisponiveis };
+  return { adicionar, indisponiveis, reduzidos };
 }
