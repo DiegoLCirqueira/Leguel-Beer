@@ -7,6 +7,7 @@ const buscar = vi.hoisted(() => vi.fn());
 vi.mock("@/app/(loja)/conta/pedidos/[id]/actions", () => ({ buscarDisponiveisAction: buscar }));
 vi.mock("next/navigation", () => ({ usePathname: () => "/conta/pedidos/1" }));
 
+import { useEffect } from "react";
 import { GeladeiraProvider, useGeladeira } from "@/components/geladeira/geladeira-provider";
 import { BotaoComprarNovamente } from "./botao-comprar-novamente";
 
@@ -139,5 +140,69 @@ describe("BotaoComprarNovamente", () => {
 
     const aviso = screen.getByRole("status");
     expect(within(aviso).queryByRole("button")).toBeNull();
+  });
+
+  it("falha ao ler o catálogo: role=alert só no texto do erro; sucesso e avisos seguem em role=status", async () => {
+    buscar.mockResolvedValue({ tipo: "erro" });
+    abrir([{ cervejaId: "a", quantidade: 1 }]);
+
+    await tocar();
+
+    const alerta = await screen.findByRole("alert");
+    expect(alerta).toHaveTextContent("Não foi possível comprar novamente agora.");
+    expect(within(alerta).queryByRole("button")).toBeNull();
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+  });
+
+  it("nenhum disponível é aviso (role=status), não erro", async () => {
+    buscar.mockResolvedValue({ tipo: "ok", cervejas: [] });
+    abrir([{ cervejaId: "a", quantidade: 1 }]);
+
+    await tocar();
+
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      "Nenhum item deste pedido está disponível agora.",
+    );
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("429 do catálogo: mostra a mensagem de limite da casa, em role=alert", async () => {
+    buscar.mockResolvedValue({ tipo: "limite" });
+    abrir([{ cervejaId: "a", quantidade: 1 }]);
+
+    await tocar();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Muitas tentativas. Aguarde um minuto e tente de novo.",
+    );
+    expect(total()).toBe("0");
+  });
+
+  it("Geladeira com 50 itens: nada cabe, e o texto não diz '0 itens foram para a geladeira'", async () => {
+    const cheia = Array.from({ length: 50 }, (_, i) => card(`cheia-${i}`));
+    function Encher() {
+      const { adicionarVarias } = useGeladeira();
+      useEffect(() => {
+        adicionarVarias(cheia.map((cerveja) => ({ cerveja, quantidade: 1 })));
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+      }, []);
+      return null;
+    }
+    buscar.mockResolvedValue({ tipo: "ok", cervejas: [card("nova")] });
+    render(
+      <GeladeiraProvider>
+        <Encher />
+        <BotaoComprarNovamente itens={[{ cervejaId: "nova", quantidade: 1 }]} />
+        <Total />
+      </GeladeiraProvider>,
+    );
+    expect(total()).toBe("50");
+
+    await tocar();
+
+    expect(await screen.findByText("Não coube nenhum item na geladeira.")).toBeInTheDocument();
+    expect(screen.queryByText(/0 itens foram/)).toBeNull();
+    expect(screen.queryByRole("button", { name: "Desfazer" })).toBeNull();
+    expect(total()).toBe("50");
   });
 });
