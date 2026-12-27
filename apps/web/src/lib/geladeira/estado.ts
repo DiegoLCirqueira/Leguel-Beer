@@ -20,7 +20,7 @@ export const mensagemDoLimite = (limite: number) =>
 export const GELADEIRA_VAZIA: EstadoDaGeladeira = { itens: [] };
 
 /** Até onde a cerveja pode ir: a quantidade disponível, no máximo 99 (0 se esgotada). */
-const tetoDaCerveja = (cerveja: CervejaCard) =>
+export const tetoDaCerveja = (cerveja: CervejaCard) =>
   cerveja.esgotada ? 0 : Math.min(cerveja.quantidadeDisponivel, QUANTIDADE_MAXIMA_POR_ITEM);
 
 /** Soma `quantidade` à cerveja (entra no fim da lista se for nova); se passar dos limites, recusa e nada muda. */
