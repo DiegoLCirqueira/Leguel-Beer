@@ -12,7 +12,7 @@ tags:
 # Busca no catálogo (LB-37)
 
 > [!success] Implementada, em revisão
-> API no **#683** e web no **#684** (branch `feat/web-busca-no-catalogo`, commit `5622d3f9`, **ainda não está na `main`**; os SHAs entram quando o Orchestrator avisar do merge). As seções "Cenários" e "Interface" abaixo descrevem o **desenho real**, conferido lendo o código do Front (sem rodar a tela). O que difere da proposta original está marcado.
+> API no **#683**; o PR do web (número não visto) está na branch `feat/web-busca-no-catalogo`, commit `5622d3f9`, **ainda não está na `main`**; os SHAs entram quando o Orchestrator avisar do merge). As seções "Cenários" e "Interface" abaixo descrevem o **desenho real**, conferido lendo o código do Front (sem rodar a tela). O que difere da proposta original está marcado.
 
 > [!info] Mini-spec de decisão
 > Escrita pelo Spec a pedido do Orchestrator (27/12). Cada ponto aberto traz as opções e a **recomendada**; o Orchestrator a aplica como decisão vetável (itens 1, 2 e 9 de "Decisões que são do Diego"). Conferido contra a `main` com `rg` em 27/12. Design: **não há tela de busca**; vale o padrão do catálogo ([[catalogo]]) e o estado vazio de `Imagens/figma/telas/25-catalogo-sem-resultado.png` (só pelo nome do arquivo; imagem não aberta).
@@ -30,7 +30,7 @@ tags:
 - Campos de texto da cerveja: `name`, `style`, `description`, `tastingNotes` e a categoria (`category.name`). **Não existe campo de ingredientes** (nem de lúpulo ou malte).
 - O catálogo da loja (`/catalogo`) é renderizado no servidor e lê os filtros da URL; já tem "Nenhuma cerveja encontrada com esses filtros." e o botão "Limpar filtros", além de "Tentar de novo" para falha.
 - A busca por nome do **admin** (`/admin/cervejas?busca=`) usa `contains` sem acento; é outra tela e não serve de base para a loja.
-- **Antes do #684 não existia lupa** em nenhuma tela da loja.
+- **Antes da busca não existia lupa** em nenhuma tela da loja.
 
 ## Cenários (desenho real)
 
@@ -112,9 +112,9 @@ Funcionalidade: Busca no catálogo
 
 | Parte | O que | Estado |
 | --- | --- | --- |
-| `packages/shared` | `busca` no `catalogoQuerySchema` (`trim`, de 2 a 60 letras, `.catch(undefined)`) e no `paraQueryString` do web | no PR do Front (#684) |
+| `packages/shared` | `busca` no `catalogoQuerySchema` (`trim`, de 2 a 60 letras, `.catch(undefined)`) e no `paraQueryString` do web | no PR do web |
 | API | filtro por texto no `filterBeers` (sem acento, todas as palavras, comparação por texto puro: `%`, `_`, `\` e parênteses valem como letra) | #683, em revisão |
-| Web | campo e botão "Buscar", "Digite ao menos 2 letras", "Nenhuma cerveja para “X”.", "Limpar busca" e `noindex` | #684, em revisão |
+| Web | campo e botão "Buscar", "Digite ao menos 2 letras", "Nenhuma cerveja para “X”.", "Limpar busca" e `noindex` | PR do web, em revisão |
 | Doc | [[catalogo]] e [[home-topo]] | este PR |
 
 Total do card: 5 pontos (LB-37). **Precisa do Diego:** os textos ("Buscar", "Buscar cerveja", "Digite ao menos 2 letras", "Nenhuma cerveja para “X”.", "Limpar busca") e, se quiser, a lupa colapsada (opção B da interface). O escopo "ingrediente" segue cobrindo só o texto livre (opção 1-A); campo estruturado exige migration em produção (item 42).

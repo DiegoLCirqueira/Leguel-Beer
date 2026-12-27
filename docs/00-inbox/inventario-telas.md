@@ -33,7 +33,7 @@ Nenhuma outra tela do MVP falta. Telas de **erro de pagamento** (recusado, erro 
 > [!note] Como ler
 > O Diego quer **todas** as telas feitas, incluindo o milestone MVP+. A tabela cruza cada item com a spec (`docs/02-features/`), o design (`Imagens/design correto` e `Imagens/figma/telas`, só pelos **nomes de arquivo**: não abri as imagens) e o código da `main` (busca por rota e por termo em `apps/web/src`: nenhum dos itens abaixo existe). O estado das issues no GitHub **não foi conferido** (o `gh` não está neste Mac); os pontos vêm do [[mvp-corte]] (retrato de 28/10). Tamanho em pontos do card.
 >
-> **Feitos:** LB-44 (frete grátis, #668, `23dc7df3`) e LB-45 ("Do mesmo estilo", #672, `538a6d18`). **LB-70** (comprar novamente) está **feito** (#679, `1c34cf15`). **LB-43** está **bloqueado** (migration e conteúdo, item 42). **LB-74** está em andamento (Back, sem migration) e o **LB-37** vem depois.
+> **Feitos:** LB-44 (frete grátis, #668, `23dc7df3`) e LB-45 ("Do mesmo estilo", #672, `538a6d18`). **LB-70** (comprar novamente) está **feito** (#679, `1c34cf15`). **LB-43** está **bloqueado** (migration e conteúdo, item 42). **LB-74**: a **API está feita** (#682, `62acd2b0`, sem migration); a **tela `/admin/categorias` está a caminho** (Front, descrita em [[admin]]) e o **LB-37** vem depois.
 >
 > **Já existe na `main` (não é falta):** a **linha do tempo do pedido (LB-68)**: `components/pedidos/etapas-do-pedido.tsx` (`<ol aria-label="Andamento do pedido">`, 5 etapas e o caso Cancelado) montada em `detalhe-do-pedido.tsx`; spec em [[acompanhar-pedido]]. Se a tela 09 do design tiver algo além das etapas, é ajuste visual, não tela nova (não abri a imagem). A primeira versão desta tabela listava o LB-68 como faltante por busca de termo errada.
 
@@ -43,8 +43,8 @@ Nenhuma outra tela do MVP falta. Telas de **erro de pagamento** (recusado, erro 
 | Abas da ficha (Descrição, Ingredientes, Harmonização, Avaliações) | LB-43 (3) | Sim: [[produto]] | Sim: `03-produto-especificacoes` | **Em parte:** Avaliações (estrelas e nº) é pergunta aberta do canvas ("Telas sem design"); Ingredientes e Harmonização exigem dado no cadastro (**não verifiquei se existe**) | Dividir: abas sem Avaliações primeiro |
 | Comprar novamente | LB-70 (2) | Sim, como fora de escopo: [[pedidos-cliente]] | **Não:** a tela de Meus pedidos aprovada não tem o botão | Decisão vetável (botão e texto são marca) | Estoque ou preço mudados precisam de regra |
 | Banner rotativo da home | LB-32 (3) | Sim: [[destaques-home]] | Imagens prontas (`banner-catalogo`, `banner-clube`, `banner-mixmatch`, mobile e desktop); tela da home com banner **não verificada** | **Sim:** texto e quais banners (o do Clube e o do Mix & Match prometem o que ainda não existe) | Não é o `carrossel-de-destaques.tsx`: esse mostra **cards de cerveja** da home, não banners. Sem LB-79, banners fixos no código |
-| Categorias no admin | LB-74 (2) | Sim, como fora: [[admin]] | Não | Não (interno) | Hoje só há o seletor no cadastro de cerveja; as categorias vêm do seed |
-| Busca por nome, estilo e ingrediente | LB-37 (5) | Sim: [[busca-no-catalogo]] (desenho real) e [[catalogo]] | Não há tela do Diego; segue o padrão do catálogo | Só os textos e, se quiser, a lupa colapsada; "ingrediente" cobre só texto livre | **Feito** (API #683 e web #684, em revisão; ainda não na `main`) |
+| Categorias no admin | LB-74 (2) | Sim: [[admin]] (API e tela) | Não | Não (interno) | **API feita (#682); tela a caminho.** Antes só havia o seletor no cadastro de cerveja; as categorias vêm do seed |
+| Busca por nome, estilo e ingrediente | LB-37 (5) | Sim: [[busca-no-catalogo]] (desenho real) e [[catalogo]] | Não há tela do Diego; segue o padrão do catálogo | Só os textos e, se quiser, a lupa colapsada; "ingrediente" cobre só texto livre | **Feito** (API #683 e web, em revisão; ainda não na `main`) |
 | Chamada do Clube na home | LB-39 (1) | Só menção em [[destaques-home]] | `10-clube-do-leguele` | **Sim:** o Clube é Pós-MVP; a chamada promete algo que não existe | Produto e marca |
 | Banner de cookies | LB-21 (3) | Só menção em [[termos-privacidade]] ("só há cookies necessários") | Não | **Sim (LGPD):** com só cookies necessários o banner pode nem ser exigido | Parecer do Diego primeiro |
 | Exportar e excluir os dados da conta | LB-23 (3) | Só menção em [[dados-pessoais]]; runbook manual em [[runbook-de-incidentes]] (#612) | Não | **Sim (LGPD, ação destrutiva)** | Só o obrigatório, pela regra do portfólio |
@@ -61,11 +61,11 @@ Nenhuma outra tela do MVP falta. Telas de **erro de pagamento** (recusado, erro 
 
 1. **LB-45** sugestões do mesmo estilo (2): **feito** (#672).
 2. **LB-43**, só as abas sem Avaliações (3): **bloqueado**: não há dado de ingredientes nem de harmonização (migration em produção e conteúdo do Diego, item 42).
-3. **LB-74** categorias no admin (2): **em andamento** (Back, sem migration).
+3. **LB-74** categorias no admin (2): **API feita** (#682, `62acd2b0`); **web a caminho** (spec da tela em [[admin]]).
 
 **B. Falta uma peça do Spec ou uma decisão vetável do Orchestrator antes:**
 
-6. **LB-37** busca (5): **feita** (API #683 e web #684, em revisão, ainda não na `main`; spec com o desenho real em [[busca-no-catalogo]]); falta só a decisão dos textos e da lupa colapsada, do Diego.
+6. **LB-37** busca (5): **feita** (API #683 e web, em revisão, ainda não na `main`; spec com o desenho real em [[busca-no-catalogo]]); falta só a decisão dos textos e da lupa colapsada, do Diego.
 7. **LB-70** comprar novamente (2): **feito** (#679, `1c34cf15`; spec em [[comprar-novamente]]).
 8. **LB-32** banner rotativo (3): com os banners fixos e só o do catálogo, até o Diego dizer os textos.
 
