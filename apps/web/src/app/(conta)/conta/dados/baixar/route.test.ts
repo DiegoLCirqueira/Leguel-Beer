@@ -106,6 +106,7 @@ describe("GET /conta/dados/baixar", () => {
 
   it("Sec-Fetch-Site same-origin passa; sem o cabeçalho (cliente que não o envia) também passa", async () => {
     expect((await GET(PEDIDO({ "Sec-Fetch-Site": "same-origin" }))).status).toBe(200);
+    api(200); // o corpo de uma Response só se lê uma vez
     expect((await GET(PEDIDO())).status).toBe(200);
   });
 

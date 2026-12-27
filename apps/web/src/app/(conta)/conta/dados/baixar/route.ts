@@ -9,7 +9,13 @@ const TEMPO_LIMITE_MS = 15_000;
 const ARQUIVO_PADRAO = 'attachment; filename="leguele-meus-dados.json"';
 const SEM_CACHE = { "Cache-Control": "no-store" };
 
-const falha = (status: number, erro: "sem-sessao" | "sem-perfil" | "limite" | "erro") =>
+/** O nome do arquivo vem da API, mas só segue se for simples ([\w.-]+); senão vale o padrão, fixo aqui. */
+function disposicaoSegura(cabecalho: string | null): string {
+  const nome = cabecalho?.match(/filename="([^"]+)"/)?.[1];
+  return nome && /^[\w.-]+$/.test(nome) ? `attachment; filename="${nome}"` : ARQUIVO_PADRAO;
+}
+
+const falha = (status: number, erro: "sem-sessao" | "sem-perfil" | "limite" | "origem" | "erro") =>
   Response.json({ erro }, { status, headers: SEM_CACHE });
 
 /**
@@ -17,7 +23,11 @@ const falha = (status: number, erro: "sem-sessao" | "sem-perfil" | "limite" | "e
  * `GET /me/dados`; o navegador recebe o arquivo (com o `Content-Disposition` da API) e nunca o token. Só
  * repassa o que confere com o formato da exportação; nada do corpo de um erro da API vai para o cliente.
  */
-export async function GET(): Promise<Response> {
+export async function GET(pedido: Request): Promise<Response> {
+  // Cada pedido gasta o limite de 5 por hora da conta: só a própria página (mesma origem) pode fazê-lo,
+  // não uma imagem ou um link de outro site. Navegadores sem o cabeçalho passam (a API confere o token).
+  const origem = pedido.headers.get("Sec-Fetch-Site");
+  if (origem && origem !== "same-origin") return falha(403, "origem");
   const token = await lerTokenDeAcesso();
   if (!token) return falha(401, "sem-sessao");
   try {
@@ -36,7 +46,7 @@ export async function GET(): Promise<Response> {
       headers: {
         ...SEM_CACHE,
         "Content-Type": "application/json; charset=utf-8",
-        "Content-Disposition": resposta.headers.get("Content-Disposition") ?? ARQUIVO_PADRAO,
+        "Content-Disposition": disposicaoSegura(resposta.headers.get("Content-Disposition")),
       },
     });
   } catch {

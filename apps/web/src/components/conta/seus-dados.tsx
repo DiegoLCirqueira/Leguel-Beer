@@ -11,11 +11,13 @@ const ARQUIVO_PADRAO = "leguele-meus-dados.json";
 const ID_DO_BOTAO = "baixar-meus-dados";
 const ERRO_GERAL = "Não foi possível preparar seus dados agora.";
 
-/** O nome vem do Content-Disposition da API; só aceita um nome simples, senão usa o padrão. */
+/** O nome já chega limpo da rota do servidor (ela troca o que não for simples pelo padrão). */
 function nomeDoArquivo(disposicao: string | null): string {
-  const nome = disposicao?.match(/filename="([^"]+)"/)?.[1];
-  return nome && /^[\w.-]+$/.test(nome) ? nome : ARQUIVO_PADRAO;
+  return disposicao?.match(/filename="([^"]+)"/)?.[1] ?? ARQUIVO_PADRAO;
 }
+
+/** Quanto esperar antes de soltar o endereço temporário: o navegador já começou o download. */
+const REVOGAR_DEPOIS_DE_MS = 1000;
 
 type Estado =
   | { tipo: "parado" }
@@ -56,7 +58,7 @@ export function SeusDados() {
       ancora.href = url;
       ancora.download = nome;
       ancora.click();
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), REVOGAR_DEPOIS_DE_MS);
       setEstado({ tipo: "baixado" });
     } catch {
       setEstado({ tipo: "falhou", mensagem: ERRO_GERAL });
