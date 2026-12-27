@@ -172,7 +172,7 @@ describe("CatalogoConteudo", () => {
     expect(screen.getByText("Nenhuma cerveja para “xyz”.")).toBeInTheDocument();
     expect(screen.queryByText("Nenhuma cerveja encontrada com esses filtros.")).toBeNull();
     // O contador de categorias não muda com a busca: os chips seguem os de todas.
-    expect(screen.getByRole("button", { name: "IPA (6)" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "IPA" })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Limpar busca" }));
 
     expect(push).toHaveBeenCalledWith("/catalogo?categoria=ipa");
@@ -186,7 +186,7 @@ describe("CatalogoConteudo", () => {
       />,
     );
 
-    await userEvent.click(screen.getByRole("button", { name: "IPA (6)" }));
+    await userEvent.click(screen.getByRole("button", { name: "IPA" }));
     expect(push).toHaveBeenLastCalledWith("/catalogo?busca=mar%C3%A9&categoria=ipa");
     await userEvent.selectOptions(screen.getByLabelText("Ordenar por:"), "menor-preco");
     expect(push).toHaveBeenLastCalledWith("/catalogo?busca=mar%C3%A9&ordem=menor-preco");

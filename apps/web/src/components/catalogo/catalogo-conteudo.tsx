@@ -77,6 +77,13 @@ export function CatalogoConteudo({
           </span>
         </div>
       </div>
+      {query.busca && itens.length === 0 ? (
+        <div>
+          <Button size="sm" variant="ghost" onClick={() => ir({ ...query, busca: undefined })}>
+            Limpar busca
+          </Button>
+        </div>
+      ) : null}
       {filtroOculto ? (
         <div>
           <Button size="sm" variant="ghost" onClick={() => router.push("/catalogo")}>
@@ -85,7 +92,11 @@ export function CatalogoConteudo({
         </div>
       ) : null}
       {itens.length === 0 ? (
-        <p className="py-8 text-center text-texto">Nenhuma cerveja encontrada com esses filtros.</p>
+        <p className="py-8 text-center text-texto">
+          {query.busca
+            ? `Nenhuma cerveja para “${query.busca}”.`
+            : "Nenhuma cerveja encontrada com esses filtros."}
+        </p>
       ) : (
         <GradeDeCervejas itens={itens} />
       )}
