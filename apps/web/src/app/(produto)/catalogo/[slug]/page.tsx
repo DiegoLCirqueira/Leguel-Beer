@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { ProdutoConteudo } from "@/components/produto/produto-conteudo";
+import { SugestoesDoMesmoEstilo } from "@/components/produto/sugestoes-do-mesmo-estilo";
 import { CervejaNaoEncontrada } from "@/components/ui";
 import { buscarCerveja } from "@/lib/catalogo/cerveja";
 import { buscarFreteGratisMinimo } from "@/lib/entrega/frete-gratis";
@@ -70,10 +72,17 @@ export default async function Produto({ params }: Props) {
       </main>
     );
   }
+  const { cerveja } = resultado;
   return (
     <ProdutoConteudo
-      cerveja={resultado.cerveja}
+      cerveja={cerveja}
       freteGratisMinimoCentavos={freteGratisMinimoCentavos}
+      sugestoes={
+        // Suspense: a ficha aparece já; as sugestões chegam depois (ou nunca, se a API falhar).
+        <Suspense fallback={null}>
+          <SugestoesDoMesmoEstilo categoria={cerveja.categoria.slug} slugAtual={cerveja.slug} />
+        </Suspense>
+      }
     />
   );
 }

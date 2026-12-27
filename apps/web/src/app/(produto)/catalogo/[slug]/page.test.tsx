@@ -7,7 +7,9 @@ vi.mock("next/navigation", () => ({ usePathname: () => "/catalogo/mare-alta" }))
 const freteGratis = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/catalogo/cerveja", () => ({ buscarCerveja: buscar }));
 vi.mock("@/lib/entrega/frete-gratis", () => ({ buscarFreteGratisMinimo: freteGratis }));
-const sugestoes = vi.hoisted(() => vi.fn((_: { categoria: string; slugAtual: string }) => null));
+const sugestoes = vi.hoisted(() =>
+  vi.fn<(props: { categoria: string; slugAtual: string }) => null>(() => null),
+);
 vi.mock("@/components/produto/sugestoes-do-mesmo-estilo", () => ({
   SugestoesDoMesmoEstilo: sugestoes,
 }));
