@@ -1,12 +1,10 @@
 import { execFileSync } from "node:child_process";
+import { HOSTS_LOCAIS } from "./psql";
 
 /** Postgres do Supabase CLI no CI e no local (as chaves de desenvolvimento dele não são segredo). */
 const SUPABASE_DB_PADRAO = "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
 
 type Ambiente = Record<string, string | undefined>;
-
-/** O service container do CI é publicado no próprio runner. */
-const HOSTS_LOCAIS = new Set(["127.0.0.1", "localhost", "[::1]", "::1"]);
 
 const entre = (url: string) => {
   const { hostname, port } = new URL(url);
