@@ -17,6 +17,7 @@ import { useState } from "react";
 import { confirmarPagamentoDoPedidoAction } from "@/app/(loja)/conta/pedidos/[id]/actions";
 import { AvisoDePortfolio, Button, buttonVariants, SeloDoStatus } from "@/components/ui";
 import { dataRecenteDoPedido } from "@/lib/pedidos/data-recente";
+import { BotaoComprarNovamente } from "./botao-comprar-novamente";
 import { EtapasDoPedido } from "./etapas-do-pedido";
 
 const FORMA = { cartao: "Cartão de crédito", pix: "Pix", boleto: "Boleto" } as const;
@@ -189,6 +190,11 @@ export function DetalheDoPedidoConteudo({ pedido }: { pedido: PedidoDoCliente })
           >
             Confirmar pagamento
           </Button>
+        ) : null}
+        {pedido.status === "entregue" || pedido.status === "cancelado" ? (
+          <BotaoComprarNovamente
+            itens={pedido.itens.map((i) => ({ cervejaId: i.cervejaId, quantidade: i.quantidade }))}
+          />
         ) : null}
       </div>
     </>
