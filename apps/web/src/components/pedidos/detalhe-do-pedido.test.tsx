@@ -4,12 +4,17 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { atualizar } = vi.hoisted(() => ({ atualizar: vi.fn() }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: atualizar }) }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh: atualizar }),
+  usePathname: () => "/conta/pedidos/1",
+}));
 const { confirmar } = vi.hoisted(() => ({ confirmar: vi.fn() }));
 vi.mock("@/app/(loja)/conta/pedidos/[id]/actions", () => ({
   confirmarPagamentoDoPedidoAction: confirmar,
+  buscarDisponiveisAction: vi.fn(),
 }));
 
+import { GeladeiraProvider } from "@/components/geladeira/geladeira-provider";
 import { DetalheDoPedidoConteudo } from "./detalhe-do-pedido";
 
 const pedido = (extra: Partial<PedidoDoCliente> = {}): PedidoDoCliente =>
@@ -179,5 +184,26 @@ describe("DetalheDoPedidoConteudo: Atualizar", () => {
       expect(item).not.toHaveTextContent("ml");
       expect(item.querySelector("img")).not.toBeNull();
     });
+  });
+
+  describe("Comprar novamente", () => {
+    it.each(["entregue", "cancelado"] as const)("aparece no pedido %s", (status) => {
+      render(<DetalheDoPedidoConteudo pedido={pedido({ status })} />, {
+        wrapper: GeladeiraProvider,
+      });
+
+      expect(screen.getByRole("button", { name: "Comprar novamente" })).toBeInTheDocument();
+    });
+
+    it.each(["aguardando-pagamento", "pago", "em-preparo", "saiu-para-entrega"] as const)(
+      "não aparece no pedido %s",
+      (status) => {
+        render(<DetalheDoPedidoConteudo pedido={pedido({ status })} />, {
+          wrapper: GeladeiraProvider,
+        });
+
+        expect(screen.queryByRole("button", { name: "Comprar novamente" })).toBeNull();
+      },
+    );
   });
 });
