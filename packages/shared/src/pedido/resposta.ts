@@ -17,6 +17,13 @@ const itemDoPedidoSchema = z.object({
   nome: z.string(),
   precoCentavos: z.int().nonnegative(),
   quantidade: z.int().positive(),
+  /**
+   * Apresentação de HOJE da cerveja (não a da compra): o volume em ml e a imagem. Só o detalhe e a
+   * leitura do pedido preenchem; o pedido recém-criado e o pedido de cerveja sem imagem trazem nulo
+   * ou nada. Nome e preço ficam congelados no pedido.
+   */
+  volumeMl: z.int().positive().nullish(),
+  imagemUrl: z.string().min(1).nullish(),
 });
 
 export const pedidoCriadoSchema = z

@@ -10,7 +10,12 @@ import type { Prisma } from "../../../generated/prisma/client.js";
 import { paymentOf } from "./payment-of.js";
 import { ROW_BY_STATUS, STATUS_BY_ROW } from "./prisma-order-repository.js";
 
-type DetailSource = Prisma.OrderGetPayload<{ include: { items: true; statusHistory: true } }>;
+/** O item traz da cerveja só o volume e a imagem (dados públicos do catálogo), nada mais. */
+export const ITEM_BEER_PRESENTATION = { select: { volumeMl: true, imageUrl: true } } as const;
+
+type DetailSource = Prisma.OrderGetPayload<{
+  include: { items: { include: { beer: typeof ITEM_BEER_PRESENTATION } }; statusHistory: true };
+}>;
 
 /** O pedido no formato de leitura (usado pelo cliente e pelo admin); só traz status e data no histórico. */
 export function orderDetailRowOf(row: DetailSource): OrderDetailRow {
@@ -27,6 +32,8 @@ export function orderDetailRowOf(row: DetailSource): OrderDetailRow {
       name: item.name,
       priceCents: item.unitPriceCents,
       quantity: item.quantity,
+      volumeMl: item.beer.volumeMl,
+      imageUrl: item.beer.imageUrl,
     })),
     subtotalCents: row.subtotalCents,
     shippingCents: row.shippingCents,
@@ -103,7 +110,10 @@ export class PrismaOrderReader implements OrderReader {
     const row = await this.prisma.order.findFirst({
       where: { id: orderId, profileId: ownerId },
       include: {
-        items: { orderBy: [{ name: "asc" }, { id: "asc" }] },
+        items: {
+          orderBy: [{ name: "asc" }, { id: "asc" }],
+          include: { beer: ITEM_BEER_PRESENTATION },
+        },
         statusHistory: { orderBy: [{ createdAt: "asc" }, { id: "asc" }] },
       },
     });

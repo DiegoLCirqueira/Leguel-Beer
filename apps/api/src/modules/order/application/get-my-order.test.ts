@@ -19,7 +19,16 @@ function detail(overrides: Partial<OrderDetailRow> = {}): OrderDetailRow {
     expiresAt: new Date(CREATED_AT.getTime() + 30 * 60_000),
     mode: "entrega",
     payment: { tipo: "pix" },
-    items: [{ beerId: "b1", name: "Maré Alta", priceCents: 2_000, quantity: 2 }],
+    items: [
+      {
+        beerId: "b1",
+        name: "Maré Alta",
+        priceCents: 2_000,
+        quantity: 2,
+        volumeMl: 600,
+        imageUrl: "https://cdn.leguele.test/mare-alta.png",
+      },
+    ],
     subtotalCents: 4_000,
     shippingCents: 1_290,
     totalCents: 5_290,
@@ -89,7 +98,16 @@ describe("GetMyOrder", () => {
       validoAte: "2026-11-27T15:20:00.000Z",
       modo: "entrega",
       pagamento: { tipo: "pix" },
-      itens: [{ cervejaId: "b1", nome: "Maré Alta", precoCentavos: 2_000, quantidade: 2 }],
+      itens: [
+        {
+          cervejaId: "b1",
+          nome: "Maré Alta",
+          precoCentavos: 2_000,
+          quantidade: 2,
+          volumeMl: 600,
+          imagemUrl: "https://cdn.leguele.test/mare-alta.png",
+        },
+      ],
       subtotalCentavos: 4_000,
       freteCentavos: 1_290,
       totalCentavos: 5_290,
@@ -106,6 +124,32 @@ describe("GetMyOrder", () => {
         { status: "pago", em: "2026-11-27T14:52:00.000Z" },
         { status: "em-preparo", em: "2026-11-27T14:55:00.000Z" },
       ],
+    });
+  });
+
+  it("a cerveja sem imagem própria volta com imagemUrl nulo, e o volume segue", async () => {
+    const order = detail({
+      items: [
+        {
+          beerId: "b1",
+          name: "Maré Alta",
+          priceCents: 2_000,
+          quantity: 2,
+          volumeMl: 355,
+          imageUrl: null,
+        },
+      ],
+    });
+
+    const response = await useCase(readerWith(order)).execute({ ownerId: ANA, orderId: ORDER_ID });
+
+    expect(response.itens[0]).toEqual({
+      cervejaId: "b1",
+      nome: "Maré Alta",
+      precoCentavos: 2_000,
+      quantidade: 2,
+      volumeMl: 355,
+      imagemUrl: null,
     });
   });
 
