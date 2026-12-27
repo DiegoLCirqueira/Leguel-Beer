@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import type { Page } from "@playwright/test";
 import { expect, test } from "./support/maior-de-idade";
+import { inserirEndereco } from "./support/enderecos-banco";
 import { criarContaConfirmada, emailUnico, modo } from "./support/supabase-local";
 
 test.describe("Cópia dos dados da conta (LGPD)", () => {
@@ -27,6 +28,12 @@ test.describe("Cópia dos dados da conta (LGPD)", () => {
     const outra = emailUnico("outra-conta");
     await criarContaConfirmada(email, senha);
     await criarContaConfirmada(outra, senha);
+    // A outra conta entra uma vez (o perfil nasce no primeiro acesso), ganha um endereço com apelido
+    // único e sai: se a cópia da conta logada vazar dados de outro dono, o teste cai.
+    await entrar(page, outra);
+    const apelidoDaOutra = `Casa-da-outra-${Date.now()}`;
+    inserirEndereco(outra, { apelido: apelidoDaOutra });
+    await page.context().clearCookies({ name: /^lb_/ });
     await entrar(page, email);
 
     const secao = page.getByRole("region", { name: "Cópia dos seus dados" });
@@ -44,6 +51,9 @@ test.describe("Cópia dos dados da conta (LGPD)", () => {
     expect(Array.isArray(copia.enderecos)).toBe(true);
     expect(Array.isArray(copia.pedidos)).toBe(true);
     expect(texto).not.toContain(outra);
+    expect(copia.enderecos).toEqual([]); // a logada não tem endereço; o da outra não pode aparecer
+    expect(texto).not.toContain(apelidoDaOutra);
+    expect(texto).not.toContain("57035000"); // CEP do endereço da outra conta
     expect(texto).not.toMatch(/eyJ[\w-]+\.[\w-]+\./); // nenhum JWT no arquivo
     await expect(secao.getByText("Arquivo baixado.")).toBeVisible();
 
@@ -54,15 +64,14 @@ test.describe("Cópia dos dados da conta (LGPD)", () => {
     expect(aceita.headers()["content-disposition"]).toContain("leguele-meus-dados.json");
     expect((await aceita.json()).conta.email).toBe(email);
 
+    // Layout, não dado: um erro de largura da tela também derruba este teste, de propósito.
     const sobra = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
     expect(sobra).toBeLessThanOrEqual(0);
   });
 
-  test("a rota recusa com 403 o pedido de outra origem (Sec-Fetch-Site), sem tocar na API", async ({
-    page,
-  }) => {
+  test("a rota recusa com 403 o pedido de outra origem (Sec-Fetch-Site)", async ({ page }) => {
     const email = emailUnico("baixar-dados-origem");
     await criarContaConfirmada(email, senha);
     await entrar(page, email);
