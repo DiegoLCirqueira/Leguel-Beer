@@ -7,6 +7,9 @@ export const cervejaDetalheSchema = cervejaCardSchema
   .safeExtend({
     /** Texto do cartão "Notas de Sabor"; nulo some o cartão. */
     notasDeSabor: z.string().min(1).max(160).nullable().optional(),
+    /** Textos das abas "Ingredientes" e "Harmonização" (LB-43); nulo ou ausente some a aba. */
+    ingredientes: z.string().min(1).max(500).nullable().optional(),
+    harmonizacao: z.string().min(1).max(500).nullable().optional(),
     precoAnteriorCentavos: z.int().nonnegative().nullable(),
     descontoPercentual: z.int().min(1).max(100).nullable(),
   })

@@ -25,6 +25,19 @@ const campos = {
     .max(160)
     .transform((texto) => (texto === "" ? undefined : texto))
     .optional(),
+  // Textos das abas da ficha (LB-43); mesmo molde das notas de sabor.
+  ingredientes: z
+    .string()
+    .trim()
+    .max(500)
+    .transform((texto) => (texto === "" ? undefined : texto))
+    .optional(),
+  harmonizacao: z
+    .string()
+    .trim()
+    .max(500)
+    .transform((texto) => (texto === "" ? undefined : texto))
+    .optional(),
   precoCentavos: z.int().positive().max(PRECO_MAXIMO_CENTAVOS),
   precoAnteriorCentavos: z.int().positive().max(PRECO_MAXIMO_CENTAVOS).optional(),
   volumeMl: z.int().min(100).max(2000),
