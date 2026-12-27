@@ -18,7 +18,11 @@ test.describe("404 do site", () => {
     );
     expect(sobra).toBeLessThanOrEqual(0);
 
-    await page.getByRole("link", { name: "Voltar ao início" }).click();
-    await expect(page).toHaveURL(/\/$/);
+    // O link aponta para "/". O destino final não é "/": a raiz manda quem ainda não tem sessão para
+    // /boas-vindas (resolveHomeRoute), então esperar a URL "/" só passava se o teste a amostrasse na corrida.
+    const voltar = page.getByRole("link", { name: "Voltar ao início" });
+    await expect(voltar).toHaveAttribute("href", "/");
+    await voltar.click();
+    await expect(page).toHaveURL(/\/(boas-vindas)?$/);
   });
 });
