@@ -238,4 +238,74 @@ describe("/admin/categorias (HTTP, banco real)", () => {
     expect(await prisma.category.count()).toBe(2);
     expect(await prisma.beer.count()).toBe(3);
   });
+
+  describe("corrida entre apagar a categoria e gravar uma cerveja nela", () => {
+    const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+    const BEER = {
+      nome: "Maré Alta",
+      categoriaSlug: "sour",
+      estilo: "Gose",
+      precoCentavos: 3_900,
+      volumeMl: 500,
+      teorAlcoolico: 4.5,
+      ibu: 10,
+      estoqueInicial: 5,
+      destaque: false,
+      ativa: true,
+    };
+
+    it("a categoria apagada primeiro: o cadastro da cerveja que esperava a linha responde 422 CATEGORY_NOT_FOUND, não 500", async () => {
+      let created: request.Test | undefined;
+      await prisma.$transaction(
+        async (tx) => {
+          await tx.$queryRaw`SELECT id FROM categories WHERE id = ${sour.id}::uuid FOR UPDATE`;
+          // O cadastro chega com a linha travada e espera por ela.
+          created = send("post", "/admin/cervejas", { body: BEER }) as request.Test;
+          const pending = created.then((response) => response);
+          await pause(400);
+          await tx.category.delete({ where: { id: sour.id } });
+          void pending;
+        },
+        { timeout: 20_000 },
+      );
+
+      const response = await created;
+
+      expect(response?.status).toBe(422);
+      expect(response?.body).toMatchObject({ code: "CATEGORY_NOT_FOUND" });
+      expect(await prisma.beer.count()).toBe(0);
+    });
+
+    it("a cerveja gravada primeiro: o DELETE que esperava a linha responde 409 CATEGORY_HAS_BEERS e a categoria fica", async () => {
+      let deleted: request.Test | undefined;
+      await prisma.$transaction(
+        async (tx) => {
+          await tx.$queryRaw`SELECT id FROM categories WHERE id = ${sour.id}::uuid FOR UPDATE`;
+          deleted = send("delete", `/admin/categorias/${sour.id}`) as request.Test;
+          void deleted.then((response) => response);
+          await pause(400);
+          await tx.beer.create({
+            data: {
+              slug: "mare-alta",
+              name: "Maré Alta",
+              style: "Gose",
+              categoryId: sour.id,
+              abv: 4.5,
+              ibu: 10,
+              volumeMl: 500,
+              priceCents: 3900,
+              stock: 5,
+            },
+          });
+        },
+        { timeout: 20_000 },
+      );
+
+      const response = await deleted;
+
+      expect(response?.status).toBe(409);
+      expect(response?.body).toMatchObject({ code: "CATEGORY_HAS_BEERS" });
+      expect(await prisma.category.findUnique({ where: { id: sour.id } })).not.toBeNull();
+    });
+  });
 });
