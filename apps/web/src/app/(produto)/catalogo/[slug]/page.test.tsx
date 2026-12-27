@@ -7,6 +7,12 @@ vi.mock("next/navigation", () => ({ usePathname: () => "/catalogo/mare-alta" }))
 const freteGratis = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/catalogo/cerveja", () => ({ buscarCerveja: buscar }));
 vi.mock("@/lib/entrega/frete-gratis", () => ({ buscarFreteGratisMinimo: freteGratis }));
+const sugestoes = vi.hoisted(() =>
+  vi.fn<(props: { categoria: string; slugAtual: string }) => null>(() => null),
+);
+vi.mock("@/components/produto/sugestoes-do-mesmo-estilo", () => ({
+  SugestoesDoMesmoEstilo: sugestoes,
+}));
 
 import { GeladeiraProvider } from "@/components/geladeira/geladeira-provider";
 import Produto, { generateMetadata } from "./page";
@@ -156,5 +162,24 @@ describe("/catalogo/[slug]", () => {
     expect(freteGratis).toHaveBeenCalledTimes(1);
     liberar({ tipo: "ok", cerveja });
     await pagina;
+  });
+
+  it("monta as sugestões do mesmo estilo com a categoria e o slug da cerveja", async () => {
+    buscar.mockResolvedValue({ tipo: "ok", cerveja });
+    sugestoes.mockClear();
+
+    await abrir("mare-alta");
+
+    expect(sugestoes).toHaveBeenCalled();
+    expect(sugestoes.mock.calls[0]?.[0]).toEqual({ categoria: "ipa", slugAtual: "mare-alta" });
+  });
+
+  it("não monta as sugestões quando a cerveja não é encontrada", async () => {
+    buscar.mockResolvedValue({ tipo: "nao-encontrada" });
+    sugestoes.mockClear();
+
+    await abrir("nada");
+
+    expect(sugestoes).not.toHaveBeenCalled();
   });
 });

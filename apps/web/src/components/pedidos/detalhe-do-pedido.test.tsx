@@ -128,4 +128,56 @@ describe("DetalheDoPedidoConteudo: Atualizar", () => {
     // O toque novo limpa o aviso antigo; nada mudou, então nada é anunciado.
     expect(screen.getByRole("status")).toBeEmptyDOMElement();
   });
+
+  describe("itens do pedido (miniatura e volume)", () => {
+    const comItens = (itens: Record<string, unknown>[]) =>
+      pedido({ itens } as unknown as Partial<PedidoDoCliente>);
+    const base = { cervejaId: "a", nome: "Leguelé IPA", precoCentavos: 2490, quantidade: 2 };
+
+    it("com volume e imagem, mostra '600 ml • 2 un' e a miniatura (decorativa)", () => {
+      render(
+        <DetalheDoPedidoConteudo
+          pedido={comItens([{ ...base, volumeMl: 600, imagemUrl: "https://img.test/ipa.png" }])}
+        />,
+      );
+
+      const item = screen.getByText("Leguelé IPA").closest("li") as HTMLElement;
+      expect(item).toHaveTextContent("600 ml • 2 un");
+      const foto = item.querySelector("img");
+      expect(foto).not.toBeNull();
+      expect(foto).toHaveAttribute("alt", "");
+    });
+
+    it("sem volume nem imagem (ausentes ou nulos), fica como hoje: só '2 un' e sem foto", () => {
+      render(
+        <DetalheDoPedidoConteudo
+          pedido={comItens([{ ...base, volumeMl: null, imagemUrl: null }])}
+        />,
+      );
+
+      const item = screen.getByText("Leguelé IPA").closest("li") as HTMLElement;
+      expect(item).toHaveTextContent(/^Leguelé IPA2 unR\$\s49,80$/);
+      expect(item.querySelector("img")).toBeNull();
+    });
+
+    it("só o volume: mostra o volume sem foto; só a imagem: foto e só '2 un'", () => {
+      const { unmount } = render(
+        <DetalheDoPedidoConteudo pedido={comItens([{ ...base, volumeMl: 330 }])} />,
+      );
+      let item = screen.getByText("Leguelé IPA").closest("li") as HTMLElement;
+      expect(item).toHaveTextContent("330 ml • 2 un");
+      expect(item.querySelector("img")).toBeNull();
+      unmount();
+
+      render(
+        <DetalheDoPedidoConteudo
+          pedido={comItens([{ ...base, imagemUrl: "https://img.test/a.png" }])}
+        />,
+      );
+      item = screen.getByText("Leguelé IPA").closest("li") as HTMLElement;
+      expect(item).toHaveTextContent(/2 un/);
+      expect(item).not.toHaveTextContent("ml");
+      expect(item.querySelector("img")).not.toBeNull();
+    });
+  });
 });
