@@ -16,6 +16,8 @@ export function orderDetailResponse(order: OrderDetailRow): PedidoDoCliente {
       nome: item.name,
       precoCentavos: item.priceCents,
       quantidade: item.quantity,
+      volumeMl: item.volumeMl,
+      imagemUrl: item.imageUrl,
     })),
     subtotalCentavos: order.subtotalCents,
     freteCentavos: order.shippingCents,

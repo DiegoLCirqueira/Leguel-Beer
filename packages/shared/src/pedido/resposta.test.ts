@@ -22,6 +22,41 @@ describe("pedidoCriadoSchema", () => {
     expect(pedidoCriadoSchema.parse(pedido)).toEqual(pedido);
   });
 
+  it("aceita o item com o volume e a imagem de hoje, e com os dois nulos", () => {
+    const item = (extra: object) => ({ ...pedido.itens[0], ...extra });
+    const comItem = (extra: object) => ({
+      ...pedido,
+      itens: [item(extra)],
+      subtotalCentavos: 9_600,
+      totalCentavos: 10_900,
+    });
+
+    const cheio = pedidoCriadoSchema.parse(
+      comItem({ volumeMl: 600, imagemUrl: "https://cdn.leguele.test/mare-alta.png" }),
+    );
+    const vazio = pedidoCriadoSchema.parse(comItem({ volumeMl: null, imagemUrl: null }));
+
+    expect(cheio.itens[0]).toMatchObject({
+      volumeMl: 600,
+      imagemUrl: "https://cdn.leguele.test/mare-alta.png",
+    });
+    expect(vazio.itens[0]).toMatchObject({ volumeMl: null, imagemUrl: null });
+  });
+
+  it("recusa volume que não é inteiro positivo no item", () => {
+    for (const volumeMl of [0, -600, 600.5]) {
+      const itens = [{ ...pedido.itens[0], volumeMl }];
+      expect(
+        pedidoCriadoSchema.safeParse({
+          ...pedido,
+          itens,
+          subtotalCentavos: 9_600,
+          totalCentavos: 10_900,
+        }).success,
+      ).toBe(false);
+    }
+  });
+
   it("aceita Pix, sem parcelas", () => {
     expect(pedidoCriadoSchema.safeParse({ ...pedido, pagamento: { tipo: "pix" } }).success).toBe(
       true,

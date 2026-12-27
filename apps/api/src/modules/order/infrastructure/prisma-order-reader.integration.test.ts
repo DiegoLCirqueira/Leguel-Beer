@@ -206,9 +206,51 @@ describe("PrismaOrderReader (banco real)", () => {
       ],
     });
     expect(detail?.items).toEqual([
-      { beerId: beerB, name: "Brisa Leve", priceCents: 2000, quantity: 1 },
-      { beerId: beerA, name: "Maré Alta", priceCents: 2000, quantity: 2 },
+      {
+        beerId: beerB,
+        name: "Brisa Leve",
+        priceCents: 2000,
+        quantity: 1,
+        volumeMl: 500,
+        imageUrl: null,
+      },
+      {
+        beerId: beerA,
+        name: "Maré Alta",
+        priceCents: 2000,
+        quantity: 2,
+        volumeMl: 500,
+        imageUrl: null,
+      },
     ]);
+  });
+
+  it("o item traz o volume e a imagem de hoje da cerveja, mesmo inativa; nome e preço seguem os da compra", async () => {
+    const order = await createOrder(ana, T0);
+    await prisma.beer.update({
+      where: { id: beerA },
+      data: {
+        name: "Maré Alta Reserva",
+        priceCents: 9000,
+        volumeMl: 600,
+        imageUrl: "https://cdn.leguele.test/mare-alta.png",
+        active: false,
+      },
+    });
+
+    const detail = await reader.findOwned(ana, order.id);
+
+    expect(detail?.items).toContainEqual({
+      beerId: beerA,
+      name: "Maré Alta",
+      priceCents: 2000,
+      quantity: 2,
+      volumeMl: 600,
+      imageUrl: "https://cdn.leguele.test/mare-alta.png",
+    });
+    expect(detail?.items).toContainEqual(
+      expect.objectContaining({ beerId: beerB, volumeMl: 500, imageUrl: null }),
+    );
   });
 
   it("não devolve o pedido de outro cliente nem um id que não existe", async () => {
