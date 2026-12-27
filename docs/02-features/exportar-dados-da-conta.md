@@ -61,10 +61,10 @@ Funcionalidade: Exportar os dados da conta
   - `conta`: id, e-mail, nome, telefone, data de nascimento, papel e o aceite (versão dos termos, da privacidade e quando), o mesmo do perfil.
   - `enderecos`: os cadastrados (apelido, CEP, rua, número, complemento, bairro, cidade, UF, se é o padrão).
   - `geladeira`: os itens (id da cerveja, nome, quantidade).
-  - `pedidos`: todos, do mais recente ao mais antigo, no mesmo formato de `GET /me/pedidos/:id` (itens com preço e quantidade, valores, forma de pagamento, endereço de entrega copiado no pedido e histórico de status com data).
+  - `pedidos`: todos (**sem teto**: aceito no portfólio, onde uma conta tem poucos pedidos; se um dia houver contas com milhares, a resposta deve virar paginada ou em partes, mudança de `versao`), do mais recente ao mais antigo, no mesmo formato de `GET /me/pedidos/:id` (itens com preço e quantidade, valores, forma de pagamento, endereço de entrega copiado no pedido e histórico de status com data).
 - **Não entra:** motivo de cancelamento, quem mudou o status, chaves de idempotência, reservas de estoque, movimentos de estoque, tokens e qualquer dado de outra conta.
-- **Download:** `Content-Disposition: attachment; filename="leguele-meus-dados.json"` e `Cache-Control: no-store` (é dado pessoal).
-- **Limite:** 5 por hora por conta, acima disso 429 (`TOO_MANY_REQUESTS`). O limitador é em memória por instância da função: protege o uso normal, não é garantia rígida em serverless (limitação conhecida, a mesma das outras rotas por conta).
+- **Download:** `Content-Disposition: attachment; filename="leguele-meus-dados.json"` e `Cache-Control: no-store` (é dado pessoal), **só no 200**: 401, 404 e 429 saem sem o cabeçalho de arquivo.
+- **Limite:** 5 por hora por conta, acima disso 429 (`TOO_MANY_REQUESTS`). O limitador é em memória, por instância da função: **melhor esforço**, não garantia (em serverless a contagem se divide entre as instâncias e zera quando uma sobe; a mesma limitação das outras rotas por conta). Para o portfólio basta; limite rígido exigiria armazenamento compartilhado (custo e conta nova, decisão do Diego).
 - **Log:** só o id e o tipo do erro, como nas outras rotas; o conteúdo da cópia nunca vai para o log.
 - **Sem migration** e sem segredo novo: só leitura.
 

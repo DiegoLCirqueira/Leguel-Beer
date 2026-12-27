@@ -1,4 +1,4 @@
-import { Controller, Get, Header, UseGuards } from "@nestjs/common";
+import { Controller, Get, Res, UseGuards } from "@nestjs/common";
 import {
   ApiNotFoundResponse,
   ApiOkResponse,
@@ -7,6 +7,7 @@ import {
   ApiTooManyRequestsResponse,
 } from "@nestjs/swagger";
 import type { ExportacaoDeDados } from "@leguele/shared";
+import type { Response } from "express";
 import {
   AccountRateLimit,
   AccountRateLimitGuard,
@@ -27,8 +28,6 @@ export class MyDataController {
   @Get()
   @UseGuards(AccountRateLimitGuard)
   @AccountRateLimit(EXPORT_LIMIT)
-  @Header("Content-Disposition", 'attachment; filename="leguele-meus-dados.json"')
-  @Header("Cache-Control", "no-store")
   @ApiOperation({
     summary: "Baixa a cópia dos dados da própria conta (LGPD)",
     description:
@@ -37,7 +36,14 @@ export class MyDataController {
   @ApiOkResponse({ description: "Formato `exportacaoDeDadosSchema`, como arquivo para baixar." })
   @ApiNotFoundResponse({ description: "A conta ainda não criou o perfil." })
   @ApiTooManyRequestsResponse({ description: "Mais de 5 cópias na última hora." })
-  read(@CurrentUser() user: AuthorizedUser): Promise<ExportacaoDeDados> {
-    return this.exportMyData.execute(user.id);
+  async read(
+    @CurrentUser() user: AuthorizedUser,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<ExportacaoDeDados> {
+    const copy = await this.exportMyData.execute(user.id);
+    // Só depois de ler: um erro (404, 5xx) não pode sair como arquivo para baixar.
+    response.setHeader("Content-Disposition", 'attachment; filename="leguele-meus-dados.json"');
+    response.setHeader("Cache-Control", "no-store");
+    return copy;
   }
 }
