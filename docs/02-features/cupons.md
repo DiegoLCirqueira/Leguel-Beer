@@ -123,9 +123,13 @@ O campo fica só no checkout, que já exige conta. A Geladeira não muda.
 ## Para o Back
 
 - **Migration:** tabela de cupons, com o contador de usos, e, em `orders`, código e desconto. A restrição `orders_amounts_check`, que hoje exige total = subtotal + frete, passa a descontar o cupom; pedidos antigos ficam com desconto 0.
-  - **Em produção, o Devops aplica antes do merge da API**, como na LB-43: depois da aprovação do Reviewer, do CI verde e de backup e rollback prontos (decisão do Orchestrator em 27/12, com base na liberação do Diego para migrations aditivas).
-  - **Não é só acréscimo:** ela não apaga dado, mas **troca** a restrição `orders_amounts_check`. O Reviewer confere esse ponto antes de liberar.
-  - **Rollback:** voltar o código e deixar a tabela e as colunas. A restrição antiga não volta se já houver pedido com desconto.
+  - **Coluna do desconto:** `NOT NULL DEFAULT 0`, entre 0 e o subtotal. Não pode aceitar nulo: com nulo, a conta do total também fica nula e a restrição **deixa passar** qualquer valor.
+  - **Troca da restrição:** remover (`DROP`) e recriar (`ADD`) no **mesmo** `ALTER TABLE`, para a tabela nunca ficar sem a regra. O `ADD` confere também os pedidos antigos, que passam porque ficam com desconto 0.
+  - **Produção: só com o OK explícito do Diego** (item 58 da nota de pendências). A liberação de 27/12 foi para migrations aditivas, e esta também troca uma restrição.
+  - **Com o OK, o Devops aplica antes do merge da API**, como na LB-43: depois da aprovação do Reviewer, do CI verde e de backup e rollback prontos.
+  - **Rollback, só enquanto não houver pedido com desconto:** voltar o código e deixar a tabela e as colunas, que não atrapalham o código antigo.
+  - **Havendo um único pedido com desconto, não se volta: corrige-se para a frente.** O contrato antigo do pedido (`packages/shared/src/pedido/resposta.ts`) exige total = subtotal + frete, e o código antigo falharia ao mostrar esse pedido. Para estancar um problema, desativar os cupons no admin e publicar a correção.
+  - **Antes de voltar o código,** contar os pedidos com desconto maior que 0. Nunca zerar o desconto de um pedido para conseguir voltar.
 - **Rotas (proposta):** `POST /me/cupom` com `{ codigo }` devolve o desconto sobre a Geladeira atual; `POST /me/pedidos` ganha `cupom` opcional; no admin, `GET` e `POST /admin/cupons` e uma rota para ativar e desativar.
 - **Erros ao criar o pedido:** cupom que deixou de valer responde 409 com o motivo, conferido **antes** do total visto, para o cliente não receber só "o total mudou".
 - **Idempotência:** o cupom entra no corpo comparado. Mesma chave com outro cupom é corpo diferente.
@@ -133,8 +137,8 @@ O campo fica só no checkout, que já exige conta. A Geladeira não muda.
 
 ## Seams de teste
 
-- **Unidade** (shared): cálculo, arredondamento, mínimo, frete grátis antes do desconto e normalização do código.
-- **API com banco real:** a disputa pelo último uso, o contador ao criar, cancelar, vencer e excluir a conta (sem diminuir duas vezes), subtotal igual ao mínimo, um uso por conta com duas criações simultâneas, cancelado devolve o uso, restrição de valores e pedidos antigos.
+- **Unidade** (shared): contrato do pedido com e sem desconto, cálculo, arredondamento, mínimo, frete grátis antes do desconto e normalização do código.
+- **API com banco real:** a disputa pelo último uso, o contador ao criar, cancelar, vencer e excluir a conta (sem diminuir duas vezes), subtotal igual ao mínimo, um uso por conta com duas criações simultâneas, cancelado devolve o uso, restrição de valores (desconto nulo, negativo e maior que o subtotal são recusados) e a migration sobre pedidos antigos.
 - **Componente:** os cinco estados do resumo; linha de desconto presente e ausente.
 - **E2E:** aplicar e finalizar.
 
@@ -146,7 +150,7 @@ O campo fica só no checkout, que já exige conta. A Geladeira não muda.
 | 2 | Front | Campo no checkout e linha "Desconto" nos pedidos |
 | 3 | Front | `/admin/cupons` |
 
-A migration é aplicada em produção antes do merge da fatia 1.
+A migration é aplicada em produção, com o OK do Diego, antes do merge da fatia 1.
 
 ## Fora de escopo
 
