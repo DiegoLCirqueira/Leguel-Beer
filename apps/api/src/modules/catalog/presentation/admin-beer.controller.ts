@@ -61,6 +61,8 @@ function toResponse(beer: AdminBeer): CervejaDoAdmin {
     estilo: beer.style,
     descricao: beer.description,
     notasDeSabor: beer.tastingNotes,
+    ingredientes: beer.ingredients,
+    harmonizacao: beer.pairing,
     precoCentavos: beer.priceCents,
     precoAnteriorCentavos: beer.previousPriceCents,
     volumeMl: beer.volumeMl,
