@@ -86,10 +86,20 @@ Funcionalidade: Banner da home
 
 Total do card: 3 pontos (LB-32) com a opção A. **Precisa do Diego:** arte e texto (marca) e, se quiser rotativo, o conteúdo dos outros slides.
 
+## Banners no admin (LB-79): adiado
+
+**Decisão do Orchestrator em 27/12, vetável pelo Diego: adiar.** Motivos:
+
+- **Só há um banner que pode ir ao ar**, o do catálogo. Os do Clube e do Mix & Match anunciam o que não existe. Uma tela para gerenciar um único banner fixo não se paga.
+- **Custo alto para o ganho:** exige tabela nova (migration em produção, do Diego), envio e validação de imagem em dois tamanhos, política no Storage e tela, tudo para trocar uma imagem que hoje se troca num PR pequeno.
+- **Peso:** as artes têm de 155 a 200 KB, e a foto de cerveja no admin aceita até 40 KB ([[admin]]). Seria preciso uma regra nova de tamanho para não deixar a página lenta.
+
+**Volta a valer a pena quando** houver dois ou mais banners verdadeiros ou o Diego quiser trocar a arte sem PR. Até lá, o banner é arquivo no repositório.
+
 ## Fora de escopo
 
 - Carrossel de cervejas (já existe: [[destaques-home]]).
-- Gerenciar banners no admin (LB-79); Clube; Mix & Match.
+- Gerenciar banners no admin (LB-79, adiado: ver a seção acima); Clube; Mix & Match.
 
 ## Decisões relacionadas
 
