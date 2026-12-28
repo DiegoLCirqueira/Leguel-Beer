@@ -32,16 +32,21 @@ Funcionalidade: Excluir a própria conta
 
   Cenário: Excluir com sucesso
     Dado que estou logada e tenho endereços, Geladeira e pedidos entregues
-    Quando abro "Excluir minha conta", digito "EXCLUIR" e confirmo
+    Quando abro "Excluir minha conta", informo a senha atual, digito "EXCLUIR" e confirmo
     Então vou para a boas-vindas com o aviso "Sua conta foi excluída."
     E não resta no banco nenhum perfil, endereço, Geladeira ou pedido meu
     E entrar com o e-mail e a senha antigos não funciona
     E posso criar uma conta nova com o mesmo e-mail, sem nada da anterior
 
-  Cenário: Confirmação incompleta
-    Quando digito "excluir conta" no campo de confirmação
-    Então o botão "Excluir definitivamente" continua desabilitado
-    E ao tocar em "Cancelar" volto a "Minha Conta" sem mudar nada
+  Esquema do Cenário: Sem prova de que sou eu
+    Dado que <situação>
+    Quando confirmo a exclusão
+    Então vejo "<mensagem>" e nada é apagado
+
+    Exemplos:
+      | situação                                                  | mensagem                                      |
+      | erro a senha atual                                        | Senha atual incorreta.                        |
+      | entro só com o Google e o último login tem mais de 5 minutos | Entre de novo com o Google para confirmar. |
 
   Cenário: Pedido em andamento
     Dado que tenho um pedido "Pago" com 3 Maré Alta
@@ -70,7 +75,15 @@ Funcionalidade: Excluir a própria conta
 
 - **Quem:** a conta do token. A rota não lê id do corpo nem da URL. Admin não se exclui, para a loja não ficar sem administrador.
 - **O que some:** usuário do login, perfil, aceite, endereços, Geladeira, pedidos com itens e histórico, reservas e chaves de idempotência.
-- **O que fica, sem dado da pessoa:** os movimentos de estoque, que já perdem o autor quando o perfil some.
+- **O que fica, sem ligação com a pessoa:**
+  - `stock_movements`: perde o autor e o pedido, mas mantém o **motivo**, que é texto livre escrito pelo admin. A regra é não pôr dado de cliente nele; a exclusão não varre esse texto.
+  - `payment_events`: perde o pedido e mantém os identificadores do evento de pagamento. Como o pagamento é simulado, não há dado de pessoa ali.
+  - **O contador de usos do cupom** ([[mvp-corte]], LB-53): não diminui quando a conta é excluída, nem pelos pedidos em andamento que a exclusão cancela. O limite total do cupom continua valendo.
+- **Cupom de novo com conta nova (risco aceito, decisão do Orchestrator, vetável):** o limite de um uso por conta olha os pedidos da conta. Quem exclui e recria a conta pode usar o cupom outra vez. Aceito por ser portfólio, sem venda real; guardar o e-mail para impedir isso contrariaria a exclusão.
+- **Prova de identidade, além de digitar "EXCLUIR":** quem pega o celular desbloqueado não pode apagar a conta.
+  - **Conta com senha:** a tela pede a senha atual. O servidor do site entra de novo com ela, usando o e-mail da sessão, e a sessão nova substitui a antiga neste aparelho.
+  - **Conta só com Google** ([[mvp-corte]], LB-26): no lugar da senha, "Confirmar com o Google" refaz o login e volta à página. Se voltar com **outra** conta, a sessão atual não muda e aparece "Use a mesma conta do Google."
+  - **Quem decide é a API, nos dois casos:** só exclui se o último login **com credencial** tiver até 5 minutos; senão, 403 `REAUTH_REQUIRED`. Renovar a sessão não conta como login. Conferir só na tela ou só no servidor do site não basta, porque a API pode ser chamada direto.
 - **Tudo ou nada:** uma transação só. Ou tudo é apagado, ou nada muda.
 - **Pedidos em andamento não bloqueiam.** "Aguardando pagamento", "Pago" e "Em preparo" passam antes pela regra atual de cancelamento, que solta a reserva ou devolve o estoque. "Saiu para entrega", "Entregue" e "Cancelado" são só apagados.
 - **Corrida com pedido novo:** a exclusão usa a mesma trava por cliente da criação de pedido. Um pedido simultâneo ou entra antes e é apagado, ou falha porque a conta não existe mais.
@@ -85,18 +98,26 @@ Entrada em `/conta`, na seção "Cópia dos seus dados", abaixo de "Baixar meus 
 
 | Estado | O que aparece |
 | --- | --- |
-| **Confirmar** | O que será apagado, "Esta ação não pode ser desfeita.", link para baixar os dados, campo "Digite EXCLUIR para confirmar", "Excluir definitivamente" (cor de erro) e "Cancelar" |
+| **Confirmar** | O que será apagado, "Esta ação não pode ser desfeita.", link para baixar os dados, "Senha atual" (ou "Confirmar com o Google"), campo "Digite EXCLUIR para confirmar", "Excluir definitivamente" (cor de erro) e "Cancelar" |
 | **Enviando** | "Excluindo..."; botão, campo e "Cancelar" desabilitados; um segundo toque não envia de novo |
-| **Erro** | A mensagem em `role="alert"`, com o texto digitado mantido e o botão de volta. Limite atingido: "Muitas tentativas. Tente de novo mais tarde." |
+| **Erro** | A mensagem em `role="alert"`, com o "EXCLUIR" mantido, a senha vazia e o botão de volta. Limite atingido: "Muitas tentativas. Tente de novo mais tarde." |
 | **Concluído** | Boas-vindas com "Sua conta foi excluída." em `role="status"` |
 
-- "EXCLUIR" aceita minúsculas e espaços nas pontas; qualquer outro texto não vale.
-- Ao concluir, o site apaga os cookies de sessão, a Geladeira local e o que o checkout guardou na aba. A confirmação de maioridade fica.
-- **Resposta perdida** (a conta foi apagada, mas a rede caiu): ao tentar de novo, a API responde que a conta não existe, e o site trata como concluído.
+- "EXCLUIR" aceita minúsculas e espaços nas pontas; com qualquer outro texto, o botão fica desabilitado. "Cancelar" volta a "Minha Conta" sem mudar nada.
+- A senha nunca vai para log, endereço da página ou armazenamento do navegador.
+- Ao concluir, o site apaga os cookies de sessão, a Geladeira local com as suas marcas (`lb:geladeira`, `lb:geladeira-pendente` e `lb:geladeira-da-conta`) e o que o checkout guardou na aba. A confirmação de maioridade fica.
+- **Resposta perdida** (a conta foi apagada, mas a rede caiu): o servidor do site repete a chamada **uma vez**, com a mesma sessão recém-confirmada. Só dois resultados contam como concluído:
+  - **204**; ou
+  - **401 com o código `ACCOUNT_NOT_FOUND`**: o token é válido, mas o usuário não existe mais no login.
+  - Qualquer outra resposta é erro, inclusive 401 sem esse código (sessão vencida), 403, 404 e 5xx. Aí o site **não** diz que a conta foi excluída.
+  - Se a repetição também falhar, a tela mostra o erro. No envio seguinte a senha seria recusada por falta de conta; antes de mostrar "Senha atual incorreta.", o site repete a consulta de existência com a sessão atual, e só `ACCOUNT_NOT_FOUND` leva a "concluído".
 
 ## Para o Back
 
-- **Rota (proposta):** `DELETE /me/conta`, 204 no sucesso.
+- **Rota (proposta):** `DELETE /me/conta`. A API confere nesta ordem: token (401), existência do usuário no login (401 `ACCOUNT_NOT_FOUND`), admin (403), login recente (403 `REAUTH_REQUIRED`) e limite (429). Sucesso: 204. O código `ACCOUNT_NOT_FOUND` já existe ao criar o perfil.
+- **Conta que entrou e nunca completou o cadastro** também pode ser excluída: sem perfil, apaga só o usuário do login.
+- **Consulta de existência:** precisa de uma leitura que não apague nada e responda `ACCOUNT_NOT_FOUND`. A forma é do Back; nunca repetir a exclusão depois de uma senha recusada.
+- **Login recente:** o token do Supabase traz [`amr`, com o método e a hora do login](https://supabase.com/docs/guides/auth/jwt-fields). A proposta é usar essa hora. **A verificar:** se ela continua a mesma depois de renovar a sessão. Se mudar, não serve, e o Back propõe outra prova antes de codar.
 - **Ordem:** os pedidos primeiro, porque a ligação deles com o perfil impede apagar o perfil (`ON DELETE RESTRICT`). Endereços, Geladeira e chaves saem em cascata.
 - **Usuário do login: ponto a verificar antes de começar.** Hipótese: apagar em `auth.users` por SQL, na mesma transação, com a conexão que a API já usa. **Não testei** se esse usuário do banco tem permissão, no local nem em produção.
   - Se tiver, não é preciso segredo novo e o tudo ou nada se mantém.
@@ -111,7 +132,8 @@ O botão de excluir entra no ar junto com o texto novo.
 
 ## Seams de teste
 
-- **API com banco real:** nada resta em nenhuma tabela, outra conta intacta, estoque devolvido por status, falha no meio desfaz tudo, pedido simultâneo, 401 e 403, e perfil que não renasce com o acesso antigo.
+- **API com banco real:** nada resta em nenhuma tabela, outra conta intacta, estoque devolvido por status, falha no meio desfaz tudo, pedido simultâneo, 401, `ACCOUNT_NOT_FOUND`, `REAUTH_REQUIRED` com login antigo e com sessão só renovada, contador do cupom intacto, e perfil que não renasce com o acesso antigo.
+- **Servidor do site:** senha errada não chama a exclusão; resposta perdida nos dois finais; 401 comum e 404 nunca viram "concluído"; volta do Google com outra conta.
 - **Componente:** os quatro estados e o toque duplo.
 - **E2E:** excluir, não conseguir entrar e recriar com o mesmo e-mail.
 
@@ -130,7 +152,8 @@ O botão de excluir entra no ar junto com o texto novo.
 ## Decisões vetáveis
 
 - Apagar os pedidos em vez de anonimizar. Efeito: eles somem também das contagens e do faturamento do admin.
-- Confirmar digitando "EXCLUIR", sem pedir a senha, para servir também a quem entrar só com o Google.
+- Janela de 5 minutos para o login recente.
+- Contador do cupom que não diminui e o risco de reusar cupom com conta nova.
 
 Candidatos a ADR: apagar os pedidos junto com a conta (irreversível, surpreende quem vê a loja perder pedidos e tem alternativa real). O Back escreve o rascunho no PR da rota.
 
