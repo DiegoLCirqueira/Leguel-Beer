@@ -112,12 +112,12 @@ describe("versão dos textos legais", () => {
     );
   });
 
-  it("a Política de Privacidade promete exclusão e cópia dos dados por e-mail em 15 dias, sem botão no site", () => {
+  it("a Política de Privacidade exclusão por e-mail em 15 dias, sem botão, e a cópia dos dados pelo botão da conta", () => {
     const secao = PRIVACIDADE.find((s) => s.titulo === "Seus direitos.");
 
     expect(secao?.texto).toContain("inclusive a exclusão da conta e uma cópia dos seus dados");
     expect(secao?.texto).toContain(
-      "O site ainda não tem botão para excluir a conta nem para baixar os dados: o pedido é feito por e-mail ao responsável, abaixo, informando o e-mail da conta, e respondemos em até 15 dias.",
+      'O site ainda não tem botão para excluir a conta: o pedido é feito por e-mail ao responsável, abaixo, informando o e-mail da conta, e respondemos em até 15 dias. A cópia dos seus dados você também pode baixar em "Minha Conta", no botão "Baixar meus dados".',
     );
   });
 
