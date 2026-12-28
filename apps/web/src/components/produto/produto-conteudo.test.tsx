@@ -248,6 +248,41 @@ describe("ProdutoConteudo", () => {
     expect(textosDeStatus()).toContain("Só temos 5 unidades");
   });
 
+  describe("abas da ficha (LB-43)", () => {
+    const descricao = "Uma American IPA de respeito, com amargor marcante.";
+    const nomes = () => screen.queryAllByRole("tab").map((aba) => aba.textContent);
+
+    it("com os dois textos, a descrição passa para a primeira aba e não se repete", () => {
+      render(
+        <ProdutoConteudo
+          cerveja={cerveja({ ingredientes: "Malte e lúpulo.", harmonizacao: "Queijos." })}
+        />,
+      );
+
+      expect(nomes()).toEqual(["Descrição", "Ingredientes", "Harmonização"]);
+      expect(screen.getByRole("tabpanel")).toHaveTextContent(descricao);
+      expect(screen.getAllByText(descricao)).toHaveLength(1);
+      expect(screen.getByText("Malte e lúpulo.")).not.toBeVisible();
+    });
+
+    it.each([
+      [{ ingredientes: "Malte e lúpulo." }, ["Descrição", "Ingredientes"]],
+      [{ harmonizacao: "Queijos." }, ["Descrição", "Harmonização"]],
+      [{ ingredientes: "Malte.", descricao: null }, ["Ingredientes"]],
+    ])("cada aba só aparece com o seu texto: %o", (extra, esperadas) => {
+      render(<ProdutoConteudo cerveja={cerveja(extra)} />);
+
+      expect(nomes()).toEqual(esperadas);
+    });
+
+    it("sem ingredientes nem harmonização não há abas e a descrição fica no topo", () => {
+      render(<ProdutoConteudo cerveja={cerveja({ ingredientes: null, harmonizacao: null })} />);
+
+      expect(screen.queryByRole("tablist")).not.toBeInTheDocument();
+      expect(screen.getByText(descricao)).toBeVisible();
+    });
+  });
+
   describe("linha do frete grátis (LB-44)", () => {
     const linha = () => screen.getByRole("link", { name: /frete grátis/i });
 
