@@ -44,7 +44,7 @@ Funcionalidade: Cupons de desconto
       | a validade terminou ontem, no horário de Maceió | Cupom expirado.                           |
       | já usei este cupom num pedido não cancelado     | Você já usou este cupom.                  |
       | o limite total de usos foi atingido             | Este cupom já esgotou.                    |
-      | o mínimo é R$ 80,00 e tenho R$ 79,99            | Válido para compras acima de R$ 80,00.    |
+      | o mínimo é R$ 80,00 e tenho R$ 79,99            | Válido para compras a partir de R$ 80,00. |
 
   Cenário: O cupom deixa de valer antes de finalizar
     Dado que apliquei um cupom e o admin o desativou em seguida
@@ -62,6 +62,7 @@ Funcionalidade: Cupons de desconto
     Dado que usei um cupom num pedido que foi cancelado
     Quando aplico o mesmo cupom em outra compra
     Então ele é aceito
+    E o contador de usos do cupom diminuiu 1 no cancelamento
 
   Cenário: O admin cria e desativa
     Dado que sou admin
@@ -78,7 +79,13 @@ Funcionalidade: Cupons de desconto
 - **Total:** subtotal - desconto + frete.
 - **Código:** 3 a 20 letras sem acento e números, único. Espaços das pontas saem e minúsculas viram maiúsculas, no site e no servidor.
 - **Um cupom por pedido e um uso por conta.**
-- **O que conta como uso:** pedido com o cupom que não esteja cancelado. "Aguardando pagamento" vencido não conta. O uso é contado nos pedidos, sem tabela separada.
+- **Compra mínima é inclusiva:** vale com subtotal **>=** o mínimo. Com mínimo de R$ 80,00, R$ 80,00 passa e R$ 79,99 não.
+- **Limite total: contador no próprio cupom** (`used_count`; decisão do Orchestrator em 27/12, vetável).
+  - Soma 1 na mesma transação que cria o pedido.
+  - Diminui 1 uma única vez, quando o pedido é cancelado pelo cliente ou pelo admin, ou quando vence sem pagamento e passa a "Cancelado".
+  - **Não diminui quando a conta é excluída**, nem pelos pedidos em andamento que a exclusão cancela (LB-23). Assim, apagar contas não devolve usos.
+- **Limite por conta:** olha os pedidos da conta com o cupom que não estejam cancelados. "Aguardando pagamento" já vencido não conta.
+- **Risco aceito (mesma decisão):** quem exclui e recria a conta pode usar o cupom outra vez, porque os pedidos antigos sumiram. É portfólio, sem venda real; o limite total ainda segura o abuso.
 - **Campos do cupom:** código, tipo, valor, validade (vale até 23:59 do dia, em `America/Maceio`), compra mínima (opcional, exceto no fixo), limite total (opcional) e ativo.
 - **Mais de um problema ao mesmo tempo:** vale a primeira mensagem na ordem inválido, expirado, já usado, esgotado, mínimo.
 - **O servidor decide tudo.** O site manda só o código; o desconto é recalculado ao criar o pedido, com o cupom travado na transação para a disputa pelo último uso.
@@ -115,7 +122,7 @@ O campo fica só no checkout, que já exige conta. A Geladeira não muda.
 
 ## Para o Back
 
-- **Migration (só acrescenta):** tabela de cupons e, em `orders`, código e desconto. A restrição `orders_amounts_check`, que hoje exige total = subtotal + frete, passa a descontar o cupom; pedidos antigos ficam com desconto 0. **Aplicar em produção é do Diego.**
+- **Migration:** tabela de cupons, com o contador de usos, e, em `orders`, código e desconto. A restrição `orders_amounts_check`, que hoje exige total = subtotal + frete, passa a descontar o cupom; pedidos antigos ficam com desconto 0. **Aplicar em produção é do Diego.**
 - **Rotas (proposta):** `POST /me/cupom` com `{ codigo }` devolve o desconto sobre a Geladeira atual; `POST /me/pedidos` ganha `cupom` opcional; no admin, `GET` e `POST /admin/cupons` e uma rota para ativar e desativar.
 - **Erros ao criar o pedido:** cupom que deixou de valer responde 409 com o motivo, conferido **antes** do total visto, para o cliente não receber só "o total mudou".
 - **Idempotência:** o cupom entra no corpo comparado. Mesma chave com outro cupom é corpo diferente.
@@ -124,7 +131,7 @@ O campo fica só no checkout, que já exige conta. A Geladeira não muda.
 ## Seams de teste
 
 - **Unidade** (shared): cálculo, arredondamento, mínimo, frete grátis antes do desconto e normalização do código.
-- **API com banco real:** a disputa pelo último uso, um uso por conta com duas criações simultâneas, cancelado devolve o uso, restrição de valores e pedidos antigos.
+- **API com banco real:** a disputa pelo último uso, o contador ao criar, cancelar, vencer e excluir a conta (sem diminuir duas vezes), subtotal igual ao mínimo, um uso por conta com duas criações simultâneas, cancelado devolve o uso, restrição de valores e pedidos antigos.
 - **Componente:** os cinco estados do resumo; linha de desconto presente e ausente.
 - **E2E:** aplicar e finalizar.
 
@@ -148,7 +155,7 @@ A fatia 1 só vai a produção depois da migration.
 
 - Campo só no checkout; um uso por conta; percentual até 90; sem edição de cupom; textos das mensagens.
 
-Candidatos a ADR: nenhum. Contar os usos pelos pedidos, sem tabela própria, é fácil de reverter.
+Candidatos a ADR: nenhum.
 
 ## Decisões relacionadas
 
