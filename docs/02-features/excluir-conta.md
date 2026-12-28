@@ -80,11 +80,13 @@ Funcionalidade: Excluir a própria conta
   - `payment_events`: perde o pedido e mantém os identificadores do evento de pagamento. Como o pagamento é simulado, não há dado de pessoa ali.
   - **O contador de usos do cupom** ([[mvp-corte]], LB-53): não diminui quando a conta é excluída, nem pelos pedidos em andamento que a exclusão cancela. O limite total do cupom continua valendo.
 - **Cupom de novo com conta nova (risco aceito, decisão do Orchestrator, vetável):** o limite de um uso por conta olha os pedidos da conta. Quem exclui e recria a conta pode usar o cupom outra vez. Aceito por ser portfólio, sem venda real; guardar o e-mail para impedir isso contrariaria a exclusão.
-- **Prova de identidade, além de digitar "EXCLUIR":** quem pega o celular desbloqueado não pode apagar a conta.
+- **Prova de identidade, além de digitar "EXCLUIR":** para que ter o celular desbloqueado não baste para apagar a conta. Na conta sem senha a proteção é menor (ver o risco aceito).
+  - **Quem tem senha** é resposta do servidor (LB-26), nunca da lista de provedores do token.
   - **Conta com senha:** a tela pede a senha atual. O servidor do site entra de novo com ela, usando o e-mail da sessão, e a sessão nova substitui a antiga neste aparelho.
-  - **Conta só com Google** ([[mvp-corte]], LB-26): no lugar da senha, "Confirmar com o Google" refaz o login e volta à página. Se voltar com **outra** conta, a sessão atual não muda e aparece "Use a mesma conta do Google."
+  - **Conta sem senha** (entrou só com o Google, LB-26): no lugar da senha, "Confirmar com o Google" refaz o login e volta à página. Se voltar com **outra** conta, a sessão atual não muda e aparece "Use a mesma conta do Google."
+  - **Risco aceito (decisão do Orchestrator em 27/12, vetável):** se o Google já estiver aberto no aparelho, ele pode voltar sem pedir a senha. Nesse caso "Confirmar com o Google" **não prova quem segura o aparelho**. Aceito por ser portfólio, sem venda real; quem quiser mais proteção cria uma senha em Segurança.
   - **Quem decide é a API, nos dois casos:** só exclui se o último login **com credencial** tiver até 5 minutos; senão, 403 `REAUTH_REQUIRED`. Renovar a sessão não conta como login. Conferir só na tela ou só no servidor do site não basta, porque a API pode ser chamada direto.
-- **Tudo ou nada:** uma transação só. Ou tudo é apagado, ou nada muda.
+- **Tudo ou nada:** uma transação só. Ou tudo é apagado, ou nada muda. O plano B abaixo é a única exceção.
 - **Pedidos em andamento não bloqueiam.** "Aguardando pagamento", "Pago" e "Em preparo" passam antes pela regra atual de cancelamento, que solta a reserva ou devolve o estoque. "Saiu para entrega", "Entregue" e "Cancelado" são só apagados.
 - **Corrida com pedido novo:** a exclusão usa a mesma trava por cliente da criação de pedido. Um pedido simultâneo ou entra antes e é apagado, ou falha porque a conta não existe mais.
 - **Sem volta:** não há prazo de arrependimento nem recuperação. A tela diz isso e oferece antes "Baixar meus dados".
@@ -117,22 +119,32 @@ Entrada em `/conta`, na seção "Cópia dos seus dados", abaixo de "Baixar meus 
 - **Rota (proposta):** `DELETE /me/conta`. A API confere nesta ordem: token (401), existência do usuário no login (401 `ACCOUNT_NOT_FOUND`), admin (403), login recente (403 `REAUTH_REQUIRED`) e limite (429). Sucesso: 204. O código `ACCOUNT_NOT_FOUND` já existe ao criar o perfil.
 - **Conta que entrou e nunca completou o cadastro** também pode ser excluída: sem perfil, apaga só o usuário do login.
 - **Consulta de existência:** precisa de uma leitura que não apague nada e responda `ACCOUNT_NOT_FOUND`. A forma é do Back; nunca repetir a exclusão depois de uma senha recusada.
-- **Login recente:** o token do Supabase traz [`amr`, com o método e a hora do login](https://supabase.com/docs/guides/auth/jwt-fields). A proposta é usar essa hora. **A verificar:** se ela continua a mesma depois de renovar a sessão. Se mudar, não serve, e o Back propõe outra prova antes de codar.
+- **Login recente:** o token do Supabase traz [`amr`, com o método e a hora do login](https://supabase.com/docs/guides/auth/jwt-fields). A API usa essa hora. **Verificado pelo Back em 27/12, no Supabase local:** ela ficou igual em duas renovações da sessão e só mudou num login novo, então serve como prova. O teste foi com senha; **com o Google (`oauth`) falta testar**, junto com a LB-26. Não usar a hora de emissão do token (`iat`), que muda a cada renovação.
+  - **Só valem as entradas de `amr` com método `password` ou `oauth`.** Nunca o maior horário entre todos os métodos: entrar por link de e-mail (confirmação ou recuperação), por exemplo, não serve. Sem entrada válida, 403 `REAUTH_REQUIRED`.
 - **Ordem:** os pedidos primeiro, porque a ligação deles com o perfil impede apagar o perfil (`ON DELETE RESTRICT`). Endereços, Geladeira e chaves saem em cascata.
-- **Usuário do login: ponto a verificar antes de começar.** Hipótese: apagar em `auth.users` por SQL, na mesma transação, com a conexão que a API já usa. **Não testei** se esse usuário do banco tem permissão, no local nem em produção.
-  - Se tiver, não é preciso segredo novo e o tudo ou nada se mantém.
-  - Se não tiver, a saída é a chave de serviço do Supabase na API em produção, que é segredo do Diego. Nesse caso o Back para e avisa.
+- **Usuário do login, plano A (preferido):** apagar em `auth.users` por SQL, por último, na mesma transação, com a conexão que a API já usa. Sem segredo novo, e o tudo ou nada se mantém.
+  - **Local: verificado pelo Back em 27/12.** O papel do `DATABASE_URL` pode apagar em `auth.users`, e as tabelas ligadas do login saem junto.
+  - **Produção: não verificado.** Conferir com o mesmo papel da API, só leitura: `select current_user, has_table_privilege('auth.users','DELETE');`. A consulta em produção segue por ordem do Orchestrator.
+- **Usuário do login, plano B (se produção não permitir):** apagar pela Admin API do Supabase, com a chave de serviço (`SUPABASE_SERVICE_ROLE_KEY`) no ambiente da API. A chave é **segredo do Diego**: só ele cria e grava, e ela nunca vai ao site, a log ou a variável pública.
+  - A chamada fica fora da transação. **Ordem obrigatória:** primeiro a transação que apaga os dados, depois o login. Ao contrário, uma falha deixaria dados sem dono e sem ninguém que pudesse entrar para apagá-los.
+  - **Se a segunda parte falhar:** os dados já foram apagados, mas o login ainda existe. A API responde 502 `ACCOUNT_LOGIN_NOT_REMOVED` e a tela diz "Seus dados foram apagados, mas falta remover o seu login. Tente de novo." Tentar de novo só remove o login, como na conta sem perfil.
+  - "Usuário não encontrado" na Admin API vale como removido.
+- **Chave liga e desliga (flag), desligada por padrão,** na API e no site. Desligada: o link não aparece, `/conta/excluir` responde "não encontrada" e a API responde 404 sem ler nem apagar nada.
+  - Em produção, só liga quando **as duas** condições valerem: plano A confirmado em produção **ou** chave do plano B gravada pelo Diego; e texto da Privacidade aprovado e publicado.
+  - Enquanto estiver desligada, vale o pedido por e-mail e o roteiro manual do [[runbook-de-incidentes]].
 
 ## Do Diego
 
 1. **Texto da Política de Privacidade.** O item "Seus direitos" diz que o site não tem botão para excluir a conta **nem para baixar os dados**. A segunda parte **já está errada desde o #692**. Proposta: "Você pode baixar uma cópia dos seus dados e excluir a sua conta em Minha Conta. Se preferir, peça por e-mail ao responsável, abaixo, informando o e-mail da conta; respondemos em até 15 dias." Muda a data e a versão do texto.
-2. **Chave de serviço em produção**, só se a hipótese acima falhar.
+2. **Chave de serviço em produção**, só se o plano A não valer lá. Sem ela, nesse caso, o botão continua desligado.
 
-O botão de excluir entra no ar junto com o texto novo.
+O código pode ir para a `main` antes, com a flag desligada. O botão liga junto com o texto novo.
 
 ## Seams de teste
 
-- **API com banco real:** nada resta em nenhuma tabela, outra conta intacta, estoque devolvido por status, falha no meio desfaz tudo, pedido simultâneo, 401, `ACCOUNT_NOT_FOUND`, `REAUTH_REQUIRED` com login antigo e com sessão só renovada, contador do cupom intacto, e perfil que não renasce com o acesso antigo.
+- **API com banco real:** nada resta em nenhuma tabela, outra conta intacta, estoque devolvido por status, falha no meio desfaz tudo, pedido simultâneo, 401, `ACCOUNT_NOT_FOUND`, `REAUTH_REQUIRED` com login antigo e com método que não vale, mesmo recente, contador do cupom intacto, e perfil que não renasce com o acesso antigo.
+- **Sessão só renovada dá 403 `REAUTH_REQUIRED`:** este teste roda contra o **Supabase local de verdade** (entrar, passar da janela, renovar e tentar), não com token fabricado, que só provaria a nossa suposição. A janela é configurável no teste, para não esperar 5 minutos.
+- **Flag:** desligada, sem link, página e rota não encontradas, nada apagado. **Plano B:** falha na Admin API depois da transação, nova tentativa e "não encontrado" como sucesso.
 - **Servidor do site:** senha errada não chama a exclusão; resposta perdida nos dois finais; 401 comum e 404 nunca viram "concluído"; volta do Google com outra conta.
 - **Componente:** os quatro estados e o toque duplo.
 - **E2E:** excluir, não conseguir entrar e recriar com o mesmo e-mail.
@@ -141,7 +153,7 @@ O botão de excluir entra no ar junto com o texto novo.
 
 | # | Dono | O que entrega |
 | --- | --- | --- |
-| 1 | Back | Verificação do login e a rota |
+| 1 | Back | Conferir a permissão em produção (com ordem do Orchestrator) e a rota, atrás da flag |
 | 2 | Front | `/conta/excluir`, a entrada na Conta e a limpeza local |
 | 3 | Front | Texto legal, depois de aprovado pelo Diego |
 
@@ -152,7 +164,7 @@ O botão de excluir entra no ar junto com o texto novo.
 ## Decisões vetáveis
 
 - Apagar os pedidos em vez de anonimizar. Efeito: eles somem também das contagens e do faturamento do admin.
-- Janela de 5 minutos para o login recente.
+- Janela de 5 minutos para o login recente e o risco aceito na conta só com Google.
 - Contador do cupom que não diminui e o risco de reusar cupom com conta nova.
 
 Candidatos a ADR: apagar os pedidos junto com a conta (irreversível, surpreende quem vê a loja perder pedidos e tem alternativa real). O Back escreve o rascunho no PR da rota.
