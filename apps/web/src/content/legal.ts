@@ -56,7 +56,8 @@ export const PRIVACIDADE: SecaoLegal[] = [
   },
   {
     titulo: "Cookies.",
-    texto: "Usamos cookies necessários: a confirmação de maioridade (30 dias) e a sessão da conta.",
+    texto:
+      "Usamos só o necessário para o site funcionar: lembrar que você confirmou ter 18 anos, manter você na conta (inclusive se escolher continuar conectado) ou navegando como convidado, guardar a sua Geladeira neste aparelho e as escolhas do pedido enquanto você finaliza. Não usamos cookies de publicidade nem de medição.",
   },
   {
     titulo: "Seus direitos.",
