@@ -171,6 +171,8 @@ export type {
 } from "./admin/pedidos.js";
 export { resumoDoAdminSchema } from "./admin/resumo.js";
 export type { ResumoDoAdmin } from "./admin/resumo.js";
+export { consultaDeNumerosSchema, numerosDoAdminSchema } from "./admin/numeros.js";
+export type { ConsultaDeNumeros, NumerosDoAdmin } from "./admin/numeros.js";
 export {
   consultaDoHistoricoSchema,
   estoqueBaixoNoAdmin,
