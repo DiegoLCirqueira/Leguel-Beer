@@ -75,6 +75,16 @@ describe("/conta (Conta rica)", () => {
     await expect(Conta()).rejects.toThrow("REDIRECT:/entrar?retorno=%2Fconta");
   });
 
+  it("mostra no avatar a arte do lúpulo de cartola, decorativa e sem deslocar a saudação", async () => {
+    const { container } = render(await Conta());
+
+    const avatar = container.querySelector('img[src*="lupulo-cartola"]');
+    expect(avatar).toHaveAttribute("alt", "");
+    expect(avatar).toHaveAttribute("width", "166");
+    expect(avatar).toHaveAttribute("height", "240");
+    expect(avatar?.parentElement).toHaveClass("size-20", "rounded-full", "border-primaria");
+  });
+
   it("mostra o título, a saudação com o primeiro nome e o texto de apoio", async () => {
     render(await Conta());
 
