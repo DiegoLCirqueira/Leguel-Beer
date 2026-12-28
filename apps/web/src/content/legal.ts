@@ -61,7 +61,7 @@ export const PRIVACIDADE: SecaoLegal[] = [
   {
     titulo: "Seus direitos.",
     texto:
-      "Pela Lei Geral de Proteção de Dados (LGPD), você pode pedir acesso, correção ou exclusão dos seus dados, inclusive a exclusão da conta e uma cópia dos seus dados. O site ainda não tem botão para excluir a conta nem para baixar os dados: o pedido é feito por e-mail ao responsável, abaixo, informando o e-mail da conta, e respondemos em até 15 dias.",
+      'Pela Lei Geral de Proteção de Dados (LGPD), você pode pedir acesso, correção ou exclusão dos seus dados, inclusive a exclusão da conta e uma cópia dos seus dados. O site ainda não tem botão para excluir a conta: o pedido é feito por e-mail ao responsável, abaixo, informando o e-mail da conta, e respondemos em até 15 dias. A cópia dos seus dados você também pode baixar em "Minha Conta", no botão "Baixar meus dados".',
   },
   {
     titulo: "Por quanto tempo guardamos.",
