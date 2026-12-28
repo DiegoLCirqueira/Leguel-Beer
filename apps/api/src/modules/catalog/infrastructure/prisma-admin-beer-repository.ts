@@ -148,8 +148,9 @@ export class PrismaAdminBeerRepository implements AdminBeerRepository {
           previousPriceCents: input.precoAnteriorCentavos ?? null,
           description: input.descricao ?? null,
           tastingNotes: input.notasDeSabor ?? null,
-          ingredients: input.ingredientes ?? null,
-          pairing: input.harmonizacao ?? null,
+          // Ausente mantém o texto gravado (o Prisma ignora `undefined`).
+          ingredients: input.ingredientes,
+          pairing: input.harmonizacao,
           featured: input.destaque,
           active: input.ativa,
           minStock: input.estoqueMinimo,
