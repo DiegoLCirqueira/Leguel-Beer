@@ -116,3 +116,63 @@ describe("FormularioDeCerveja: categorias indisponíveis", () => {
     expect(screen.queryByRole("link", { name: "Tentar de novo" })).toBeNull();
   });
 });
+
+describe("FormularioDeCerveja: textos das abas da ficha (LB-43)", () => {
+  const salvar = () => userEvent.click(screen.getByRole("button", { name: "Salvar produto" }));
+  const ingredientes = () => screen.getByLabelText("Ingredientes (opcional)");
+  const harmonizacao = () => screen.getByLabelText("Harmonização (opcional)");
+  const comTextos = { ...cerveja, ingredientes: "Malte e lúpulo.", harmonizacao: "Queijos." };
+
+  it("na edição, mostra os textos gravados, com limite de 500, e os envia", async () => {
+    editar.mockResolvedValue({ tipo: "ok" });
+    render(<FormularioDeCerveja categorias={categorias} cerveja={comTextos} />);
+
+    expect(ingredientes()).toHaveValue("Malte e lúpulo.");
+    expect(harmonizacao()).toHaveValue("Queijos.");
+    expect(ingredientes()).toHaveAttribute("maxlength", "500");
+    expect(harmonizacao()).toHaveAttribute("maxlength", "500");
+    await salvar();
+
+    expect(editar).toHaveBeenCalledWith(
+      "c1",
+      expect.objectContaining({ ingredientes: "Malte e lúpulo.", harmonizacao: "Queijos." }),
+    );
+  });
+
+  it("apagar um texto envia null, para a API limpar, e não omite o campo", async () => {
+    editar.mockResolvedValue({ tipo: "ok" });
+    render(<FormularioDeCerveja categorias={categorias} cerveja={comTextos} />);
+
+    await userEvent.clear(ingredientes());
+    await userEvent.clear(harmonizacao());
+    await userEvent.type(harmonizacao(), "   ");
+    await salvar();
+
+    expect(editar).toHaveBeenCalledWith(
+      "c1",
+      expect.objectContaining({ ingredientes: null, harmonizacao: null }),
+    );
+  });
+
+  it("no cadastro, envia o que foi digitado e o vazio fica sem valor", async () => {
+    criar.mockResolvedValue({ tipo: "ok", id: "c2" });
+    render(<FormularioDeCerveja categorias={categorias} />);
+    const digitar = (rotulo: RegExp, valor: string) =>
+      userEvent.type(screen.getByLabelText(rotulo), valor);
+
+    await digitar(/^Nome/, "Nova");
+    await userEvent.selectOptions(screen.getByLabelText(/^Categoria/), "ipa");
+    await digitar(/^Estilo/, "IPA");
+    await digitar(/^Preço \(R\$\)/, "20");
+    await digitar(/^Volume/, "500");
+    await digitar(/^Teor/, "5");
+    await digitar(/^IBU/, "40");
+    await digitar(/^Estoque inicial/, "10");
+    await userEvent.type(ingredientes(), " Malte. ");
+    await salvar();
+
+    const enviado = criar.mock.calls[0]?.[0];
+    expect(enviado?.ingredientes).toBe("Malte.");
+    expect(enviado?.harmonizacao).toBeUndefined();
+  });
+});
