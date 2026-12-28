@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { Abas } from "./index";
@@ -56,5 +56,32 @@ describe("Abas", () => {
     // Só a aba escolhida entra na ordem do Tab: o próximo Tab vai ao painel.
     await userEvent.tab();
     expect(painel()).toHaveFocus();
+  });
+
+  it("a tecla usada pelas abas não rola a página (preventDefault)", () => {
+    render(<Abas rotulo="Sobre" itens={itens} />);
+
+    for (const key of ["ArrowRight", "ArrowLeft", "End", "Home"]) {
+      // fireEvent devolve false quando o evento foi cancelado.
+      expect(fireEvent.keyDown(screen.getByRole("tab", { selected: true }), { key })).toBe(false);
+    }
+  });
+
+  it.each(["altKey", "metaKey", "ctrlKey", "shiftKey"])(
+    "com %s a tecla fica com o navegador (voltar, por exemplo)",
+    (modificador) => {
+      render(<Abas rotulo="Sobre" itens={itens} />);
+
+      for (const key of ["ArrowLeft", "ArrowRight", "Home", "End"]) {
+        expect(fireEvent.keyDown(aba("Descrição"), { key, [modificador]: true })).toBe(true);
+      }
+      expect(aba("Descrição")).toHaveAttribute("aria-selected", "true");
+    },
+  );
+
+  it("o painel preserva as linhas digitadas e quebra palavra longa", () => {
+    render(<Abas rotulo="Sobre" itens={itens} />);
+
+    expect(painel()).toHaveClass("whitespace-pre-line", "break-words");
   });
 });
