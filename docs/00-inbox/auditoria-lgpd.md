@@ -81,7 +81,9 @@ Legenda de dono: **Diego** = texto legal ou dado pessoal (só ele muda); **Back/
 | `lb_acesso`, `lb_renovacao` | cookie | Sessão de quem entrou | Até fechar o navegador, ou 30 dias com "Manter-me conectado" |
 | `lb_manter` | cookie | Lembrar essa escolha | Igual à sessão |
 | `leguele_convidado` | cookie | Navegar sem conta | Até fechar o navegador |
-| `lb:geladeira` e uma chave de pendência | armazenamento local | Geladeira neste aparelho | Até limpar ou sair da conta |
+| `lb:geladeira` | armazenamento local | Geladeira neste aparelho | Até sair da conta ou limpar o navegador |
+| `lb:geladeira-pendente` | armazenamento local | Marca de que falta enviar a Geladeira à conta | Até enviar, sair da conta ou limpar o navegador |
+| `lb:geladeira-da-conta` | armazenamento local | Marca de que esta Geladeira já foi da conta; não identifica a pessoa | Até o site desligar a marca ou limpar o navegador |
 | `lb:checkout` | armazenamento da aba | Modo de entrega, endereço escolhido e forma de pagamento | Até fechar a aba |
 
 Não encontrei no código analytics, pixel, anúncio nem script de terceiros.
