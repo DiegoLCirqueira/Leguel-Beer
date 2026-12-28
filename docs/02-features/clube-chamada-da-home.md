@@ -1,5 +1,5 @@
 ---
-status: rascunho
+status: pronto
 modulo: catalogo
 card-notion: LB-39
 prioridade: P2
@@ -11,69 +11,94 @@ tags:
 
 # Chamada do Clube na home (LB-39)
 
-> [!warning] Rascunho vetável: o Spec não decide produto
-> Escrito a pedido do Orchestrator (27/12) só para o Diego ver as opções. O Clube é **produto e marca do Diego** (itens 1 e 2 de "Decisões que são do Diego"). Nada aqui entra em código sem o Orchestrator aplicar uma opção como decisão vetável. Conferido contra a `main` com `rg` em 27/12.
+> [!info] Opção B aplicada (27/12), vetável pelo Diego
+> O Orchestrator mandou seguir com a **opção B** deste rascunho: "Em breve" neutro, sem promessa e sem link. O Clube em si (planos, preço, assinatura) continua Pós-MVP ([[mvp-corte]], épico E14). As opções descartadas estão no fim.
 
-## O que existe hoje (conferido)
+## História de usuário
 
-- **Código:** nenhuma ocorrência de "Clube" em `apps/web/src`, `apps/api/src` ou no schema do Prisma. Não há tabela de plano, assinatura ou cobrança recorrente.
-- **Visão do produto** ([[visao]]): o Clube é uma **assinatura** com planos **Mensal, Trimestral e Semestral**, frete grátis e kit do assinante. A própria visão deixa pendente: "vantagens e % de desconto de cada plano do Clube".
-- **Corte** ([[mvp-corte]]): o épico E14 (Clube, 11 cards, 40 pontos) é **Pós-MVP**. O **LB-39** (esta chamada, 1 ponto) está no milestone MVP+, mas o corte justifica a exclusão do MVP com "O Clube é Pós-MVP": a chamada **anuncia algo que o épico ainda não entrega**.
-- **Specs:** [[home-topo]], [[destaques-home]], [[catalogo]] e [[conta]] listam o banner e a chamada do Clube como **fora de escopo**.
-- **Arte:** `Imagens/figma/telas/10-clube-do-leguele.png` (design, **não abri a imagem**), `banner-clube-mobile.webp` e `banner-clube-desktop.webp`, e `clube-caixa.png`, todos fora do repositório. Não sei o que os textos da arte prometem; o nome sugere divulgação do Clube.
-- **Contexto do projeto:** é um projeto de portfólio, sem venda real; **não há pagamento nem assinatura recorrente** ([[ADR-024-fluxo-direto-a-pagamento-confirmado]]).
+- **Como** visitante na home
+- **Quero** saber que a Leguelé prepara um clube
+- **Para** conhecer a novidade sem ser levado a algo que ainda não existe
 
-## Opções para o Diego (a recomendada é só uma sugestão do Spec)
-
-| Opção | O que a home mostra | Custo e risco |
-| --- | --- | --- |
-| **A. Não fazer agora** | nada | zero; o card LB-39 espera o épico do Clube |
-| **B. "Em breve" neutro (sugestão do Spec)** | um cartão pequeno "Clube do Leguelé: em breve", **sem preço, sem desconto, sem lista de benefícios, sem botão que leve a lugar nenhum** | 1 ponto; só texto e, se o Diego quiser, a arte; **não promete nada que a visão deixou em aberto** |
-| **C. Chamada com benefícios** (frete grátis, kit, planos) | cartão com a arte e os benefícios da visão | **promete o que ainda não existe e cujas regras estão em aberto**; **não recomendado** |
-| **D. "Em breve" com lista de espera** (e-mail) | como B, com um campo | **coleta dado pessoal (LGPD)** e exige guardar e tratar o e-mail: item 7 do Diego; **não recomendado** para o portfólio |
-
-> [!info] Por que sugiro B
-> É a única que mostra a direção do produto sem afirmar planos, preços ou benefícios (que a visão deixa em aberto) e sem tratar dado pessoal. Se o Diego preferir não anunciar nada antes do épico, **A** é igualmente válida. A escolha é dele.
-
-## Cenários (só da opção B, se escolhida)
+## Cenários
 
 ```gherkin
 # language: pt
 Funcionalidade: Chamada "Em breve" do Clube na home
 
   Cenário: Ver a chamada
-    Dado que estou na home
-    Então vejo um cartão "Clube do Leguelé: em breve"
-    E o cartão não tem preço, desconto, lista de benefícios nem link
+    Dado que abro a home num celular de 390 x 844
+    Então vejo "Clube do Leguelé" com o selo "Em breve"
+    E não vejo preço, plano, desconto, benefício nem data
 
-  Cenário: Leitor de tela
-    Então o cartão é um bloco de texto simples (sem role de alerta nem de status)
+  Cenário: A chamada não é tocável
+    Quando toco na chamada ou navego pela home com o teclado
+    Então nada acontece e a chamada não recebe foco
+
+  Esquema do Cenário: A home continua cabendo na primeira tela
+    Dado que abro a home num celular de <tela> com destaques
+    Então a chamada e a faixa "Direto de Maceió/AL" ficam inteiras acima da barra de abas
+    E a página não rola na vertical por causa da chamada
+
+    Exemplos:
+      | tela      |
+      | 390 x 844 |
+      | 412 x 915 |
+
+  Cenário: Tela baixa
+    Dado que abro a home num celular de 360 x 640
+    Então a chamada não aparece
+    E a altura da página é a mesma de antes da chamada
 
   Cenário: Home sem destaques
-    Dado que não há cervejas em destaque
-    Então a chamada continua visível e a home não vira tela vazia
+    Dado que nenhuma cerveja ativa está em destaque
+    Quando abro a home num celular de 390 x 844
+    Então a chamada continua visível
 ```
 
-## Regras de negócio (opção B)
+## Regras de negócio
 
-- Nenhuma chamada à API e nenhum dado do cliente: é conteúdo estático.
-- O texto ("Clube do Leguelé: em breve") é **marca e vetável**; este é o mais neutro possível, não uma decisão.
-- Sai da home no dia em que o épico do Clube for planejado; não cria rota `/clube`.
+- **Texto exato:** "Clube do Leguelé" (o nome da tela de design) e o selo "Em breve". Nada mais. É marca, vetável pelo Diego.
+- **Sem link, sem botão, sem foco, sem rota `/clube`** e sem parecer clicável (sem seta, sem cursor de mão). Texto simples, sem `role="status"` nem `role="alert"`.
+- **Lugar:** uma linha entre os destaques e a faixa de confiança.
+- **Altura:** uma linha só, com até 32 px. O espaço sai do herói, que é flexível; o herói não fica menor que o mínimo atual (`min-h-[13.5rem]`).
+- **Telas com menos de 800 px de altura:** a chamada some por CSS. Nelas a home não tem folga, e esconder é melhor do que empurrar os destaques. O limite de 800 px é ponto de partida: o Front ajusta medindo, desde que os cenários de tamanho passem.
+- Conteúdo estático: sem chamada à API e sem dado do cliente.
+- Sai da home, ou muda, quando o épico do Clube for planejado.
 
-## O que falta fazer (se B)
+> [!warning] Não medido
+> Não medi se 32 px cabem em 390 x 844. Se o herói já estiver no mínimo nessa tela, o Front reduz os espaços entre os blocos; se ainda assim não couber, para e avisa o Orchestrator, em vez de deixar a home rolar.
 
-| Parte | O que | Tamanho |
-| --- | --- | --- |
-| Decisão | o Diego escolhe A, B, C ou D e o texto | decisão |
-| Web | cartão no `ui` e uso na home (vitrine em `/dev/tokens`); conferir que a home não passa a rolar | pequeno |
-| Doc | atualizar [[home-topo]] e [[destaques-home]] (hoje listam o Clube como fora) | pequeno |
+## Referência visual
 
-Total do card: 1 ponto (LB-39). **Depende do Diego:** tudo (produto e marca).
+`Imagens/figma/telas/10-clube-do-leguele.png` (fora do repositório; imagem aberta em 27/12). **Vale só:** o nome "Clube do Leguelé", a **coroa** em contorno verde-limão e o fio claro em volta do cartão, com os tokens de `globals.css`.
+
+**Não vale, porque promete o que não existe:** os planos Mensal (R$ 39,90), Trimestral (R$ 109,90) e Anual (R$ 379,90), "Assinar agora", "Quero assinar", "Benefícios exclusivos!", os seis benefícios (descontos, frete grátis, acesso antecipado, edições limitadas, pontos e conteúdos) e a barra com "Mix & Match" e "Carrinho". O desenho ainda diverge da [[visao]], que fala em plano **Semestral**, não Anual: fica para o épico.
+
+## Seams de teste
+
+- **Componente** (Vitest): mostra os dois textos; não tem link, botão nem `tabindex`; axe sem violação.
+- **E2E:** estende os testes de `home-destaques.spec.ts` que já medem 390 x 844 e 412 x 915 contra a barra de abas; acrescenta 360 x 640 sem a chamada.
+
+## Fatia
+
+| Dono | O que entrega |
+| --- | --- |
+| Front | Componente em `components/ui`, com vitrine em `/dev/tokens`, e o uso na home (1 ponto) |
 
 ## Fora de escopo
 
-- Qualquer tela, plano, preço, assinatura, pagamento recorrente ou lista de espera do Clube (épico E14, Pós-MVP).
-- Banner do Clube e arte `clube-caixa` (marca; ver [[banner-da-home]]).
+- Tela, planos, preço, assinatura e cobrança do Clube (E14, Pós-MVP).
+- Lista de espera por e-mail: coleta dado pessoal.
+- Banner com a arte do Clube ([[banner-da-home]]).
+
+## Opções descartadas
+
+- **A. Não fazer agora:** válida, mas o Orchestrator pediu a chamada.
+- **C. Chamada com benefícios:** promete regras que a [[visao]] deixa em aberto.
+- **D. "Em breve" com lista de espera:** exige guardar e tratar e-mail (LGPD).
+
+Candidatos a ADR: nenhum.
 
 ## Decisões relacionadas
 

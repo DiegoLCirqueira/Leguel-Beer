@@ -85,7 +85,7 @@ Funcionalidade: Topo da home
 
 ## Fora de escopo
 
-- Banner rotativo (LB-32, MVP+), banner do Clube, coração de favoritar. A **busca** (LB-37) mora no catálogo, não na home: [[busca-no-catalogo]].
+- Banner rotativo (LB-32, MVP+), banner do Clube (a chamada "Em breve", de uma linha, está em [[clube-chamada-da-home]]), coração de favoritar. A **busca** (LB-37) mora no catálogo, não na home: [[busca-no-catalogo]].
 - Seção de destaques e seus cards: [[destaques-home]].
 
 ## Seams de teste
