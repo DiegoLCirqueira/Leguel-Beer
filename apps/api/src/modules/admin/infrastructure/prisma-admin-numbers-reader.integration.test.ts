@@ -104,9 +104,10 @@ describe("PrismaAdminNumbersReader (banco real)", () => {
     expect(counts(month.byStatus)).toContainEqual(["entregue", 0]);
   });
 
-  const beer = (name: string, active = true) =>
+  const beer = (name: string, active = true, id?: string) =>
     prisma.beer.create({
       data: {
+        ...(id ? { id } : {}),
         slug: `b${(seq += 1)}`,
         name,
         style: "IPA",
@@ -129,8 +130,13 @@ describe("PrismaAdminNumbersReader (banco real)", () => {
       ["Avermelhou", 7],
     ];
     const ids = new Map<string, string>();
+    // No empate em 7, o id vai contra o nome: sem o desempate pelo nome, Cupuaçu viria antes.
+    const fixedIds: Record<string, string> = {
+      "Cupuaçu Ale": "00000000-0000-4000-8000-000000000001",
+      Avermelhou: "00000000-0000-4000-8000-000000000002",
+    };
     for (const [name, quantity] of sold) {
-      const { id } = await beer(name, name !== "Umbu Gose");
+      const { id } = await beer(name, name !== "Umbu Gose", fixedIds[name]);
       ids.set(name, id);
       await order("PAID", "2026-12-26T14:00:00Z", [{ beerId: id, quantity }]);
     }
