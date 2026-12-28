@@ -1,7 +1,7 @@
 ---
 tipo: auditoria
 status: aguardando o Diego
-atualizado: 2026-12-16
+atualizado: 2026-12-27
 tags:
   - inbox
   - lgpd
@@ -60,7 +60,7 @@ Legenda de dono: **Diego** = texto legal ou dado pessoal (só ele muda); **Back/
 | 9 | **Aceite versionado, mas sem novo aceite** quando o texto muda (decisão de 12/11, [[checkout]]): a data de "última atualização" muda e a versão vai ao `LEGAL_VERSIONS`. Quem aceitou a versão antiga não é avisado. | Baixa | Manter a decisão atual; registrar na entrega que as versões aceitas ficam guardadas por conta (`terms_version`, `privacy_version`). | Spec (nota) |
 | 10 | **Menor de 18 anos:** a data de nascimento de menor é **guardada** como dado mínimo da trava (decisão do Diego em 12/11, art. 14 da LGPD). Não aparece na Privacidade (lacuna 1). | Baixa | Resolver junto da lacuna 1: dizer que, se a data indicar menos de 18, a conta não é liberada. Excluir a conta de menor é o caso mais forte para a lacuna 3. | **Diego** |
 | 11 | **Contato do responsável é um e-mail pessoal no código** (`legal.ts`). Está público de propósito (a LGPD pede canal), mas fica no histórico. | Informativa | Manter; se o Diego preferir um endereço próprio do projeto, é troca de texto legal. | **Diego** |
-| 12 | **Cookies:** o texto cita maioridade e sessão. O navegador também guarda a Geladeira (armazenamento local, citado em "dados que coletamos"). Sem banner, coerente com [[termos-privacidade]] (só necessários). | Sem lacuna | Nada a fazer. | n/a |
+| 12 | **Cookies:** o texto cita maioridade e sessão. O navegador também guarda a Geladeira (armazenamento local, citado em "dados que coletamos"). Sem banner, coerente com [[termos-privacidade]] (só necessários). | Baixa (revista em 27/12) | Sem banner; completar o texto. Ver "Cookies: parecer mínimo". | **Diego** (texto) |
 
 ## 4. Proposta para o Diego (decisões)
 
@@ -68,6 +68,43 @@ Legenda de dono: **Diego** = texto legal ou dado pessoal (só ele muda); **Back/
 2. **Excluir conta e exportar dados** (lacuna 3): **A (recomendada)** deixar para depois e informar o canal por e-mail; **B** implementar antes de 23/12 (esforço grande e risco de última hora).
 3. **Prazo de resposta** a pedidos de direitos (lacuna 4): o Diego escolhe o número.
 4. **Retenção ao desligar o site** (lacuna 5): apagar tudo no desligamento (recomendada) ou manter por um prazo.
+
+## Cookies: parecer mínimo (LB-21, 27/12)
+
+**Conclusão: não precisa de banner nem de tela de preferências.** O site só guarda o necessário para funcionar. Falta apenas completar o texto "Cookies" da Privacidade, que é do Diego. Não há código a fazer.
+
+### O que o navegador guarda hoje
+
+| Nome | Tipo | Para quê | Duração |
+| --- | --- | --- | --- |
+| `leguele_maioridade` | cookie | Lembrar a confirmação de 18 anos | 30 dias |
+| `lb_acesso`, `lb_renovacao` | cookie | Sessão de quem entrou | Até fechar o navegador, ou 30 dias com "Manter-me conectado" |
+| `lb_manter` | cookie | Lembrar essa escolha | Igual à sessão |
+| `leguele_convidado` | cookie | Navegar sem conta | Até fechar o navegador |
+| `lb:geladeira` e uma chave de pendência | armazenamento local | Geladeira neste aparelho | Até limpar ou sair da conta |
+| `lb:checkout` | armazenamento da aba | Modo de entrega, endereço escolhido e forma de pagamento | Até fechar a aba |
+
+Não encontrei no código analytics, pixel, anúncio nem script de terceiros.
+
+### Por que sem banner
+
+- Uma **minuta** do guia de cookies da ANPD, que li dentro do [processo 00261.000313/2022-19](https://www.gov.br/anpd/pt-br/centrais-de-conteudo/materiais-educativos-e-publicacoes/processo-guia-orientativo-cookies-e-protecao-de-dados-pessoais.pdf), diz que não é apropriado pedir consentimento para cookies estritamente necessários (item 29). O exemplo dela de uso necessário é uma livraria online que usa cookies para login, pagamento e carrinho, o nosso caso.
+- A mesma minuta pede **informação clara**, em destaque e fácil de achar, e avisa que informar **só** na Política de Privacidade "pode não ser suficiente". No exemplo da livraria há um banner que apenas informa.
+- **Risco aceito:** ficamos só com a Política, ligada no rodapé e no cadastro. Se o Diego quiser cobrir esse ponto, basta uma linha informativa na tela de maioridade, sem botão de aceitar.
+
+> [!warning] Limites deste parecer
+> Li a minuta, não a versão final publicada do guia, e não confirmei se os trechos ficaram iguais. Não é revisão jurídica.
+
+### Texto proposto para o Diego
+
+> **Cookies.** Usamos só o necessário para o site funcionar: lembrar que você confirmou ter 18 anos, manter você na conta (inclusive se escolher continuar conectado) ou navegando como convidado, guardar a sua Geladeira neste aparelho e as escolhas do pedido enquanto você finaliza. Não usamos cookies de publicidade nem de medição.
+
+Muda a data e a versão da Política. Convém entrar no mesmo PR do texto de exclusão de conta.
+
+### Quando rever
+
+- Entrar analytics, pixel, mapa ou vídeo incorporado: aí o consentimento volta à mesa **antes** de ligar.
+- Entrar login social: ele cria um cookie temporário de segurança, também necessário. Basta uma linha no texto.
 
 ## 5. Fora desta auditoria
 
