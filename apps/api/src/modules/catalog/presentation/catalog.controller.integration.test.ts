@@ -390,6 +390,23 @@ describe("GET /catalogo (banco real)", () => {
     });
   });
 
+  it("o detalhe devolve ingredientes e harmonização, nulos quando não há texto (LB-43)", async () => {
+    await addBeer("ipa", "com-textos", {
+      ingredients: "Água, malte e lúpulo.",
+      pairing: "Carnes grelhadas.",
+    });
+    await addBeer("ipa", "sem-textos");
+
+    const com = cervejaDetalheSchema.parse((await getDetalhe("com-textos")).body);
+    const sem = cervejaDetalheSchema.parse((await getDetalhe("sem-textos")).body);
+
+    expect(com).toMatchObject({
+      ingredientes: "Água, malte e lúpulo.",
+      harmonizacao: "Carnes grelhadas.",
+    });
+    expect(sem).toMatchObject({ ingredientes: null, harmonizacao: null });
+  });
+
   it("sem preço anterior, ou com anterior igual ao atual, não há desconto; sem descrição, descricao é nula", async () => {
     await addBeer("ipa", "sem-anterior");
     await addBeer("ipa", "anterior-igual", { priceCents: 3200, previousPriceCents: 3200 });
