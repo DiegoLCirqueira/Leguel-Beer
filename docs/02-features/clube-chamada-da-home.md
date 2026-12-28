@@ -27,32 +27,33 @@ tags:
 Funcionalidade: Chamada "Em breve" do Clube na home
 
   Cenário: Ver a chamada
-    Dado que abro a home num celular de 390 x 844
+    Dado que abro a home num celular de 412 x 915
     Então vejo "Clube do Leguelé" com o selo "Em breve"
     E não vejo preço, plano, desconto, benefício nem data
 
   Cenário: A chamada não é tocável
+    Dado que abro a home num celular de 412 x 915
     Quando toco na chamada ou navego pela home com o teclado
     Então nada acontece e a chamada não recebe foco
 
-  Esquema do Cenário: A home continua cabendo na primeira tela
-    Dado que abro a home num celular de <tela> com destaques
+  Cenário: A home continua cabendo na primeira tela
+    Dado que abro a home num celular de 412 x 915 com destaques
     Então a chamada e a faixa "Direto de Maceió/AL" ficam inteiras acima da barra de abas
     E a página não rola na vertical por causa da chamada
+
+  Esquema do Cenário: Telas com menos de 880 px de altura
+    Dado que abro a home num celular de <tela>
+    Então a chamada não aparece
+    E a home fica igual à de antes da chamada, com a mesma altura
 
     Exemplos:
       | tela      |
       | 390 x 844 |
-      | 412 x 915 |
-
-  Cenário: Tela baixa
-    Dado que abro a home num celular de 360 x 640
-    Então a chamada não aparece
-    E a altura da página é a mesma de antes da chamada
+      | 360 x 640 |
 
   Cenário: Home sem destaques
     Dado que nenhuma cerveja ativa está em destaque
-    Quando abro a home num celular de 390 x 844
+    Quando abro a home num celular de 412 x 915
     Então a chamada continua visível
 ```
 
@@ -62,12 +63,13 @@ Funcionalidade: Chamada "Em breve" do Clube na home
 - **Sem link, sem botão, sem foco, sem rota `/clube`** e sem parecer clicável (sem seta, sem cursor de mão). Texto simples, sem `role="status"` nem `role="alert"`.
 - **Lugar:** uma linha entre os destaques e a faixa de confiança.
 - **Altura:** uma linha só, com até 32 px. O espaço sai do herói, que é flexível; o herói não fica menor que o mínimo atual (`min-h-[13.5rem]`).
-- **Telas com menos de 800 px de altura:** a chamada some por CSS. Nelas a home não tem folga, e esconder é melhor do que empurrar os destaques. O limite de 800 px é ponto de partida: o Front ajusta medindo, desde que os cenários de tamanho passem.
+- **Só aparece com 880 px de altura ou mais** (decisão do Orchestrator em 27/12, vetável). Abaixo disso some por CSS, sem ocupar espaço e sem ser lida pelo leitor de tela. Vale a altura **visível** do navegador: num celular grande, as barras do navegador podem deixá-la abaixo de 880 px e esconder a chamada.
+  - **Por quê:** a home tem o compromisso de caber na primeira tela. Medido com os dados reais do seed, em 390 x 844 sobram só cerca de 3 px, e a chamada precisa de até 32 px.
 - Conteúdo estático: sem chamada à API e sem dado do cliente.
 - Sai da home, ou muda, quando o épico do Clube for planejado.
 
-> [!warning] Não medido
-> Não medi se 32 px cabem em 390 x 844. Se o herói já estiver no mínimo nessa tela, o Front reduz os espaços entre os blocos; se ainda assim não couber, para e avisa o Orchestrator, em vez de deixar a home rolar.
+> [!question] Alternativa que fica com o Diego
+> Aceitar que a home **role** e mostrar a chamada em **todo** celular. Ganho: mais gente vê o Clube. Custo: a home deixa de caber na primeira tela em aparelhos como o de 390 x 844, e os testes que garantem isso mudam. **Recomendada: manter como está**, porque a chamada só anuncia algo que ainda não existe.
 
 ## Referência visual
 
@@ -78,7 +80,7 @@ Funcionalidade: Chamada "Em breve" do Clube na home
 ## Seams de teste
 
 - **Componente** (Vitest): mostra os dois textos; não tem link, botão nem `tabindex`; axe sem violação.
-- **E2E:** estende os testes de `home-destaques.spec.ts` que já medem 390 x 844 e 412 x 915 contra a barra de abas; acrescenta 360 x 640 sem a chamada.
+- **E2E:** em 412 x 915, a chamada aparece e tudo cabe acima da barra de abas (estende `home-destaques.spec.ts`); em 390 x 844 e 360 x 640, a chamada não aparece e os testes atuais seguem sem mudança; no limite, 879 px esconde e 880 px mostra.
 
 ## Fatia
 
