@@ -153,6 +153,37 @@ Todas as rotas exigem `Authorization: Bearer` de uma conta admin (sem token 401,
 - Cancelar em aguardando libera a reserva (sem movimento de estoque); em pago ou em preparo devolve o físico e grava o movimento `CANCELLATION`. A Geladeira do cliente não é restaurada.
 - Escritas: 30 por conta por minuto (429). Os logs guardam só o id e o tipo do erro.
 
+## Catálogo público (`GET /catalogo`)
+
+Sem login. Os filtros vêm na URL e o valor inválido é **ignorado** (volta ao padrão), nunca rejeitado (spec `docs/02-features/catalogo.md`); o contrato é `catalogoQuerySchema` em `@leguele/shared` (`catalogo/query.ts`).
+
+| Parâmetro     | Valor                                                                 |
+| ------------- | --------------------------------------------------------------------- |
+| `categoria`   | slug da categoria                                                     |
+| `teor`, `ibu`, `preco` | id da faixa (`faixasDeFiltro`)                               |
+| `busca`       | texto livre, 2 a 60 letras (LB-37): todas as palavras, sem acento nem maiúsculas, em nome, estilo, categoria, descrição e notas de sabor; filtra em memória, sem índice nem migration |
+| `disponiveis` | `true` mostra só quem tem estoque (estoque menos reservas válidas)   |
+| `ordem`       | `relevancia` (padrão), `menor-preco`, `maior-preco`, `mais-novas`     |
+
+`GET /catalogo/:slug` devolve o detalhe da cerveja ativa (404 se inativa ou inexistente).
+
+## Categorias do admin (`/admin/categorias`)
+
+Só admin (sem token 401, cliente 403). Corpos e respostas: `admin/categoria.ts` em `@leguele/shared`; sem migration (LB-74).
+
+| Rota                          | Efeito                                                                                                      |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `GET /admin/categorias`       | Lista por ordem, com `totalDeCervejas` e `cervejasAtivas` de cada uma                                       |
+| `POST /admin/categorias`      | `{ nome, ordem? }`: o slug nasce do nome e nunca muda; sem `ordem`, entra depois da última; nome repetido (sem diferenciar maiúsculas) 409 `CATEGORY_NAME_TAKEN` |
+| `PATCH /admin/categorias/:id` | `{ nome?, ordem? }` (ao menos um); o slug não muda                                                           |
+| `DELETE /admin/categorias/:id` | 204 só sem cervejas; com cervejas 409 `CATEGORY_HAS_BEERS`; uma cerveja criada na categoria durante o apagar vence a corrida (a categoria é travada) |
+
+Escritas: 30 por conta por minuto, divididas entre as três (429); ler não gasta cota.
+
+## Cópia dos dados da conta (`GET /me/dados`, LGPD)
+
+Qualquer conta logada baixa **os próprios dados** (o id vem do token): JSON versionado (`versao: 1`) com conta, endereços, Geladeira e todos os pedidos, no formato de `exportacaoDeDadosSchema`. Nunca leva o motivo de cancelamento nem registro interno (chaves de idempotência, reservas, movimentos de estoque). A resposta tem `Content-Disposition: attachment; filename="leguele-meus-dados.json"` e `Cache-Control: no-store`, **só no 200** (401, 404 e 429 saem sem eles). Limite de **5 por hora por conta**, em memória por instância: melhor esforço, não garantia, em serverless. Pedidos sem teto (aceito no portfólio). Excluir a conta pela API não existe: segue o roteiro manual da seção 6 de `docs/04-arquitetura/runbook-de-incidentes.md`.
+
 ## Fluxo do pedido, passo a passo (para quem testa na mão)
 
 Com a API local no ar (`pnpm dev`), abra o Swagger em http://localhost:3333/docs. Todas as rotas de `/me/*` e `/admin/*` pedem `Authorization: Bearer <access_token>`, o token da sessão do Supabase Auth (faça o login no site e copie o `access_token`, ou peça ao Supabase local). Os exemplos abaixo usam `$TOKEN` e `$API=http://localhost:3333`; nenhum valor de segredo vai neles. Valores em centavos.
