@@ -37,6 +37,13 @@ export function FormularioDeSenha({
   async function enviar(evento: FormEvent) {
     evento.preventDefault();
     if (emEnvio.current) return;
+    if (valores.senha && valores.senha === valores.senhaAtual) {
+      setFalha("");
+      setSalvo(false);
+      setErros({ senha: "A nova senha precisa ser diferente da atual." });
+      document.getElementById("senha")?.focus();
+      return;
+    }
     emEnvio.current = true;
     setEnviando(true);
     setErros({});
