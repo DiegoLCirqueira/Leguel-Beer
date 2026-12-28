@@ -2,6 +2,7 @@
 
 import { ChevronRight } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
   AvisoMaioridade,
@@ -132,6 +133,13 @@ export function MaioridadePergunta({ retorno, confirmar }: Props) {
               </Button>
             </form>
             <AvisoMaioridade comTitulo={false} />
+            {/* Aviso informativo (LB-21): só há cookies necessários, então não há o que aceitar. */}
+            <p className="text-xs text-texto">
+              Usamos só os cookies necessários para o site funcionar.{" "}
+              <Link href="/privacidade" className="font-semibold text-primaria underline">
+                Política de Privacidade
+              </Link>
+            </p>
           </>
         )}
       </div>
