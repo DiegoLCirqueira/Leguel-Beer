@@ -17,6 +17,8 @@ export function Abas({ rotulo, itens }: { rotulo: string; itens: Aba[] }) {
     botoes.current[alvo]?.focus();
   };
   const aoTeclar = (evento: KeyboardEvent) => {
+    // Alt ou Cmd + seta é voltar e avançar no navegador: com modificador, a tecla não é das abas.
+    if (evento.altKey || evento.metaKey || evento.ctrlKey || evento.shiftKey) return;
     const destino = {
       ArrowLeft: indice - 1,
       ArrowRight: indice + 1,
@@ -64,7 +66,7 @@ export function Abas({ rotulo, itens }: { rotulo: string; itens: Aba[] }) {
           aria-labelledby={`${prefixo}-aba-${item.id}`}
           hidden={i !== indice}
           tabIndex={0}
-          className="rounded-3xl border border-borda bg-superficie/70 px-4 py-3 text-sm leading-snug text-texto-suave focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
+          className="rounded-3xl border border-borda bg-superficie/70 px-4 py-3 text-sm whitespace-pre-line break-words leading-snug text-texto-suave focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
         >
           {item.conteudo}
         </div>
