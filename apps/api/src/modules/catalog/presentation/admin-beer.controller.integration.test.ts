@@ -115,7 +115,7 @@ describe("/admin/cervejas (HTTP, banco real)", () => {
     ).toMatchObject({ ingredientes: "Água, malte e lúpulo.", harmonizacao: null });
   });
 
-  it("edita ingredientes e harmonização e limpa o que vier ausente (LB-43)", async () => {
+  it("edita ingredientes e harmonização e mantém o campo que vier ausente (LB-43)", async () => {
     const beer = cervejaDoAdminSchema.parse(
       (
         await send("post", "/admin/cervejas", {
@@ -130,7 +130,7 @@ describe("/admin/cervejas (HTTP, banco real)", () => {
 
     expect(edited.status).toBe(200);
     expect(cervejaDoAdminSchema.parse(edited.body)).toMatchObject({
-      ingredientes: null,
+      ingredientes: "Malte",
       harmonizacao: "Carnes grelhadas",
     });
   });
