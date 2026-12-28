@@ -21,6 +21,7 @@ import {
   Campo,
   Checkbox,
   FioComLupulo,
+  Abas,
   TituloComFaiscas,
   CervejaNaoEncontrada,
   CategoryChips,
@@ -416,6 +417,16 @@ export function ComponentShowcase() {
           items={categories.map(({ id, label }) => ({ id, label }))}
           value={category}
           onChange={setCategory}
+        />
+      </Section>
+      <Section title="Abas">
+        <Abas
+          rotulo="Exemplo de abas"
+          itens={[
+            { id: "um", rotulo: "Descrição", conteudo: "Conteúdo da primeira aba." },
+            { id: "dois", rotulo: "Ingredientes", conteudo: "Conteúdo da segunda aba." },
+            { id: "tres", rotulo: "Harmonização", conteudo: "Conteúdo da terceira aba." },
+          ]}
         />
       </Section>
       <Section title="Cores">
