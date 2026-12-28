@@ -150,7 +150,11 @@ O campo fica só no checkout, que já exige conta. A Geladeira não muda.
 | 2 | Front | Campo no checkout e linha "Desconto" nos pedidos |
 | 3 | Front | `/admin/cupons` |
 
-A migration é aplicada em produção, com o OK do Diego, antes do merge da fatia 1.
+**Ordem em produção:**
+
+1. Migration, com o OK do Diego, antes do merge da fatia 1.
+2. API e site com o contrato novo do pedido no ar (fatias 1 e 2).
+3. **Só então criar o primeiro cupom.** O site confere os pedidos com o mesmo contrato da API: um site antigo falharia ao mostrar um pedido com desconto. Até lá, ninguém cria cupom em produção, nem para teste.
 
 ## Fora de escopo
 
