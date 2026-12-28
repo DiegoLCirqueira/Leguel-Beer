@@ -128,4 +128,12 @@ describe("versão dos textos legais", () => {
       "Enquanto a sua conta existir. Como este é um projeto de portfólio, ao encerrar o projeto os dados de demonstração são apagados.",
     );
   });
+
+  it("a seção Cookies lista o que o site guarda e diz que não há publicidade nem medição (LB-21)", () => {
+    const secao = PRIVACIDADE.find((s) => s.titulo === "Cookies.");
+
+    expect(secao?.texto).toBe(
+      "Usamos só o necessário para o site funcionar: lembrar que você confirmou ter 18 anos, manter você na conta (inclusive se escolher continuar conectado) ou navegando como convidado, guardar a sua Geladeira neste aparelho e as escolhas do pedido enquanto você finaliza. Não usamos cookies de publicidade nem de medição.",
+    );
+  });
 });
