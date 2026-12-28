@@ -206,7 +206,7 @@ Aprovados pelo Diego em 2026-10-29 (pergunta 4), que autorizou acrescentar os te
 
 ## Fora de escopo
 
-- Login com Google e Facebook (LB-26, #41, MVP+).
+- Login com Google e Facebook (LB-26, #41, MVP+): spec própria, [[login-social]].
 - Recuperação de senha ([[recuperacao-senha]]).
 - Proteção das rotas da API e do site ([[guards-api]]).
 - Edição de perfil com nascimento e CPF (LB-29, #44).

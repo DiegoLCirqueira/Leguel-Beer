@@ -28,6 +28,7 @@ Nota de entrada do vault da Leguelé Beer: por onde começar e onde está cada c
 - [[boas-vindas]]: tela inicial com entrar, criar conta e convidado (LB-24).
 - [[termos-privacidade]]: Termos de Uso, Política de Privacidade e Entregas (LB-22).
 - [[cadastro-login]]: cadastro e login com e-mail e senha (LB-25).
+- [[login-social]]: entrar com Google (e depois Facebook) pelo Supabase, "Completar cadastro" e o passo a passo dos consoles (LB-26, MVP+).
 - [[recuperacao-senha]]: link por e-mail e nova senha (LB-27).
 - [[guards-api]]: proteção da API e do site por autenticação e papéis (LB-28).
 - [[catalogo]]: listagem, filtros, ordenação, faixa de categorias e esgotadas.
