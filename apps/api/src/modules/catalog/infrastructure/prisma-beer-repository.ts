@@ -31,6 +31,8 @@ function toBeer(row: BeerRow, reserved: number): Beer {
     reserved,
     description: row.description,
     tastingNotes: row.tastingNotes,
+    ingredients: row.ingredients,
+    pairing: row.pairing,
     previousPriceCents: row.previousPriceCents,
     imageUrl: row.imageUrl,
     createdAt: row.createdAt,
