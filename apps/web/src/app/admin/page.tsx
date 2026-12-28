@@ -2,6 +2,7 @@ import { formatPriceBRL } from "@leguele/shared";
 import {
   AlertTriangle,
   ArrowRight,
+  ChartColumn,
   ChevronRight,
   Boxes,
   ClipboardList,
@@ -114,6 +115,20 @@ export default async function Admin() {
           Não foi possível carregar os pedidos recentes.
         </p>
       )}
+
+      <Link
+        href="/admin/numeros"
+        className="flex min-h-14 items-center gap-3 rounded-2xl border-2 border-primaria/70 bg-superficie/60 p-3"
+      >
+        <ChartColumn aria-hidden="true" className="size-6 shrink-0 text-primaria" />
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold">Pedidos em números</span>
+          <span className="block text-sm text-texto-suave">
+            Pedidos por status e cervejas mais pedidas
+          </span>
+        </span>
+        <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-primaria" />
+      </Link>
 
       <Link
         href="/admin/entrega"
