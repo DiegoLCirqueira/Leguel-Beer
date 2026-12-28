@@ -68,9 +68,22 @@ export const criarCervejaSchema = z
   .strictObject({ ...campos, estoqueInicial: z.int().min(0).max(ESTOQUE_MAXIMO) })
   .refine(anteriorMaiorQueAtual, precoAnteriorMaior);
 
+/** Na edição, ausente mantém o texto gravado; `null` ou vazio limpa. */
+const textoDaAbaNaEdicao = z
+  .string()
+  .trim()
+  .max(500)
+  .transform((texto) => (texto === "" ? null : texto))
+  .nullable()
+  .optional();
+
 /** Edição: sem estoque inicial e sem slug (fixo depois de criado); campo a mais é recusado. */
 export const editarCervejaSchema = z
-  .strictObject(campos)
+  .strictObject({
+    ...campos,
+    ingredientes: textoDaAbaNaEdicao,
+    harmonizacao: textoDaAbaNaEdicao,
+  })
   .refine(anteriorMaiorQueAtual, precoAnteriorMaior);
 
 export type CriarCerveja = z.infer<typeof criarCervejaSchema>;
