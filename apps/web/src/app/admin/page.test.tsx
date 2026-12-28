@@ -161,6 +161,17 @@ describe("/admin (Resumo)", () => {
     expect(atalho.className).toContain("border-2");
   });
 
+  it("leva a Pedidos em números por um atalho no fim, junto da entrega (LB-78)", async () => {
+    render(await Admin());
+
+    const atalho = screen.getByRole("link", { name: /Pedidos em números/ });
+    expect(atalho).toHaveAttribute("href", "/admin/numeros");
+    expect(atalho).toHaveTextContent("Pedidos por status e cervejas mais pedidas");
+    expect(atalho).toHaveClass("min-h-14");
+    const entrega = screen.getByRole("link", { name: /Configurações de entrega/ });
+    expect(entrega.compareDocumentPosition(atalho) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
+  });
+
   it("os quatro cartões ficam numa grade 2x2 desde o celular", async () => {
     await abrir();
 
