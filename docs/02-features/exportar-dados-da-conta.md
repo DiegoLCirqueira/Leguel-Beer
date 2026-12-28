@@ -74,7 +74,7 @@ Funcionalidade: Exportar os dados da conta
 
 ## Fora de escopo
 
-- **Excluir a conta** (item 46 do Diego; roteiro manual enquanto isso).
+- **Excluir a conta:** spec própria, [[excluir-conta]]; roteiro manual enquanto não entra.
 - Formato CSV ou PDF, envio por e-mail, cópia assinada.
 
 ## No site (Front, #692)
