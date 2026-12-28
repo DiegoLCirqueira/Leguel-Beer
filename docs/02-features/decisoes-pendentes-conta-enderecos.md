@@ -12,7 +12,7 @@ tags:
 > Ordem do Orchestrator de 15/12/2026: sete pontos de produto que o código na `main` ainda não cumpre ou que a spec deixou em aberto, vindos da reconciliação ([[conta]], [[dados-pessoais]], [[enderecos-entrega]]). Cada ponto traz **recomendação do Spec** e **alternativa**; o Orchestrator aplica a recomendação como decisão vetável. O ponto 7 é de marca e fica com o Diego (item 2 de "Decisões que são do Diego" no CLAUDE.md).
 
 > [!success] Aplicadas em 16/12
-> Os pontos 1 a 6 foram implementados com a **recomendação** (#538: pontos 1 a 5; #539: ponto 6). Só o ponto 7 (chapéu do avatar) segue com o Diego. O texto abaixo guarda o raciocínio e as alternativas.
+> Os pontos 1 a 6 foram implementados com a **recomendação** (#538: pontos 1 a 5; #539: ponto 6). O ponto 7 (chapéu do avatar) foi liberado pelo Diego e aplicado em 27/12. O texto abaixo guarda o raciocínio e as alternativas.
 
 Estado real da `main` em 15/12 (antes dessas entregas): a API de endereços já tem `PUT /me/enderecos/:id`, `POST :id/padrao` e `DELETE`; a de perfil, leitura e `PUT`. Faltam só telas.
 
@@ -69,7 +69,9 @@ Funcionalidade: Editar endereço
 
 ## 7. Chapéu de lúpulo no avatar (decisão do Diego, marca)
 
-- **Hoje:** o avatar da Conta usa um ícone de lúpulo da biblioteca de ícones; a spec pede a imagem do chapéu de lúpulo da marca.
+- **Aplicado em 27/12:** o avatar da Conta mostra a arte do lúpulo de cartola, decorativa e sem foto do cliente. O texto abaixo guarda o raciocínio.
+- **Arte de origem** (fora do repositório): `Imagens/figma/logos/logo-simbolo.png` (761 x 761, com transparência) e `logo-simbolo-removebg-preview.png` (500 x 500). O desenho de referência do avatar é `Imagens/design correto/conta_correto.png`; o `conta_rica_correto.png` mostra um ícone de pessoa, que não vale.
+- **Antes:** o avatar usava um ícone de lúpulo da biblioteca de ícones.
 - **Recomendação:** usar a **imagem da marca** (arte fixa, sem foto do cliente) assim que o Diego entregar o arquivo; até lá, manter o ícone atual e não bloquear nada.
 - **Alternativa:** declarar o ícone como definitivo e tirar o "chapéu" da spec.
 
@@ -83,6 +85,6 @@ Funcionalidade: Editar endereço
 | 4 | UF fixa "AL", sem select | Vetável |
 | 5 | Avisar fora da área depois de salvar | Vetável |
 | 6 | Tela de dados pessoais como na spec | Vetável |
-| 7 | Imagem do chapéu quando o Diego entregar | Diego |
+| 7 | Arte do lúpulo de cartola no avatar (aplicada em 27/12) | Vetável |
 
 Candidatos a ADR: nenhum.

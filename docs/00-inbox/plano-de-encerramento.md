@@ -61,7 +61,7 @@ Do que falta para o projeto estar **finalizado** como peça de portfólio. Propo
 | 17/12 | Spec e Front | PR do **texto legal** (`legal.ts`, `legal-versions.ts`, 2 testes) | **Atrasado, feito em 24/12**: #611 (`fab8ca63`) aplicou o texto de 16/12 e a versão de aceite 2026-12-15 | Só o que sobra das pendências antigas ("Retirada", "R$ 150" fixo) |
 | 18/12 | Diego | **Backup:** plano, onde guardar, cadência | Sem registro; **sem 1º dump**. O incidente de 24/12 foi resolvido pelo painel, mas só porque o projeto ainda era restaurável | **Sim** |
 | 18/12 | Diego | **Aceitar ou vetar** o ADR-019 e o ADR-025 | Os dois seguem `proposto` na `main`; texto pronto em [[aceite-adrs-019-e-025]] | **Sim** |
-| 19/12 | Diego | **Conferência visual** das telas; chapéu do avatar; pendências antigas | Sem registro de lista de ajustes | **Sim** |
+| 19/12 | Diego | **Conferência visual** das telas; pendências antigas (o chapéu do avatar foi feito em 27/12) | Sem registro de lista de ajustes | **Sim** |
 | 19/12 | Diego | Passo do `pnpm audit` no workflow ([[pnpm-audit-no-ci-passo-a-passo]]) | Sem registro; o token de push segue sem o escopo `workflow` | **Sim** |
 | 19 a 21/12 | Front e Back | Correções da conferência visual | **Vencido**: sem PR (nenhuma lista de ajustes chegou) | Depende da conferência dele |
 | 20/12 | Spec | Aceite dos ADRs aplicado; mapa, glossário, daily e handoff; prints no README | **Vencido**: ADRs ainda `proposto`; prints do README já entraram (`4653aa7a`, 24/12); mapa e daily atualizados em 24/12, o handoff segue de 16/12 | Depende do aceite dele |
@@ -72,7 +72,7 @@ Do que falta para o projeto estar **finalizado** como peça de portfólio. Propo
 | 23/12 | Diego | **Entrega:** link do site e do repositório | **Vencida**: definir novo prazo | **Sim** |
 | Depois | Diego | Apagar os dados de demonstração ao desligar o site | Pendente | **Sim** |
 
-**O que ainda é do Diego (resumo para decidir):** origem do frete; backup (plano e 1º dump); aceite ou veto do ADR-019 e do ADR-025; conferência visual (e o chapéu do avatar); pendências antigas do handoff (o texto legal de Termos 3 e Privacidade 1 já entrou no #611); passo do `pnpm audit` no workflow; revogar o token do GitHub; novo prazo de entrega; apagar os dados de demonstração. Nada disso foi decidido por outro agente.
+**O que ainda é do Diego (resumo para decidir):** origem do frete; backup (plano e 1º dump); aceite ou veto do ADR-019 e do ADR-025; conferência visual; pendências antigas do handoff (o texto legal de Termos 3 e Privacidade 1 já entrou no #611); passo do `pnpm audit` no workflow; revogar o token do GitHub; novo prazo de entrega; apagar os dados de demonstração. Nada disso foi decidido por outro agente.
 
 **Novo cronograma:** o Diego define a data de entrega; a banda refaz as datas da seção 4 a partir dela e **volta às rondas de 30 minutos** (smoke com banco, CI da `main`, painel da Vercel).
 
@@ -82,7 +82,7 @@ Do que falta para o projeto estar **finalizado** como peça de portfólio. Propo
 | --- | --- | --- | --- | --- |
 | 1 | **Conferência visual das telas** (ordem do Diego: "só aí ele verifica") | Diego | 17 a 19/12 | Lista de ajustes em 1 mensagem; cada ajuste vira PR do Front |
 | 2 | **Origem do frete** preenchida em `/admin/entrega` | Diego | 17/12 | Uma cotação de frete em produção devolve valor (Orchestrator confere) |
-| 3 | **Chapéu de lúpulo do avatar** ([[decisoes-pendentes-conta-enderecos]], ponto 7) | Diego entrega a imagem; Front aplica | até 19/12 | Imagem da marca na Conta; se não vier, o ícone atual passa a ser definitivo e a spec [[conta]] muda |
+| 3 | **Chapéu de lúpulo do avatar** ([[decisoes-pendentes-conta-enderecos]], ponto 7) | Front (liberado pelo Diego em 27/12) | **feito** em 27/12 | Arte do lúpulo de cartola na Conta; o Diego só confere |
 | 4 | **Backup** ([[backup-e-restauracao-supabase]]): plano pago ou não, onde guardar os dumps, cadência | Diego decide; Orchestrator executa | decisão até 18/12; 1º dump antes do congelamento | 1 dump restaurável guardado fora do repositório e fora de qualquer nota |
 | 5 | **Passo do `pnpm audit` no workflow** ([[pnpm-audit-no-ci-passo-a-passo]]; na mesma edição do workflow cabe a proposta [[ci-ganhos-de-tempo]], opcional) | Diego (interface do GitHub, escopo `workflow`) | até 19/12 | CI roda a porta `scripts/audit-gate.mjs` e falha fechado; exceção de `minimatch` vale até 2027-01-15 ([[auditoria-de-dependencias]]) |
 | 6 | **ADRs propostos viram aceitos** (texto pronto em [[aceite-adrs-019-e-025]], o Diego responde "aceito" ou "veto"): [[ADR-025-limites-de-requisicao-em-memoria-por-instancia]] e [[ADR-019-criacao-do-pedido-serializada-por-cliente]] (proposto desde 16/11) | Orchestrator, com o Back | até 20/12 | Só o campo de status muda; nenhum texto aceito é editado |

@@ -51,7 +51,7 @@ As tabelas acima são o **plano de 29/11** (a coluna "Implementação" dizia "pe
 | 5 | Catálogo | Sim | #481 |
 | 6 | Criar conta | Sim | #454; Checkbox da marca no #491 |
 | 7 | Maioridade | Sim | Entre os PRs das telas 7 a 14 de 15/12 ([[2026-12-15]]) |
-| 8 | Conta | Sim | **sem "Editar" e sem `/conta/dados-pessoais`; avatar é ícone** ([[conta]]) |
+| 8 | Conta | Sim | **sem "Editar" e sem `/conta/dados-pessoais`** ([[conta]]); avatar com a arte da marca desde 27/12 |
 | 9 e 10 | Meus endereços e Novo endereço | Sim | **sem tela de editar** ([[enderecos-entrega]]) |
 | 11 | Recuperar e Nova senha | Sim | |
 | 12 | Confirmar e-mail | Sim | Boas-vindas e Login não mudam |

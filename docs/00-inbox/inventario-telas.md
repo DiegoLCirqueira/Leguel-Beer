@@ -1,6 +1,6 @@
 ---
 tipo: inventario
-atualizado: 2026-12-26
+atualizado: 2026-12-27
 tags:
   - inbox
 ---
@@ -14,70 +14,58 @@ Ordem do Diego: o trabalho só para quando **todas** as telas estiverem feitas, 
 
 Fontes: (1) nota do canvas "lista-sequencial-do-redesign"; (2) "Páginas do projeto"; (3) "Telas sem design" (telas 16 a 30 do Figma e os estados 🔴); (4) `Imagens/design correto` (26 PNG) e `Imagens/figma/telas` (35 PNG); (5) [[lista-telas-redesign]] e [[checklist-specs-vs-design]]; (6) as rotas de `apps/web/src/app` e a `main`. Estados de erro, vazio e carregando seguem [[erros-e-vazios]].
 
-## Resumo: o que FALTA (atualizado no fim do ciclo, 16/12)
+## Resumo: o que FALTA (atualizado em 27/12)
 
-**Código das telas: completo.** O que resta não é código:
+**Telas do MVP: completas desde 16/12. Telas do MVP+: não.** Ainda faltam no código excluir a conta, Segurança e Suporte, as abas da ficha, cupons, cookies, login social, a chamada do Clube, os números do admin e o banner do catálogo (seção 0). Fora isso, restam:
 
 | # | O que falta | Situação | Dono |
 | --- | --- | --- | --- |
 | 1 | **Conferência visual** de todas as telas | Fica com o Diego: ordem dele, "só aí ele verifica as telas" | Diego |
-| 2 | **Chapéu de lúpulo no avatar da Conta** (hoje um ícone) | A imagem é do Diego ([[decisoes-pendentes-conta-enderecos]], ponto 7) | Diego, depois Front |
-| 3 | **Origem do frete preenchida** em `/admin/entrega` | Não é tela nova: dado a preencher; sem ele o frete de produção não cota | Diego |
+| 2 | ~~Chapéu de lúpulo no avatar da Conta~~ | **Feito** em 27/12 com a arte do lúpulo de cartola ([[decisoes-pendentes-conta-enderecos]], ponto 7); falta só o Diego conferir | n/a |
+| 3 | **Origem do frete preenchida** em `/admin/entrega` | Não é tela nova: dado a preencher; sem ele o frete de produção não cota. Liberado pelo Diego em 27/12; gravar em produção segue por ordem do Orchestrator | Banda |
 
 **Fechado desde a primeira versão desta nota:** páginas 404, 500 e erro global (#541, `da14ab44`); esqueletos de carregamento de Meus pedidos, Detalhe do pedido e Endereços (#528, `3847d07e`) e de Conta, Dados pessoais, Endereços e Pedido confirmado (`c8f84051`). **Sem `loading.tsx` por decisão técnica:** a **Geladeira** mantém o esqueleto próprio, com a proporção da moldura (o genérico quebrava o E2E `geladeira-tela`), e o **Checkout** fica sem `loading.tsx` porque o streaming duplicava o conteúdo e quebrava o E2E de pagamento.
 
-Nenhuma outra tela do MVP falta. Telas de **erro de pagamento** (recusado, erro do gateway, Pix expirado) **não valem** depois do [[ADR-024-fluxo-direto-a-pagamento-confirmado]]: não há cobrança nem gateway.
+Nenhuma outra tela do **MVP** falta. Telas de **erro de pagamento** (recusado, erro do gateway, Pix expirado) **não valem** depois do [[ADR-024-fluxo-direto-a-pagamento-confirmado]]: não há cobrança nem gateway.
 
-## 0. Telas e estados MVP+ que ainda faltam (reconciliação de 26/12, a pedido do Diego)
+## 0. Telas e estados MVP+: feitos, faltando e fora (atualizado em 27/12)
 
 > [!note] Como ler
-> O Diego quer **todas** as telas feitas, incluindo o milestone MVP+. A tabela cruza cada item com a spec (`docs/02-features/`), o design (`Imagens/design correto` e `Imagens/figma/telas`, só pelos **nomes de arquivo**: não abri as imagens) e o código da `main` (busca por rota e por termo em `apps/web/src`: nenhum dos itens abaixo existe). O estado das issues no GitHub **não foi conferido** (o `gh` não está neste Mac); os pontos vêm do [[mvp-corte]] (retrato de 28/10). Tamanho em pontos do card.
+> O Diego quer **todas** as telas feitas, incluindo o milestone MVP+. A tabela diz o que já está na `main` (com PR), o que falta e o que ficou de fora. Conferida contra a `main` em `0b481c22`. O estado das issues no GitHub **não foi conferido**; os pontos vêm do [[mvp-corte]].
 >
-> **Feitos:** LB-44 (frete grátis, #668, `23dc7df3`) e LB-45 ("Do mesmo estilo", #672, `538a6d18`). **LB-70** (comprar novamente) está **feito** (#679, `1c34cf15`). **LB-43** está **bloqueado** (migration e conteúdo, item 42). **LB-74 está feito**: API (#682, `62acd2b0`, sem migration) e tela `/admin/categorias` (#685, `783bf00d`, descrita em [[admin]]). **LB-37 está feito**: API (#683, `cea2e1b0`), docs (#686, `e9e6ed86`) e web (#687, `41d13209`).
->
-> **Já existe na `main` (não é falta):** a **linha do tempo do pedido (LB-68)**: `components/pedidos/etapas-do-pedido.tsx` (`<ol aria-label="Andamento do pedido">`, 5 etapas e o caso Cancelado) montada em `detalhe-do-pedido.tsx`; spec em [[acompanhar-pedido]]. Se a tela 09 do design tiver algo além das etapas, é ajuste visual, não tela nova (não abri a imagem). A primeira versão desta tabela listava o LB-68 como faltante por busca de termo errada.
+> **Liberação do Diego (27/12):** LB-43, cupons, excluir conta, cookies, login social, avatar e origem do frete passam a ser da banda. **Fora do escopo:** offline, desktop, favoritos, Mix & Match e avaliações. Segredo, conta em console externo, texto legal e migration em produção continuam exigindo o Diego (CLAUDE.md, itens 4 a 7).
 
-| Item | Card (pts) | Spec | Design | Depende do Diego? | Observação |
-| --- | --- | --- | --- | --- | --- |
-| Sugestões do mesmo estilo | LB-45 (2) | Sim: [[produto]] | Parcial: `03-produto-especificacoes` ("Combina muito com") | Não | Consulta por categoria, sem dado novo |
-| Abas da ficha (Descrição, Ingredientes, Harmonização, Avaliações) | LB-43 (3) | Sim: [[produto]] | Sim: `03-produto-especificacoes` | **Em parte:** Avaliações (estrelas e nº) é pergunta aberta do canvas ("Telas sem design"); Ingredientes e Harmonização exigem dado no cadastro (**não verifiquei se existe**) | Dividir: abas sem Avaliações primeiro |
-| Comprar novamente | LB-70 (2) | Sim, como fora de escopo: [[pedidos-cliente]] | **Não:** a tela de Meus pedidos aprovada não tem o botão | Decisão vetável (botão e texto são marca) | Estoque ou preço mudados precisam de regra |
-| Banner rotativo da home | LB-32 (3) | Sim: [[destaques-home]] | Imagens prontas (`banner-catalogo`, `banner-clube`, `banner-mixmatch`, mobile e desktop); tela da home com banner **não verificada** | **Sim:** texto e quais banners (o do Clube e o do Mix & Match prometem o que ainda não existe) | Não é o `carrossel-de-destaques.tsx`: esse mostra **cards de cerveja** da home, não banners. Sem LB-79, banners fixos no código |
-| Categorias no admin | LB-74 (2) | Sim: [[admin]] (API e tela) | Não | Não (interno) | **Feito:** API (#682, `62acd2b0`) e tela (#685, `783bf00d`). Antes só havia o seletor no cadastro de cerveja; as categorias vêm do seed |
-| Busca por nome, estilo e ingrediente | LB-37 (5) | Sim: [[busca-no-catalogo]] (desenho real) e [[catalogo]] | Não há tela do Diego; segue o padrão do catálogo | Só os textos e, se quiser, a lupa colapsada; "ingrediente" cobre só texto livre | **Feito:** API (#683, `cea2e1b0`), docs (#686, `e9e6ed86`) e web (#687, `41d13209`) |
-| Chamada do Clube na home | LB-39 (1) | Só menção em [[destaques-home]] | `10-clube-do-leguele` | **Sim:** o Clube é Pós-MVP; a chamada promete algo que não existe | Produto e marca |
-| Banner de cookies | LB-21 (3) | Só menção em [[termos-privacidade]] ("só há cookies necessários") | Não | **Sim (LGPD):** com só cookies necessários o banner pode nem ser exigido | Parecer do Diego primeiro |
-| Exportar e excluir os dados da conta | LB-23 (3) | Exportar: **feito** (API #691 `6342ec2a`, site #692 `25db030f`; [[exportar-dados-da-conta]]). Excluir: só menção em [[dados-pessoais]] e runbook manual em [[runbook-de-incidentes]] (#612) | Não | **Sim (LGPD)**: a exportação já foi aprovada pelo Orchestrator; **excluir a conta é destrutivo e segue com o Diego** (item 46, citado pelo Back) | Só o obrigatório, pela regra do portfólio |
-| Login com Google e Facebook | LB-26 (3) | Só menção em [[cadastro-login]] | Não | **Sim:** contas externas, segredos e provedores | Custo e acesso |
-| Dashboard de vendas no admin | LB-78 (5) | Só menção em [[admin]] ("fora") | `23-painel-admin` (**conteúdo não aberto**) | **Sim:** quais números (a decisão A do Início do admin diz "sem faturamento nem comparativos") | Produto |
-| Banners no admin | LB-79 (3) | Só menção em [[admin]] | Não | Sim: depende do LB-32 e de upload (Storage Free) | Acompanha LB-32 |
-| Cupons (aplicar e gerenciar) | LB-53 (3) e LB-80 (3) | Só menção em [[checkout]] e [[admin]] | Não | **Sim:** regra de venda e totais | Produto |
-| Página offline (PWA) | sem card | [[erros-e-vazios]] a lista como **fora** do MVP | Não | Sim: decisão de escopo | Não recomendo agora |
-| Desktop dedicado | sem card | Não | Não | **Sim:** escopo grande, sem design | Fora do portfólio mobile-first |
+| Item | Card (pts) | Situação em 27/12 | O que falta |
+| --- | --- | --- | --- |
+| Sugestões do mesmo estilo | LB-45 (2) | **Feito** (#672, `538a6d18`) | nada |
+| Quanto falta para o frete grátis | LB-44 (2) | **Feito** (#668, `23dc7df3`) | nada |
+| Comprar novamente | LB-70 (2) | **Feito** (#679, `1c34cf15`; [[comprar-novamente]]) | nada |
+| Linha do tempo do pedido | LB-68 (3) | **Feita** ([[acompanhar-pedido]]; ajuste no #665) | nada |
+| Categorias no admin | LB-74 (2) | **Feito**: API (#682, `62acd2b0`) e tela `/admin/categorias` (#685, `783bf00d`; [[admin]]) | nada |
+| Busca no catálogo | LB-37 (5) | **Feito**: API (#683, `cea2e1b0`) e site (#687, `41d13209`; [[busca-no-catalogo]]) | nada; textos vetáveis |
+| Exportar os dados da conta | LB-23 (parte) | **Feito**: API (#691, `6342ec2a`) e site (#692, `25db030f`; [[exportar-dados-da-conta]]) | nada |
+| Excluir a conta | LB-23 (parte) | **Falta. Liberado em 27/12** | Spec, API e tela; o texto legal muda e é do Diego |
+| Abas Ingredientes e Harmonização | LB-43 (3) | **Falta. Liberado em 27/12**; a API está em branch, fora da `main` | Textos das 16 cervejas, migration em produção (Diego) e abas no site. **Sem** a aba Avaliações |
+| Cupons (usar e gerenciar) | LB-53 (3) e LB-80 (3) | **Faltam. Liberados em 27/12** | Spec, migration em produção (Diego), API e telas |
+| Cookies | LB-21 (3) | **Falta. Liberado em 27/12** | Parecer mínimo: só há cookies necessários |
+| Login com Google e Facebook | LB-26 (3) | **Falta. Liberado em 27/12** | Spec e código; as contas e os segredos nos consoles são do Diego |
+| Segurança (trocar a senha com a sessão aberta) e Suporte (e-mail de contato) | sem card | **Faltam**; pedidos pelo Orchestrator em 27/12 | Só site, sem canal novo |
+| Chamada do Clube na home | LB-39 (1) | **Falta**; opção "Em breve" neutra, sem link ([[clube-chamada-da-home]]) | Componente na home |
+| Pedidos em números no admin | LB-78 (5) | **Falta**; só contagens, sem faturamento | API e tela |
+| Banner do catálogo | LB-32 (3) | **Falta na `main`**; o Front tem uma branch em andamento ([[banner-da-home]]) | Só o banner do catálogo; os do Clube e do Mix & Match anunciam o que não existe |
+| Banners no admin | LB-79 (3) | **Adiado** (Orchestrator, 27/12) | Só volta com dois ou mais banners publicáveis |
+| Página offline (PWA) | sem card | **Fora** (Diego, 27/12) | n/a |
+| Desktop dedicado | sem card | **Fora** (Diego, 27/12) | n/a |
+| Várias fotos por cerveja | sem card | **Fora**: fica 1 foto (decisão já tomada) | n/a |
+| Favoritos, Mix & Match e Avaliações | E18 e E15 | **Fora** (Diego, 27/12) | n/a |
 
-### Ordem proposta (menor risco e maior valor primeiro)
+### Ordem do que falta
 
-**A. O Front pode começar já (spec e design existem, sem custo, sem decisão do Diego):**
+1. **Sem depender do Diego para começar:** LB-39 (Clube "Em breve"), LB-78 (contagens), LB-32 (banner do catálogo), LB-21 (cookies), Segurança e Suporte.
+2. **Código nosso, com um passo do Diego em produção:** LB-43 e cupons (migration) e excluir a conta (texto legal).
+3. **Começa pelo Diego:** LB-26 (contas nos consoles do Google e da Meta).
 
-1. **LB-45** sugestões do mesmo estilo (2): **feito** (#672).
-2. **LB-43**, só as abas sem Avaliações (3): **bloqueado**: não há dado de ingredientes nem de harmonização (migration em produção e conteúdo do Diego, item 42).
-3. **LB-74** categorias no admin (2): **feito** (API #682, `62acd2b0`; tela #685, `783bf00d`; spec da tela em [[admin]]).
-
-**B. Falta uma peça do Spec ou uma decisão vetável do Orchestrator antes:**
-
-6. **LB-37** busca (5): **feito** (API #683 `cea2e1b0`, docs #686 `e9e6ed86`, web #687 `41d13209`); spec com o desenho real em [[busca-no-catalogo]]; falta só a decisão dos textos e da lupa colapsada, do Diego.
-7. **LB-70** comprar novamente (2): **feito** (#679, `1c34cf15`; spec em [[comprar-novamente]]).
-8. **LB-32** banner rotativo (3): com os banners fixos e só o do catálogo, até o Diego dizer os textos.
-
-**C. Dependem do Diego (produto, marca, LGPD, contas), nesta ordem de pergunta:**
-
-9. LB-39 Clube e os banners do Clube e do Mix & Match (marca).
-10. LB-21 banner de cookies e LB-23 exportar e excluir dados (LGPD).
-11. LB-78 dashboard, LB-79 banners no admin, LB-53 e LB-80 cupons (produto).
-12. LB-26 login social (contas e segredos).
-13. Página offline e desktop: recomendo **não fazer** neste portfólio.
-
-Total original do bloco A: 7 pontos (restam o LB-74, de 2, e o LB-43, bloqueado, de 3); do bloco B: 10 pontos.
+Também passaram a ser nossos em 27/12 o **avatar com o chapéu de lúpulo** (feito) e a **origem do frete** (ver o Resumo acima).
 
 ## 1. Lista sequencial do redesign (canvas e `lista-telas-redesign`)
 
@@ -91,14 +79,14 @@ Total original do bloco A: 7 pontos (restam o LB-74, de 2, e o LB-43, bloqueado,
 | 5 | Catálogo | `/catalogo` | Feita | #481 |
 | 6 | Criar conta | `/criar-conta` | Feita | #454, #491 |
 | 7 | Maioridade (e Acesso negado) | `/maioridade` | Feita | PRs das telas de 15/12 |
-| 8 | Conta (rica) | `/conta` | Feita | avatar com ícone (item 4 acima) |
+| 8 | Conta (rica) | `/conta` | Feita | avatar com a arte do lúpulo de cartola |
 | 9 | Meus endereços | `/conta/enderecos` | Feita | + editar e principal no #538 |
 | 10 | Novo endereço | `/conta/enderecos/novo` | Feita | #538 acrescenta `/[id]/editar` |
 | 11 | Recuperar e Nova senha | `/recuperar-senha`, `/nova-senha` | Feita | PRs das telas de 15/12 |
 | 12 | Boas-vindas e Confirmar e-mail | `/boas-vindas`, `/auth/confirmar` | Feita | Boas-vindas e Entrar não mudam |
 | 13 | Entregas | `/entregas` | Feita | só a moldura |
 | 14 | Termos e Privacidade | `/termos`, `/privacidade` | Feita | moldura; frase do ViaCEP no #520 |
-| 15 | Admin | `/admin/*` | Feita | Painel #513 e #523, Estoque #514, Produtos #515, Pedidos #516, Resumo com listas #537, Entrega #519 e #521; barra do topo como `header` (#626); mensagem de 429 nas ações do admin (#627) |
+| 15 | Admin | `/admin/*` | Feita | Painel #513 e #523, Estoque #514, Produtos #515, Pedidos #516, Resumo com listas #537, Entrega #519 e #521, **Categorias** (`/admin/categorias`) #682 e #685; barra do topo como `header` (#626); mensagem de 429 nas ações do admin (#627) |
 | - | Login | `/entrar` | Feita, não muda | |
 | F2 | Resumo da Geladeira | `/geladeira` | Feita | #473 |
 | F2 | Pagamento (visual com aviso) | seção do checkout | **Substituída** | [[ADR-024-fluxo-direto-a-pagamento-confirmado]] |
@@ -121,7 +109,8 @@ Total original do bloco A: 7 pontos (restam o LB-74, de 2, e o LB-43, bloqueado,
 | 🔴 Meus pedidos e Acompanhar pedido | Feitas |
 | 🔴 Admin: Layout, Produtos, Estoque, Pedidos e Regras de entrega | Feitas (#513 a #516, #519, #521) |
 | Infra: Vercel, API serverless, Supabase de produção | Fora do escopo de telas; em produção desde 14/12 |
-| Depois do MVP: Clube, Favoritos, Busca (LB-37), desktop, mapas reais, e-mail com provedor | **Fora do MVP** |
+| Busca (LB-37) | **Feita** (#683 e #687) |
+| Depois do MVP: Clube (planos e assinatura), Favoritos, desktop, mapas reais, e-mail com provedor | **Fora** |
 
 ## 3. "Telas sem design": telas 16 a 30 do Figma e estados 🔴
 
@@ -145,7 +134,8 @@ Total original do bloco A: 7 pontos (restam o LB-74, de 2, e o LB-43, bloqueado,
 | 🔴 Pagamento recusado e erro do Mercado Pago | **Substituída**: sem gateway (ADR-024). A falha de "Finalizar pedido" já mostra o bloco de erro com "Tentar de novo" |
 | 🔴 Geladeira, histórico e admin vazios | Feitos (Geladeira vazia, "Meus pedidos" vazio, estados vazios do admin #525) |
 | 🔴 Esboço de carregamento (skeleton) | Feito: `loading.tsx` em Catálogo, Produto, Admin, Conta, Dados pessoais, Endereços, Meus pedidos, Detalhe e Pedido confirmado; Geladeira com esqueleto próprio; Checkout sem (ver acima) |
-| Barra com "Mix & Match", coração de favoritar, cupom | **Fora do MVP** |
+| Barra com "Mix & Match" e coração de favoritar | **Fora** |
+| Cupom | **Falta** (LB-53 e LB-80, liberados em 27/12; seção 0) |
 
 ## 4. PNG de `Imagens/design correto` e de `Imagens/figma/telas`
 
@@ -157,7 +147,7 @@ Total original do bloco A: 7 pontos (restam o LB-74, de 2, e o LB-43, bloqueado,
 | `boas_vindas_correto` | Boas-vindas | Feita (não muda) |
 | `catalogo_correto` | Catálogo | Feita |
 | `conta_correto` | Conta antiga | **Substituída** por `conta_rica_correto` |
-| `conta_rica_correto` | Conta | Feita (avatar: item 4) |
+| `conta_rica_correto` | Conta | Feita (o avatar segue `conta_correto`, com o lúpulo de cartola) |
 | `criar_conta_correto` | Criar conta | Feita |
 | `detalhe_pedido_correto` | Detalhe do pedido | Feita |
 | `enderecos_correto`, `novo_endereco_correto` | Endereços | Feitas |
@@ -185,7 +175,7 @@ Total original do bloco A: 7 pontos (restam o LB-74, de 2, e o LB-43, bloqueado,
 | 07 Revisão do pedido, `Revisão do Pedido…-2` | **Substituídas** (ADR-024) |
 | 08 Pedido confirmado | Feita |
 | 09 Acompanhar pedido, 13 Histórico de pedidos | Feitas (Detalhe e Meus pedidos) |
-| 10 Clube, 11 Favoritos | **Fora do MVP** |
+| 10 Clube, 11 Favoritos | **Fora**; do Clube entra só a chamada "Em breve" na home (LB-39) |
 | 12 Perfil, 19 Dados pessoais | Feitas |
 | 14 Criar conta, 15 Recuperar senha, 20 Endereços, 21 a 23 Admin | Feitas |
 | 17, 18, 30 (cartão, Pix, aguardando e expirado), `Finalização…Pix-1`, `Pagamento recusado…-3` | **Substituídas** (ADR-024) |
@@ -195,7 +185,7 @@ Total original do bloco A: 7 pontos (restam o LB-74, de 2, e o LB-43, bloqueado,
 
 ## 5. Rotas em `apps/web/src/app` sem tela do design
 
-`/dev/tokens` (vitrine de componentes, só desenvolvimento) e `/checkout/pagamento` (redireciona a `/checkout`) não são telas de produto. Rota de design sem rota no código: nenhuma.
+`/dev/tokens` (vitrine de componentes, só desenvolvimento) e `/checkout/pagamento` (redireciona a `/checkout`) não são telas de produto. `/conta/dados/baixar` também não é tela: é a rota do servidor que entrega o arquivo de "Baixar meus dados" (LB-23, #692; [[exportar-dados-da-conta]]). `/admin/categorias` (#685) é tela de produto feita sem desenho do Diego. Rota de design sem rota no código: nenhuma.
 
 ## 6. Estados por tela (erro, vazio, carregando)
 
@@ -213,6 +203,8 @@ Total original do bloco A: 7 pontos (restam o LB-74, de 2, e o LB-43, bloqueado,
 | Admin (todas) | Feito | Feito (#525) | Feito (`admin/loading.tsx`, #525) |
 | Site inteiro (404, 500) | Feito (#541) | n/a | n/a |
 
-## Fora do MVP (não entram no "tudo feito")
+## Fora (não entram no "tudo feito")
 
-Clube, Favoritos, Busca (LB-37), Mix & Match, cupom de desconto, versão desktop, Categorias, banners e dashboard de vendas no admin, e-mails com provedor real ([[mvp-corte]]).
+Por decisão do Diego em 27/12: página offline, versão desktop, Favoritos, Mix & Match e Avaliações. Seguem Pós-MVP os planos e a assinatura do Clube, mapas reais e e-mails com provedor real ([[mvp-corte]]). Banners no admin (LB-79) estão adiados.
+
+Busca (LB-37) e Categorias do admin (LB-74) saíram desta lista: estão feitas. Cupons e os números do admin também saíram: faltam, mas são nossos (seção 0).
