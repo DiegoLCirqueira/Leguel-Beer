@@ -102,6 +102,19 @@ describe("/admin/cervejas (HTTP, banco real)", () => {
     ).toEqual([]);
   });
 
+  it("cadastra com ingredientes e harmonização e os devolve; só espaços vira nulo (LB-43)", async () => {
+    const created = await send("post", "/admin/cervejas", {
+      body: { ...BODY, ingredientes: "  Água, malte e lúpulo.  ", harmonizacao: "   " },
+    });
+
+    expect(created.status).toBe(201);
+    const beer = cervejaDoAdminSchema.parse(created.body);
+    expect(beer).toMatchObject({ ingredientes: "Água, malte e lúpulo.", harmonizacao: null });
+    expect(
+      cervejaDoAdminSchema.parse((await send("get", `/admin/cervejas/${beer.id}`)).body),
+    ).toMatchObject({ ingredientes: "Água, malte e lúpulo.", harmonizacao: null });
+  });
+
   it("corpo fora do contrato responde 400 VALIDATION_ERROR e não cria", async () => {
     const response = await send("post", "/admin/cervejas", {
       body: { ...BODY, precoCentavos: 5_000_000, slug: "x" },
