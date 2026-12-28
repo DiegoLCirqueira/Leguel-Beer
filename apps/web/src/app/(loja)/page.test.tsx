@@ -86,4 +86,17 @@ describe("Home", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Leguelé Beer" })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Destaques de exemplo" })).toBeInTheDocument();
   });
+
+  it("mostra a chamada do Clube entre os destaques e a faixa de confiança (LB-39)", async () => {
+    cookieStore.guest = true;
+
+    render(await Home());
+
+    const destaques = screen.getByRole("region", { name: "Destaques de exemplo" });
+    const chamada = screen.getByText("Clube do Leguelé");
+    const faixa = screen.getByText("Direto de Maceió/AL");
+    const depois = Node.DOCUMENT_POSITION_FOLLOWING;
+    expect(destaques.compareDocumentPosition(chamada) & depois).toBeTruthy();
+    expect(chamada.compareDocumentPosition(faixa) & depois).toBeTruthy();
+  });
 });

@@ -196,3 +196,44 @@ test("o aviso de adicionar some em cerca de 2 s e fecha com um toque em qualquer
   await page.getByRole("heading", { level: 2, name: "Destaques da Leguelé" }).click();
   await expect(aviso).toBeHidden({ timeout: 1000 });
 });
+
+// A chamada só entra onde a home tem folga de uma linha: 880 px de altura visível ou mais.
+for (const medida of [
+  { width: 412, height: 915 },
+  { width: 390, height: 880 },
+]) {
+  test(`em ${medida.width}x${medida.height} a chamada do Clube fica entre os destaques e a faixa de confiança`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(medida);
+    await page.goto("/");
+    await aguardarRevelacao(page);
+
+    const chamada = page.getByText("Clube do Leguelé");
+    await expect(chamada).toBeVisible();
+    const caixa = (await chamada.boundingBox())!;
+    const faixa = (await page.getByText("Direto de Maceió/AL").boundingBox())!;
+    const card = (await page.getByRole("article").first().boundingBox())!;
+    expect(caixa.y).toBeGreaterThanOrEqual(card.y + card.height);
+    expect(caixa.y + caixa.height).toBeLessThanOrEqual(faixa.y);
+    const rolagem = await page.evaluate(
+      () => document.documentElement.scrollHeight - window.innerHeight,
+    );
+    expect(rolagem).toBeLessThanOrEqual(0);
+  });
+}
+
+for (const medida of [
+  { width: 390, height: 879 },
+  { width: 390, height: 844 },
+  { width: 360, height: 640 },
+]) {
+  test(`em ${medida.width}x${medida.height} a chamada do Clube não aparece`, async ({ page }) => {
+    await page.setViewportSize(medida);
+    await page.goto("/");
+    await aguardarRevelacao(page);
+
+    await expect(page.getByText("Direto de Maceió/AL")).toBeAttached();
+    await expect(page.getByText("Clube do Leguelé")).toBeHidden();
+  });
+}

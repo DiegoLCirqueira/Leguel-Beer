@@ -45,3 +45,4 @@ export { AvisoMaioridade } from "./aviso-maioridade";
 export { Icone18Mais } from "./icone-18-mais";
 export { TituloComFaiscas } from "./titulo-com-faiscas";
 export { FioComLupulo } from "./fio-com-lupulo";
+export { ChamadaDoClube } from "./chamada-do-clube";
