@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import type { INestApplication } from "@nestjs/common";
 import { APP_FILTER, APP_PIPE } from "@nestjs/core";
 import { Test } from "@nestjs/testing";
@@ -51,7 +52,12 @@ describe("limite por conta nas escritas do admin de categorias (HTTP, banco real
 
   afterAll(() => app.close());
 
-  const send = (method: "post" | "patch" | "delete" | "get", path: string, body?: object) => {
+  const send = (
+    method: "post" | "patch" | "delete" | "get",
+    path: string,
+    body?: object,
+    token = tokens.admin(),
+  ) => {
     const server = request(app.getHttpServer());
     const req =
       method === "post"
@@ -61,7 +67,7 @@ describe("limite por conta nas escritas do admin de categorias (HTTP, banco real
           : method === "delete"
             ? server.delete(path)
             : server.get(path);
-    return req.set("Authorization", `Bearer ${tokens.admin()}`).send(body);
+    return req.set("Authorization", `Bearer ${token}`).send(body);
   };
 
   it("criar, editar e apagar dividem 30 por minuto (admin-category-write) e ler não gasta", async () => {
@@ -70,6 +76,8 @@ describe("limite por conta nas escritas do admin de categorias (HTTP, banco real
       expect((await send("post", "/admin/categorias", {})).status).toBe(400);
       expect((await send("patch", `/admin/categorias/${unknownId}`, {})).status).toBe(400);
       expect((await send("delete", `/admin/categorias/${unknownId}`)).status).toBe(404);
+      // Ler no meio das escritas não gasta cota: se gastasse, a 30ª escrita já seria 429.
+      expect((await send("get", "/admin/categorias")).status).toBe(200);
     }
 
     const posted = await send("post", "/admin/categorias", { nome: "Sours" });
@@ -81,6 +89,21 @@ describe("limite por conta nas escritas do admin de categorias (HTTP, banco real
       expect(response.body).toMatchObject({ code: "TOO_MANY_REQUESTS" });
     }
     expect(await prisma.category.count()).toBe(0);
+    // Mesmo com as escritas barradas, a leitura segue livre.
     expect((await send("get", "/admin/categorias")).status).toBe(200);
+  });
+
+  it("a cota é por conta: outro admin não é barrado quando o primeiro já está em 429", async () => {
+    const otherAdminId = randomUUID();
+    await prisma.profile.create({
+      data: { id: otherAdminId, email: "outro-admin@leguele.test", role: "ADMIN" },
+    });
+    const otherAdmin = tokens.custom({ sub: otherAdminId, email: "outro-admin@leguele.test" });
+    for (let i = 0; i < WRITE_LIMIT; i++) await send("post", "/admin/categorias", {});
+    expect((await send("post", "/admin/categorias", {})).status).toBe(429);
+
+    const other = await send("post", "/admin/categorias", {}, otherAdmin);
+
+    expect(other.status).toBe(400);
   });
 });
