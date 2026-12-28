@@ -74,6 +74,7 @@ describe("criarCervejaSchema", () => {
     "na edição, %s nulo ou vazio limpa o texto e ausente fica fora do corpo",
     (campo) => {
       const { estoqueInicial: _estoque, ...edicao } = VALIDA;
+      void _estoque;
       const ler = (extra: object) => editarCervejaSchema.parse({ ...edicao, ...extra });
 
       expect(ler({ [campo]: null })[campo]).toBeNull();
