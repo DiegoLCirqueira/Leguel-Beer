@@ -12,7 +12,7 @@ import { ArrowRight, Beaker, Beer, Hop, Layers, Refrigerator, Truck } from "luci
 import Image from "next/image";
 import Link from "next/link";
 import { useId, useState, type ReactNode } from "react";
-import { BlocoDePreco, Button, SeloEsgotado, Stepper, StyleBadge } from "@/components/ui";
+import { Abas, BlocoDePreco, Button, SeloEsgotado, Stepper, StyleBadge } from "@/components/ui";
 import { useGeladeira } from "@/components/geladeira/geladeira-provider";
 import { useAdicionarComToast } from "@/components/geladeira/use-adicionar-com-toast";
 import { IMAGEM_PADRAO, formatarTeor } from "@/lib/catalogo/formato";
@@ -82,7 +82,18 @@ export function ProdutoConteudo({
     descricao,
     esgotada,
     quantidadeDisponivel,
+    ingredientes,
+    harmonizacao,
   } = cerveja;
+  const temAbas = Boolean(ingredientes || harmonizacao);
+  // Cada aba só existe com texto; a descrição vai junto para não se repetir na página.
+  const abas = temAbas
+    ? [
+        { id: "descricao", rotulo: "Descrição", conteudo: descricao },
+        { id: "ingredientes", rotulo: "Ingredientes", conteudo: ingredientes },
+        { id: "harmonizacao", rotulo: "Harmonização", conteudo: harmonizacao },
+      ].filter((aba) => aba.conteudo)
+    : [];
 
   return (
     <>
@@ -137,7 +148,7 @@ export function ProdutoConteudo({
             <StyleBadge slug={categoria.slug} name={categoria.nome} />
             <h1 className="font-titulo text-balance text-3xl leading-tight text-texto">{nome}</h1>
             <p className="text-lg font-semibold leading-none text-primaria">{estilo}</p>
-            {descricao ? (
+            {descricao && !temAbas ? (
               <>
                 <h2 className="sr-only">Sobre a cerveja</h2>
                 <p className="text-sm leading-snug text-texto-suave">{descricao}</p>
@@ -251,6 +262,7 @@ export function ProdutoConteudo({
           </span>
         ) : null}
         <LinhaDeFreteGratis minimoCentavos={freteGratisMinimoCentavos} />
+        {temAbas ? <Abas rotulo={`Sobre a cerveja ${nome}`} itens={abas} /> : null}
         {sugestoes}
       </main>
       {toast}
