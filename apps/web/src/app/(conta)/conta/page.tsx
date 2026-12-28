@@ -2,6 +2,7 @@ import { Hop, LogOut } from "lucide-react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AtalhosDaConta } from "@/components/conta/atalhos-da-conta";
+import { AtalhosDeAjuda } from "@/components/conta/atalhos-de-ajuda";
 import { CartaoMeusDados } from "@/components/conta/cartao-meus-dados";
 import { PedidosRecentes } from "@/components/conta/pedidos-recentes";
 import { SeusDados } from "@/components/conta/seus-dados";
@@ -76,6 +77,7 @@ export default async function Conta() {
           {...(pedidos[0] ? { ultimoPedido: pedidos[0] } : {})}
         />
         <PedidosRecentes pedidos={pedidos} erro={recentes.tipo === "erro"} />
+        <AtalhosDeAjuda />
         <SeusDados />
         <form action={sairAction} className="px-4 pt-2">
           <Button
