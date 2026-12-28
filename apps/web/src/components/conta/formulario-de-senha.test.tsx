@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { FormularioDeSenha } from "./formulario-de-senha";
@@ -103,7 +103,12 @@ describe("FormularioDeSenha", () => {
     render(<FormularioDeSenha trocar={trocar} />);
 
     await preencher();
-    await userEvent.type(confirmar(), "{Enter}{Enter}");
+    const form = salvar().closest("form")!;
+    // Dois envios antes de a tela redesenhar: o botão ainda não está desabilitado.
+    act(() => {
+      fireEvent.submit(form);
+      fireEvent.submit(form);
+    });
 
     expect(trocar).toHaveBeenCalledTimes(1);
   });
