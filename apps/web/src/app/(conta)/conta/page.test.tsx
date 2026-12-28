@@ -83,6 +83,21 @@ describe("/conta (Conta rica)", () => {
     expect(screen.getByText("Gerencie seus dados, endereços e pedidos.")).toBeInTheDocument();
   });
 
+  it("leva a Segurança e Suporte, depois dos pedidos recentes e antes da cópia dos dados", async () => {
+    render(await Conta());
+
+    const seguranca = screen.getByRole("link", { name: "Segurança" });
+    const suporte = screen.getByRole("link", { name: "Suporte" });
+    expect(seguranca).toHaveAttribute("href", "/conta/seguranca");
+    expect(suporte).toHaveAttribute("href", "/conta/suporte");
+    for (const link of [seguranca, suporte]) expect(link).toHaveClass("min-h-14");
+    const depois = Node.DOCUMENT_POSITION_FOLLOWING;
+    const recentes = screen.getByRole("link", { name: /Ver todos/ });
+    const copia = screen.getByRole("region", { name: "Cópia dos seus dados" });
+    expect(recentes.compareDocumentPosition(seguranca) & depois).toBeTruthy();
+    expect(suporte.compareDocumentPosition(copia) & depois).toBeTruthy();
+  });
+
   it("tem o item Cópia dos seus dados com o botão Baixar meus dados, depois do cartão Meus dados", async () => {
     render(await Conta());
 
