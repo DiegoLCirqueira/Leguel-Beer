@@ -21,7 +21,7 @@ function versaoNaApi(campo: string): string | undefined {
 
 describe("versão dos textos legais", () => {
   it("a Política de Privacidade vale desde a reconciliação com o que o sistema guarda (16/12)", () => {
-    expect(PRIVACIDADE_ATUALIZADA_EM).toBe("2026-12-15");
+    expect(PRIVACIDADE_ATUALIZADA_EM).toBe("2026-12-27");
   });
 
   it("os Termos valem desde o aviso de portfólio e do pagamento apenas visual, e as Entregas seguem na data do frete grátis a partir de R$ 150", () => {
