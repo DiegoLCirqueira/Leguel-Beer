@@ -1,4 +1,5 @@
 import type { SecaoLegal } from "@/components/legal/legal-page";
+import { EMAIL_DE_CONTATO } from "./contato";
 
 // Data da versão de cada texto legal (AAAA-MM-DD). Atualize a do texto que mudar, junto com a versão
 // correspondente em apps/api/src/modules/account/domain/legal-versions.ts.
@@ -70,8 +71,7 @@ export const PRIVACIDADE: SecaoLegal[] = [
   },
   {
     titulo: "Responsável e contato.",
-    texto:
-      "O responsável pelos dados (controlador) é Diego Lins Cirqueira, autor do projeto. Pedidos sobre os seus dados vão para diegopantanalstudio@gmail.com.",
+    texto: `O responsável pelos dados (controlador) é Diego Lins Cirqueira, autor do projeto. Pedidos sobre os seus dados vão para ${EMAIL_DE_CONTATO}.`,
   },
   {
     titulo: "Mudanças nesta política.",
