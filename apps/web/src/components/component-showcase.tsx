@@ -21,6 +21,7 @@ import {
   Campo,
   Checkbox,
   FioComLupulo,
+  ChamadaDoClube,
   TituloComFaiscas,
   CervejaNaoEncontrada,
   CategoryChips,
@@ -417,6 +418,9 @@ export function ComponentShowcase() {
           value={category}
           onChange={setCategory}
         />
+      </Section>
+      <Section title="Chamada do Clube">
+        <ChamadaDoClube />
       </Section>
       <Section title="Cores">
         <ul className="grid grid-cols-2 gap-2 text-xs">

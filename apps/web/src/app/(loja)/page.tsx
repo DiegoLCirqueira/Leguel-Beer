@@ -6,7 +6,7 @@ import { FaixaDeCategoriasServidor } from "@/components/home/faixa-de-categorias
 import { FaixaDeConfianca } from "@/components/home/faixa-de-confianca";
 import { DestaquesServidor } from "@/components/home/destaques-servidor";
 import { DestaquesSkeleton } from "@/components/home/destaques-skeleton";
-import { HeroiDaHome, Skeleton } from "@/components/ui";
+import { ChamadaDoClube, HeroiDaHome, Skeleton } from "@/components/ui";
 import { COOKIE_ACESSO } from "@/lib/auth/cookies";
 import { GUEST_COOKIE } from "@/lib/guest";
 import { resolveHomeRoute } from "@/lib/home-route";
@@ -48,6 +48,7 @@ export default async function Home({ searchParams }: Props = {}) {
         <Suspense fallback={<DestaquesSkeleton />}>
           <DestaquesServidor />
         </Suspense>
+        <ChamadaDoClube />
         <FaixaDeConfianca />
       </main>
     </>
