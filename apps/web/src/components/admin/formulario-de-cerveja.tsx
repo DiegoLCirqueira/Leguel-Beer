@@ -63,6 +63,8 @@ const ORDEM_DOS_CAMPOS: ReadonlyArray<readonly [string, string]> = [
   ["estilo", "c-estilo"],
   ["descricao", "c-descricao"],
   ["notasDeSabor", "c-notas"],
+  ["ingredientes", "c-ingredientes"],
+  ["harmonizacao", "c-harmonizacao"],
   ["precoCentavos", "c-preco"],
   ["precoAnteriorCentavos", "c-anterior"],
   ["volumeMl", "c-volume"],
@@ -99,6 +101,8 @@ export function FormularioDeCerveja({
   const [estilo, setEstilo] = useState(cerveja?.estilo ?? "");
   const [descricao, setDescricao] = useState(cerveja?.descricao ?? "");
   const [notas, setNotas] = useState(cerveja?.notasDeSabor ?? "");
+  const [ingredientes, setIngredientes] = useState(cerveja?.ingredientes ?? "");
+  const [harmonizacao, setHarmonizacao] = useState(cerveja?.harmonizacao ?? "");
   const [preco, setPreco] = useState(cerveja ? centavosParaCampo(cerveja.precoCentavos) : "");
   const [precoAnterior, setPrecoAnterior] = useState(
     cerveja?.precoAnteriorCentavos ? centavosParaCampo(cerveja.precoAnteriorCentavos) : "",
@@ -132,6 +136,9 @@ export function FormularioDeCerveja({
       estilo,
       ...(descricao.trim() ? { descricao } : {}),
       ...(notas.trim() ? { notasDeSabor: notas } : {}),
+      // Vão mesmo vazios: na edição a API mantém o campo ausente e só limpa com vazio ou null.
+      ingredientes,
+      harmonizacao,
       precoCentavos: reaisParaCentavos(preco),
       ...(anterior !== undefined ? { precoAnteriorCentavos: anterior } : {}),
       volumeMl: inteiro(volume),
@@ -253,6 +260,26 @@ export function FormularioDeCerveja({
           value={notas}
           onChange={(e) => setNotas(e.target.value)}
           className={CAMPO}
+        />
+      </Linha>
+      <Linha id="c-ingredientes" rotulo="Ingredientes (opcional)" erro={erros.ingredientes}>
+        <textarea
+          id="c-ingredientes"
+          maxLength={500}
+          rows={3}
+          value={ingredientes}
+          onChange={(e) => setIngredientes(e.target.value)}
+          className={`${CAMPO} py-2`}
+        />
+      </Linha>
+      <Linha id="c-harmonizacao" rotulo="Harmonização (opcional)" erro={erros.harmonizacao}>
+        <textarea
+          id="c-harmonizacao"
+          maxLength={500}
+          rows={3}
+          value={harmonizacao}
+          onChange={(e) => setHarmonizacao(e.target.value)}
+          className={`${CAMPO} py-2`}
         />
       </Linha>
       <Linha id="c-preco" rotulo="Preço (R$) *" erro={erros.precoCentavos}>
