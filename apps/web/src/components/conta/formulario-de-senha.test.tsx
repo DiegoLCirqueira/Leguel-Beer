@@ -84,6 +84,20 @@ describe("FormularioDeSenha", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Não foi possível concluir agora.");
   });
 
+  it("nova igual à atual é barrada no próprio formulário, sem enviar", async () => {
+    const trocar = vi.fn();
+    render(<FormularioDeSenha trocar={trocar} />);
+
+    await userEvent.type(atual(), "senha-antiga");
+    await userEvent.type(nova(), "senha-antiga");
+    await userEvent.type(confirmar(), "senha-antiga");
+    await userEvent.click(salvar());
+
+    expect(screen.getByText("A nova senha precisa ser diferente da atual.")).toBeInTheDocument();
+    expect(nova()).toHaveFocus();
+    expect(trocar).not.toHaveBeenCalled();
+  });
+
   it("não envia duas vezes enquanto salva", async () => {
     const trocar = vi.fn(() => new Promise<never>(() => {}));
     render(<FormularioDeSenha trocar={trocar} />);
