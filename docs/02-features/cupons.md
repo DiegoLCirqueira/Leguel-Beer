@@ -122,7 +122,10 @@ O campo fica só no checkout, que já exige conta. A Geladeira não muda.
 
 ## Para o Back
 
-- **Migration:** tabela de cupons, com o contador de usos, e, em `orders`, código e desconto. A restrição `orders_amounts_check`, que hoje exige total = subtotal + frete, passa a descontar o cupom; pedidos antigos ficam com desconto 0. **Aplicar em produção é do Diego.**
+- **Migration:** tabela de cupons, com o contador de usos, e, em `orders`, código e desconto. A restrição `orders_amounts_check`, que hoje exige total = subtotal + frete, passa a descontar o cupom; pedidos antigos ficam com desconto 0.
+  - **Em produção, o Devops aplica antes do merge da API**, como na LB-43: depois da aprovação do Reviewer, do CI verde e de backup e rollback prontos (decisão do Orchestrator em 27/12, com base na liberação do Diego para migrations aditivas).
+  - **Não é só acréscimo:** ela não apaga dado, mas **troca** a restrição `orders_amounts_check`. O Reviewer confere esse ponto antes de liberar.
+  - **Rollback:** voltar o código e deixar a tabela e as colunas. A restrição antiga não volta se já houver pedido com desconto.
 - **Rotas (proposta):** `POST /me/cupom` com `{ codigo }` devolve o desconto sobre a Geladeira atual; `POST /me/pedidos` ganha `cupom` opcional; no admin, `GET` e `POST /admin/cupons` e uma rota para ativar e desativar.
 - **Erros ao criar o pedido:** cupom que deixou de valer responde 409 com o motivo, conferido **antes** do total visto, para o cliente não receber só "o total mudou".
 - **Idempotência:** o cupom entra no corpo comparado. Mesma chave com outro cupom é corpo diferente.
@@ -143,7 +146,7 @@ O campo fica só no checkout, que já exige conta. A Geladeira não muda.
 | 2 | Front | Campo no checkout e linha "Desconto" nos pedidos |
 | 3 | Front | `/admin/cupons` |
 
-A fatia 1 só vai a produção depois da migration.
+A migration é aplicada em produção antes do merge da fatia 1.
 
 ## Fora de escopo
 
