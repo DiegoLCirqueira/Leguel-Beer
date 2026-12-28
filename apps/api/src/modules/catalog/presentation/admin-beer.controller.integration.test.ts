@@ -135,6 +135,26 @@ describe("/admin/cervejas (HTTP, banco real)", () => {
     });
   });
 
+  it("editar com null ou texto vazio limpa os textos da ficha (LB-43)", async () => {
+    const beer = cervejaDoAdminSchema.parse(
+      (
+        await send("post", "/admin/cervejas", {
+          body: { ...BODY, ingredientes: "Malte", harmonizacao: "Queijos" },
+        })
+      ).body,
+    );
+
+    const edited = await send("put", `/admin/cervejas/${beer.id}`, {
+      body: { ...EDIT_BODY, ingredientes: null, harmonizacao: "  " },
+    });
+
+    expect(edited.status).toBe(200);
+    expect(cervejaDoAdminSchema.parse(edited.body)).toMatchObject({
+      ingredientes: null,
+      harmonizacao: null,
+    });
+  });
+
   it("corpo fora do contrato responde 400 VALIDATION_ERROR e não cria", async () => {
     const response = await send("post", "/admin/cervejas", {
       body: { ...BODY, precoCentavos: 5_000_000, slug: "x" },
