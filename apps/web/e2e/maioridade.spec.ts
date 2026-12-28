@@ -121,3 +121,21 @@ for (const { width, height } of [
     }
   });
 }
+
+for (const { width, height } of [
+  { width: 360, height: 640 },
+  { width: 360, height: 780 },
+  { width: 390, height: 844 },
+]) {
+  test(`em ${width}x${height} o aviso de cookies fica na tela, sem cobrir os botões (LB-21)`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/maioridade");
+
+    const aviso = (await page.getByText(/cookies necessários/).boundingBox())!;
+    const nao = (await page.getByRole("button", { name: "Não" }).boundingBox())!;
+    expect(aviso.y).toBeGreaterThanOrEqual(nao.y + nao.height);
+    expect(aviso.y + aviso.height).toBeLessThanOrEqual(height);
+  });
+}

@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { MaioridadePergunta } from "./maioridade-pergunta";
@@ -155,5 +155,24 @@ describe("MaioridadePergunta", () => {
     expect(icone).not.toBeNull();
     expect(icone).toHaveAttribute("aria-hidden", "true");
     expect(botao.firstElementChild).toBe(icone);
+  });
+
+  it("informa que só há cookies necessários, com link à Privacidade e sem botão de aceitar (LB-21)", () => {
+    render(<MaioridadePergunta retorno="/catalogo" confirmar={vi.fn()} />);
+
+    const link = screen.getByRole("link", { name: "Política de Privacidade" });
+    expect(link).toHaveAttribute("href", "/privacidade");
+    expect(link.closest("p")).toHaveTextContent(
+      "Usamos só os cookies necessários para o site funcionar. Política de Privacidade",
+    );
+    expect(screen.getAllByRole("button")).toHaveLength(2);
+  });
+
+  it("no acesso negado o aviso de cookies não aparece", () => {
+    render(<MaioridadePergunta retorno="/catalogo" confirmar={vi.fn()} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Não" }));
+
+    expect(screen.queryByText(/cookies/)).toBeNull();
   });
 });
