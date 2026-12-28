@@ -76,9 +76,12 @@ Funcionalidade: Entrar com Google e Facebook
   - O cookie é apagado no retorno, com sucesso ou falha. Sem ele, o código não é trocado e a pessoa vê "Não foi possível entrar agora. Tente de novo."
   - O destino depois do login fica nesse mesmo cookie ou em outro igual, não no endereço de retorno.
 - **O botão é um link (GET)** para uma rota do próprio site, que cria o verificador e redireciona ao provedor. Não é formulário: a política `form-action 'self'` pode barrar o redirecionamento, e ela **não** deve ser afrouxada por causa disso. O link não pode ser pré-carregado (sem `prefetch`), e a resposta sai sem cache.
-- **Conta só com Google não tem senha atual.** Em Segurança, ela **não vê** os campos de senha: vê "Você entra com o Google." e "Criar uma senha", que leva a "Recuperar senha" e confirma pelo e-mail. Ao excluir a conta, refaz o login com o Google no lugar da senha.
-  - O site identifica essa conta pela lista de provedores que vem no token. Conta com senha e Google ligados vê os campos normalmente.
-  - Se a lista continuar só com Google depois de criar a senha, a pessoa segue trocando pelo e-mail, que é seguro. **A verificar** como o Supabase preenche essa lista.
+- **Conta sem senha:** em Segurança, quem nunca criou uma senha **não vê** os campos de senha: vê "Você entra com o Google." e "Criar uma senha", que leva a "Recuperar senha" e confirma pelo e-mail. Ao excluir a conta, refaz o login com o Google no lugar da senha.
+  - **Quem decide é o servidor:** a conta tem senha quando `auth.users.encrypted_password` não é nulo nem vazio. A API devolve ao site só um sim ou não (proposta: `temSenha` na leitura do perfil), nunca o hash, nem em log.
+  - **Nunca pela lista de provedores do token.** O Back simulou no Supabase local, em 27/12: a conta só com Google que cria uma senha continua com `providers: ["google"]`, sem identidade de e-mail, e mesmo assim entra com a senha.
+  - **Criou a senha:** a partir daí, Segurança mostra "Senha atual" e ela é obrigatória, e excluir a conta também pede a senha.
+  - A troca confere isso de novo no servidor do site ao salvar. Se a leitura falhar, mostra erro com "Tentar de novo"; nunca libera a troca sem a senha atual.
+  - Isto completa a spec de Segurança, que não previa mudança na API: esse campo entra com a LB-26.
 - **Completar cadastro:** tela nova, porque o provedor não informa nascimento nem aceite. Nome editável, data de nascimento e aceite, com as regras de [[cadastro-login]] e [[dados-pessoais]]. Tem "Sair".
 - **Dados pedidos ao provedor:** só nome e e-mail. A foto não é usada: o avatar é a arte da marca.
 - **Volta à página de origem:** só para endereço interno, pela mesma proteção que o login já usa.
@@ -124,6 +127,7 @@ A Privacidade precisa dizer que, ao usar esses botões, o Google ou a Meta infor
 
 Não confirmei:
 
+- O comportamento com uma conta **real** do Google: o Back simulou a identidade no banco local. Conferir também se o login pelo Google renova a hora usada para excluir a conta (LB-23).
 - As rotas HTTP para iniciar a autorização e trocar o código. O site usa um cliente próprio, sem a biblioteca do Supabase, e a documentação lida só mostra a biblioteca. O código do retorno [vale 5 minutos, uma vez, no mesmo navegador](https://supabase.com/docs/guides/auth/sessions/pkce-flow).
 - Se o Google exige verificação da marca para mostrar nome e logo.
 - Se a Meta exige um endereço de instruções para exclusão de dados. Se sim, `/conta/excluir` pode servir ([[auditoria-lgpd]]).
@@ -131,8 +135,8 @@ Não confirmei:
 ## Seams de teste
 
 - **Unidade:** retorno com sucesso, cancelado, código inválido, sem o cookie do verificador, com token no lugar do código, sem e-mail e destino externo recusado; provedor fora da lista recusado; atributos do cookie.
-- **Componente:** botões por provedor configurado, como link; Segurança sem campos de senha na conta só com Google; "Completar cadastro".
-- **API:** conta sem perfil não cria pedido.
+- **Componente:** botões por provedor configurado, como link; Segurança com e sem senha, e com a leitura em falha; "Completar cadastro".
+- **API:** conta sem perfil não cria pedido; `temSenha` verdadeiro na conta só com Google que criou senha, falso antes disso, e o hash nunca sai na resposta.
 - **E2E:** com um provedor simulado. O login real é conferido à mão, em produção, pelo Diego.
 
 ## Fatias
@@ -140,10 +144,11 @@ Não confirmei:
 | # | Dono | O que entrega |
 | --- | --- | --- |
 | 1 | Diego | Console do Google e provedor no Supabase |
-| 2 | Front | Ida, retorno, "Completar cadastro" e o botão do Google |
-| 3 | Diego e Front | Facebook e texto legal |
+| 2 | Back | `temSenha` na leitura do perfil |
+| 3 | Front | Ida, retorno, "Completar cadastro" e o botão do Google |
+| 4 | Diego e Front | Facebook e texto legal |
 
-A fatia 2 pode ser feita antes da 1: sem provedor configurado, o botão não aparece.
+As fatias 2 e 3 podem ser feitas antes da 1: sem provedor configurado, o botão não aparece.
 
 ## Fora de escopo
 
@@ -151,6 +156,7 @@ A fatia 2 pode ser feita antes da 1: sem provedor configurado, o botão não apa
 
 ## Decisões vetáveis
 
+- **Risco aceito (Orchestrator, 27/12):** com a conta do Google já aberta no aparelho, refazer o login pode não pedir a senha do Google. Por isso "Confirmar com o Google", ao excluir a conta, não prova quem segura o aparelho. Aceito por ser portfólio, sem venda real (LB-23).
 - Google antes do Facebook; botões abaixo do formulário; textos.
 
 Candidatos a ADR: nenhum.
