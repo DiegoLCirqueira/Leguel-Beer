@@ -103,4 +103,59 @@ describe("PrismaAdminNumbersReader (banco real)", () => {
     expect(counts(month.byStatus)).toContainEqual(["pago", 1]);
     expect(counts(month.byStatus)).toContainEqual(["entregue", 0]);
   });
+
+  const beer = (name: string, active = true) =>
+    prisma.beer.create({
+      data: {
+        slug: `b${(seq += 1)}`,
+        name,
+        style: "IPA",
+        categoryId,
+        abv: 5,
+        ibu: 30,
+        volumeMl: 500,
+        priceCents: 3000,
+        active,
+      },
+    });
+
+  it("as mais pedidas somam unidades de pagos em diante, desempatam pelo nome e param em 5", async () => {
+    const sold: [string, number][] = [
+      ["Umbu Gose", 3],
+      ["Cupuaçu Ale", 7],
+      ["Leguelé Kölsch", 1],
+      ["Maré Alta", 4],
+      ["Barra Nova", 2],
+      ["Avermelhou", 7],
+    ];
+    const ids = new Map<string, string>();
+    for (const [name, quantity] of sold) {
+      const { id } = await beer(name, name !== "Umbu Gose");
+      ids.set(name, id);
+      await order("PAID", "2026-12-26T14:00:00Z", [{ beerId: id, quantity }]);
+    }
+    const maré = ids.get("Maré Alta")!;
+    await order("PREPARING", "2026-12-26T14:00:00Z", [{ beerId: maré, quantity: 2 }]);
+    await order("OUT_FOR_DELIVERY", "2026-12-26T14:00:00Z", [{ beerId: maré, quantity: 2 }]);
+    await order("DELIVERED", "2026-12-26T14:00:00Z", [{ beerId: maré, quantity: 1 }]);
+    const { id: sour } = await beer("Cajupá Sour");
+    await order("CANCELLED", "2026-12-26T14:00:00Z", [{ beerId: sour, quantity: 10 }]);
+    await order("AWAITING_PAYMENT", "2026-12-26T14:00:00Z", [{ beerId: sour, quantity: 10 }]);
+    await order("PAID", "2026-12-01T14:00:00Z", [{ beerId: sour, quantity: 10 }]);
+
+    const { topBeers } = await reader.read(NOW, 7);
+
+    expect(topBeers.map((b) => [b.name, b.units])).toEqual([
+      ["Maré Alta", 9],
+      ["Avermelhou", 7],
+      ["Cupuaçu Ale", 7],
+      ["Umbu Gose", 3],
+      ["Barra Nova", 2],
+    ]);
+    expect(topBeers[0]?.beerId).toBe(maré);
+  });
+
+  it("sem pedidos no período não há mais pedidas", async () => {
+    expect((await reader.read(NOW, 7)).topBeers).toEqual([]);
+  });
 });
