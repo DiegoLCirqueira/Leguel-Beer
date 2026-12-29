@@ -41,7 +41,7 @@ Para qualquer agente Codex que assumir um terminal da banda do Leguelé Beer. Si
 - Branches de código aprovadas pelo Reviewer, empurradas e SEM PR: banner do catálogo, avatar da Conta, LB-43 (API e web), LB-78 (API e web), Privacidade, aviso de cookies, Clube em breve, Segurança e Suporte, teste das categorias. Nomes e SHAs estão no handoff. Ordem de PR e merge também.
 - Branches empurradas só como backup, não aprovadas e sem PR: `feat/api-cupons` (em andamento), `docs/lb23-excluir-conta`, `docs/lb26-login-social`, `docs/lb39-clube-chamada` (as três specs precisam de reaprovação do Reviewer) e `docs/privacidade-baixar-dados`. A branch `docs/inventario-telas-mvp-mais` só entra depois do PR do avatar.
 - Produção: LB-43 exige aplicar a migration `20261227120000_beers_ingredients_pairing` ANTES do merge (roteiro em `docs/00-inbox/roteiro-migration-lb43.md`; o Devops aplica; o OK do Diego vale só para essa migration). A migration de cupons NÃO é aditiva e precisa de novo OK dele.
-- Fila de trabalho depois dos merges: cupons (API, depois web), login social, excluir conta (atrás de flag desligada), esconder "Senha atual" para quem entrou só com Google, e correção de `apagarGeladeiraLocal()`.
+- Fila de trabalho depois dos merges: cupons (API, depois web), login social, excluir conta (atrás de flag desligada), esconder "Senha atual" para quem entrou só com Google, e correção de `apagarGeladeiraLocal()` (no web: ao limpar a Geladeira local, ela não apaga a chave `lb:geladeira-da-conta` do armazenamento do navegador, e os itens da conta anterior sobram; procure a função no `apps/web`, reproduza com um teste e corrija).
 
 ## 5. Regras que não mudam
 
