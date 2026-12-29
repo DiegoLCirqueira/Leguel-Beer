@@ -2,6 +2,10 @@
 
 Este arquivo existe para o Codex. A fonte única das regras do projeto é o [CLAUDE.md](CLAUDE.md), na raiz: **leia-o inteiro antes de qualquer tarefa**. Tudo o que está lá (comandos, convenção de commits, red/green, ADR, política de autonomia, merge pelas 4 condições do ADR-006, atribuição) vale igual para você.
 
+## Comece por aqui
+
+Leia `docs/00-inbox/instrucoes-codex.md` ([[instrucoes-codex]]): passo a passo do que ler, onde entrar e onde o trabalho parou.
+
 ## Ao começar uma ordem
 
 1. Leia `docs/00-inbox/handoff.md` (estado atual, o que está aprovado, o que falta, regras do Diego).
