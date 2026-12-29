@@ -424,3 +424,7 @@ Responda com `maestri ask "Orchestrator" "<resultado>"`.
 ```
 
 > [!todo] Diego: revisar os textos, colar cada um no papel correspondente do Maestri (o Orchestrator ganha um papel novo), remover o terminal "Claude Code" do workspace e salvar o arranjo como Partitura.
+
+## Troca dos terminais para Codex (aviso do Diego em 29/12)
+
+O Diego vai trocar os terminais Claude Code por Codex em breve. Preparação: `AGENTS.md` na raiz (aponta ao CLAUDE.md), handoff de 29/12 e cópias dos cartões do canvas no vault. Troca de cada cartão: `maestri recruit --preset "Codex" --replace "<nome>"` (mantém conexões e papel; o histórico some, então o Orchestrator reenvia o briefing: ler `AGENTS.md`, handoff e licoes-aprendidas). O modelo do Codex segue o item "Testes" da tabela de modelos; os demais papéis ficam no modelo que o Diego escolher na troca. Nunca iniciar cartão com `--resume` ou `--continue` da conversa do Orchestrator.
