@@ -7,9 +7,9 @@ atualizado: 2026-12-29
 
 Migration: `20261227120000_beers_ingredients_pairing`
 SQL: `ALTER TABLE "beers" ADD COLUMN "ingredients" TEXT, ADD COLUMN "pairing" TEXT;`
-Em 27/12 ela está **sem commit** no worktree `leguele-d35-abas-ficha`. Reconferir o SQL no SHA aprovado.
+Ela está commitada em `37f62888` (branch `feat/api-ingredientes-e-harmonizacao`, aprovada pelo Reviewer). Reconferir o SQL nesse SHA.
 
-Quem aplica: Orchestrator, com ordem do Diego (checklist-producao, seção 6). Credencial: a que ele já tem, só em variável do terminal.
+Quem aplica: o Devops, por ordem do Orchestrator (com o OK do Diego já dado em 27/12 para migrations aditivas) (checklist-producao, seção 6). Credencial: a que ele já tem, só em variável do terminal.
 
 ## Ordem obrigatória
 **Backup, migration, merge.** O merge na `main` publica a API sozinho, e o código novo lê as colunas: sem elas, as rotas de cerveja quebram. O código antigo ignora colunas a mais, então aplicar antes é seguro.

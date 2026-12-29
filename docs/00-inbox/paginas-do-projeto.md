@@ -7,6 +7,8 @@ atualizado: 2026-12-29
 
 Cópia de 29/12 do cartão "Páginas do projeto": o que foi feito, o que está aprovado aguardando PR, em andamento, spec pronta, só do Diego e fora de escopo. Ver [[handoff]] e [[inventario-telas]].
 
+> **Esta cópia é de 27/12 à noite.** Depois dela, os PRs #702 a #709 foram abertos (docs) e as branches de código aprovadas seguem sem PR; o [[handoff]] tem o estado atual.
+
 [29 lines total]
 ## 📱 Páginas do projeto (atualizado 27/12 à noite pelo Orchestrator)
 
