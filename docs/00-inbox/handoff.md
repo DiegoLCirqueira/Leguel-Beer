@@ -1,7 +1,19 @@
 ---
 tags: [handoff]
-atualizado: 2026-12-27
+atualizado: 2026-12-29
 ---
+
+## Retomada em 29/12 (leia primeiro; troca dos terminais Claude Code por Codex)
+
+- **Pausa a pedido do Diego desde 27/12 à noite.** Só retomar quando ele pedir. Nenhuma rotina agendada está ativa; recrie as de 5 min e de :13/:43 só se ele pedir.
+- **`main` em `0b481c22`, nenhum PR aberto.** 18 branches aprovadas pelo Reviewer já estão no GitHub, sem PR: banner `feat/web-banner-do-catalogo` 5fd8b9f4; avatar `feat/web-avatar-da-conta` 8d87c035; LB-43 API `feat/api-ingredientes-e-harmonizacao` 37f62888 e web `feat/web-abas-da-ficha` 4eb2e129 (empilhada na API); LB-78 API `feat/api-numeros-do-admin` 7fac2db3 e web `feat/web-admin-numeros` 76f79e98 (empilhada); Privacidade `fix/web-privacidade-baixar-dados` 2efff17c; cookies `feat/web-aviso-de-cookies` f84982db; Clube `feat/web-chamada-do-clube` c88d53a5; Segurança e Suporte `feat/web-seguranca-e-suporte` 21e1d245; testes `test/api-limite-das-categorias-do-admin` 6a73257a; README `docs/api-readme-categorias-dados-busca` 2549485b; specs `docs/lb78-dashboard-contagens`, `docs/lb79-banners-admin-adiado`, `docs/lb43-textos-ingredientes`, `docs/lb53-cupons`, `docs/lb21-cookies-parecer`, `docs/conta-seguranca-suporte`, `docs/inventario-telas-mvp-mais` (esta só depois do PR do avatar).
+- **Ordem sugerida de PR e merge (um por vez, ADR-006):** banner, avatar, teste das categorias, README, LB-43 API (a migration `20261227120000_beers_ingredients_pairing` é aditiva e entra em produção pelo Devops ANTES do merge, com backup e roteiro), LB-43 web (rebase depois do squash da API), LB-78 API, LB-78 web, Privacidade, cookies, Clube, Segurança e Suporte, specs. Antes de cada merge, o Reviewer precisa ter aprovado o SHA atual e o CI estar verde.
+- **Em andamento, não pronto:** cupons (`feat/api-cupons`; a migration troca uma constraint, **não é aditiva e precisa do OK do Diego**), login social (temSenha), excluir conta (atrás de flag desligada; precisa da chave de serviço do Supabase, segredo do Diego), cupom e excluir conta no web. Specs de LB-39, excluir conta e login social têm commits novos que ainda precisam da reaprovação do Reviewer.
+- **Credencial do GitHub:** token granular `leguele-banda-27-12` (só `Leguel-Beer`; Actions leitura, Contents e Pull requests escrita; expira em 26/01/2027) no Chaveiro do Mac (`osxkeychain`), lido via `git credential`. Nunca imprimir ou gravar em arquivo; ninguém cria nem revoga token (a revogação final é do Diego). Ver `AGENTS.md`.
+- **Terminais:** cada cartão abre na própria pasta (Front `leguele-front-banner`, Back `leguele-d36-limite-categorias`, Devops, Reviewer e Spec em `leguele-audit-main`), com o papel vindo do Maestri. Para trocar Claude por Codex use `maestri recruit --preset "Codex" --replace "<nome>"` (mantém conexões e papel; o histórico se perde, então reenvie o briefing). Nunca use `--resume` ou `--continue` da conversa do Orchestrator: foi a causa das 5 cópias dele. O Reviewer estava em Sonnet porque o Fable exigia créditos pagos (decisão do Diego pendente, item 51).
+- **Decisões do Diego em vigor:** Docker não liga sozinho; tudo que precisa dele vai à nota "🗳️ Decisões pendentes do Diego" (itens 49 a 61); o canvas tem a nota "Páginas do projeto" (feito, aprovado, em andamento, só ele, fora de escopo: offline, desktop, favoritos, Mix&Match, avaliações, várias fotos).
+- **Onde está tudo:** cartões do canvas copiados para o vault em [[decisoes-pendentes-do-diego]] e [[paginas-do-projeto]]; inventário das telas em [[inventario-telas]]; specs novas nas branches `docs/*` listadas acima (ainda sem PR); roteiro da migration do LB-43 só no `.maestri/` do Devops (copiar para o PR ao abrir); a nota local "Acesso local (admin)" fica só no canvas, nunca no git. Um agente Codex deve ler, nesta ordem: `AGENTS.md`, este handoff, as duas cópias, [[maestri-banda]], [[licoes-aprendidas]] e os ADRs.
+- **Servidor local** (API 3333, site 3000, PIDs 11223, 11224, 11233) e Docker ligados desde 27/12; pare com `kill` e pelo Docker Desktop se o Diego pedir.
 
 # Handoff
 
