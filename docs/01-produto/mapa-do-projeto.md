@@ -52,6 +52,7 @@ Nota de entrada do vault da Leguelé Beer: por onde começar e onde está cada c
 - [[checkout]]: Entrega → Pagamento → Revisão, com Pix e cartão.
 - [[pedidos-cliente]]: tela simples "Pagamento confirmado" e "Meus pedidos" com filtro por status (LB-61, LB-67; e-mail LB-81 em aberto).
 - [[admin]]: área admin com cervejas e foto, estoque com mínimo, pedidos e status, e regras de entrega (LB-72, LB-73, LB-75, LB-76, LB-77).
+- [[admin-numeros]]: pedidos por status e as 5 cervejas mais pedidas em 7 ou 30 dias, só contagens (LB-78, MVP+).
 - [[pagamento]]: telas só visuais: Pix com QR inválido e validade de 30 min e cartão de teste em até 12x (Fase 2, ainda sem reespecificação); "Pagamento confirmado" e a rota do cliente para confirmar o pagamento simulado já valem (LB-57, LB-58, LB-60).
 - [[email-pedido]]: e-mail de confirmação do pedido ao ficar "Pago", síncrono, com provedor pendente do Diego (LB-81).
 - [[qualidade-compra]]: E2E da compra de ponta a ponta e revisão de segurança (inventário de rotas, posse, validação, banco fechado, limites, cabeçalhos) (LB-111, LB-112).
