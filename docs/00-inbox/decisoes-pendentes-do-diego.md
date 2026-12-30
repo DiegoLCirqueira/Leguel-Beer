@@ -1,20 +1,25 @@
 ---
 tags: [inbox, decisoes]
-atualizado: 2026-12-29
+atualizado: 2026-12-30
 ---
 
-# Decisões pendentes do Diego (cópia do cartão do canvas)
+# Decisões do Diego · 30/12
 
-Cópia de 29/12 do cartão "🗳️ Decisões pendentes do Diego" do Maestri, para quem não tem acesso ao canvas (Codex). O cartão continua sendo a fonte viva; ao responder um item, o Diego ou o Orchestrator atualiza o cartão e esta cópia. Ver [[handoff]].
+## Em aberto para esta etapa
 
-> **Atenção: esta cópia é de 27/12, não de 29/12.** O item 52 (login do git) já foi resolvido (token no Chaveiro, ver [[handoff]]) e o texto da Privacidade (item 59) já tem versão mais nova (`2efff17c`; a `af98c7c5` citada nos itens está superada). Os itens 30, 33 e 61 (fragilidades operacionais) foram omitidos desta cópia porque o repositório é público; estão só no cartão do canvas.
+- **58 · Cupons.** A mudança da restrição de valores dos pedidos exige aprovação específica para produção. A autorização do LB-43 se limita à migration aditiva de ingredientes e harmonização, com roteiro e backup.
+- **55 e 57 · Acessos.** Login social depende das contas externas. Exclusão de conta continua atrás de flag desligada até validar permissões e acesso no Supabase. Não colocar credenciais em notas.
+- **56 · Conteúdo.** Confirmar rótulos, ingredientes e harmonizações pendentes do LB-43. Textos legais e mudanças de marca continuam com Diego.
+- **Operação.** Conferir cadastro real, monitor externo, plano de encerramento e nova data do projeto quando aplicável.
 
-[118 lines total]
-[19 lines total]
-## 🗳️ Decisões pendentes do Diego
-_Atualizada em 15/12 (tarde), com as suas respostas._
+## Respostas incorporadas
 
-### 🔔 PRECISA DE VOCÊ
+Diego retomou o desenvolvimento e autorizou novas propostas visuais, inclusive para telas existentes com problemas identificados pelo Front. A troca para Codex ocorreu. Os antigos itens 51 e 52 sobre modelo e credencial foram superados. Validar o acesso de cada sessão separadamente.
+
+## Histórico de decisões até 27/12
+
+Os números originais preservam referências de outras notas. Há propostas já superadas. Prevalecem as respostas mais recentes e o [[handoff]].
+
 1. **Olhar telas e funcionalidades** (portal iPhone 390 = localhost, quando eu religar o dev; Android = site publicado).
 2. **Token do GitHub:** vence ~21/12. No fim eu revogo/renovo (seu login no portal já vale) e apago os segredos.
 3. **Pendências de produto das telas novas** (você vai verificar): editar endereço, "definir como principal", apelido Casa/Trabalho, UF como select, aviso de fora da área, botão Editar em Conta, chapéu no avatar.
@@ -112,16 +117,3 @@ _Atualizada em 15/12 (tarde), com as suas respostas._
 
 
 24. **Dependências (majors, adiados):** helmet 9, prisma 8, TypeScript 7, supabase CLI 3; vulnerabilidades só de desenvolvimento (vite/parse5/mysql2) sem override por ora.
-
-### 🚧 Em andamento (eu cuido)
-- **16:20Z:** deploy de produção da main voltou a funcionar (web e API); /admin/entrega no ar. Entrega do Admin completa (#519, #521). Painel do Admin em redesenho (Front).
-- **Migrations de produção aplicadas hoje** (fotos das cervejas e colunas da origem da entrega), com a sua autorização.
-- **Entrega do Admin:** API no PR #519 (em revisão); tela `/admin/entrega` pronta no worktree do Front, PR depois do E2E.
-- **Vercel:** limite de deploys libera ~16/12; depois, redeploy único da main e conferência da Geladeira. Previews de branch já desligados.
-- **Decisões tomadas pelo recomendado** (você delegou): fluxo de e-mail do cadastro fica como está; Entregas sem os cards de prazo e valores por região (frete real é por distância, projeto de portfólio sem fins lucrativos); telas legais com frases neutras e texto legal intocado; Privacidade "serviços de mapas" será ajustada para refletir o cálculo local (ver daily).
-- **Prazo: 23/12/2026.**
-
-### ✅ Feitos (arquivo)
-- **Conta admin de produção criada e confirmada (15/12):** login e /admin funcionam.
-- Produção no ar (Vercel + Supabase leguele-beer, 29 migrations); Admin na main (#513 a #516); Obsidian com plugins confiados (verificado).
-- **Decisões suas:** pagamento opção A (ADR-024); sem cervejas de terceiros; fotos só com o admin de fotos.

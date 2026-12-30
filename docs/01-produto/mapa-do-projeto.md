@@ -105,8 +105,8 @@ Nota de entrada do vault da Leguelé Beer: por onde começar e onde está cada c
 
 ## Diário
 
-- As daily notes ficam em `docs/05-diario/`, uma por dia (`AAAA-MM-DD.md`); a mais recente é a de data maior. Exemplo: [[2026-10-28]], o primeiro dia registrado. Dias recentes: [[2026-11-16]], [[2026-11-17]] e [[2026-11-21]].
-- **Todas as dailies, em ordem:** [[2026-10-28]], [[2026-10-29]], [[2026-10-30]], [[2026-10-31]], [[2026-11-01]], [[2026-11-02]], [[2026-11-03]], [[2026-11-04]], [[2026-11-07]], [[2026-11-08]], [[2026-11-10]], [[2026-11-12]], [[2026-11-13]], [[2026-11-14]], [[2026-11-15]], [[2026-11-16]], [[2026-11-17]], [[2026-11-21]], [[2026-11-26]], [[2026-11-28]], [[2026-11-29]], [[2026-12-01]], [[2026-12-14]], [[2026-12-15]]. [[2026-12-16]], [[2026-12-24]]. A de [[2026-12-15]] também registra o início do dia 16/12.
+- As daily notes ficam em `docs/05-diario/`, uma por dia (`AAAA-MM-DD.md`); a mais recente é a de data maior. Exemplo: [[2026-10-28]], o primeiro dia registrado.
+- **Todas as dailies, em ordem:** [[2026-10-28]], [[2026-10-29]], [[2026-10-30]], [[2026-10-31]], [[2026-11-01]], [[2026-11-02]], [[2026-11-03]], [[2026-11-04]], [[2026-11-07]], [[2026-11-08]], [[2026-11-10]], [[2026-11-12]], [[2026-11-13]], [[2026-11-14]], [[2026-11-15]], [[2026-11-16]], [[2026-11-17]], [[2026-11-21]], [[2026-11-26]], [[2026-11-28]], [[2026-11-29]], [[2026-12-01]], [[2026-12-14]], [[2026-12-15]], [[2026-12-16]], [[2026-12-24]], [[2026-12-30]]. A de [[2026-12-15]] também registra o início do dia 16/12.
 
 ## Rascunhos e apoio
 
@@ -114,8 +114,8 @@ Nota de entrada do vault da Leguelé Beer: por onde começar e onde está cada c
 - [[backlog-snapshot]]: retrato do backlog do Notion antes da migração para o GitHub Issues.
 - [[sequencia-telas]]: ordem de implementação das telas (1 a 9) e divergências do design que seguem a spec.
 - [[maestri-banda]]: a banda de agentes do Maestri e o modelo de cada um.
-- [[decisoes-pendentes-do-diego]] e [[paginas-do-projeto]]: cópias (29/12) dos cartões do canvas do Maestri, para quem não vê o canvas (Codex). Ordem de leitura de quem assume: `AGENTS.md`, [[handoff]], estas duas notas, [[maestri-banda]], [[licoes-aprendidas]], [[inventario-telas]], ADRs em `docs/03-decisoes/`.
-- [[handoff]]: estado e próximos passos para a próxima conversa (sobrescrito a cada ordem); em 24/12 à noite: produção, #604 a #623, pendências 16 a 27 do Diego e próximos passos. A daily do dia é a [[2026-12-24]] (incidente do Supabase pausado e a leva do dia).
+- [[instrucoes-codex]] e [[handoff]] para assumir um terminal e consultar a fila.
+- [[decisoes-pendentes-do-diego]] e [[paginas-do-projeto]] para decisões e revisão visual.
 - [[plano-fim-mvp]]: plano de execução do fim do MVP (telas e APIs que faltam, ordem, donos e paralelismo).
 - [[2026-11-29]]: daily de 29 e 30/11 (design exato do Diego em 17 telas e o layout global, checklist e pendências).
 - [[2026-12-01]]: daily de 30/11 e 1/12 (navegação em 3 abas, notas do Diego, Conta rica, Pagamento confirmado e a fila de specs #455 a #462).
