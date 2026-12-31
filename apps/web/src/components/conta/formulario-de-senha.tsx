@@ -71,7 +71,7 @@ export function FormularioDeSenha({
   }
 
   return (
-    <form onSubmit={enviar} noValidate className="flex flex-col gap-4">
+    <form method="post" onSubmit={enviar} noValidate className="flex flex-col gap-4">
       {CAMPOS.map(({ id, rotulo, autoComplete }) => (
         <Campo
           key={id}
