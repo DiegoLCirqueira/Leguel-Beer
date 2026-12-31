@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { FormularioDeSenha } from "./formulario-de-senha";
 
@@ -14,6 +15,15 @@ const preencher = async () => {
 };
 
 describe("FormularioDeSenha", () => {
+  it("sem JavaScript o envio nativo usa POST para manter as senhas fora da URL", () => {
+    const html = renderToStaticMarkup(<FormularioDeSenha trocar={vi.fn()} />);
+    const documento = new DOMParser().parseFromString(html, "text/html");
+    const botao = documento.querySelector<HTMLButtonElement>('button[type="submit"]');
+
+    expect(botao?.form?.method).toBe("post");
+    expect(botao?.hasAttribute("formmethod")).toBe(false);
+  });
+
   it("três campos de senha, para o gerenciador, com mostrar e o atalho de quem esqueceu", async () => {
     render(<FormularioDeSenha trocar={vi.fn()} />);
 
