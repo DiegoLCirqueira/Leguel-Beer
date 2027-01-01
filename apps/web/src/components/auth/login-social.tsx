@@ -1,12 +1,20 @@
 "use client";
 
 import { Loader2 } from "lucide-react";
-import { useState, type MouseEvent } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import { DivisorOu } from "@/components/ui";
 import { buttonVariants } from "@/components/ui/button";
 
 export function LoginSocial({ googleHref }: { googleHref?: string }) {
   const [pending, setPending] = useState(false);
+
+  useEffect(() => {
+    function restore(event: PageTransitionEvent) {
+      if (event.persisted) setPending(false);
+    }
+    window.addEventListener("pageshow", restore);
+    return () => window.removeEventListener("pageshow", restore);
+  }, []);
 
   if (!googleHref) return null;
 
@@ -29,10 +37,14 @@ export function LoginSocial({ googleHref }: { googleHref?: string }) {
         aria-busy={pending || undefined}
         onClick={start}
       >
-        {pending ? <Loader2 aria-hidden="true" className="size-5 animate-spin motion-reduce:animate-none" /> : null}
+        {pending ? (
+          <Loader2 aria-hidden="true" className="size-5 animate-spin motion-reduce:animate-none" />
+        ) : null}
         Continuar com Google
       </a>
-      <p role="status" className="sr-only">{pending ? "Conectando ao Google." : ""}</p>
+      <p role="status" className="sr-only">
+        {pending ? "Conectando ao Google." : ""}
+      </p>
     </div>
   );
 }

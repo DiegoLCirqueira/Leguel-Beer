@@ -3,7 +3,7 @@
 import { cadastroFormSchema } from "@leguele/shared";
 import { CalendarDays, UserRound } from "lucide-react";
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { AvisoMaioridade, Button, Campo, Checkbox } from "@/components/ui";
 import { ehErroDeRedirect } from "@/lib/erro-de-redirect";
 import { mascararData } from "@/lib/mascara-data";
@@ -19,19 +19,32 @@ type Props = {
 };
 
 export function CompletarCadastro({ nomeInicial, completar, sair }: Props) {
-  const [valores, setValores] = useState<Input>({ nome: nomeInicial, dataNascimento: "", aceite: false });
+  const [valores, setValores] = useState<Input>({
+    nome: nomeInicial,
+    dataNascimento: "",
+    aceite: false,
+  });
   const [erros, setErros] = useState<Errors>({});
   const [pending, setPending] = useState<"enviar" | "sair" | null>(null);
   const [failed, setFailed] = useState(false);
+
+  const fieldToFocus = useRef<keyof Input | undefined>(undefined);
+
+  useEffect(() => {
+    if (pending || !fieldToFocus.current) return;
+    document.getElementById(fieldToFocus.current)?.focus();
+    fieldToFocus.current = undefined;
+  }, [erros, pending]);
 
   function alterar<K extends keyof Input>(campo: K, valor: Input[K]) {
     setValores((current) => ({ ...current, [campo]: valor }));
   }
 
   function showErrors(errors: Errors) {
-    setErros(errors);
-    const first = (["nome", "dataNascimento", "aceite"] as const).find((field) => errors[field]);
-    if (first) document.getElementById(first)?.focus();
+    fieldToFocus.current = (["nome", "dataNascimento", "aceite"] as const).find(
+      (field) => errors[field],
+    );
+    setErros({ ...errors });
   }
 
   async function enviar(event: FormEvent) {
@@ -52,8 +65,12 @@ export function CompletarCadastro({ nomeInicial, completar, sair }: Props) {
     setErros({});
     setPending("enviar");
     try {
-      const result = await completar({ nome: name.data, dataNascimento: birth.data, aceite: acceptance.data });
-      if (result?.tipo === "invalido") setErros(result.erros);
+      const result = await completar({
+        nome: name.data,
+        dataNascimento: birth.data,
+        aceite: acceptance.data,
+      });
+      if (result?.tipo === "invalido") showErrors(result.erros);
       if (result?.tipo === "erro") setFailed(true);
     } catch (error) {
       if (!ehErroDeRedirect(error)) setFailed(true);
@@ -76,7 +93,14 @@ export function CompletarCadastro({ nomeInicial, completar, sair }: Props) {
   }
 
   return (
-    <TelaDeAcesso titulo={<>Completar <span className="text-primaria">cadastro</span></>} voltarHref={null}>
+    <TelaDeAcesso
+      titulo={
+        <>
+          Completar <span className="text-primaria">cadastro</span>
+        </>
+      }
+      voltarHref={null}
+    >
       <form onSubmit={enviar} noValidate className="flex flex-col gap-4">
         <fieldset disabled={pending !== null} className="flex min-w-0 flex-col gap-4">
           <Campo
@@ -113,6 +137,7 @@ export function CompletarCadastro({ nomeInicial, completar, sair }: Props) {
               <Checkbox
                 id="aceite"
                 name="aceite"
+                required
                 checked={valores.aceite}
                 onChange={(e) => alterar("aceite", e.target.checked)}
                 aria-describedby={erros.aceite ? "aceite-erro" : undefined}
@@ -149,7 +174,6 @@ export function CompletarCadastro({ nomeInicial, completar, sair }: Props) {
               </p>
             ) : null}
           </div>
-
         </fieldset>
         <p role="alert" className="text-center text-sm text-erro">
           {failed ? "Não foi possível concluir agora. Tente de novo em instantes." : ""}
@@ -157,7 +181,12 @@ export function CompletarCadastro({ nomeInicial, completar, sair }: Props) {
         <Button type="submit" loading={pending === "enviar"} disabled={pending === "sair"}>
           Completar cadastro
         </Button>
-        <Button variant="outline" onClick={logout} loading={pending === "sair"} disabled={pending === "enviar"}>
+        <Button
+          variant="outline"
+          onClick={logout}
+          loading={pending === "sair"}
+          disabled={pending === "enviar"}
+        >
           Sair
         </Button>
       </form>

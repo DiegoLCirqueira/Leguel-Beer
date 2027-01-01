@@ -17,7 +17,9 @@ it("foca o primeiro inválido após renderizar o erro e exige aceite", async () 
 });
 
 it("foca o primeiro campo com erro do servidor após habilitar o formulário", async () => {
-  const completar = vi.fn().mockResolvedValue({ tipo: "invalido", erros: { dataNascimento: "Data recusada" } });
+  const completar = vi
+    .fn()
+    .mockResolvedValue({ tipo: "invalido", erros: { dataNascimento: "Data recusada" } });
   render(<CompletarCadastro nomeInicial="Ana Silva" completar={completar} sair={vi.fn()} />);
   const nascimento = screen.getByLabelText(/Data de nascimento/);
   fireEvent.change(nascimento, { target: { value: "01/01/1990" } });
