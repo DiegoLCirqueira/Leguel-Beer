@@ -30,6 +30,12 @@ async function preencher(email = "ana@exemplo.com", senha = "qualquer") {
 }
 
 describe("EntrarForm", () => {
+  it("oculta Google e o divisor enquanto o provedor não está configurado", () => {
+    renderizar();
+    expect(screen.queryByText(/^ou$/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Continuar com Google" })).not.toBeInTheDocument();
+  });
+
   it("mostra os campos, Manter-me conectado marcado, esqueci minha senha e o convite para criar conta", () => {
     renderizar();
 

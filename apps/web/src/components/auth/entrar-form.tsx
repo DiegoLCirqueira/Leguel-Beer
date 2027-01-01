@@ -4,6 +4,7 @@ import { ArrowRight, Check, Lock, Mail } from "lucide-react";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { Button, Campo, DivisorOu, OlhoDaSenha } from "@/components/ui";
+import { LoginSocial } from "./login-social";
 import { validarEntrada } from "@/lib/auth/entrar";
 import { ehErroDeRedirect } from "@/lib/erro-de-redirect";
 import { MENSAGEM_DE_LIMITE } from "@/lib/limite";
@@ -25,6 +26,7 @@ type Props = {
   reenviar: (email: string) => Promise<"enviado" | "erro">;
   emailInicial?: string;
   manterConectadoInicial: boolean;
+  googleHref?: string;
 };
 
 type Aviso =
@@ -34,7 +36,7 @@ type Aviso =
   | { tipo: "limite" }
   | { tipo: "erro" };
 
-export function EntrarForm({ entrar, reenviar, emailInicial = "", manterConectadoInicial }: Props) {
+export function EntrarForm({ entrar, reenviar, emailInicial = "", manterConectadoInicial, googleHref }: Props) {
   const [email, setEmail] = useState(emailInicial);
   const [senha, setSenha] = useState("");
   const [manterConectado, setManterConectado] = useState(manterConectadoInicial);
@@ -187,7 +189,7 @@ export function EntrarForm({ entrar, reenviar, emailInicial = "", manterConectad
         Entrar
       </Button>
 
-      <DivisorOu />
+      {googleHref ? <LoginSocial googleHref={googleHref} /> : <DivisorOu />}
 
       <div className="flex flex-wrap items-center justify-center gap-x-2 text-sm text-texto">
         <p>Ainda não tem conta?</p>

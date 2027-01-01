@@ -7,7 +7,7 @@ type Props = {
   /** Título da tela; a última palavra costuma vir num <span> no verde da marca. */
   titulo: ReactNode;
   subtitulo?: string;
-  voltarHref?: string;
+  voltarHref?: string | null;
   /** Centraliza o conteúdo na altura da tela, repartindo o espaço livre em cima e embaixo. */
   centralizado?: boolean;
   /** Título com faíscas, texto centralizado e fio com o lúpulo (Recuperar e Nova Senha); /entrar não usa. */
@@ -52,7 +52,7 @@ export function TelaDeAcesso({
           sizes="160px"
           className="pointer-events-none absolute right-0 top-0 -z-10 w-40 max-w-[45%] -scale-x-100 select-none"
         />
-        <BotaoVoltar href={voltarHref} />
+        {voltarHref !== null ? <BotaoVoltar href={voltarHref} /> : null}
 
         <div className={`flex w-full max-w-sm flex-col gap-6 ${centralizado ? "my-auto" : ""}`}>
           <Image

@@ -11,9 +11,10 @@ import {
   type EntradaCadastro,
   type ResultadoCriarConta,
 } from "@/lib/auth/criar-conta";
+import { LoginSocial } from "./login-social";
 import { mascararData } from "@/lib/mascara-data";
 
-type Props = { criar: (entrada: EntradaCadastro) => Promise<ResultadoCriarConta> };
+type Props = { criar: (entrada: EntradaCadastro) => Promise<ResultadoCriarConta>; googleHref?: string };
 
 type Aviso =
   | { tipo: "enviado"; email: string }
@@ -39,7 +40,7 @@ const VAZIO: EntradaCadastro = {
   aceite: false,
 };
 
-export function CriarContaForm({ criar }: Props) {
+export function CriarContaForm({ criar, googleHref }: Props) {
   const [valores, setValores] = useState<EntradaCadastro>(VAZIO);
   const [erros, setErros] = useState<Partial<Record<CampoCadastro, string>>>({});
   const [verSenha, setVerSenha] = useState(false);
@@ -231,6 +232,8 @@ export function CriarContaForm({ criar }: Props) {
       <Button type="submit" loading={enviando}>
         Criar conta
       </Button>
+
+      <LoginSocial googleHref={googleHref} />
 
       <div className="flex flex-wrap items-center justify-center gap-x-2 self-center rounded-full bg-fundo/85 px-5 text-sm text-texto">
         <p>Já tem uma conta?</p>

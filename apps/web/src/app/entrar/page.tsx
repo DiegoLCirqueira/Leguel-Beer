@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { BotaoVoltar } from "@/components/auth/botao-voltar";
+import { AvisoLoginSocial } from "@/components/auth/aviso-login-social";
 import { EntrarForm } from "@/components/auth/entrar-form";
 import { reenviarAction, entrarAction } from "./actions";
 
@@ -77,6 +78,7 @@ export default async function Entrar({ searchParams }: Props) {
               receber um novo link.
             </p>
           ) : null}
+          <AvisoLoginSocial aviso={busca.aviso} />
           <EntrarForm
             entrar={entrarAction.bind(null, busca.retorno)}
             reenviar={reenviarAction}
