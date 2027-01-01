@@ -79,6 +79,8 @@ describe("/conta (Conta rica)", () => {
     const { container } = render(await Conta());
 
     const avatar = container.querySelector('img[src*="lupulo-cartola"]');
+    const url = new URL(avatar?.getAttribute("src") ?? "", window.location.origin);
+    expect(url.searchParams.get("url") ?? url.pathname).toBe("/marca/lupulo-cartola.webp");
     expect(avatar).toHaveAttribute("alt", "");
     expect(avatar).toHaveAttribute("width", "166");
     expect(avatar).toHaveAttribute("height", "240");
