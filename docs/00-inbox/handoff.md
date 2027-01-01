@@ -1,9 +1,18 @@
 ---
 tags: [handoff]
-atualizado: 2026-12-30
+atualizado: 2027-01-01
 ---
 
-# Retomada do Leguelé Beer · 30/12
+# Retomada do Leguelé Beer · 01/01/2027
+
+## Telas em andamento
+
+- **LB-26 · Login social** — Conferência local em 01/01. `feat/web-login-social` limpa em `b7d0b91d`, com correções de foco, aceite obrigatório, retorno pelo navegador e divisor. Revisão do Reviewer solicitada e pendente de confirmação para esse SHA. Testes e CI desse SHA ainda sem confirmação neste registro. Conferir parecer e validação visual antes de fechar a UI. Spec em `docs/lb26-login-social` (`fb652d46`), `docs/02-features/login-social.md`. Manter provedores ocultos sem configuração e observar ADR-006 para merge.
+- **LB-79 · Banners do admin** — Proposta conferida no chat Projeto Leguelé Beer, 852×1846, proporção de 390×844. Um cartão Catálogo com artes 1080×1350 e 1672×941, “Configurar banner” e “Voltar ao Resumo”. Na próxima revisão, corrigir `/aatalogo` para `/catalogo` e substituir a miniatura ilustrativa pela arte real. Aguardando avaliação do Diego. Implementação adiada conforme `docs/lb79-banners-admin-adiado` (`f4c0295b`), sem decisão sobre retomada, upload ou Storage.
+
+A preparação visual mantém a ordem de integração anterior. Sem nova confirmação remota de PR, CI ou publicação nesta atualização.
+
+## Histórico de 30/12
 
 Diego retomou o desenvolvimento em 30/12. Nenhuma rotina foi reativada. Comece por [[instrucoes-codex]], [[2026-12-30]] e [[licoes-aprendidas]].
 
