@@ -84,3 +84,21 @@ describe("pedidoCriadoSchema", () => {
     expect(pedidoCriadoSchema.safeParse({ ...pedido, ...mudanca }).success).toBe(false);
   });
 });
+
+describe("pedido com cupom", () => {
+  // 10% de R$ 149,00 = R$ 14,90; o frete não entra no desconto.
+  const comCupom = { ...pedido, cupom: "LEGUELE10", descontoCentavos: 1_490, totalCentavos: 14_710 };
+
+  it("leva o código e o desconto, e o total é subtotal - desconto + frete", () => {
+    expect(pedidoCriadoSchema.parse(comCupom)).toEqual(comCupom);
+  });
+
+  it.each([
+    ["total sem descontar", { totalCentavos: 16_200 }],
+    ["desconto sem código", { cupom: undefined }],
+    ["desconto maior que o subtotal", { descontoCentavos: 14_901, totalCentavos: 0 }],
+    ["desconto negativo", { descontoCentavos: -1, totalCentavos: 16_201 }],
+  ])("recusa %s", (_nome, mudanca) => {
+    expect(pedidoCriadoSchema.safeParse({ ...comCupom, ...mudanca }).success).toBe(false);
+  });
+});
