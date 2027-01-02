@@ -535,7 +535,12 @@ describe("FinalizarPedido: HTML do servidor", () => {
     );
     const html = renderToString(
       <GeladeiraProvider>
-        <FinalizarPedido enderecos={[casa]} cotarFrete={vi.fn()} finalizar={vi.fn() as never} />
+        <FinalizarPedido
+          enderecos={[casa]}
+          cotarFrete={vi.fn()}
+          finalizar={vi.fn() as never}
+          aplicarCupom={vi.fn()}
+        />
       </GeladeiraProvider>,
     );
 

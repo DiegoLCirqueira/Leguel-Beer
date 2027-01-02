@@ -9,7 +9,7 @@ vi.mock("next/navigation", () => ({ usePathname: () => "/checkout", useRouter: (
 import { GeladeiraProvider } from "@/components/geladeira/geladeira-provider";
 import { CHAVE_DO_CHECKOUT } from "@/lib/checkout/estado";
 import { CHAVE_DA_GELADEIRA } from "@/lib/geladeira/armazenamento";
-import type { ContaDaGeladeira } from "@/lib/geladeira/conta";
+import type { ContaDaGeladeira, ResultadoDaConta } from "@/lib/geladeira/conta";
 import { FinalizarPedido } from "./finalizar-pedido";
 
 const mare: CervejaCard = {
@@ -41,10 +41,10 @@ const casa: EnderecoResposta = {
   foraDaArea: false,
 };
 /** A conta devolve o que recebeu: 1 cerveja de R$ 50,00. */
-const resposta = (quantidade: number) => ({
-  tipo: "ok" as const,
+const resposta = (quantidade: number): ResultadoDaConta => ({
+  tipo: "ok",
   resposta: {
-    itens: [{ cerveja: mare, quantidade }],
+    itens: [{ cerveja: mare, quantidade, totalCentavos: quantidade * 5000 }],
     quantidadeTotal: quantidade,
     subtotalCentavos: quantidade * 5000,
     ajustes: [],
