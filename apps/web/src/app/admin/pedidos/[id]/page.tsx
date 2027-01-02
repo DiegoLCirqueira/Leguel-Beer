@@ -89,6 +89,12 @@ export default async function DetalheDoPedidoAdmin({ params }: Props) {
       <dl className={`${CAIXA} grid grid-cols-[1fr_auto] gap-y-1`}>
         <dt>Subtotal</dt>
         <dd className="text-right">{formatPriceBRL(pedido.subtotalCentavos)}</dd>
+        {pedido.cupom && pedido.descontoCentavos ? (
+          <>
+            <dt className="min-w-0 break-all">{`Desconto (${pedido.cupom})`}</dt>
+            <dd className="text-right">{`- ${formatPriceBRL(pedido.descontoCentavos)}`}</dd>
+          </>
+        ) : null}
         <dt>Frete</dt>
         <dd className="text-right">{formatPriceBRL(pedido.freteCentavos)}</dd>
         <dt className="border-t border-primaria/70 pt-1 font-bold">Total do pedido</dt>

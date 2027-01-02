@@ -24,6 +24,9 @@ export function PagamentoConfirmado({ pedido }: { pedido: PedidoCriado }) {
         <TotaisDoResumo
           quantidadeTotal={quantidade}
           subtotalCentavos={pedido.subtotalCentavos}
+          {...(pedido.cupom && pedido.descontoCentavos
+            ? { desconto: { cupom: pedido.cupom, centavos: pedido.descontoCentavos } }
+            : {})}
           frete={
             pedido.freteCentavos === 0
               ? { tipo: "gratis" }
