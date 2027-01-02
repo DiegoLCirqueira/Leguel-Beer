@@ -30,6 +30,15 @@ describe("BannerDoCatalogo", () => {
     expect((container.firstElementChild as HTMLElement).className).toMatch(/aspect-\[/);
   });
 
+  it("o corte mostra a tampa da garrafa do meio, o ponto mais alto das três", () => {
+    const { container } = render(<BannerDoCatalogo />);
+
+    const posicao = container.querySelector("img")?.className.match(/object-\[50%_(\d+)%\]/);
+    // Arte 1080x1350 numa faixa 5:2 (432 px de altura visível); a tampa começa em y = 315.
+    const topoVisivel = (1350 - 1080 / 2.5) * (Number(posicao?.[1]) / 100);
+    expect(topoVisivel).toBeLessThanOrEqual(300);
+  });
+
   it("não tem violações do axe", async () => {
     const { container } = render(<BannerDoCatalogo />);
 
