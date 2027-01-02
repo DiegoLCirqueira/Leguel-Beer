@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { salvar, empurrar } = vi.hoisted(() => ({ salvar: vi.fn(), empurrar: vi.fn() }));
@@ -26,6 +27,17 @@ beforeEach(() => {
 });
 
 describe("FormularioDeDadosPessoais", () => {
+  it("sem JavaScript o envio nativo usa POST para manter os dados pessoais fora da URL", () => {
+    const html = renderToStaticMarkup(
+      <FormularioDeDadosPessoais perfil={perfil} retorno="/conta" />,
+    );
+    const documento = new DOMParser().parseFromString(html, "text/html");
+    const botao = documento.querySelector<HTMLButtonElement>('button[type="submit"]');
+
+    expect(botao?.form?.method).toBe("post");
+    expect(botao?.hasAttribute("formmethod")).toBe(false);
+  });
+
   it("mostra os dados atuais com máscara, e o e-mail só leitura", () => {
     abrir();
 

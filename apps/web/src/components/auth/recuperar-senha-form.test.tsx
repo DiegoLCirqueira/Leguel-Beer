@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { ResultadoPedido } from "@/lib/auth/recuperar-senha";
 import { RecuperarSenhaForm } from "./recuperar-senha-form";
@@ -11,6 +12,15 @@ const renderizar = (resultado: ResultadoPedido = { tipo: "enviado" }) => {
 };
 
 describe("RecuperarSenhaForm", () => {
+  it("sem JavaScript o envio nativo usa POST para manter os dados pessoais fora da URL", () => {
+    const html = renderToStaticMarkup(<RecuperarSenhaForm pedir={vi.fn()} />);
+    const documento = new DOMParser().parseFromString(html, "text/html");
+    const botao = documento.querySelector<HTMLButtonElement>('button[type="submit"]');
+
+    expect(botao?.form?.method).toBe("post");
+    expect(botao?.hasAttribute("formmethod")).toBe(false);
+  });
+
   it("mostra o campo com asterisco, o botão com o envio e o 'Lembrou sua senha? Entrar'", () => {
     renderizar();
 

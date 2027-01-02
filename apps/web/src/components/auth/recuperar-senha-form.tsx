@@ -40,7 +40,7 @@ export function RecuperarSenhaForm({ pedir }: Props) {
   }
 
   return (
-    <form onSubmit={enviar} noValidate className="flex flex-col gap-4">
+    <form method="post" onSubmit={enviar} noValidate className="flex flex-col gap-4">
       <Campo
         id="email"
         name="email"

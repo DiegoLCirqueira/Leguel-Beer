@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { FormularioDeEndereco } from "./formulario-de-endereco";
 
@@ -46,6 +47,22 @@ describe("FormularioDeEndereco", () => {
     for (const f of [buscarCep, salvar, aoSalvar, aoCancelar]) f.mockReset();
     buscarCep.mockResolvedValue(achado);
     salvar.mockResolvedValue({ tipo: "ok" });
+  });
+
+  it("sem JavaScript o envio nativo usa POST para manter os dados pessoais fora da URL", () => {
+    const html = renderToStaticMarkup(
+      <FormularioDeEndereco
+        buscarCep={buscarCep}
+        salvar={salvar}
+        aoSalvar={aoSalvar}
+        aoCancelar={aoCancelar}
+      />,
+    );
+    const documento = new DOMParser().parseFromString(html, "text/html");
+    const botao = documento.querySelector<HTMLButtonElement>('button[type="submit"]');
+
+    expect(botao?.form?.method).toBe("post");
+    expect(botao?.hasAttribute("formmethod")).toBe(false);
   });
 
   it("tem os campos do endereço, com a UF fixa em AL", () => {
