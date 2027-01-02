@@ -65,7 +65,7 @@ export default async function Conta() {
             />
           </span>
           <div className="min-w-0 flex-1">
-            <h2 className="line-clamp-2 break-words font-titulo text-3xl leading-tight">
+            <h2 className="min-[320px]:line-clamp-2 break-words font-titulo text-3xl leading-tight">
               {primeiroNome ? (
                 <>
                   Olá, <span className="text-primaria">{primeiroNome}</span>!
