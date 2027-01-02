@@ -72,6 +72,9 @@ model Beer {
   description        String?
   /// Notas de sabor (até 160 caracteres) do cartão da página de produto; nulo some o cartão.
   tastingNotes       String?                  @map("tasting_notes")
+  /// Textos das abas da ficha (até 500 caracteres); nulo some a aba.
+  ingredients        String?
+  pairing            String?
   /// Preço anterior em centavos, opcional: só vale como desconto se for maior que o atual.
   previousPriceCents Int?                     @map("previous_price_cents")
   /// Nulo usa a imagem padrão da categoria.

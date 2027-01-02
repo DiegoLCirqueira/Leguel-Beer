@@ -33,6 +33,8 @@ export function toCervejaDetalhe(beer: Beer): CervejaDetalhe {
   return {
     ...toCervejaCard(beer),
     notasDeSabor: beer.tastingNotes,
+    ingredientes: beer.ingredients,
+    harmonizacao: beer.pairing,
     precoAnteriorCentavos: beer.previousPriceCents,
     descontoPercentual: calcularDesconto(beer.previousPriceCents, beer.priceCents),
   };

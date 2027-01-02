@@ -8,6 +8,8 @@ export const cervejaDoAdminSchema = z.object({
   estilo: z.string().min(1),
   descricao: z.string().nullable(),
   notasDeSabor: z.string().nullable().optional(),
+  ingredientes: z.string().nullable().optional(),
+  harmonizacao: z.string().nullable().optional(),
   precoCentavos: z.int().positive(),
   precoAnteriorCentavos: z.int().positive().nullable(),
   volumeMl: z.int().positive(),

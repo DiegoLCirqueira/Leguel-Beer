@@ -35,6 +35,21 @@ describe("cervejaDetalheSchema", () => {
     expect(parse({ notasDeSabor: "a".repeat(161) }).success).toBe(false);
   });
 
+  it.each(["ingredientes", "harmonizacao"] as const)(
+    "%s é texto opcional de 1 a 500 caracteres, nulo ou ausente some a aba",
+    (campo) => {
+      const parse = (valor: unknown) =>
+        cervejaDetalheSchema.safeParse({ ...detalheValido, [campo]: valor });
+
+      expect(parse("Malte, lúpulo e água.").data?.[campo]).toBe("Malte, lúpulo e água.");
+      expect(parse("a".repeat(500)).success).toBe(true);
+      expect(parse(null).data?.[campo]).toBeNull();
+      expect(cervejaDetalheSchema.parse(detalheValido)[campo]).toBeUndefined();
+      expect(parse("").success).toBe(false);
+      expect(parse("a".repeat(501)).success).toBe(false);
+    },
+  );
+
   it("aceita o card completo mais descrição, preço anterior e desconto", () => {
     expect(cervejaDetalheSchema.parse(detalheValido)).toEqual(detalheValido);
   });

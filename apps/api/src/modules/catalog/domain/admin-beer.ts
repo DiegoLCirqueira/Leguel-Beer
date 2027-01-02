@@ -10,6 +10,8 @@ export interface AdminBeer {
   style: string;
   description: string | null;
   tastingNotes: string | null;
+  ingredients: string | null;
+  pairing: string | null;
   priceCents: number;
   previousPriceCents: number | null;
   volumeMl: number;

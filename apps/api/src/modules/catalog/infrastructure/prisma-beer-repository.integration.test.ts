@@ -50,6 +50,8 @@ describe("PrismaBeerRepository (banco real)", () => {
         reserved: 0,
         description: "Uma IPA cítrica e resinosa.",
         tastingNotes: null,
+        ingredients: null,
+        pairing: null,
         previousPriceCents: 3690,
         imageUrl: null,
         createdAt: new Date("2026-10-02T12:00:00Z"),
