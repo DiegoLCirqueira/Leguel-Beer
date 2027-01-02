@@ -53,7 +53,7 @@ export default async function Conta() {
         <div className="flex items-center gap-4">
           <span
             aria-hidden="true"
-            className="flex size-20 shrink-0 items-center justify-center rounded-full border-2 border-primaria bg-superficie"
+            className="flex size-20 shrink-0 self-start items-center justify-center rounded-full border-2 border-primaria bg-superficie"
           >
             <Image
               src="/marca/lupulo-cartola.webp"
@@ -65,7 +65,7 @@ export default async function Conta() {
             />
           </span>
           <div className="min-w-0 flex-1">
-            <h2 className="break-words font-titulo text-3xl leading-tight">
+            <h2 className="line-clamp-2 break-words font-titulo text-3xl leading-tight">
               {primeiroNome ? (
                 <>
                   Olá, <span className="text-primaria">{primeiroNome}</span>!
