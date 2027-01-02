@@ -1,5 +1,6 @@
 ---
-status: proposto
+status: aceito
+aceito_em: 2027-01-02
 data: 2026-11-16
 tags:
   - adr
@@ -8,7 +9,7 @@ tags:
 # ADR-019 Criação do pedido serializada por cliente
 
 > [!info] Status
-> Proposto pelo Back no PR da criação do pedido; o Orchestrator leva ao aceite.
+> Aceito em 02/01/2027 pelo Orchestrator, por delegação de Diego.
 
 ## Contexto
 

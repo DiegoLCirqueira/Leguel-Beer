@@ -1,13 +1,16 @@
 ---
 tipo: decisao
-status: aguardando o Diego
-atualizado: 2027-01-01
+status: concluido
+atualizado: 2027-01-02
 tags:
   - inbox
   - adr
 ---
 
 # Aceite dos ADRs 019 e 025 (texto para o Diego)
+
+> [!success] 02/01/2027
+> Os dois foram aceitos pelo Orchestrator, por delegação de Diego. O texto abaixo é o registro da proposta.
 
 > [!note] Conferência de 01/01/2027
 > Ambos seguem propostos. O prazo de dezembro é histórico. Não há aceite novo registrado. Ver [[revisao-adrs-2027-01-01]] e [[decisoes-pendentes-do-diego]].
