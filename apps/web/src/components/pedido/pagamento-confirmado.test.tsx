@@ -54,3 +54,22 @@ describe("PagamentoConfirmado", () => {
     expect(document.body).not.toHaveTextContent(/final \d|cvv|validade do cartão|3x/i);
   });
 });
+
+describe("PagamentoConfirmado com cupom", () => {
+  it("mostra a linha do desconto e o total já descontado", () => {
+    render(
+      <PagamentoConfirmado
+        pedido={{ ...pedido, cupom: "LEGUELE10", descontoCentavos: 920, totalCentavos: 9780 }}
+      />,
+    );
+
+    expect(screen.getByText("Desconto (LEGUELE10)").nextSibling).toHaveTextContent("- R$ 9,20");
+    expect(screen.getByText("Total").nextSibling).toHaveTextContent("R$ 97,80");
+  });
+
+  it("sem cupom não há linha de desconto", () => {
+    render(<PagamentoConfirmado pedido={pedido} />);
+
+    expect(screen.queryByText(/Desconto/)).toBeNull();
+  });
+});

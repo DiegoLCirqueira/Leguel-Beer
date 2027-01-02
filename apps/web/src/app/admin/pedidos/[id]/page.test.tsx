@@ -260,3 +260,16 @@ describe("/admin/pedidos/[id]: falha ao carregar", () => {
     expect(screen.getByRole("main")).toBeInTheDocument();
   });
 });
+
+describe("pedido do admin com cupom", () => {
+  it("mostra a linha do desconto com o código", async () => {
+    lerToken.mockResolvedValue("tok");
+    buscar.mockResolvedValue({
+      tipo: "ok",
+      pedido: pedido({ cupom: "LEGUELE10", descontoCentavos: 697, totalCentavos: 7573 }),
+    });
+    await abrir();
+
+    expect(screen.getByText("Desconto (LEGUELE10)").nextSibling).toHaveTextContent("- R$ 6,97");
+  });
+});

@@ -212,3 +212,15 @@ describe("DetalheDoPedidoConteudo: Atualizar", () => {
     );
   });
 });
+
+describe("DetalheDoPedidoConteudo com cupom", () => {
+  it("mostra a linha do desconto; sem cupom, não", () => {
+    const { rerender } = render(
+      <DetalheDoPedidoConteudo pedido={pedido({ cupom: "LEGUELE10", descontoCentavos: 500 })} />,
+    );
+    expect(screen.getByText("Desconto (LEGUELE10)").nextSibling).toHaveTextContent("- R$ 5,00");
+
+    rerender(<DetalheDoPedidoConteudo pedido={pedido()} />);
+    expect(screen.queryByText(/Desconto/)).toBeNull();
+  });
+});
