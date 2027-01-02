@@ -47,11 +47,14 @@ Nota de entrada do vault da Leguelé Beer: por onde começar e onde está cada c
 - [[adicionar-do-card]]: colocar uma cerveja na Geladeira direto do card (LB-35).
 - [[geladeira]]: o carrinho em prateleiras por categoria, com resumo, revalidação no servidor e persistência no navegador e na conta (LB-124, LB-47, LB-49, LB-50, LB-51, LB-52).
 - [[dados-pessoais]]: editar o perfil com data de nascimento, maioridade no pedido e login ao finalizar (LB-29, LB-20, LB-31).
+- [[conta-seguranca-suporte]]: trocar a senha com a sessão aberta e a página de contato, na Conta (MVP+).
 - [[enderecos-entrega]]: endereços com busca por CEP, área de entrega e frete por distância com frete grátis (LB-30, LB-62, LB-63, LB-64, LB-66).
 - [[decisoes-pendentes-conta-enderecos]]: sete pontos de produto da conta e dos endereços (editar endereço, principal, apelido, UF, fora da área, dados pessoais, chapéu do avatar), cada um com recomendação e alternativa.
 - [[checkout]]: Entrega → Pagamento → Revisão, com Pix e cartão.
+- [[cupons]]: cupom percentual ou de valor fixo no checkout e a tela do admin (LB-53 e LB-80, MVP+).
 - [[pedidos-cliente]]: tela simples "Pagamento confirmado" e "Meus pedidos" com filtro por status (LB-61, LB-67; e-mail LB-81 em aberto).
 - [[admin]]: área admin com cervejas e foto, estoque com mínimo, pedidos e status, e regras de entrega (LB-72, LB-73, LB-75, LB-76, LB-77).
+- [[admin-numeros]]: pedidos por status e as 5 cervejas mais pedidas em 7 ou 30 dias, só contagens (LB-78, MVP+).
 - [[pagamento]]: telas só visuais: Pix com QR inválido e validade de 30 min e cartão de teste em até 12x (Fase 2, ainda sem reespecificação); "Pagamento confirmado" e a rota do cliente para confirmar o pagamento simulado já valem (LB-57, LB-58, LB-60).
 - [[email-pedido]]: e-mail de confirmação do pedido ao ficar "Pago", síncrono, com provedor pendente do Diego (LB-81).
 - [[qualidade-compra]]: E2E da compra de ponta a ponta e revisão de segurança (inventário de rotas, posse, validação, banco fechado, limites, cabeçalhos) (LB-111, LB-112).
@@ -92,6 +95,7 @@ Nota de entrada do vault da Leguelé Beer: por onde começar e onde está cada c
 - [[plano-de-encerramento]]: o que falta para finalizar (prazo de 23/12/2026 **vencido**: a seção 0.2 diz o que passou e o que segue do Diego; itens do Diego, checklist de entrega de portfólio, limpeza de tokens e linha do tempo).
 - [[aceite-adrs-019-e-025]]: texto para o Diego aceitar (ou vetar) os dois ADRs propostos, com ganho, custo e recomendação.
 - [[textos-de-sabor-propostos]]: proposta de 16 textos de notas de sabor (um por cerveja do seed), aguardando o Diego aprovar; nada aplicado.
+- [[textos-ingredientes-harmonizacao]]: ingredientes e harmonização das 16 cervejas tirados só do material do Diego, com o que falta marcado "a confirmar" (LB-43).
 - [[auditoria-lgpd]]: auditoria LGPD de portfólio (texto legal x o que se coleta x direitos do cliente), 12 lacunas com recomendação e o que é decisão do Diego.
 - [[material-de-entrega]]: rascunho dos textos de apoio da entrega (descrição para LinkedIn e portfólio, 6 destaques técnicos com prova no repositório, 5 decisões de arquitetura).
 - [[estimativa-excluir-conta]]: estimativa técnica de "Excluir minha conta" e "Exportar meus dados" (LGPD): modelo de anonimização, rotas, migration, riscos e esforço; só documento, a decisão de implementar é do Diego.
@@ -110,6 +114,7 @@ Nota de entrada do vault da Leguelé Beer: por onde começar e onde está cada c
 - [[backlog-snapshot]]: retrato do backlog do Notion antes da migração para o GitHub Issues.
 - [[sequencia-telas]]: ordem de implementação das telas (1 a 9) e divergências do design que seguem a spec.
 - [[maestri-banda]]: a banda de agentes do Maestri e o modelo de cada um.
+- [[decisoes-pendentes-do-diego]] e [[paginas-do-projeto]]: cópias (29/12) dos cartões do canvas do Maestri, para quem não vê o canvas (Codex). Ordem de leitura de quem assume: `AGENTS.md`, [[handoff]], estas duas notas, [[maestri-banda]], [[licoes-aprendidas]], [[inventario-telas]], ADRs em `docs/03-decisoes/`.
 - [[handoff]]: estado e próximos passos para a próxima conversa (sobrescrito a cada ordem); em 24/12 à noite: produção, #604 a #623, pendências 16 a 27 do Diego e próximos passos. A daily do dia é a [[2026-12-24]] (incidente do Supabase pausado e a leva do dia).
 - [[plano-fim-mvp]]: plano de execução do fim do MVP (telas e APIs que faltam, ordem, donos e paralelismo).
 - [[2026-11-29]]: daily de 29 e 30/11 (design exato do Diego em 17 telas e o layout global, checklist e pendências).
