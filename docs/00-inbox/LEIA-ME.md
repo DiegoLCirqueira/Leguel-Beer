@@ -5,6 +5,9 @@ tags:
 
 # LEIA-ME: estrutura do vault
 
+> [!important] 01/01/2027 · passagem para Claude
+> Desenvolvimento pausado. Abra [[handoff]], [[orientacoes-do-diego-2027-01-01]] e [[inventario-git-2027-01-01]]. Use [[mapa-do-projeto]] para navegar pelas specs, ADRs e procedimentos.
+
 | Pasta | O que vai nela |
 | --- | --- |
 | `00-inbox/` | Notas novas e rascunhos sem lugar definido (pasta padrão de criação) |
@@ -16,7 +19,7 @@ tags:
 | `templates/` | Templates do Templater: feature, adr, daily |
 | `agents/` | Configuração das skills do Matt Pocock: issue tracker e documentação de domínio (gerada por `/setup-matt-pocock-skills`) |
 
-O backlog (Kanban) continua no Notion; aqui fica a base de conhecimento.
+O backlog ativo está no GitHub Issues. O Notion mantém o pós-MVP e o espelho de status. Ver `docs/agents/issue-tracker.md`.
 
 ## Manutenção das skills
 

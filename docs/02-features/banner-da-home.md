@@ -14,6 +14,9 @@ tags:
 > [!info] Mini-spec de decisão
 > Escrita pelo Spec a pedido do Orchestrator (27/12). Trata do **banner de marketing** da home, que **não é** o carrossel de destaques (`carrossel-de-destaques.tsx`, que mostra cards de cerveja; ver [[destaques-home]]). Cada ponto aberto traz as opções e a **recomendada**. Conferido contra a `main` com `rg` em 27/12.
 
+> [!success] Decisão 49: o banner fica no topo do catálogo (#712)
+> Aplicada a opção recomendada, confirmada em 02/01/2027 e vetável pelo Diego. O banner está no topo de `/catalogo`, não na home, que continua cabendo sem rolar. É só a arte do catálogo, decorativa (`alt` vazio), sem link, sem texto sobre a imagem e sem rotação, em proporção 5:2. O banner da home vira alternativa guardada. **Os cenários abaixo valem; as seções "História de usuário", "O que já existe", "Pontos de decisão" e "O que falta fazer" são o registro da proposta de 27/12.**
+
 ## História de usuário
 
 - **Como** visitante na home
@@ -28,27 +31,19 @@ tags:
 - Dois dos três banners prometem o que **não existe**: o do **Clube** (Pós-MVP) e o do **Mix & Match** (MVP+, não construído). Mostrar esses seria publicidade de recurso inexistente.
 - A home foi montada para caber na tela com o herói flexível ([[home-topo]]); um banner de proporção 4:5 compete por altura com o herói e os destaques. **Conferir em celular real antes** (não medi).
 
-## Cenários (recomendada)
+## Cenários
 
 ```gherkin
 # language: pt
-Funcionalidade: Banner da home
+Funcionalidade: Banner no topo do catálogo
 
-  Cenário: Ver o banner do catálogo
-    Dado que estou na home
-    Então vejo um banner com a arte "banner-catalogo" entre a faixa de categorias e os destaques
-    E o banner inteiro é um link para "/catalogo"
+  Cenário: Ver o banner
+    Quando abro "/catalogo"
+    Então vejo a arte do catálogo no topo da página, em proporção 5:2
 
-  Cenário: Texto alternativo
-    Então a imagem tem texto alternativo que diz o que o link faz ("Ver o catálogo da Leguelé Beer")
-
-  Cenário: Imagem não carrega
-    Dado que a imagem falhou
-    Então o link continua visível com o texto alternativo e o layout não pula
-
-  Cenário: Telas diferentes
-    Dado um celular estreito ou um desktop
-    Então a versão mobile ou desktop da arte é escolhida pelo tamanho da tela, sem baixar as duas
+  Cenário: Banner decorativo
+    Quando abro "/catalogo"
+    Então a imagem do banner tem texto alternativo vazio e não é um link
 ```
 
 ## Pontos de decisão

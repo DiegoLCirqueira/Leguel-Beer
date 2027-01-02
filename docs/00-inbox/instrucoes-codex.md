@@ -1,9 +1,12 @@
 ---
 tags: [inbox, codex, onboarding]
-atualizado: 2026-12-29
+atualizado: 2027-01-01
 ---
 
-# Instruções Codex (leia isto primeiro)
+# Instruções do Codex · arquivo de operação
+
+> [!warning] Procedimento histórico do Codex
+> A troca para Claude foi solicitada em 01/01. Desenvolvimento pausado. Para retomar, seguir [[handoff]] e [[orientacoes-do-diego-2027-01-01]]. [[ADR-023-dupla-verificacao-sem-o-codex]] define a revisão sem depender de um terminal Codex. Não executar a sequência abaixo durante a pausa.
 
 Para qualquer agente Codex que assumir um terminal da banda do Leguelé Beer. Siga os passos em ordem. Não pergunte ao Diego o que está aqui; ele quer que isto baste.
 
@@ -18,14 +21,14 @@ Para qualquer agente Codex que assumir um terminal da banda do Leguelé Beer. Si
 
 1. `AGENTS.md` e `CLAUDE.md` (raiz): regras, comandos, convenção de commits, red/green, merge, atribuição, política de autonomia.
 2. `docs/00-inbox/handoff.md`: estado atual, branches aprovadas e SHAs, o que está em andamento.
-3. `docs/00-inbox/decisoes-pendentes-do-diego.md` e `docs/00-inbox/paginas-do-projeto.md`: cópias (27/12) dos cartões do canvas. O canvas do Maestri é a fonte viva; leia os cartões com `maestri note read "<nome>"` (nomes: "🗳️ Decisões pendentes do Diego", "Páginas do projeto", "Status da banda", "Telas sem design", "🧭 Ordem de implementação"). Não leia "Acesso local (admin)" para copiar nada.
+3. `docs/00-inbox/decisoes-pendentes-do-diego.md` e `docs/00-inbox/paginas-do-projeto.md`: resumos dos cartões do canvas. O canvas do Maestri é a fonte viva; leia os cartões com `maestri note read "<nome>"` (nomes: "🗳️ Decisões pendentes do Diego", "Páginas do projeto", "Status da banda", "Telas sem design", "🧭 Ordem de implementação"). Não leia "Acesso local (admin)" para copiar nada.
 4. `docs/00-inbox/maestri-banda.md`: papéis, modelos e fluxo da banda (spec, teste, implementação, revisão, diário, auditoria).
 5. `docs/agents/licoes-aprendidas.md` e `docs/agents/domain.md`, `docs/agents/issue-tracker.md`.
-6. ADRs em `docs/03-decisoes/` (25 arquivos; leia ao menos [[ADR-006-merge-por-agentes]] e [[ADR-016-ciclo-continuo-da-banda]], e o que tocar no seu trabalho).
+6. ADRs em `docs/03-decisoes/` (25 arquivos; leia ao menos [[ADR-006-merge-por-agentes]] e [[ADR-016-ciclo-continuo-da-banda]], [[ADR-023-dupla-verificacao-sem-o-codex]] e o que tocar no seu trabalho).
 7. Produto: `docs/01-produto/visao.md`, `docs/01-produto/mvp-corte.md`, `docs/GLOSSARY.md`, `docs/01-produto/mapa-do-projeto.md` (índice de todas as notas) e `docs/02-features/identidade-visual.md`.
 8. Operação: `docs/04-arquitetura/checklist-producao.md`, `runbook-de-incidentes.md`, `vercel-projetos-e-cron.md`, `limites-e-custos-free.md`.
 9. Telas: `docs/00-inbox/inventario-telas.md` e `docs/00-inbox/roteiro-de-conferencia-das-telas.md`. Antes de mexer numa funcionalidade, a spec dela em `docs/02-features/`.
-10. A daily mais recente em `docs/05-diario/` (a última é `2026-12-24`; o que veio depois está no handoff).
+10. A daily mais recente em `docs/05-diario/`.
 
 ## 3. Primeiros passos (faça, não pergunte)
 
@@ -35,17 +38,15 @@ Para qualquer agente Codex que assumir um terminal da banda do Leguelé Beer. Si
 4. Toolchain: `export PATH=$HOME/.local/node/bin:/Applications/Docker.app/Contents/Resources/bin:$PATH`; depois `pnpm install` no worktree.
 5. Não ligue Docker nem rode `pnpm db:start`, `db:stop` ou `db:reset` sem ordem do Orchestrator. Banco de teste de integração: um por agente (`leguele_<agente>_test`).
 
-## 4. Onde o trabalho parou (29/12)
+## 4. Onde continuar
 
-- `main` limpa; nenhum PR aberto. Os docs de preparação (#702 a #710) já foram mergeados.
-- Branches de código aprovadas pelo Reviewer, empurradas e SEM PR: banner do catálogo, avatar da Conta, LB-43 (API e web), LB-78 (API e web), Privacidade, aviso de cookies, Clube em breve, Segurança e Suporte, teste das categorias. Nomes e SHAs estão no handoff. Ordem de PR e merge também.
-- Branches empurradas só como backup, não aprovadas e sem PR: `feat/api-cupons` (em andamento), `docs/lb23-excluir-conta`, `docs/lb26-login-social`, `docs/lb39-clube-chamada` (as três specs precisam de reaprovação do Reviewer) e `docs/privacidade-baixar-dados`. A branch `docs/inventario-telas-mvp-mais` só entra depois do PR do avatar.
-- Produção: LB-43 exige aplicar a migration `20261227120000_beers_ingredients_pairing` ANTES do merge (roteiro em `docs/00-inbox/roteiro-migration-lb43.md`; o Devops aplica; o OK do Diego vale só para essa migration). A migration de cupons NÃO é aditiva e precisa de novo OK dele.
-- Fila de trabalho depois dos merges: cupons (API, depois web), login social, excluir conta (atrás de flag desligada), esconder "Senha atual" para quem entrou só com Google, e correção de `apagarGeladeiraLocal()` (na fatia do excluir conta, `apagarGeladeiraLocal()` também deve remover `lb:geladeira-da-conta`; hoje só `sairDaConta()` faz isso. Não há bug no comportamento atual: a função já apaga `lb:geladeira` e `lb:geladeira-pendente`. A spec está em `docs/lb23-excluir-conta`, linha 110, que exige apagar as três chaves).
+Diego autorizou o Orchestrator a usar `/clear` nos agentes entre tarefas independentes para economizar cota. Antes, confira se o agente está ocioso, sem comando em execução, mensagem pendente ou revisão em andamento. Registre papel, worktree, SHA, alterações locais, testes, decisões e próximo passo em `~/leguele/continuidade-leguele.md`. Se faltar algum resultado ou houver risco de perder contexto útil, preserve a sessão. Ao retomar, confirme papel e modelo. Preserve o histórico salvo, os arquivos e as alterações locais.
+
+O [[handoff]] contém a fila e os SHAs. Em [[paginas-do-projeto]] estão as prioridades de design e os critérios de aceite. A configuração atual da equipe está em [[maestri-banda]]. Se o terminal iniciar em `/`, confirme o papel no canvas e entre no worktree da tarefa antes de rodar comandos.
 
 ## 5. Regras que não mudam
 
-- Merge só pelas 4 condições do [[ADR-006-merge-por-agentes]] (Reviewer aprovou o SHA atual, CI verde, mensagem sem atribuição, base `main` sem conflito). O Orchestrator decide, o Devops executa, um PR por vez. Commit novo depois da aprovação exige nova aprovação.
+- Exigir as duas revisões independentes do [[ADR-023-dupla-verificacao-sem-o-codex]] e as quatro condições do [[ADR-006-merge-por-agentes]] (Reviewer aprovou o SHA atual, CI verde, mensagem sem atribuição, base `main` sem conflito). O Orchestrator decide, o Devops executa, um PR por vez. Commit novo depois da aprovação exige renovar as duas aprovações.
 - Nenhum commit, PR ou descrição atribui o trabalho a Codex, OpenAI, Claude ou Anthropic (sem `Co-authored-by`, sem "generated by", sem link de sessão). Confira antes de cada push: `git log origin/main..HEAD --format=%B | grep -ci -E '^co-authored-by|generated (with|by)'` deve dar 0.
 - Nunca `git push --force`. Nunca imprima, copie ou grave segredo (token do GitHub fica no Chaveiro do Mac; variáveis da Vercel só pelos nomes). Nunca crie ou revogue token.
 - Sem produção, banco real ou migration em produção sem ordem explícita. Decisão do Diego (custos, contas, segredos, destrutivo, produto, marca, legal) vai ao cartão "Decisões pendentes" e o trabalho segue em outra tarefa.

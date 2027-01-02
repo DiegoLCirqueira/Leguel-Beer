@@ -1,41 +1,31 @@
 ---
 tags: [inbox, andamento]
-atualizado: 2026-12-29
+atualizado: 2027-01-01
 ---
 
-# Páginas do projeto (cópia do cartão do canvas)
+# Páginas do projeto · 01/01/2027
 
-Cópia de 29/12 do cartão "Páginas do projeto": o que foi feito, o que está aprovado aguardando PR, em andamento, spec pronta, só do Diego e fora de escopo. Ver [[handoff]] e [[inventario-telas]].
+> [!info] Pausa de 01/01
+> [[fila-priorizada-telas-2026-12-31]] contém os resultados e lacunas de cada tela. O banner do catálogo vem primeiro. A alternativa na home é local. Conta ainda exige sessão autenticada. Cupons está simulado na web. Login social tem componentes sem provedor ativo. LB-79 tem proposta visual e implementação adiada. Nenhum PR aberto no corte.
 
-> **Esta cópia é de 27/12 à noite.** Depois dela, os PRs #702 a #709 foram abertos (docs) e as branches de código aprovadas seguem sem PR; o [[handoff]] tem o estado atual.
+## Base já implementada
 
-[29 lines total]
-## 📱 Páginas do projeto (atualizado 27/12 à noite pelo Orchestrator)
-
-_Legenda: ✅ na main e em produção · 🟢 pronto e APROVADO pelo Reviewer, aguardando push/PR (travado: item 52) · 🔵 em andamento · 🟡 spec pronta, código ainda não · ⏳ na fila · 🧑 depende de você · ➖ fora do escopo_
-
-### ✅ FEITO (main + produção)
 Entrada e conta (Maioridade, Boas-vindas, Entrar, Criar conta, Confirmar e-mail, Recuperar/Nova senha, Conta, Dados pessoais, Endereços) · Legais (Termos, Privacidade, Entregas) · Loja (Início, Catálogo com busca, Produto, Geladeira, Checkout, Pagamento confirmado) · Pós-compra (Meus pedidos, Detalhe, Comprar novamente, linha do tempo) · Admin (Painel, Estoque, Cervejas, Pedidos, Entrega, Categorias) · Estados (404/500, esqueletos, vazios) · Baixar meus dados (LB-23, parte exportar)
 
-### 🟢 PRONTO E APROVADO, SÓ FALTA SUBIR (item 52: login do git)
-- Banner do catálogo (LB-32) `5fd8b9f4`
-- Avatar da Conta com o lúpulo de cartola `8d87c035`
-- Abas Descrição/Ingredientes/Harmonização: API `37f62888` + web `4eb2e129` (migration aditiva; textos só onde há dado)
-- Números do admin (LB-78) `7fac2db3`, em /admin/numeros (só contagens)
-- Privacidade corrigida + versão 27/12 `af98c7c5`
-- Teste de limite das categorias `6a73257a` e README da API `2549485b`
-- 10 specs de docs aprovadas (Clube, números, banners adiado, textos LB-43, cupons, excluir conta, cookies, login social, Segurança/Suporte, inventário)
+## Próximas entregas
 
-### 🔵 EM ANDAMENTO
-- LB-39 Clube "em breve" na home (Front; medindo se cabe na 1ª tela)
-- Cupons LB-53/80 (Back; regra do shared pronta, falta migration, rotas e telas)
-- Tela de números do admin (Front, depois da API)
+Começar pelo banner do catálogo e avatar. Conferir a ordem, as branches e as duas aprovações em [[handoff]]. Abas de produto, números do Admin, ajustes de Privacidade, aviso de cookies, chamada do Clube e Segurança e Suporte têm trabalho em branches. Conferir a publicação antes de marcar como entregue.
 
-### 🟡 SPEC PRONTA, CÓDIGO NA FILA (ordem)
-Login Google (LB-26) · Excluir conta (LB-23, atrás de flag desligada) · Segurança (trocar senha) e Suporte · cupom no checkout e no admin · cookies (só aviso informativo)
+Cupons no checkout e no Admin, login social e exclusão de conta seguem em desenvolvimento ou preparação. Ver [[cupons]], [[inventario-telas]] e [[decisoes-pendentes-do-diego]].
 
-### 🧑 SÓ VOCÊ (veja a nota "Decisões pendentes", itens 52 a 59)
-Login do git (push) · OK da migration de cupons em produção · chave de serviço do Supabase para excluir conta · apps do Google/Meta nos consoles · textos de harmonização de 15 cervejas · conferência visual final
+## Revisão visual
 
-### ➖ FORA DO ESCOPO
-Página offline · Desktop dedicado · Favoritos · Mix & Match · Avaliações · Várias fotos por cerveja
+O Front compara a tela com a spec, os componentes da marca e a arte aprovada. Se faltar referência ou se uma tela existente tiver problemas de hierarquia, leitura, toque, contraste ou coerência, registrar o problema e encaminhar ao Orchestrator.
+
+O Orchestrator pede uma imagem por vez ao chat **Projeto Leguelé Beer**, com referência visual sem dados privados, viewport base 390 × 844 e requisitos da tela. O Front registra a versão e aprova ou indica correções específicas. Repetir no mesmo chat até a aprovação. Depois implementar em worktree próprio e comparar a captura com a arte entre 360 e 430 px, inclusive estados de erro, carregamento e vazio. Mudanças de escopo, marca e conteúdo continuam com Diego.
+
+Primeira lacuna identificada em 30/12: lista e criação de cupons no Admin. O chat já tem artes de Início e Minha Conta. Evitar refazer telas aprovadas sem motivo documentado.
+
+## Fora do escopo vigente
+
+Offline, desktop dedicado, favoritos, Mix & Match, avaliações e várias fotos por cerveja.

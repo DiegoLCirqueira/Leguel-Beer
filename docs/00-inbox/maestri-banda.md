@@ -1,14 +1,40 @@
 ---
-tipo: proposta
+tipo: referencia
 criado: 2026-10-28
-atualizado: 2026-11-10
+atualizado: 2027-01-01
 tags: [maestri, processo]
 ---
 
-# Banda do Maestri: estado atual e proposta
+# Equipe do Maestri · 01/01/2027
 
-> [!info] Fonte dos papéis da banda
-> Os blocos de "Textos para colar no Maestri" são **textos completos**: cada um substitui o prompt inteiro do papel. Em 2026-10-28 eles foram gravados em `.maestri/roles/` (o Orchestrator ganhou papel próprio). Conferir na interface do Maestri. Incorporam as decisões do Diego de 2026-10-28 (ferramentas, refatoração, hospedagem no MVP, issue tracker, modelos, Orchestrator como chefe da banda).
+Em 01/01 Diego pediu a troca para Claude e a pausa dos trabalhos. Ver [[handoff]] e [[orientacoes-do-diego-2027-01-01]]. Nenhuma ordem nova. A troca de ferramenta não foi executada por esta passagem.
+
+Na conferência do Maestri apareceram Orchestrator, Front, Back, DevOps, Reviewer e Spec. Testes e Postagens não apareciam conectados. Não abrir outra conversa como Orchestrator. Usar a dupla verificação do [[ADR-023-dupla-verificacao-sem-o-codex]]. A configuração de fim de ciclo do Codex incluiu Astra alto em Back e Reviewer, Sol médio em Front e DevOps e Luna médio em Spec. Conferir os papéis no momento da retomada. Nenhuma equivalência de modelos Claude foi definida.
+
+## Equipe desde 02/01/2027
+
+A pedido de Diego, commits, push, PR e merge têm um responsável: o **DevOps**, que já executava o merge pelo [[ADR-006-merge-por-agentes]]. O terminal de Testes (Codex) foi removido. Quem implementa continua fazendo os commits red e green. Os textos vigentes dos papéis são os do Maestri; os blocos arquivados abaixo são históricos.
+
+| Agente | Modelo | Esforço |
+| --- | --- | --- |
+| Orchestrator | Opus 5.6 | médio |
+| Reviewer | Opus 5.6 | alto |
+| Back | Sonnet 5.6 | alto |
+| Front | Sonnet 5.6 | médio |
+| DevOps | Sonnet 5.6 | médio |
+| Spec | Sonnet 5.6 | médio |
+
+Fixados no `.claude/settings.local.json` de cada pasta de papel. Sem Fable, que consome créditos pagos. Manter 2 ou 3 agentes ativos por vez.
+
+## Histórico de 30/12 · Codex
+
+Orchestrator coordena Front/UI, Back, Devops, Reviewer, Spec e Testes. Os sete cartões foram conferidos em GPT-6.3 Astra com esforço alto na sessão de 30/12. Ao reabrir, confira o papel e a configuração. Não clone a conversa de outro terminal.
+
+As revisões anteriores ao merge seguem [[ADR-023-dupla-verificacao-sem-o-codex]]. O agente Testes participa da auditoria final conforme [[instrucoes-codex]]. Veja [[handoff]] e [[paginas-do-projeto]].
+
+## Arquivo da configuração anterior
+
+Os exemplos de Claude e os modelos abaixo são históricos. Não os use para reiniciar cartões ou substituir os papéis atuais.
 
 ## Como era antes (2026-10-28)
 
@@ -422,9 +448,3 @@ Revise TUDO o que a ordem mudou, contra o repositório e o que foi registrado:
 5. "Candidatos a ADR: ...".
 Responda com `maestri ask "Orchestrator" "<resultado>"`.
 ```
-
-> [!todo] Diego: revisar os textos, colar cada um no papel correspondente do Maestri (o Orchestrator ganha um papel novo), remover o terminal "Claude Code" do workspace e salvar o arranjo como Partitura.
-
-## Troca dos terminais para Codex (aviso do Diego em 29/12)
-
-O Diego vai trocar os terminais Claude Code por Codex em breve. Preparação: `AGENTS.md` na raiz (aponta ao CLAUDE.md), handoff de 29/12 e cópias dos cartões do canvas no vault. Troca de cada cartão: `maestri recruit --preset "Codex" --replace "<nome>"` (mantém conexões e papel; o histórico some, então o Orchestrator reenvia o briefing: ler `AGENTS.md`, handoff e licoes-aprendidas). O modelo do Codex segue o item "Testes" da tabela de modelos; os demais papéis ficam no modelo que o Diego escolher na troca. Nunca iniciar cartão com `--resume` ou `--continue` da conversa do Orchestrator.

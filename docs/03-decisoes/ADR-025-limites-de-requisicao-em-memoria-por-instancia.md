@@ -1,5 +1,6 @@
 ---
-status: proposto
+status: aceito
+aceito_em: 2027-01-02
 data: 2026-12-16
 tags:
   - adr
@@ -9,6 +10,8 @@ tags:
 
 > [!info] Status
 > **Proposto** (rascunho do Spec, 16/12/2026, para o Orchestrator e o Back confirmarem). Atende aos três critérios: difícil de reverter (trocar a contagem por um armazenamento compartilhado é serviço novo), surpreende quem lê o código (o "30 por minuto" não é 30 no total) e veio de um trade-off real (custo e conta nova contra proteção exata).
+>
+> Aceito em 02/01/2027 pelo Orchestrator, por delegação de Diego.
 
 ## Contexto
 
