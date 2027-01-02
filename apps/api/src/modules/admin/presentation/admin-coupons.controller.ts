@@ -5,6 +5,7 @@ import {
   Inject,
   NotFoundException,
   Param,
+  ParseUUIDPipe,
   Patch,
   Post,
   UseGuards,
@@ -48,7 +49,7 @@ export class AdminCouponsController {
   @ApiOperation({ summary: "Ativa ou desativa um cupom" })
   @ApiNotFoundResponse({ description: "Cupom não encontrado." })
   async setActive(
-    @Param("id") id: string,
+    @Param("id", ParseUUIDPipe) id: string,
     @Body() input: SetCouponActiveDto,
   ): Promise<AdminCoupon> {
     const coupon = await this.coupons.setActive(id, input.ativo);
