@@ -4,7 +4,9 @@ import { FioComLupulo, Skeleton, TituloComFaiscas } from "@/components/ui";
 export default function CarregandoConta() {
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 pb-6 pt-2 text-texto">
-      <p role="status" className="sr-only">Carregando sua conta</p>
+      <p role="status" className="sr-only">
+        Carregando sua conta
+      </p>
       <header className="flex flex-col items-center gap-3 text-center">
         <TituloComFaiscas>
           Minha <span className="text-primaria">Conta</span>
