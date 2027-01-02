@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { NovaSenhaForm, type RespostaNovaSenha } from "./nova-senha-form";
 
@@ -15,6 +16,15 @@ async function preencher(senha = "nova-senha-123", confirmacao = "nova-senha-123
 }
 
 describe("NovaSenhaForm", () => {
+  it("sem JavaScript o envio nativo usa POST para manter a senha fora da URL", () => {
+    const html = renderToStaticMarkup(<NovaSenhaForm salvar={vi.fn()} />);
+    const documento = new DOMParser().parseFromString(html, "text/html");
+    const botao = documento.querySelector<HTMLButtonElement>('button[type="submit"]');
+
+    expect(botao?.form?.method).toBe("post");
+    expect(botao?.hasAttribute("formmethod")).toBe(false);
+  });
+
   it("mostra os dois campos com os placeholders, o olho e o botão Salvar nova senha", () => {
     renderizar();
 

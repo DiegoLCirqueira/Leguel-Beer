@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { ResultadoCriarConta } from "@/lib/auth/criar-conta";
 import { CriarContaForm } from "./criar-conta-form";
@@ -28,6 +29,15 @@ async function preencherValido() {
 }
 
 describe("CriarContaForm", () => {
+  it("sem JavaScript o envio nativo usa POST para manter a senha fora da URL", () => {
+    const html = renderToStaticMarkup(<CriarContaForm criar={vi.fn()} />);
+    const documento = new DOMParser().parseFromString(html, "text/html");
+    const botao = documento.querySelector<HTMLButtonElement>('button[type="submit"]');
+
+    expect(botao?.form?.method).toBe("post");
+    expect(botao?.hasAttribute("formmethod")).toBe(false);
+  });
+
   it("mostra os campos do Figma com os placeholders e o aceite com os links em nova aba", () => {
     renderizar();
 

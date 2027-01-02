@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { EntrarForm, type RespostaEntrar } from "./entrar-form";
 
@@ -30,6 +31,17 @@ async function preencher(email = "ana@exemplo.com", senha = "qualquer") {
 }
 
 describe("EntrarForm", () => {
+  it("sem JavaScript o envio nativo usa POST para manter a senha fora da URL", () => {
+    const html = renderToStaticMarkup(
+      <EntrarForm entrar={vi.fn()} reenviar={vi.fn()} manterConectadoInicial />,
+    );
+    const documento = new DOMParser().parseFromString(html, "text/html");
+    const botao = documento.querySelector<HTMLButtonElement>('button[type="submit"]');
+
+    expect(botao?.form?.method).toBe("post");
+    expect(botao?.hasAttribute("formmethod")).toBe(false);
+  });
+
   it("mostra os campos, Manter-me conectado marcado, esqueci minha senha e o convite para criar conta", () => {
     renderizar();
 

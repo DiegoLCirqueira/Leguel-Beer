@@ -83,7 +83,7 @@ export function EntrarForm({ entrar, reenviar, emailInicial = "", manterConectad
   }
 
   return (
-    <form onSubmit={enviar} noValidate className="flex flex-col gap-6">
+    <form method="post" onSubmit={enviar} noValidate className="flex flex-col gap-6">
       <div className="flex flex-col gap-4">
         <Campo
           id="email"

@@ -74,6 +74,8 @@ test.describe("Acessibilidade do admin e da conta (axe e teclado, 360x640)", () 
       "/conta/enderecos",
       "/conta/enderecos/novo",
       "/conta/pedidos",
+      "/conta/seguranca",
+      "/conta/suporte",
       "/uma-rota-que-nao-existe",
     ]) {
       await page.goto(tela);
