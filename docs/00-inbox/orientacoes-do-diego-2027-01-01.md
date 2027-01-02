@@ -24,6 +24,8 @@ Comece pelo [[handoff]]. Esta síntese reúne orientações de Diego, decisões 
 - Economizar contexto. Ler o diff e as seções necessárias, reaproveitar evidência apenas com mesmo SHA e ambiente, evitar capturas repetidas, releitura de históricos, compactações sucessivas e consultas pagas em laço. Na fase de economia foi usado um agente ativo por vez com revisões independentes em sequência. `/clear` só entre tarefas independentes com agente ocioso, sem comando, mensagem ou parecer pendente e com papel, pasta, SHA, alterações, testes, decisões e próximo passo salvos em `~/leguele/continuidade-leguele.md`. Preservar sessão se houver dúvida.
 - O antigo ajuste do Codex de 32 mil para 100 mil tokens e as escolhas de modelos por papel são histórico. Não transferir configurações globais para Claude. No Mac, confirmar ambiente e skills do projeto em `.claude/skills`. Materiais antigos do Windows e nomes de modelos não são instrução para instalar ou trocar ferramentas. Não reativar automação horária, rotina de cinco minutos ou watchdog.
 
+- **"Vou dormir" (reafirmado em 02/01/2027).** Quando Diego disser que vai dormir ou sair, o trabalho continua sozinho até ele voltar. O que depende dele vai para [[decisoes-pendentes-do-diego]], a equipe segue em outra tarefa e entrega um resumo curto na volta. Os limites de produção, migrations, segredos, custos e ações destrutivas continuam. Antes, conferir que o Mac fica acordado e avisar o que ainda falta liberar.
+
 ## Fluxo visual combinado
 
 1. Front identifica falta de arte ou problema concreto de hierarquia, coerência, leitura, contraste ou toque. Conferir a spec e os componentes antes de pedir imagem nova. Preservar o que já foi aprovado.
