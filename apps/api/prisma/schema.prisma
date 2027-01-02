@@ -144,7 +144,7 @@ enum DeliveryMode {
   PICKUP
 }
 
-/// Pedido. Dinheiro em centavos; o total é sempre subtotal + frete (os juros do cartão ficam com o gateway). O pedido é histórico: apagar perfil ou cerveja com pedido é recusado, e os dados do cliente e do endereço são cópias do momento da compra.
+/// Pedido. Dinheiro em centavos; o total é sempre subtotal - desconto do cupom + frete (os juros do cartão ficam com o gateway). O pedido é histórico: apagar perfil ou cerveja com pedido é recusado, e os dados do cliente e do endereço são cópias do momento da compra.
 model Order {
   id                 String        @id @default(uuid()) @db.Uuid
   /// "#LB" e 6 dígitos, sorteado e único.
