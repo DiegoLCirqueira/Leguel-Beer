@@ -346,4 +346,21 @@ describe("cupom em Finalizar pedido", () => {
       }
     });
   });
+
+  it.each([
+    ["pedido confirmado", { tipo: "ok", pedidoId: "p1" }],
+    ["pedido criado sem confirmar o pagamento", { tipo: "nao-confirmado", expirado: false }],
+  ])("%s: o código sai da aba e não vale no próximo checkout", async (_, resultado) => {
+    abrir({ finalizar: vi.fn().mockResolvedValue(resultado) });
+    await within(entrega()).findByText("R$ 13,00");
+    await aplicar();
+    await within(resumo()).findByText("- R$ 10,00");
+
+    await userEvent.click(botaoFinalizar());
+
+    expect(guardado()).toBeUndefined();
+    expect(screen.queryByText(/Desconto \(/)).toBeNull();
+    // Não foi a pessoa que removeu: o foco não pula para o campo (abriria o teclado).
+    expect(screen.queryByRole("textbox", { name: "Cupom de desconto" })).not.toHaveFocus();
+  });
 });
