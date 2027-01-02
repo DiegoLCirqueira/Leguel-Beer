@@ -4,6 +4,7 @@ import { CatalogModule } from "../catalog/catalog.module.js";
 import { BEER_REPOSITORY } from "../catalog/catalog.tokens.js";
 import type { BeerRepository } from "../catalog/domain/beer-repository.js";
 import { GetAccountFridge } from "./application/get-account-fridge.js";
+import { PeekAccountFridge } from "./application/peek-account-fridge.js";
 import { RevalidateFridge } from "./application/revalidate-fridge.js";
 import { SaveAccountFridge } from "./application/save-account-fridge.js";
 import type { AccountFridgeRepository } from "./domain/account-fridge-repository.js";
@@ -17,7 +18,7 @@ import { FridgeController } from "./presentation/fridge.controller.js";
 @Module({
   imports: [CatalogModule],
   controllers: [FridgeController, AccountFridgeController],
-  exports: [GetAccountFridge],
+  exports: [GetAccountFridge, PeekAccountFridge],
   providers: [
     {
       provide: ACCOUNT_FRIDGE_REPOSITORY,
@@ -34,6 +35,12 @@ import { FridgeController } from "./presentation/fridge.controller.js";
       provide: GetAccountFridge,
       useFactory: (revalidate: RevalidateFridge, fridges: AccountFridgeRepository) =>
         new GetAccountFridge(revalidate, fridges),
+      inject: [RevalidateFridge, ACCOUNT_FRIDGE_REPOSITORY],
+    },
+    {
+      provide: PeekAccountFridge,
+      useFactory: (revalidate: RevalidateFridge, fridges: AccountFridgeRepository) =>
+        new PeekAccountFridge(revalidate, fridges),
       inject: [RevalidateFridge, ACCOUNT_FRIDGE_REPOSITORY],
     },
     {

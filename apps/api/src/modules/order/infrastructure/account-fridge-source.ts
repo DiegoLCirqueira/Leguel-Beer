@@ -1,6 +1,17 @@
 import type { GetAccountFridge } from "../../fridge/application/get-account-fridge.js";
 import { toGeladeiraResponse } from "../../fridge/presentation/fridge.mapper.js";
-import type { FridgeSource } from "../domain/create-order-ports.js";
+import type { FridgeRevalidation } from "../../fridge/domain/fridge-revalidation.js";
+import type { FridgeLine, FridgeSource } from "../domain/create-order-ports.js";
+
+/** Os itens revalidados como o pedido os usa. */
+export function fridgeLinesOf({ items }: FridgeRevalidation): FridgeLine[] {
+  return items.map(({ beer, quantity }) => ({
+    beerId: beer.id,
+    name: beer.name,
+    priceCents: beer.priceCents,
+    quantity,
+  }));
+}
 
 /**
  * A Geladeira da conta revalidada pela API. A revalidação grava os ajustes na Geladeira em transação
@@ -12,12 +23,7 @@ export class AccountFridgeSource implements FridgeSource {
   async revalidated(ownerId: string): ReturnType<FridgeSource["revalidated"]> {
     const revalidation = await this.fridge.execute(ownerId);
     return {
-      lines: revalidation.items.map(({ beer, quantity }) => ({
-        beerId: beer.id,
-        name: beer.name,
-        priceCents: beer.priceCents,
-        quantity,
-      })),
+      lines: fridgeLinesOf(revalidation),
       adjustments: toGeladeiraResponse(revalidation).ajustes,
     };
   }

@@ -87,6 +87,7 @@ Todo erro sai como `{ code, message, details? }`, com `message` em pt-BR e `code
 | ------ | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
 | 409    | `TOTAL_CHANGED`                                                                                        | O total mudou desde que o cliente viu; traz `ajustes` e `totalAtualCentavos`                      |
 | 409    | `PENDING_ORDER`                                                                                        | Já existe pedido aguardando pagamento; traz `pedidoId`                                            |
+| 409    | `COUPON_REJECTED`                                                                                      | O cupom não vale (prévia ou criação do pedido); traz `motivo` e a mensagem do cliente            |
 | 409    | `OUT_OF_STOCK`                                                                                         | Falta estoque; traz `cervejas`                                                                    |
 | 422    | `EMPTY_FRIDGE`, `ADDRESS_REQUIRED`, `OUT_OF_DELIVERY_AREA`                                             | Geladeira vazia; entrega sem endereço; endereço fora da área                                      |
 | 422    | `UNDERAGE`, `BIRTH_DATE_REQUIRED`                                                                      | Menor de 18 anos; falta a data de nascimento                                                      |
@@ -98,6 +99,18 @@ Todo erro sai como `{ code, message, details? }`, com `message` em pt-BR e `code
 | 409    | `ORDER_STATUS_CONFLICT`                                                                                | Ação do admin sobre um pedido que já mudou de status                                              |
 | 409/422 | `ADDRESS_CONCURRENT_EDIT`, `ADDRESS_LIMIT_REACHED`, `ADDRESS_NOT_LOCATED`                             | Endereços: edição simultânea, limite por conta, endereço que o mapa não localiza                  |
 | 409/422 | `BEER_NAME_TAKEN`, `CATEGORY_FULL`, `CATEGORY_NOT_FOUND`, `CATEGORY_NAME_TAKEN`, `CATEGORY_HAS_BEERS`, `STOCK_NEGATIVE`, `STOCK_BELOW_RESERVED`, `INVALID_PHOTO`, `PHOTO_PATH_INVALID` | Admin (catálogo, categorias, estoque e fotos) |
+
+## Cupons (LB-53)
+
+Spec: `docs/02-features/cupons.md`. Exige a migration `20261227130000_coupons` aplicada antes do deploy.
+
+| Rota | O que faz |
+| --- | --- |
+| `GET /admin/cupons`, `POST /admin/cupons`, `PATCH /admin/cupons/:id/ativacao` `{ ativo }` | Admin: lista, cria e ativa ou desativa; não há edição nem exclusão |
+| `POST /me/cupom` `{ codigo }` | Prévia sobre a Geladeira da conta: `{ cupom, subtotalCentavos, descontoCentavos }`; não gasta uso nem grava nada; 10 por minuto por conta |
+| `POST /me/pedidos` com `cupom` | Confere o cupom de novo, com ele travado na transação, antes do total visto; `totalVistoCentavos` já vem com o desconto |
+
+O desconto vale só sobre as cervejas, e o frete grátis olha o subtotal antes dele. Pedido com cupom traz `cupom` e `descontoCentavos`; sem cupom, os campos não vêm (vale zero). Cancelar ou vencer o pedido devolve o uso.
 
 ## Como criar um módulo
 

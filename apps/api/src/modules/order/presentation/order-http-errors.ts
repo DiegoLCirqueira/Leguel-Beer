@@ -3,6 +3,7 @@ import { DeliverySettingsNotConfiguredError } from "../../delivery/domain/delive
 import { MapsUnavailableError } from "../../delivery/domain/maps.js";
 import {
   BirthDateRequiredError,
+  CouponRejectedError,
   EmptyFridgeError,
   IdempotencyKeyReusedError,
   OutOfDeliveryAreaError,
@@ -38,6 +39,9 @@ function toHttpError(error: unknown): unknown {
   }
   if (error instanceof IdempotencyKeyReusedError) {
     return new CodedHttpError(422, "IDEMPOTENCY_KEY_REUSED", error.message);
+  }
+  if (error instanceof CouponRejectedError) {
+    return new CodedHttpError(409, "COUPON_REJECTED", error.message, { motivo: error.reason });
   }
   if (error instanceof OrderExpiredError) {
     return new CodedHttpError(409, "ORDER_EXPIRED", error.message);

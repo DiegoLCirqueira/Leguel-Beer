@@ -50,7 +50,9 @@ export class OrderController {
   @ApiHeader({ name: "Idempotency-Key", required: true })
   @ApiCreatedResponse({ description: "Pedido criado (formato `pedidoCriadoSchema`)." })
   @ApiBadRequestResponse({ description: "Corpo ou cabeçalho fora do contrato." })
-  @ApiConflictResponse({ description: "PENDING_ORDER, TOTAL_CHANGED ou OUT_OF_STOCK." })
+  @ApiConflictResponse({
+    description: "PENDING_ORDER, TOTAL_CHANGED, OUT_OF_STOCK ou COUPON_REJECTED (com `motivo`).",
+  })
   @ApiUnprocessableEntityResponse({
     description:
       "UNDERAGE, BIRTH_DATE_REQUIRED, ADDRESS_REQUIRED (entrega sem `enderecoId`), OUT_OF_DELIVERY_AREA, EMPTY_FRIDGE ou IDEMPOTENCY_KEY_REUSED.",
