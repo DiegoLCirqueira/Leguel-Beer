@@ -39,3 +39,13 @@ describe("estado do checkout na aba", () => {
     expect(sessionStorage.getItem(CHAVE_DO_CHECKOUT)).not.toMatch(/4111|numero|parcelas/);
   });
 });
+
+describe("cupom aplicado", () => {
+  it("é guardado na aba e volta na leitura; valor que não é texto é ignorado", () => {
+    gravarEstadoDoCheckout({ modo: "entrega", cupom: "LEGUELE10" });
+    expect(lerEstadoDoCheckout()).toEqual({ modo: "entrega", cupom: "LEGUELE10" });
+
+    sessionStorage.setItem(CHAVE_DO_CHECKOUT, JSON.stringify({ modo: "entrega", cupom: 5 }));
+    expect(lerEstadoDoCheckout()).toEqual({ modo: "entrega" });
+  });
+});

@@ -302,4 +302,25 @@ describe("GET /me/pedidos e /me/pedidos/:id (HTTP, banco real)", () => {
     expect((await get(`/me/pedidos/${encodeURIComponent(order.number)}`)).status).toBe(400);
     expect((await get(`/me/pedidos/numero/${encodeURIComponent(order.number)}`)).status).toBe(404);
   });
+
+  it("o detalhe do pedido com cupom traz o código e o desconto; o pedido sem cupom, não", async () => {
+    const plain = await createOrder(tokens.customerId, T0);
+    const discounted = await createOrder(tokens.customerId, new Date(T0.getTime() + 1000));
+    await prisma.order.update({
+      where: { id: discounted.id },
+      data: { couponCode: "LEGUELE10", discountCents: 400, totalCents: 4890 },
+    });
+
+    const withCoupon = await get(`/me/pedidos/${discounted.id}`);
+    const without = await get(`/me/pedidos/${plain.id}`);
+
+    expect(pedidoDoClienteSchema.parse(withCoupon.body)).toMatchObject({
+      cupom: "LEGUELE10",
+      descontoCentavos: 400,
+      totalCentavos: 4890,
+    });
+    expect(without.status).toBe(200);
+    expect(without.body).not.toHaveProperty("cupom");
+    expect(without.body).not.toHaveProperty("descontoCentavos");
+  });
 });

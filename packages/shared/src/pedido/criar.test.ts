@@ -86,3 +86,21 @@ describe("chaveDeIdempotenciaSchema", () => {
     },
   );
 });
+
+describe("cupom no corpo do pedido", () => {
+  const corpo = { modo: "retirada", pagamento: { tipo: "pix" }, totalVistoCentavos: 5_000 };
+
+  it("é opcional; quando vem, perde os espaços das pontas e vira maiúsculo", () => {
+    expect(criarPedidoRequestSchema.parse(corpo)).not.toHaveProperty("cupom");
+    expect(criarPedidoRequestSchema.parse({ ...corpo, cupom: " leguele10 " })).toMatchObject({
+      cupom: "LEGUELE10",
+    });
+  });
+
+  it("código fora do formato passa adiante (a resposta é Cupom inválido); vazio ou enorme não", () => {
+    expect(criarPedidoRequestSchema.safeParse({ ...corpo, cupom: "a-b" }).success).toBe(true);
+    for (const cupom of ["   ", "A".repeat(65), 10]) {
+      expect(criarPedidoRequestSchema.safeParse({ ...corpo, cupom }).success).toBe(false);
+    }
+  });
+});

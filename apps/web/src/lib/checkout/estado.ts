@@ -22,6 +22,8 @@ export type EstadoDoCheckout = {
   modo?: ModoDoCheckout;
   enderecoId?: string;
   pagamento?: { tipo: FormaDoCheckout };
+  /** Código aplicado; o desconto nunca é guardado: a API o recalcula. */
+  cupom?: string;
 };
 
 const MODOS: readonly string[] = ["entrega", "retirada"];
@@ -34,7 +36,7 @@ export function lerEstadoDoCheckout(): EstadoDoCheckout {
     if (!bruto) return {};
     const lido: unknown = JSON.parse(bruto);
     if (typeof lido !== "object" || lido === null) return {};
-    const { modo, enderecoId, pagamento } = lido as Record<string, unknown>;
+    const { modo, enderecoId, pagamento, cupom } = lido as Record<string, unknown>;
     if (enderecoId !== undefined && (typeof enderecoId !== "string" || enderecoId === "")) {
       return {};
     }
@@ -45,6 +47,7 @@ export function lerEstadoDoCheckout(): EstadoDoCheckout {
       ...(modo ? { modo: modo as ModoDoCheckout } : {}),
       ...(enderecoId ? { enderecoId } : {}),
       ...(pagamento ? { pagamento: { tipo: tipo as FormaDoCheckout } } : {}),
+      ...(typeof cupom === "string" && cupom ? { cupom } : {}),
     };
   } catch {
     return {};
@@ -58,6 +61,7 @@ export function gravarEstadoDoCheckout(estado: EstadoDoCheckout): void {
       ...(estado.modo ? { modo: estado.modo } : {}),
       ...(estado.enderecoId ? { enderecoId: estado.enderecoId } : {}),
       ...(estado.pagamento ? { pagamento: { tipo: estado.pagamento.tipo } } : {}),
+      ...(estado.cupom ? { cupom: estado.cupom } : {}),
     };
     sessionStorage.setItem(CHAVE_DO_CHECKOUT, JSON.stringify(limpo));
     window.dispatchEvent(new Event(EVENTO_DO_CHECKOUT));

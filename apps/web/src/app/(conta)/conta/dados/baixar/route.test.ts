@@ -8,7 +8,7 @@ import { GET } from "./route";
 
 const TOKEN = "token-secreto-123";
 const exportacao = {
-  versao: 1,
+  versao: 2,
   geradoEm: "2026-12-27T12:00:00.000Z",
   conta: {
     id: "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -150,7 +150,7 @@ describe("GET /conta/dados/baixar", () => {
     expect(fora.status).toBe(502);
     expect(await fora.json()).toEqual({ erro: "erro" });
 
-    api(200, JSON.stringify({ ...exportacao, versao: 2 }));
+    api(200, JSON.stringify({ ...exportacao, versao: 3 }));
     const versaoNova = await GET(PEDIDO());
     expect(versaoNova.status).toBe(502);
 

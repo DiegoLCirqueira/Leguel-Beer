@@ -10,6 +10,8 @@ import type {
   OrderCreation,
   StoredResponse,
 } from "../domain/create-order-ports.js";
+import type { CouponUse } from "../domain/apply-coupon.js";
+import { readCouponUse } from "./read-coupon-use.js";
 
 const IDEMPOTENCY_TTL_MS = 24 * 60 * 60_000;
 /** Sorteios seguidos do número do pedido antes de desistir (a colisão é de 1 em um milhão). */
@@ -148,9 +150,27 @@ class PrismaCreateOrderUnit implements CreateOrderUnit {
     return row?.id ?? null;
   }
 
+  /**
+   * Trava o perfil antes do cupom e das cervejas, a mesma ordem do cancelamento e da confirmação
+   * (perfil primeiro): sem isso, criar e cancelar pedidos da mesma conta dão deadlock, porque o
+   * pedido inserido no fim precisa do perfil. Basta `FOR KEY SHARE`, a trava que o insert pediria.
+   * Não pode vir antes da revalidação da Geladeira, que trava o perfil em outra conexão.
+   */
+  private async lockOwner(): Promise<void> {
+    await this.tx.$queryRaw`
+      SELECT id FROM profiles WHERE id = ${this.ownerId}::uuid FOR KEY SHARE`;
+  }
+
+  async lockCoupon(code: string, at: Date): Promise<CouponUse> {
+    await this.lockOwner();
+    await this.tx.$queryRaw`SELECT id FROM coupons WHERE code = ${code} FOR UPDATE`;
+    return readCouponUse(this.tx, this.ownerId, code, at);
+  }
+
   async lockAvailability(beerIds: readonly string[], at: Date): Promise<Map<string, number>> {
     if (beerIds.length === 0) return new Map();
     const ids = [...beerIds];
+    await this.lockOwner();
     // Trava as linhas das cervejas em ordem fixa (pelo id): pedidos que pedem as mesmas cervejas em
     // ordens diferentes nunca esperam um pelo outro em ciclo.
     const stocks = await this.tx.$queryRaw<{ id: string; stock: number }[]>`
@@ -199,6 +219,8 @@ class PrismaCreateOrderUnit implements CreateOrderUnit {
         installments: card?.parcelas ?? null,
         subtotalCents: order.subtotalCents,
         shippingCents: order.shippingCents,
+        couponCode: order.coupon?.code ?? null,
+        discountCents: order.coupon?.discountCents ?? 0,
         totalCents: order.totalCents,
         expiresAt: order.expiresAt,
         customerName: order.customer.nome,
@@ -245,5 +267,12 @@ class PrismaCreateOrderUnit implements CreateOrderUnit {
         },
       },
     });
+    // O cupom já está travado desde `lockCoupon`.
+    if (order.coupon) {
+      await this.tx.coupon.update({
+        where: { code: order.coupon.code },
+        data: { usedCount: { increment: 1 } },
+      });
+    }
   }
 }

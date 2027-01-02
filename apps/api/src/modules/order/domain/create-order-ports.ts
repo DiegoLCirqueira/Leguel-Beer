@@ -4,6 +4,9 @@ import type {
   ModoDeEntrega,
   PedidoCriado,
 } from "@leguele/shared";
+import type { AppliedCoupon, CouponUse } from "./apply-coupon.js";
+
+export type { CouponForOrder } from "./apply-coupon.js";
 
 /** Dados do cliente que o pedido usa: maioridade e a cópia de nome e telefone. */
 export interface OrderCustomer {
@@ -72,6 +75,8 @@ export interface NewOrder {
   lines: FridgeLine[];
   subtotalCents: number;
   shippingCents: number;
+  /** Nulo em pedido sem cupom. */
+  coupon: AppliedCoupon | null;
   totalCents: number;
 }
 
@@ -90,11 +95,16 @@ export interface CreateOrderUnit {
   /** O pedido aguardando pagamento do cliente ainda dentro da validade em `at`, se houver. */
   findPendingOrderId(at: Date): Promise<string | null>;
   /**
+   * Trava o cupom até o fim da transação e o lê: quem disputa o último uso espera e vê o contador
+   * já somado. Vem antes da trava das cervejas, a mesma ordem do cancelamento.
+   */
+  lockCoupon(code: string, at: Date): Promise<CouponUse>;
+  /**
    * Trava as cervejas em ordem fixa (pelo id) e devolve a quantidade disponível de cada uma em
    * `at`: estoque físico menos as reservas válidas.
    */
   lockAvailability(beerIds: readonly string[], at: Date): Promise<Map<string, number>>;
-  /** Grava o pedido e tudo o que vai com ele, com a chave e a resposta. */
+  /** Grava o pedido e tudo o que vai com ele, com a chave e a resposta, e soma o uso do cupom. */
   insert(
     order: NewOrder,
     idempotency: { key: string; hash: string; response: PedidoCriado },

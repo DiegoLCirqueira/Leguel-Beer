@@ -21,7 +21,7 @@ test.describe("Cópia dos dados da conta (LGPD)", () => {
     await expect(page).toHaveURL(/\/conta$/);
   }
 
-  test("'Baixar meus dados' entrega leguele-meus-dados.json, versão 1, só com a conta logada, sem token", async ({
+  test("'Baixar meus dados' entrega leguele-meus-dados.json, versão 2, só com a conta logada, sem token", async ({
     page,
   }) => {
     const email = emailUnico("baixar-dados");
@@ -46,7 +46,7 @@ test.describe("Cópia dos dados da conta (LGPD)", () => {
     expect(download.suggestedFilename()).toBe("leguele-meus-dados.json");
     const texto = readFileSync((await download.path()) ?? "", "utf8");
     const copia = JSON.parse(texto);
-    expect(copia.versao).toBe(1);
+    expect(copia.versao).toBe(2);
     expect(copia.conta.email).toBe(email);
     expect(Array.isArray(copia.enderecos)).toBe(true);
     expect(Array.isArray(copia.pedidos)).toBe(true);

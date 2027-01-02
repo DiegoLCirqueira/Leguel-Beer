@@ -395,4 +395,44 @@ describe("POST /me/pedidos (HTTP, banco real)", () => {
 
     expect(response.status).toBe(429);
   });
+
+  const addCoupon = (data: { active?: boolean } = {}) =>
+    prisma.coupon.create({
+      data: {
+        code: "LEGUELE10",
+        type: "PERCENT",
+        value: 10,
+        validUntil: new Date("2099-12-31"),
+        ...data,
+      },
+    });
+
+  it("com cupom, cria o pedido com o desconto calculado pela API, não pelo corpo", async () => {
+    await addCoupon();
+    await fillFridge(4_500, 2);
+
+    const response = await post(body(9_400, { cupom: " leguele10 ", descontoCentavos: 8_999 }));
+
+    expect(response.status).toBe(201);
+    expect(pedidoCriadoSchema.parse(response.body)).toMatchObject({
+      cupom: "LEGUELE10",
+      descontoCentavos: 900,
+      totalCentavos: 9_400,
+    });
+  });
+
+  it("cupom desativado depois da prévia: 409 COUPON_REJECTED com o motivo e nenhum pedido", async () => {
+    await addCoupon({ active: false });
+    await fillFridge(4_500, 2);
+
+    const response = await post(body(9_400, { cupom: "LEGUELE10" }));
+
+    expect(response.status).toBe(409);
+    expect(erroDoPedidoSchema.parse(response.body)).toEqual({
+      code: "COUPON_REJECTED",
+      motivo: "invalido",
+      message: "Cupom inválido.",
+    });
+    expect(await prisma.order.count()).toBe(0);
+  });
 });

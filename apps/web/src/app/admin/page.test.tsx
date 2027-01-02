@@ -161,6 +161,14 @@ describe("/admin (Resumo)", () => {
     expect(atalho.className).toContain("border-2");
   });
 
+  it("Cupons é um atalho em cartão, com apoio", async () => {
+    await abrir();
+
+    const atalho = screen.getByRole("link", { name: /Cupons/ });
+    expect(atalho).toHaveAttribute("href", "/admin/cupons");
+    expect(atalho).toHaveTextContent("Criar, ativar e desativar cupons");
+  });
+
   it("os quatro cartões ficam numa grade 2x2 desde o celular", async () => {
     await abrir();
 

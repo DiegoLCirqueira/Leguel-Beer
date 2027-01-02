@@ -14,6 +14,8 @@ export type TotaisDoResumoProps = {
   quantidadeTotal: number;
   subtotalCentavos: number;
   frete?: FreteEstimado;
+  /** Só no pedido com cupom: a linha fica entre o subtotal e o frete. */
+  desconto?: { cupom: string; centavos: number };
 };
 
 function textoDoFrete(frete?: FreteEstimado): string {
@@ -25,15 +27,28 @@ function textoDoFrete(frete?: FreteEstimado): string {
 }
 
 /** Subtotal, frete e total do resumo. Sem frete estimado, o total é o subtotal. */
-export function TotaisDoResumo({ quantidadeTotal, subtotalCentavos, frete }: TotaisDoResumoProps) {
+export function TotaisDoResumo({
+  quantidadeTotal,
+  subtotalCentavos,
+  frete,
+  desconto,
+}: TotaisDoResumoProps) {
   const subtotal = formatPriceBRL(subtotalCentavos);
-  const total = formatPriceBRL(subtotalCentavos + (frete?.tipo === "valor" ? frete.centavos : 0));
+  const total = formatPriceBRL(
+    subtotalCentavos - (desconto?.centavos ?? 0) + (frete?.tipo === "valor" ? frete.centavos : 0),
+  );
   return (
     <dl className="flex flex-col gap-2 text-texto">
       <div className="flex justify-between gap-4">
         <dt>{`Subtotal (${textoDosItens(quantidadeTotal)})`}</dt>
         <dd className="font-semibold">{subtotal}</dd>
       </div>
+      {desconto ? (
+        <div className="flex justify-between gap-4 text-primaria">
+          <dt className="min-w-0 break-all">{`Desconto (${desconto.cupom})`}</dt>
+          <dd className="shrink-0 font-semibold">{`- ${formatPriceBRL(desconto.centavos)}`}</dd>
+        </div>
+      ) : null}
       <div className="flex justify-between gap-4 text-sm text-texto-suave">
         <dt>Frete</dt>
         <dd className="text-right">{textoDoFrete(frete)}</dd>

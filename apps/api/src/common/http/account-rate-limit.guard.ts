@@ -6,6 +6,7 @@ import {
   type ExecutionContext,
 } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
+import { CodedHttpError } from "../errors/coded-http-error.js";
 import { AccountRateLimiter, type AccountRateLimitRule } from "./account-rate-limiter.js";
 
 const METADATA = "leguele:account-rate-limit";
@@ -13,6 +14,8 @@ const METADATA = "leguele:account-rate-limit";
 export interface AccountRateLimitConfig extends AccountRateLimitRule {
   /** Rotas do mesmo grupo dividem a mesma cota da conta. */
   group: string;
+  /** Texto do 429, quando a tela pede um próprio; sem ele vale o padrão. */
+  message?: string;
 }
 
 /** Limita a rota (ou o controller) por conta autenticada; use com `AccountRateLimitGuard`. */
@@ -38,6 +41,7 @@ export class AccountRateLimitGuard implements CanActivate {
     const user = context.switchToHttp().getRequest<{ user?: { id: string } }>().user;
     if (!user) return true;
     if (!this.limiter.allow(config.group, user.id, config)) {
+      if (config.message) throw new CodedHttpError(429, "TOO_MANY_REQUESTS", config.message);
       throw new HttpException("Too Many Requests", 429);
     }
     return true;

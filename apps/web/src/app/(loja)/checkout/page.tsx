@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { cotarFreteDoEnderecoAction } from "@/app/geladeira/frete";
+import { aplicarCupomAction } from "@/app/checkout/cupom";
 import { finalizarPedidoAction } from "@/app/checkout/finalizar";
 import { FinalizarPedido } from "@/components/checkout/finalizar-pedido";
 import { lerTokenDeAcesso } from "@/lib/auth/servidor";
@@ -44,6 +45,7 @@ export default async function Checkout() {
       enderecos={resultado.enderecos}
       cotarFrete={cotarFreteDoEnderecoAction}
       finalizar={finalizarPedidoAction}
+      aplicarCupom={aplicarCupomAction}
     />
   );
 }

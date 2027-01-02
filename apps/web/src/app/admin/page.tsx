@@ -8,6 +8,7 @@ import {
   Coins,
   Hourglass,
   Settings,
+  Ticket,
 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -123,6 +124,17 @@ export default async function Admin() {
         <span className="min-w-0 flex-1">
           <span className="block font-semibold">Configurações de entrega</span>
           <span className="block text-sm text-texto-suave">Origem, frete e raio de entrega</span>
+        </span>
+        <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-primaria" />
+      </Link>
+      <Link
+        href="/admin/cupons"
+        className="flex min-h-14 items-center gap-3 rounded-2xl border-2 border-primaria/70 bg-superficie/60 p-3"
+      >
+        <Ticket aria-hidden="true" className="size-6 shrink-0 text-primaria" />
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold">Cupons</span>
+          <span className="block text-sm text-texto-suave">Criar, ativar e desativar cupons</span>
         </span>
         <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-primaria" />
       </Link>

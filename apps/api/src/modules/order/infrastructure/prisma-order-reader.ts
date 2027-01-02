@@ -7,6 +7,7 @@ import type {
 } from "../domain/order-reader.js";
 import type { PrismaService } from "../../../common/prisma/prisma.service.js";
 import type { Prisma } from "../../../generated/prisma/client.js";
+import { couponOf } from "./coupon-of.js";
 import { paymentOf } from "./payment-of.js";
 import { ROW_BY_STATUS, STATUS_BY_ROW } from "./prisma-order-repository.js";
 
@@ -38,6 +39,7 @@ export function orderDetailRowOf(row: DetailSource): OrderDetailRow {
     subtotalCents: row.subtotalCents,
     shippingCents: row.shippingCents,
     totalCents: row.totalCents,
+    ...couponOf(row),
     shipTo:
       row.shipZip === null
         ? null

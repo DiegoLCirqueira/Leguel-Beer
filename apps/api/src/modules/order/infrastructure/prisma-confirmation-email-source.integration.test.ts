@@ -98,4 +98,16 @@ describe("PrismaConfirmationEmailSource (banco real)", () => {
     const order = await prisma.order.findUniqueOrThrow({ where: { id: orderId } });
     expect(order.confirmationEmailSentAt).toEqual(at);
   });
+
+  it("lê o código e o desconto do pedido com cupom", async () => {
+    await prisma.order.update({
+      where: { id: orderId },
+      data: { couponCode: "LEGUELE10", discountCents: 1_170, totalCents: 11_830 },
+    });
+
+    expect(await source.find(orderId)).toMatchObject({
+      coupon: { code: "LEGUELE10", discountCents: 1_170 },
+      totalCents: 11_830,
+    });
+  });
 });

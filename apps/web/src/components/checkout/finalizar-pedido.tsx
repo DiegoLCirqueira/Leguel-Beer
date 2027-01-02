@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { ResultadoDoFrete } from "@/app/geladeira/frete";
+import type { aplicarCupomAction } from "@/app/checkout/cupom";
 import type { finalizarPedidoAction } from "@/app/checkout/finalizar";
 import { useGeladeira } from "@/components/geladeira/geladeira-provider";
 import {
@@ -29,12 +30,14 @@ import {
   type ModoDoCheckout,
 } from "@/lib/checkout/estado";
 import { mensagemDoLimite } from "@/lib/geladeira/estado";
+import { CampoDoCupom, useCupom } from "./cupom-do-checkout";
 import { useFreteDoEndereco } from "./use-frete-do-endereco";
 
 type Props = {
   enderecos: EnderecoResposta[];
   cotarFrete: (enderecoId: string) => Promise<ResultadoDoFrete>;
   finalizar: typeof finalizarPedidoAction;
+  aplicarCupom: typeof aplicarCupomAction;
 };
 
 const SECOES = [
@@ -93,7 +96,7 @@ const inicial = (enderecos: EnderecoResposta[]) =>
 const CARTAO_DE_SECAO =
   "scroll-mt-24 rounded-3xl border border-borda bg-superficie/70 p-3 flex flex-col gap-3";
 
-export function FinalizarPedido({ enderecos, cotarFrete, finalizar }: Props) {
+export function FinalizarPedido({ enderecos, cotarFrete, finalizar, aplicarCupom }: Props) {
   const {
     pronta,
     resolvida,
@@ -128,6 +131,7 @@ export function FinalizarPedido({ enderecos, cotarFrete, finalizar }: Props) {
       modo,
       ...(enderecoId ? { enderecoId } : {}),
       pagamento: { tipo: forma },
+      ...(lembrado.cupom ? { cupom: lembrado.cupom } : {}),
       ...parte,
     });
   const [enviando, setEnviando] = useState(false);
@@ -155,14 +159,27 @@ export function FinalizarPedido({ enderecos, cotarFrete, finalizar }: Props) {
       : frete?.tipo === "valor"
         ? frete.centavos
         : 0;
-  const entradas = `${subtotalCentavos}|${freteCentavos}|${modo}`;
+  const cupom = useCupom({
+    guardado: lembrado.cupom,
+    // `cupom: undefined` apaga o código guardado (o gravador só mantém campos preenchidos).
+    guardar: (codigo) => guardar({ cupom: codigo } as Parameters<typeof guardar>[0]),
+    aplicar: aplicarCupom,
+    ativo: decidida && !vazia,
+    sincronizacoes,
+    subtotalCentavos,
+    aoPerderASessao: () => roteador.push("/entrar?retorno=%2Fcheckout"),
+    ressincronizar: tentarDeNovo,
+  });
+  const { descontoCentavos } = cupom;
+  const entradas = `${subtotalCentavos}|${descontoCentavos}|${freteCentavos}|${modo}`;
   const totalCentavos =
     totalDaApi && totalDaApi.entradas === entradas
       ? totalDaApi.centavos
-      : subtotalCentavos + freteCentavos;
+      : subtotalCentavos - descontoCentavos + freteCentavos;
   const freteConhecido = modo === "retirada" || frete?.tipo === "valor" || frete?.tipo === "gratis";
   // Só com a Geladeira da conta já decidida e com itens: antes disso o total visto seria zero.
-  const podeFinalizar = decidida && estado.itens.length > 0 && !enviando && freteConhecido;
+  const podeFinalizar =
+    decidida && estado.itens.length > 0 && !enviando && freteConhecido && !cupom.aplicando;
 
   const aoFinalizar = async () => {
     setProblema(null);
@@ -170,7 +187,8 @@ export function FinalizarPedido({ enderecos, cotarFrete, finalizar }: Props) {
     setEnviando(true);
     const pagamento =
       forma === "cartao" ? { tipo: "cartao" as const, parcelas: 1 } : { tipo: forma };
-    const assinatura = JSON.stringify([modo, enderecoId, pagamento, totalCentavos]);
+    const codigoDoCupom = cupom.aplicado;
+    const assinatura = JSON.stringify([modo, enderecoId, pagamento, totalCentavos, codigoDoCupom]);
     if (chave.current?.assinatura !== assinatura) {
       chave.current = { assinatura, valor: crypto.randomUUID() };
     }
@@ -180,7 +198,10 @@ export function FinalizarPedido({ enderecos, cotarFrete, finalizar }: Props) {
       ...(modo === "entrega" && enderecoId ? { enderecoId } : {}),
       pagamento,
       totalVistoCentavos: totalCentavos,
+      ...(codigoDoCupom ? { cupom: codigoDoCupom } : {}),
     });
+    // Com o pedido criado (pago ou não), o cupom já foi usado nele.
+    if (resultado.tipo === "ok" || resultado.tipo === "nao-confirmado") cupom.consumir();
     if (resultado.tipo === "ok") return roteador.push(`/pedido/${resultado.pedidoId}/confirmado`);
     // Só uma falha sem resposta mantém a chave; qualquer resposta definitiva da API a troca.
     if (resultado.tipo !== "erro") chave.current = null;
@@ -190,6 +211,9 @@ export function FinalizarPedido({ enderecos, cotarFrete, finalizar }: Props) {
     if (resultado.tipo === "pedido-pendente") return roteador.push("/conta/pedidos");
     if (resultado.tipo === "recusado" && resultado.codigo === "EMPTY_FRIDGE") {
       return roteador.replace("/geladeira");
+    }
+    if (resultado.tipo === "recusado" && resultado.codigo === "COUPON_REJECTED") {
+      return cupom.recusar(resultado.mensagem);
     }
     if (resultado.tipo === "recusado") {
       if (resultado.codigo === "TOTAL_CHANGED" || resultado.codigo === "OUT_OF_STOCK") {
@@ -268,6 +292,15 @@ export function FinalizarPedido({ enderecos, cotarFrete, finalizar }: Props) {
             {formatPriceBRL(subtotalCentavos)}
           </span>
         </p>
+        <div className="mt-2 flex flex-col gap-2">
+          <CampoDoCupom cupom={cupom} />
+          {cupom.aplicado && !cupom.aplicando ? (
+            <dl className="flex justify-between gap-3 px-3 font-semibold text-primaria">
+              <dt className="min-w-0 break-all">{`Desconto (${cupom.aplicado})`}</dt>
+              <dd className="shrink-0">{`- ${formatPriceBRL(descontoCentavos)}`}</dd>
+            </dl>
+          ) : null}
+        </div>
       </section>
       <section id="entrega" aria-labelledby="titulo-entrega" className={CARTAO_DE_SECAO}>
         <h2 id="titulo-entrega" className="text-xl font-semibold">

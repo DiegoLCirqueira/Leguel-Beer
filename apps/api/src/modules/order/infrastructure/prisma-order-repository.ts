@@ -53,6 +53,7 @@ export class PrismaOrderRepository implements OrderRepository, AdminOrderWriter 
         data: { releasedAt: at },
       });
       await tx.fridgePendingDeduction.deleteMany({ where: { orderId } });
+      await returnCouponUse(tx, orderId);
       // O histórico é o último passo: se ele falhar, nenhum efeito acima fica gravado.
       await recordTransition(tx, change);
       return true;
@@ -114,6 +115,8 @@ export class PrismaOrderRepository implements OrderRepository, AdminOrderWriter 
         where: { id: orderId },
         data: { status: "CANCELLED", cancelReason: reason },
       });
+      // O cupom vem antes das cervejas: é a ordem de travas da criação do pedido.
+      await returnCouponUse(tx, orderId);
       if (from === "AWAITING_PAYMENT") {
         await tx.stockReservation.updateMany({
           where: { orderId, releasedAt: null, consumedAt: null },
@@ -211,6 +214,18 @@ async function recordChange(tx: Tx, change: Change): Promise<void> {
       createdAt: change.at,
     },
   });
+}
+
+/**
+ * O pedido cancelado devolve o uso do cupom. Só é chamada por quem acabou de cancelar o pedido, então
+ * vale uma vez por pedido.
+ */
+async function returnCouponUse(tx: Tx, orderId: string): Promise<void> {
+  await tx.$executeRaw`
+    UPDATE coupons c
+    SET used_count = c.used_count - 1
+    FROM orders o
+    WHERE o.id = ${orderId}::uuid AND o.coupon_code = c.code AND c.used_count > 0`;
 }
 
 /**

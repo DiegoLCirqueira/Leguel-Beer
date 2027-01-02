@@ -6,6 +6,7 @@ describe("erros de criar o pedido", () => {
     expect([...CODIGOS_DE_ERRO_DO_PEDIDO].sort()).toEqual([
       "ADDRESS_REQUIRED",
       "BIRTH_DATE_REQUIRED",
+      "COUPON_REJECTED",
       "DELIVERY_SETTINGS_MISSING",
       "EMPTY_FRIDGE",
       "IDEMPOTENCY_KEY_REUSED",
@@ -78,5 +79,14 @@ describe("erros de criar o pedido", () => {
 
   it("recusa um código desconhecido", () => {
     expect(erroDoPedidoSchema.safeParse({ code: "OUTRO", message: "m" }).success).toBe(false);
+  });
+});
+
+describe("recusa do cupom", () => {
+  it("traz o motivo e a mensagem, e só aceita os cinco motivos da spec", () => {
+    const erro = { code: "COUPON_REJECTED", motivo: "esgotado", message: "Este cupom já esgotou." };
+
+    expect(erroDoPedidoSchema.parse(erro)).toEqual(erro);
+    expect(erroDoPedidoSchema.safeParse({ ...erro, motivo: "outro" }).success).toBe(false);
   });
 });

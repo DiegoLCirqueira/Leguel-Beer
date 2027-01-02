@@ -144,7 +144,7 @@ enum DeliveryMode {
   PICKUP
 }
 
-/// Pedido. Dinheiro em centavos; o total é sempre subtotal + frete (os juros do cartão ficam com o gateway). O pedido é histórico: apagar perfil ou cerveja com pedido é recusado, e os dados do cliente e do endereço são cópias do momento da compra.
+/// Pedido. Dinheiro em centavos; o total é sempre subtotal - desconto do cupom + frete (os juros do cartão ficam com o gateway). O pedido é histórico: apagar perfil ou cerveja com pedido é recusado, e os dados do cliente e do endereço são cópias do momento da compra.
 model Order {
   id                 String        @id @default(uuid()) @db.Uuid
   /// "#LB" e 6 dígitos, sorteado e único.
@@ -159,6 +159,9 @@ model Order {
   subtotalCents      Int           @map("subtotal_cents")
   shippingCents      Int           @map("shipping_cents")
   totalCents         Int           @map("total_cents")
+  /// Cópia do cupom usado; o total é subtotal - desconto + frete.
+  couponCode         String?       @map("coupon_code")
+  discountCents      Int           @default(0) @map("discount_cents")
   /// Criação + 30 minutos; vencido a partir deste instante.
   expiresAt          DateTime      @map("expires_at") @db.Timestamptz(3)
   cancelReason       String?       @map("cancel_reason")
@@ -192,6 +195,7 @@ model Order {
 
   @@index([profileId, createdAt(sort: Desc)])
   @@index([status, expiresAt])
+  @@index([couponCode])
   /// Fila do admin: por status e sem filtro, do mais novo ao mais antigo, e a faixa do dia.
   @@index([status, createdAt(sort: Desc), id(sort: Desc)])
   @@index([createdAt(sort: Desc), id(sort: Desc)])
@@ -441,4 +445,28 @@ model Address {
 
   @@index([profileId, createdAt])
   @@map("addresses")
+}
+
+enum CouponType {
+  PERCENT
+  FIXED
+}
+
+model Coupon {
+  id               String     @id @default(uuid()) @db.Uuid
+  /// 3 a 20 letras maiúsculas e números.
+  code             String     @unique
+  type             CouponType
+  /// Percentual (1 a 90) ou centavos do desconto fixo.
+  value            Int
+  /// Vale até o fim deste dia em America/Maceio.
+  validUntil       DateTime   @map("valid_until") @db.Date
+  minSubtotalCents Int?       @map("min_subtotal_cents")
+  maxUses          Int?       @map("max_uses")
+  /// Sobe ao criar o pedido; só desce em cancelamento e vencimento, nunca na exclusão da conta.
+  usedCount        Int        @default(0) @map("used_count")
+  active           Boolean    @default(true)
+  createdAt        DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@map("coupons")
 }

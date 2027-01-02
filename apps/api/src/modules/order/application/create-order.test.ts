@@ -1,9 +1,11 @@
 import { pedidoCriadoSchema, type CriarPedidoRequest } from "@leguele/shared";
 import { describe, expect, it } from "vitest";
 import { NotFoundError } from "../../../common/errors/not-found-error.js";
+import type { CouponForOrder } from "../domain/create-order-ports.js";
 import {
   AddressRequiredError,
   BirthDateRequiredError,
+  CouponRejectedError,
   EmptyFridgeError,
   IdempotencyKeyReusedError,
   OutOfDeliveryAreaError,
@@ -424,5 +426,139 @@ describe("CreateOrder", () => {
 
       expect(creation.lockedWith).toEqual([["alfa", "zeta"]]);
     });
+  });
+});
+
+describe("CreateOrder com cupom", () => {
+  // Geladeira dos fakes: 2 x R$ 45,00 = R$ 90,00; frete R$ 13,00. 10% = R$ 9,00.
+  const COM_CUPOM: CriarPedidoRequest = {
+    ...PEDIDO,
+    cupom: "LEGUELE10",
+    totalVistoCentavos: 9_400,
+  };
+
+  function withCoupon(mudanca: Partial<CouponForOrder> = {}, now: () => Date = () => AGORA) {
+    const context = setup(now);
+    context.creation.coupons.set("LEGUELE10", {
+      tipo: "percentual",
+      valor: 10,
+      validoAte: "2026-11-16",
+      minimoCentavos: null,
+      limiteDeUsos: 5,
+      usos: 0,
+      ativo: true,
+      ...mudanca,
+    });
+    return context;
+  }
+
+  const recusa = (promise: Promise<unknown>) =>
+    promise.then(
+      () => null,
+      (error: unknown) =>
+        error instanceof CouponRejectedError ? [error.reason, error.message] : error,
+    );
+
+  it("desconta das cervejas, não do frete, e guarda o código e o desconto no pedido", async () => {
+    const { run, creation } = withCoupon();
+
+    const { body } = await run(COM_CUPOM);
+
+    expect(pedidoCriadoSchema.parse(body)).toMatchObject({
+      subtotalCentavos: 9_000,
+      cupom: "LEGUELE10",
+      descontoCentavos: 900,
+      freteCentavos: 1_300,
+      totalCentavos: 9_400,
+    });
+    expect(creation.orders[0]?.coupon).toEqual({ code: "LEGUELE10", discountCents: 900 });
+  });
+
+  it("o frete grátis olha o subtotal antes do desconto", async () => {
+    const { run, fridge } = withCoupon();
+    fridge.lines = [{ beerId: "mare-alta", name: "Maré Alta", priceCents: 7_500, quantity: 2 }];
+
+    const { body } = await run({ ...COM_CUPOM, totalVistoCentavos: 13_500 });
+
+    expect(body).toMatchObject({ freteCentavos: 0, totalCentavos: 13_500 });
+  });
+
+  it.each<[string, Partial<CouponForOrder>, string, string]>([
+    ["desativado", { ativo: false }, "invalido", "Cupom inválido."],
+    ["vencido", { validoAte: "2026-11-15" }, "expirado", "Cupom expirado."],
+    ["esgotado", { usos: 5 }, "esgotado", "Este cupom já esgotou."],
+    [
+      "abaixo do mínimo",
+      { minimoCentavos: 9_001 },
+      "minimo",
+      "Válido para compras a partir de R$\u00a090,01.",
+    ],
+  ])("cupom %s: recusa com o motivo e não cria pedido", async (_nome, mudanca, motivo, texto) => {
+    const { run, creation } = withCoupon(mudanca);
+
+    await expect(recusa(run(COM_CUPOM))).resolves.toEqual([motivo, texto]);
+    expect(creation.orders).toEqual([]);
+  });
+
+  it("a conta que já usou o cupom não o usa de novo", async () => {
+    const { run, creation } = withCoupon();
+    creation.usedBy.add(`${ANA}:LEGUELE10`);
+
+    await expect(recusa(run(COM_CUPOM))).resolves.toEqual(["ja-usado", "Você já usou este cupom."]);
+  });
+
+  it("código que não existe ou fora do formato é inválido, sem consultar o que não pode ser código", async () => {
+    const { run, creation } = withCoupon();
+
+    await expect(recusa(run({ ...COM_CUPOM, cupom: "NAOEXISTE" }))).resolves.toEqual([
+      "invalido",
+      "Cupom inválido.",
+    ]);
+    await expect(recusa(run({ ...COM_CUPOM, cupom: "A\u0000B" }))).resolves.toEqual([
+      "invalido",
+      "Cupom inválido.",
+    ]);
+    expect(creation.couponLookups).toEqual(["NAOEXISTE"]);
+  });
+
+  it("a recusa do cupom vem antes do total visto", async () => {
+    const { run } = withCoupon({ ativo: false });
+
+    await expect(recusa(run({ ...COM_CUPOM, totalVistoCentavos: 1 }))).resolves.toEqual([
+      "invalido",
+      "Cupom inválido.",
+    ]);
+  });
+
+  it("o total visto é conferido já com o desconto", async () => {
+    const { run } = withCoupon();
+
+    await expect(run({ ...COM_CUPOM, totalVistoCentavos: 10_300 })).rejects.toMatchObject({
+      currentTotalCents: 9_400,
+    });
+  });
+
+  it("vale até o fim do dia em Maceió", async () => {
+    const at = (instant: string) => withCoupon({}, () => new Date(instant)).run(COM_CUPOM);
+
+    await expect(at("2026-11-17T02:59:59Z")).resolves.toMatchObject({ status: 201 });
+    await expect(recusa(at("2026-11-17T03:00:00Z"))).resolves.toEqual([
+      "expirado",
+      "Cupom expirado.",
+    ]);
+  });
+
+  it("a mesma chave repete o pedido; com outro cupom, é outro corpo", async () => {
+    const { run, creation } = withCoupon();
+    await run(COM_CUPOM);
+
+    await expect(run(COM_CUPOM)).resolves.toMatchObject({ replayed: true });
+    await expect(run({ ...COM_CUPOM, cupom: "OUTRO" })).rejects.toBeInstanceOf(
+      IdempotencyKeyReusedError,
+    );
+    await expect(run({ ...PEDIDO, totalVistoCentavos: 9_400 })).rejects.toBeInstanceOf(
+      IdempotencyKeyReusedError,
+    );
+    expect(creation.orders).toHaveLength(1);
   });
 });

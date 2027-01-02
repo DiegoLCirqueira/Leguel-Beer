@@ -165,7 +165,7 @@ describe("GET /me/dados (banco real)", () => {
     expect(response.headers["content-type"]).toMatch(/application\/json/);
     const copy = exportacaoDeDadosSchema.parse(response.body);
     expect(copy).toMatchObject({
-      versao: 1,
+      versao: 2,
       conta: {
         id: tokens.customerId,
         email: "ana@leguele.test",
@@ -245,5 +245,26 @@ describe("GET /me/dados (banco real)", () => {
     expect(sixth.status).toBe(429);
     expect(sixth.body).toMatchObject({ code: "TOO_MANY_REQUESTS" });
     expect(other.status).not.toBe(429);
+  });
+
+  it("a cópia leva o código e o desconto do pedido com cupom", async () => {
+    const created = await order(
+      tokens.customerId,
+      "#LB000009",
+      new Date("2026-12-12T10:00:00Z"),
+      null,
+    );
+    await prisma.order.update({
+      where: { id: created.id },
+      data: { couponCode: "LEGUELE10", discountCents: 400, totalCents: 4890 },
+    });
+
+    const response = await get();
+
+    expect(exportacaoDeDadosSchema.parse(response.body).pedidos[0]).toMatchObject({
+      cupom: "LEGUELE10",
+      descontoCentavos: 400,
+      totalCentavos: 4890,
+    });
   });
 });
