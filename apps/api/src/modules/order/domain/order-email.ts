@@ -10,6 +10,8 @@ export interface ConfirmationEmailData {
   subtotalCents: number;
   shippingCents: number;
   totalCents: number;
+  /** Ausente em pedido sem cupom. */
+  coupon?: { code: string; discountCents: number };
   payment: { tipo: "pix" } | { tipo: "boleto" } | { tipo: "cartao"; parcelas: number };
   /** Nulo na retirada. */
   shipTo: {
@@ -85,6 +87,9 @@ export function buildConfirmationEmail(data: ConfirmationEmailData, siteUrl: str
     ...items,
     "",
     `Subtotal: ${formatPriceBRL(data.subtotalCents)}`,
+    ...(data.coupon
+      ? [`Desconto (${data.coupon.code}): - ${formatPriceBRL(data.coupon.discountCents)}`]
+      : []),
     `Frete: ${data.shippingCents === 0 ? "Grátis" : formatPriceBRL(data.shippingCents)}`,
     `Total: ${formatPriceBRL(data.totalCents)}`,
     `Pagamento: ${paymentText(data.payment)}`,

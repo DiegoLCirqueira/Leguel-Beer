@@ -31,7 +31,7 @@ export class MyDataController {
   @ApiOperation({
     summary: "Baixa a cópia dos dados da própria conta (LGPD)",
     description:
-      "JSON versionado (`versao` 1) com a conta, os endereços, a Geladeira e todos os pedidos, só da conta do token. Nunca leva o motivo de cancelamento nem registro interno. 5 por hora por conta.",
+      "JSON versionado (`versao` 2) com a conta, os endereços, a Geladeira e todos os pedidos, só da conta do token. Nunca leva o motivo de cancelamento nem registro interno. 5 por hora por conta.",
   })
   @ApiOkResponse({ description: "Formato `exportacaoDeDadosSchema`, como arquivo para baixar." })
   @ApiNotFoundResponse({ description: "A conta ainda não criou o perfil." })

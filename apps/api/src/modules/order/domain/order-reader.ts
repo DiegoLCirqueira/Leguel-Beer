@@ -1,4 +1,5 @@
 import type { ModoDeEntrega, StatusDoPedido } from "@leguele/shared";
+import type { AppliedCoupon } from "./apply-coupon.js";
 
 /** Posição na lista "Meus pedidos": do mais recente ao mais antigo, desempatando pelo id. */
 export interface OrderCursor {
@@ -38,6 +39,8 @@ export interface OrderDetailRow {
   subtotalCents: number;
   shippingCents: number;
   totalCents: number;
+  /** Ausente em pedido sem cupom. */
+  coupon?: AppliedCoupon;
   /** Cópia do endereço; nula na retirada. */
   shipTo: {
     zip: string;
