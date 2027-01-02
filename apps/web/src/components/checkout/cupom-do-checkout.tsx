@@ -36,6 +36,7 @@ export function useCupom(opcoes: Opcoes) {
   const [pedido, setPedido] = useState<string>();
   const [previas, setPrevias] = useState<Record<string, PreviaDoCupom>>({});
   const [erro, setErro] = useState<string>();
+  const [consumido, setConsumido] = useState(false);
   const codigo = pedido ?? guardado;
 
   const desistir = useEffectEvent((conferido: string, mensagem: string) => {
@@ -120,6 +121,7 @@ export function useCupom(opcoes: Opcoes) {
     texto,
     erro,
     aplicado: guardado,
+    consumido,
     aplicando: Boolean(codigo) && !valendo,
     descontoCentavos: previa?.descontoCentavos ?? 0,
     digitar(valor: string) {
@@ -130,7 +132,14 @@ export function useCupom(opcoes: Opcoes) {
       const digitado = texto.trim().toUpperCase();
       if (!digitado) return;
       setErro(undefined);
+      setConsumido(false);
       setPedido(digitado);
+    },
+    /** O pedido foi criado: o código não vale para o próximo. */
+    consumir() {
+      setConsumido(true);
+      setTexto("");
+      esquecer();
     },
     remover() {
       setTexto("");
@@ -147,7 +156,7 @@ export function useCupom(opcoes: Opcoes) {
 }
 
 export function CampoDoCupom({ cupom }: { cupom: ReturnType<typeof useCupom> }) {
-  const { aplicado, aplicando, erro } = cupom;
+  const { aplicado, aplicando, erro, consumido } = cupom;
   const remover = useRef<HTMLButtonElement>(null);
   const antes = useRef<{ aplicado?: string | undefined; erro?: string | undefined }>({});
   const pediu = useRef(false);
@@ -155,12 +164,12 @@ export function CampoDoCupom({ cupom }: { cupom: ReturnType<typeof useCupom> }) 
   useEffect(() => {
     // Foco só depois de um gesto: ao recarregar a página ele fica onde está.
     if (pediu.current && aplicado && !antes.current.aplicado) remover.current?.focus();
-    const saiu = !aplicado && antes.current.aplicado;
+    const saiu = !consumido && !aplicado && antes.current.aplicado;
     if (saiu || (pediu.current && erro && !antes.current.erro)) {
       document.getElementById("cupom")?.focus();
     }
     antes.current = { aplicado, erro };
-  }, [aplicado, erro]);
+  }, [aplicado, erro, consumido]);
 
   if (aplicado) {
     return (

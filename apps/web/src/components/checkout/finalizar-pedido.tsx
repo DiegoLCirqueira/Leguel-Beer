@@ -200,6 +200,8 @@ export function FinalizarPedido({ enderecos, cotarFrete, finalizar, aplicarCupom
       totalVistoCentavos: totalCentavos,
       ...(codigoDoCupom ? { cupom: codigoDoCupom } : {}),
     });
+    // Com o pedido criado (pago ou não), o cupom já foi usado nele.
+    if (resultado.tipo === "ok" || resultado.tipo === "nao-confirmado") cupom.consumir();
     if (resultado.tipo === "ok") return roteador.push(`/pedido/${resultado.pedidoId}/confirmado`);
     // Só uma falha sem resposta mantém a chave; qualquer resposta definitiva da API a troca.
     if (resultado.tipo !== "erro") chave.current = null;
