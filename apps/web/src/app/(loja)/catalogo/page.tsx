@@ -1,6 +1,7 @@
 import { catalogoQuerySchema } from "@leguele/shared";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BannerDoCatalogo } from "@/components/catalogo/banner-do-catalogo";
 import { CatalogoConteudo } from "@/components/catalogo/catalogo-conteudo";
 import { BuscaDoCatalogo } from "@/components/catalogo/busca-do-catalogo";
 import { CabecalhoDoCatalogo } from "@/components/catalogo/cabecalho-do-catalogo";
@@ -43,6 +44,7 @@ export default async function Catalogo({ searchParams }: Props) {
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 pb-6 pt-2">
       <CabecalhoDoCatalogo />
+      <BannerDoCatalogo />
       <BuscaDoCatalogo query={query} {...(termoCurto ? { termoCurto } : {})} />
       {resultado.ok ? (
         <CatalogoConteudo query={query} dados={resultado.dados} />
