@@ -167,7 +167,12 @@ export function CampoDoCupom({ cupom }: { cupom: ReturnType<typeof useCupom> }) 
           </p>
         ) : null}
       </div>
-      <Button type="submit" variant="outline" disabled={!cupom.texto.trim() || aplicando}>
+      <Button
+        type="submit"
+        variant="outline"
+        className="min-h-14 w-auto shrink-0 px-4"
+        disabled={!cupom.texto.trim() || aplicando}
+      >
         {aplicando ? (
           <Loader2 aria-hidden="true" className="size-5 animate-spin motion-reduce:animate-none" />
         ) : null}
