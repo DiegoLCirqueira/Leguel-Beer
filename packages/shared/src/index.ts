@@ -208,3 +208,6 @@ export type {
 } from "./cupom/cupom.js";
 export { createCouponSchema, type CreateCoupon } from "./admin/coupon.js";
 export { adminCouponSchema, type AdminCoupon } from "./admin/coupon.js";
+export { cupomDigitadoSchema } from "./cupom/cupom.js";
+export { previaDoCupomRequestSchema, previaDoCupomSchema } from "./cupom/previa.js";
+export type { PreviaDoCupomRequest, PreviaDoCupom } from "./cupom/previa.js";

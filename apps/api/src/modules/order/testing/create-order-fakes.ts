@@ -1,6 +1,7 @@
 import type { AjusteDaGeladeira, CotacaoDeFrete } from "@leguele/shared";
 import { NotFoundError } from "../../../common/errors/not-found-error.js";
 import type {
+  CouponForOrder,
   CreateOrderUnit,
   CustomerSource,
   FridgeLine,
@@ -87,6 +88,10 @@ export class FakeOrderCreation implements OrderCreation {
   /** Quantidade disponível por cerveja; cerveja ausente não existe. */
   available = new Map<string, number>([["mare-alta", 10]]);
   lockedWith: string[][] = [];
+  coupons = new Map<string, CouponForOrder>();
+  /** "conta:CÓDIGO" de quem já tem pedido não cancelado com o cupom. */
+  usedBy = new Set<string>();
+  couponLookups: string[] = [];
 
   async run<T>(ownerId: string, work: (unit: CreateOrderUnit) => Promise<T>): Promise<T> {
     const snapshot = { orders: [...this.orders], keys: [...this.keys] };
@@ -102,6 +107,13 @@ export class FakeOrderCreation implements OrderCreation {
           this.orders.find((order) => order.ownerId === ownerId && order.expiresAt > at)?.id ??
             null,
         ),
+      lockCoupon: (code) => {
+        this.couponLookups.push(code);
+        return Promise.resolve({
+          coupon: this.coupons.get(code) ?? null,
+          jaUsou: this.usedBy.has(`${ownerId}:${code}`),
+        });
+      },
       lockAvailability: (beerIds) => {
         this.lockedWith.push([...beerIds]);
         return Promise.resolve(

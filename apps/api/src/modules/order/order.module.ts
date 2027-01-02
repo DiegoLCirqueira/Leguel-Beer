@@ -9,6 +9,7 @@ import type { ProfileRepository } from "../account/domain/profile-repository.js"
 import { QuoteShipping } from "../delivery/application/quote-shipping.js";
 import { DeliveryModule } from "../delivery/delivery.module.js";
 import { GetAccountFridge } from "../fridge/application/get-account-fridge.js";
+import { PeekAccountFridge } from "../fridge/application/peek-account-fridge.js";
 import { FridgeModule } from "../fridge/fridge.module.js";
 import { CRON_SECRET } from "./order.tokens.js";
 import { ExpireDueOrders } from "./application/expire-due-orders.js";
@@ -23,7 +24,10 @@ import { ListAdminOrders } from "./application/list-admin-orders.js";
 import { PrismaAdminOrderReader } from "./infrastructure/prisma-admin-order-reader.js";
 import { GetMyOrder } from "./application/get-my-order.js";
 import { ListMyOrders } from "./application/list-my-orders.js";
-import { AccountFridgeSource } from "./infrastructure/account-fridge-source.js";
+import { AccountFridgeSource, fridgeLinesOf } from "./infrastructure/account-fridge-source.js";
+import { readCouponUse } from "./infrastructure/read-coupon-use.js";
+import { PreviewCoupon } from "./application/preview-coupon.js";
+import { CouponPreviewController } from "./presentation/coupon-preview.controller.js";
 import { DeliveryShippingQuoter } from "./infrastructure/delivery-shipping-quoter.js";
 import { DevOrderEmailSender } from "./infrastructure/dev-order-email-sender.js";
 import { PrismaOrderOwnerLookup } from "./infrastructure/prisma-order-owner-lookup.js";
@@ -68,6 +72,7 @@ function newOrderNumber(): string {
 @Module({
   imports: [AccountModule, DeliveryModule, FridgeModule],
   controllers: [
+    CouponPreviewController,
     OrderController,
     OrderReadController,
     CustomerPaymentController,
@@ -166,6 +171,16 @@ function newOrderNumber(): string {
         );
       },
       inject: [PrismaService, AppLogger],
+    },
+    {
+      provide: PreviewCoupon,
+      useFactory: (prisma: PrismaService, fridge: PeekAccountFridge) =>
+        new PreviewCoupon({
+          fridgeLines: async (ownerId) => fridgeLinesOf(await fridge.execute(ownerId)),
+          findCoupon: (ownerId, code, at) => readCouponUse(prisma, ownerId, code, at),
+          now: () => new Date(),
+        }),
+      inject: [PrismaService, PeekAccountFridge],
     },
     {
       provide: CreateOrder,

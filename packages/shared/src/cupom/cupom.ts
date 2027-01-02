@@ -12,6 +12,12 @@ export const codigoDoCupomSchema = z
   .toUpperCase()
   .regex(/^[A-Z0-9]{3,20}$/);
 
+/**
+ * O que o cliente digitou. Um código fora do formato não é erro de entrada: a resposta é "Cupom
+ * inválido.", como a de um código que não existe.
+ */
+export const cupomDigitadoSchema = z.string().trim().toUpperCase().min(1).max(64);
+
 export type TipoDeCupom = "percentual" | "fixo";
 
 /** `valor` é o percentual (1 a 90) ou os centavos do desconto fixo. */

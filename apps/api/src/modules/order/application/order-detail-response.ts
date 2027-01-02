@@ -21,6 +21,9 @@ export function orderDetailResponse(order: OrderDetailRow): PedidoDoCliente {
     })),
     subtotalCentavos: order.subtotalCents,
     freteCentavos: order.shippingCents,
+    ...(order.coupon
+      ? { cupom: order.coupon.code, descontoCentavos: order.coupon.discountCents }
+      : {}),
     totalCentavos: order.totalCents,
     ...(order.shipTo
       ? {

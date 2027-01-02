@@ -16,7 +16,7 @@ const PEDIDO = {
 };
 
 const EXPORTACAO = {
-  versao: 1,
+  versao: 2,
   geradoEm: "2026-12-27T12:00:00.000Z",
   conta: {
     id: "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -48,8 +48,8 @@ const EXPORTACAO = {
 };
 
 describe("exportacaoDeDadosSchema", () => {
-  it("aceita a cópia com a versão 1, e com as listas vazias", () => {
-    expect(exportacaoDeDadosSchema.parse(EXPORTACAO).versao).toBe(1);
+  it("aceita a cópia com a versão 2, e com as listas vazias", () => {
+    expect(exportacaoDeDadosSchema.parse(EXPORTACAO).versao).toBe(2);
     expect(
       exportacaoDeDadosSchema.safeParse({
         ...EXPORTACAO,
@@ -61,13 +61,21 @@ describe("exportacaoDeDadosSchema", () => {
   });
 
   it.each([
-    ["outra versão", { versao: 2 }],
+    ["a versão anterior", { versao: 1 }],
     ["sem a conta", { conta: undefined }],
     ["sem os pedidos", { pedidos: undefined }],
     ["data de geração inválida", { geradoEm: "ontem" }],
     ["pedido com total que não bate", { pedidos: [{ ...PEDIDO, totalCentavos: 1 }] }],
   ])("recusa %s", (_nome, mudanca) => {
     expect(exportacaoDeDadosSchema.safeParse({ ...EXPORTACAO, ...mudanca }).success).toBe(false);
+  });
+
+  it("o pedido com cupom leva o código e o desconto na cópia", () => {
+    const pedido = { ...PEDIDO, cupom: "LEGUELE10", descontoCentavos: 960, totalCentavos: 9_940 };
+
+    expect(
+      exportacaoDeDadosSchema.parse({ ...EXPORTACAO, pedidos: [pedido] }).pedidos[0],
+    ).toMatchObject({ cupom: "LEGUELE10", descontoCentavos: 960 });
   });
 
   it("descarta o que não é do contrato: motivo do cancelamento e dados internos nunca saem", () => {

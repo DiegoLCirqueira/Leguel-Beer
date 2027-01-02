@@ -40,15 +40,30 @@ export const pedidoCriadoSchema = z
     subtotalCentavos: z.int().nonnegative(),
     freteCentavos: z.int().nonnegative(),
     totalCentavos: z.int().nonnegative(),
+    /** Código usado no pedido; ausente em pedido sem cupom (e em pedido antigo). */
+    cupom: z.string().min(1).optional(),
+    /** Desconto sobre o subtotal; ausente vale zero. */
+    descontoCentavos: z.int().nonnegative().optional(),
   })
   .refine(
     (p) =>
       p.subtotalCentavos === p.itens.reduce((soma, i) => soma + i.precoCentavos * i.quantidade, 0),
     { path: ["subtotalCentavos"], message: "O subtotal deve ser a soma dos itens." },
   )
-  .refine((p) => p.totalCentavos === p.subtotalCentavos + p.freteCentavos, {
-    path: ["totalCentavos"],
-    message: "O total deve ser o subtotal mais o frete.",
+  .refine(
+    (p) => p.totalCentavos === p.subtotalCentavos - (p.descontoCentavos ?? 0) + p.freteCentavos,
+    {
+      path: ["totalCentavos"],
+      message: "O total deve ser o subtotal menos o desconto, mais o frete.",
+    },
+  )
+  .refine((p) => (p.descontoCentavos ?? 0) <= p.subtotalCentavos, {
+    path: ["descontoCentavos"],
+    message: "O desconto não passa do subtotal.",
+  })
+  .refine((p) => !p.descontoCentavos || p.cupom !== undefined, {
+    path: ["cupom"],
+    message: "Desconto sem cupom.",
   })
   .refine(
     (p) => Date.parse(p.validoAte) - Date.parse(p.criadoEm) === VALIDADE_DO_PEDIDO_MINUTOS * 60_000,

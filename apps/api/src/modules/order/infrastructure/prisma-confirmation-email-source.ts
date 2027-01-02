@@ -1,3 +1,4 @@
+import { couponOf } from "./coupon-of.js";
 import { paymentOf } from "./payment-of.js";
 import type { PrismaService } from "../../../common/prisma/prisma.service.js";
 import type { ConfirmationEmailData, ConfirmationEmailSource } from "../domain/order-email.js";
@@ -16,6 +17,8 @@ export class PrismaConfirmationEmailSource implements ConfirmationEmailSource {
         subtotalCents: true,
         shippingCents: true,
         totalCents: true,
+        couponCode: true,
+        discountCents: true,
         customerName: true,
         shipZip: true,
         shipStreet: true,
@@ -46,6 +49,7 @@ export class PrismaConfirmationEmailSource implements ConfirmationEmailSource {
       subtotalCents: row.subtotalCents,
       shippingCents: row.shippingCents,
       totalCents: row.totalCents,
+      ...couponOf(row),
       payment: paymentOf(row),
       shipTo:
         row.shipZip === null
