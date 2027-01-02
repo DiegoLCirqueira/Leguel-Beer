@@ -36,7 +36,8 @@ export function useCupom(opcoes: Opcoes) {
   const [pedido, setPedido] = useState<string>();
   const [previas, setPrevias] = useState<Record<string, PreviaDoCupom>>({});
   const [erro, setErro] = useState<string>();
-  const [consumido, setConsumido] = useState(false);
+  /** Ligado por um toque da pessoa: só então o foco pode se mover, e uma vez. */
+  const gesto = useRef(false);
   const codigo = pedido ?? guardado;
 
   const desistir = useEffectEvent((conferido: string, mensagem: string) => {
@@ -121,7 +122,11 @@ export function useCupom(opcoes: Opcoes) {
     texto,
     erro,
     aplicado: guardado,
-    consumido,
+    usarGesto() {
+      const houve = gesto.current;
+      gesto.current = false;
+      return houve;
+    },
     aplicando: Boolean(codigo) && !valendo,
     descontoCentavos: previa?.descontoCentavos ?? 0,
     digitar(valor: string) {
@@ -132,22 +137,23 @@ export function useCupom(opcoes: Opcoes) {
       const digitado = texto.trim().toUpperCase();
       if (!digitado) return;
       setErro(undefined);
-      setConsumido(false);
+      gesto.current = true;
       setPedido(digitado);
     },
     /** O pedido foi criado: o código não vale para o próximo. */
     consumir() {
-      setConsumido(true);
       setTexto("");
       esquecer();
     },
     remover() {
+      gesto.current = true;
       setTexto("");
       setErro(undefined);
       esquecer();
     },
     /** A API recusou na criação do pedido: o cupom sai do resumo e a mensagem vai para o campo. */
     recusar(mensagem: string) {
+      gesto.current = true;
       setTexto(guardado ?? "");
       setErro(mensagem);
       esquecer();
@@ -156,20 +162,22 @@ export function useCupom(opcoes: Opcoes) {
 }
 
 export function CampoDoCupom({ cupom }: { cupom: ReturnType<typeof useCupom> }) {
-  const { aplicado, aplicando, erro, consumido } = cupom;
+  const { aplicado, aplicando, erro } = cupom;
   const remover = useRef<HTMLButtonElement>(null);
   const antes = useRef<{ aplicado?: string | undefined; erro?: string | undefined }>({});
-  const pediu = useRef(false);
+
+  const usarGesto = useEffectEvent(cupom.usarGesto);
 
   useEffect(() => {
     // Foco só depois de um gesto: ao recarregar a página ele fica onde está.
-    if (pediu.current && aplicado && !antes.current.aplicado) remover.current?.focus();
-    const saiu = !consumido && !aplicado && antes.current.aplicado;
-    if (saiu || (pediu.current && erro && !antes.current.erro)) {
-      document.getElementById("cupom")?.focus();
-    }
+    const entrou = Boolean(aplicado) && !antes.current.aplicado;
+    const saiu = !aplicado && Boolean(antes.current.aplicado);
+    const recusou = Boolean(erro) && !antes.current.erro;
     antes.current = { aplicado, erro };
-  }, [aplicado, erro, consumido]);
+    if (!(entrou || saiu || recusou) || !usarGesto()) return;
+    if (entrou) remover.current?.focus();
+    else document.getElementById("cupom")?.focus();
+  }, [aplicado, erro]);
 
   if (aplicado) {
     return (
@@ -199,7 +207,6 @@ export function CampoDoCupom({ cupom }: { cupom: ReturnType<typeof useCupom> }) 
       className="flex items-start gap-2"
       onSubmit={(evento) => {
         evento.preventDefault();
-        pediu.current = true;
         cupom.pedir();
       }}
     >
