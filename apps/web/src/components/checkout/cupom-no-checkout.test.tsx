@@ -363,4 +363,30 @@ describe("cupom em Finalizar pedido", () => {
     // Não foi a pessoa que removeu: o foco não pula para o campo (abriria o teclado).
     expect(screen.queryByRole("textbox", { name: "Cupom de desconto" })).not.toHaveFocus();
   });
+
+  describe("foco só depois de um gesto", () => {
+    const comCodigoGuardado = () =>
+      sessionStorage.setItem(CHAVE_DO_CHECKOUT, JSON.stringify({ cupom: "LEGUELE10" }));
+
+    it("ao recarregar com um cupom que não vale mais, o aviso aparece e o foco não pula", async () => {
+      comCodigoGuardado();
+      abrir({
+        aplicarCupom: vi.fn().mockResolvedValue({ tipo: "recusado", mensagem: "Cupom expirado." }),
+      });
+
+      expect(await screen.findByRole("alert")).toHaveTextContent("Cupom expirado.");
+
+      expect(campo()).not.toHaveFocus();
+    });
+
+    it("Remover depois de recarregar leva o foco ao campo", async () => {
+      comCodigoGuardado();
+      abrir();
+      await within(resumo()).findByText("- R$ 10,00");
+
+      await userEvent.click(screen.getByRole("button", { name: "Remover cupom LEGUELE10" }));
+
+      expect(campo()).toHaveFocus();
+    });
+  });
 });
