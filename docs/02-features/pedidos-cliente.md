@@ -102,7 +102,7 @@ Funcionalidade: Pedido confirmado e Meus pedidos
 - **Itens do pedido:** nome, preço e quantidade gravados no pedido no momento da compra (snapshot do LB-56). Uma cerveja renomeada, com preço novo ou desativada depois continua com o nome e o preço da compra nas telas desta spec. **Limitação conhecida:** o volume (`volumeMl`) e a imagem (`imagemUrl`) que o detalhe mostra por item vêm da cerveja **no momento da leitura**, não da compra: mostram a apresentação de hoje, e uma foto ou um volume corrigido pelo admin muda também os pedidos antigos. Só o nome e o preço ficam congelados. Cerveja sem imagem própria vem com `imagemUrl` nulo (imagem padrão da categoria) e cerveja desativada continua trazendo os dois (o pedido impede apagá-la). O pedido recém-criado (`POST /me/pedidos`) não traz os dois campos. Pendência vetável: gravar volume e imagem no snapshot do item se o histórico fiel importar (migration em produção é decisão do Diego).
 - **Quantidade de itens:** soma das unidades ("1 item", "5 itens").
 - **Datas:** dia e hora em que o pedido foi criado, no fuso de Maceió (America/Maceio), no formato "12/11/2026 • 21:42".
-- **Valores:** subtotal, frete ("Grátis" quando zero) e total, como gravados no pedido. Cupom é MVP+: sem linha de desconto.
+- **Valores:** subtotal, frete ("Grátis" quando zero) e total, como gravados no pedido. A linha de desconto entra com [[cupons]] (MVP+).
 
 ### Pagamento confirmado (nota do Diego, 1/12; Fase 2 liberada só para esta tela)
 
