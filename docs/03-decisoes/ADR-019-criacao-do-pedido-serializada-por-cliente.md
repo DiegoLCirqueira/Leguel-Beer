@@ -9,6 +9,8 @@ tags:
 # ADR-019 Criação do pedido serializada por cliente
 
 > [!info] Status
+> Proposto pelo Back no PR da criação do pedido; o Orchestrator leva ao aceite.
+>
 > Aceito em 02/01/2027 pelo Orchestrator, por delegação de Diego.
 
 ## Contexto

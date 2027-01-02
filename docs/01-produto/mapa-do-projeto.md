@@ -1,6 +1,6 @@
 ---
 tipo: produto
-atualizado: 2027-01-01
+atualizado: 2027-01-02
 tags:
   - produto
   - mapa
@@ -13,8 +13,8 @@ tags:
 - [[handoff]] contém a pausa, a primeira verificação e a sequência de integração.
 - [[orientacoes-do-diego-2027-01-01]] reúne regras, limites de autonomia, fluxo visual e ambiente.
 - [[inventario-git-2027-01-01]] separa main, branches publicadas, trabalho local e issues. Os 601 PRs estão em [[historico-prs-2027-01-01]]. Evidências por tarefa em [[fila-priorizada-telas-2026-12-31]].
-- [[revisao-adrs-2027-01-01]] explica as 25 decisões e como se relacionam. Pendências em [[aceite-adrs-019-e-025]] e [[decisoes-pendentes-do-diego]].
-- Últimas notas de trabalho em [[2026-12-30]], [[2026-12-31]] e [[2027-01-01]].
+- [[revisao-adrs-2027-01-01]] explica as 25 decisões (23 aceitas e duas substituídas) e como se relacionam. Aceite de 019 e 025 em [[aceite-adrs-019-e-025]]; pendências em [[decisoes-pendentes-do-diego]].
+- Últimas notas de trabalho em [[2026-12-30]], [[2026-12-31]], [[2027-01-01]] e [[2027-01-02]].
 
 Nota de entrada do vault da Leguelé Beer: por onde começar e onde está cada coisa.
 
@@ -88,12 +88,12 @@ Nota de entrada do vault da Leguelé Beer: por onde começar e onde está cada c
 - [[ADR-017-fotos-com-sessao-do-admin]] (aceito pelo Diego em 13/11): fotos das cervejas enviadas pelo servidor do site com a sessão do admin e política do armazenamento pelo papel admin, sem chave de serviço.
 - [[ADR-018-pagamento-simulado]] (substituído pelo ADR-020): pagamento só visual, sem gateway, cobrança nem webhook; substituiu o ADR-004.
 - [[ADR-020-aviso-de-portfolio-no-pagamento]] (Diego, 16/11): mantém o pagamento só visual e põe o aviso de projeto sem fins lucrativos e o botão "Voltar" em toda tela de pagamento; substitui o ADR-018.
-- [[ADR-019-criacao-do-pedido-serializada-por-cliente]] (proposto, Back, 16/11): criar pedido numa transação com trava consultiva por cliente e trava das cervejas em ordem de id.
+- [[ADR-019-criacao-do-pedido-serializada-por-cliente]] (aceito em 02/01/2027; proposto pelo Back em 16/11): criar pedido numa transação com trava consultiva por cliente e trava das cervejas em ordem de id.
 - [[ADR-021-merge-vira-deploy-na-vercel]] (aceito pelo Diego em 26/11): merge na `main` vira deploy na Vercel (Hobby), dois projetos `leguele-web` e `leguele-api`, preview por PR; o aceite autoriza os deploys por merge, inclusive o primeiro; a ligação ao GitHub, o Supabase de produção e as chaves são do Diego.
 - [[ADR-022-funcao-serverless-empacotada-com-esbuild]] (14/12, PR #487): a função da API na Vercel é um bundle único com esbuild (`api/index.mjs` versionado reexporta `api/_bundle.mjs`), por causa do `ERR_REQUIRE_ESM`.
 - [[ADR-023-dupla-verificacao-sem-o-codex]] (ordem do Diego, 14/12): dupla verificação independente antes do merge; substitui na prática a auditoria final do Codex.
 - [[ADR-024-fluxo-direto-a-pagamento-confirmado]] (aceito pelo Diego em 14/12): "Finalizar pedido" vai direto a "Pagamento confirmado", sem telas de Pix, cartão e boleto; substitui o ADR-020 só no fluxo das telas.
-- [[ADR-025-limites-de-requisicao-em-memoria-por-instancia]] (proposto, 16/12): os limites de requisição por IP e por conta valem por instância na Vercel, sem armazenamento compartilhado.
+- [[ADR-025-limites-de-requisicao-em-memoria-por-instancia]] (aceito em 02/01/2027; proposto em 16/12): os limites de requisição por IP e por conta valem por instância na Vercel, sem armazenamento compartilhado.
 
 ## Arquitetura
 
@@ -101,7 +101,7 @@ Nota de entrada do vault da Leguelé Beer: por onde começar e onde está cada c
 - [[inventario-telas]] (com a [[lista-telas-redesign]], o plano de 29/11 e o estado em 15/12): inventário completo de telas (feitas, substituídas, fora do MVP e o que FALTA), com os estados de erro, vazio e carregando; cruza o canvas, o Figma, o design correto, as specs e o código.
 - [[roteiro-de-conferencia-das-telas]]: checklist para o Diego conferir as 13 telas no celular (site publicado e local): o que olhar em cada uma e onde marcar ok ou ajustar.
 - [[plano-de-encerramento]]: o que falta para finalizar (prazo de 23/12/2026 **vencido**: a seção 0.2 diz o que passou e o que segue do Diego; itens do Diego, checklist de entrega de portfólio, limpeza de tokens e linha do tempo).
-- [[aceite-adrs-019-e-025]]: texto para o Diego aceitar (ou vetar) os dois ADRs propostos, com ganho, custo e recomendação.
+- [[aceite-adrs-019-e-025]]: registro da proposta dos ADRs 019 e 025, aceitos em 02/01/2027.
 - [[textos-de-sabor-propostos]]: proposta de 16 textos de notas de sabor (um por cerveja do seed), aguardando o Diego aprovar; nada aplicado.
 - [[textos-ingredientes-harmonizacao]]: ingredientes e harmonização das 16 cervejas tirados só do material do Diego, com o que falta marcado "a confirmar" (LB-43).
 - [[auditoria-lgpd]]: auditoria LGPD de portfólio (texto legal x o que se coleta x direitos do cliente), 12 lacunas com recomendação e o que é decisão do Diego.
@@ -114,7 +114,7 @@ Nota de entrada do vault da Leguelé Beer: por onde começar e onde está cada c
 ## Diário
 
 - As daily notes ficam em `docs/05-diario/`, uma por dia (`AAAA-MM-DD.md`); a mais recente é a de data maior. Exemplo: [[2026-10-28]], o primeiro dia registrado.
-- **Todas as dailies, em ordem:** [[2026-10-28]], [[2026-10-29]], [[2026-10-30]], [[2026-10-31]], [[2026-11-01]], [[2026-11-02]], [[2026-11-03]], [[2026-11-04]], [[2026-11-07]], [[2026-11-08]], [[2026-11-10]], [[2026-11-12]], [[2026-11-13]], [[2026-11-14]], [[2026-11-15]], [[2026-11-16]], [[2026-11-17]], [[2026-11-21]], [[2026-11-26]], [[2026-11-28]], [[2026-11-29]], [[2026-12-01]], [[2026-12-14]], [[2026-12-15]], [[2026-12-16]], [[2026-12-24]], [[2026-12-30]]. A de [[2026-12-15]] também registra o início do dia 16/12.
+- **Todas as dailies, em ordem:** [[2026-10-28]], [[2026-10-29]], [[2026-10-30]], [[2026-10-31]], [[2026-11-01]], [[2026-11-02]], [[2026-11-03]], [[2026-11-04]], [[2026-11-07]], [[2026-11-08]], [[2026-11-10]], [[2026-11-12]], [[2026-11-13]], [[2026-11-14]], [[2026-11-15]], [[2026-11-16]], [[2026-11-17]], [[2026-11-21]], [[2026-11-26]], [[2026-11-28]], [[2026-11-29]], [[2026-12-01]], [[2026-12-14]], [[2026-12-15]], [[2026-12-16]], [[2026-12-24]], [[2026-12-30]], [[2026-12-31]], [[2027-01-01]], [[2027-01-02]]. A de [[2026-12-15]] também registra o início do dia 16/12.
 
 ## Rascunhos e apoio
 

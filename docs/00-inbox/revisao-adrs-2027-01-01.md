@@ -1,16 +1,16 @@
 ---
 tipo: revisao
-atualizado: 2027-01-01
+atualizado: 2027-01-02
 tags: [adr, handoff]
 ---
 
 # Decisões de arquitetura em vigor · 01/01/2027
 
-Conferidos os 25 registros em `docs/03-decisoes/`. **21 aceitos, dois substituídos, dois propostos**. Esta é a leitura atual para [[handoff]]. Os registros originais preservam a decisão e sua data. O cartão antigo de Mercado Pago no Maestri e as menções a Codex em instruções históricas não devem comandar a implementação.
+Conferidos os 25 registros em `docs/03-decisoes/`. **23 aceitos e dois substituídos** (019 e 025 aceitos em 02/01/2027). Esta é a leitura atual para [[handoff]]. Os registros originais preservam a decisão e sua data. O cartão antigo de Mercado Pago no Maestri e as menções a Codex em instruções históricas não devem comandar a implementação.
 
 ## Pontos que mudam a retomada
 
-- **019 e 025**. A implementação e as evidências de teste não equivalem ao aceite de Diego. Registrar resposta individual em [[aceite-adrs-019-e-025]]. Até lá, conservar `proposto`. No 019, distinguir a serialização no banco da experiência visual direta do 024. No 025, contadores podem reiniciar e coexistir em instâncias diferentes.
+- **019 e 025**. Aceitos em 02/01/2027 pelo Orchestrator, por delegação de Diego ([[aceite-adrs-019-e-025]]). No 019, distinguir a serialização no banco da experiência visual direta do 024. No 025, contadores podem reiniciar e coexistir em instâncias diferentes.
 - **004 → 018 → 020 → 024**. Os dois primeiros estão substituídos. O 024 substitui só a navegação prevista pelo 020. Preservar aviso de portfólio, ausência de venda real e de gateway. Não coletar dados de cartão.
 - **006 + 023 + 021**. Reviewer e disciplina cruzada independentes avaliam o mesmo SHA. CI concluído com sucesso nesse SHA, base sem conflito, sem atribuição a IA e verificações no resultado da integração. Alteração de SHA exige renovar as duas análises. A decisão de merge cabe ao Orchestrator. O DevOps executa e verifica a publicação. O papel Testes pode complementar se disponível.
 - **016**. A interrupção e a troca da ferramenta são orientações de operação. Não houve alteração arquitetural. Não religar rotinas ou iniciar outra ordem por causa do ciclo contínuo.
@@ -37,13 +37,13 @@ Conferidos os 25 registros em `docs/03-decisoes/`. **21 aceitos, dois substituí
 | [[ADR-016-ciclo-continuo-da-banda]] | aceito | Ciclo contínuo somente enquanto houver ordem ativa. Pausa expressa em vigor. |
 | [[ADR-017-fotos-com-sessao-do-admin]] | aceito | Envio com sessão do Admin para área privada e validação da imagem antes da publicação. |
 | [[ADR-018-pagamento-simulado]] | substituído | Pagamento só visual detalhado por 020. Ver 024 para a navegação atual. |
-| [[ADR-019-criacao-do-pedido-serializada-por-cliente]] | proposto | Trava transacional por cliente e depois cervejas em ordem de ID. Aceite pendente. |
+| [[ADR-019-criacao-do-pedido-serializada-por-cliente]] | aceito | Trava transacional por cliente e depois cervejas em ordem de ID. |
 | [[ADR-020-aviso-de-portfolio-no-pagamento]] | aceito | Manter o aviso de portfólio sem fins lucrativos. Fluxo de telas atualizado por 024. |
 | [[ADR-021-merge-vira-deploy-na-vercel]] | aceito | Merge em main aciona deploy. Conferir os dois projetos e a versão em /health. |
 | [[ADR-022-funcao-serverless-empacotada-com-esbuild]] | aceito | Empacotar a função da API com esbuild. O detalhe de webpack em 002 é histórico. |
 | [[ADR-023-dupla-verificacao-sem-o-codex]] | aceito | Duas verificações independentes no SHA vigente. Substitui a exigência de auditoria final pelo Codex. |
 | [[ADR-024-fluxo-direto-a-pagamento-confirmado]] | aceito | Finalizar pedido leva diretamente a Pagamento confirmado, sem Pix, cartão, boleto ou cobrança. |
-| [[ADR-025-limites-de-requisicao-em-memoria-por-instancia]] | proposto | Limitação por IP e por conta em memória por instância ativa, sem contador global. Aceite pendente. |
+| [[ADR-025-limites-de-requisicao-em-memoria-por-instancia]] | aceito | Limitação por IP e por conta em memória por instância ativa, sem contador global. |
 
 ## Como manter
 

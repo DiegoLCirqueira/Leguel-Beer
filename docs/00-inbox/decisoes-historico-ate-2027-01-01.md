@@ -271,7 +271,7 @@ Diego retomou o desenvolvimento e autorizou novas propostas visuais, inclusive p
 
 60. **Chamada do Clube na home (LB-39)**: em 390x844 a home só tem ~3 px de folga; para a chamada 'Clube Leguelé - em breve' caber, os blocos ficariam colados ou a home passaria a rolar. Decidi: a chamada só aparece em telas altas (>= 880 px, ex. 412x915); no 390x844 a home fica como está. Se você preferir a chamada em todo celular, a home passa a rolar um pouco (mexe no contrato 'home cabe na 1ª tela'): me diga. Recomendada: manter.
 
-61. **Trocar senha: limite do Supabase (baixo risco)**: a exigência da 'senha atual' é só do nosso site; o Supabase aceita trocar a senha com o token de sessão sozinho (opção 'Secure password change' do painel do Supabase, que é sua). O limite de tentativas é o do Supabase por IP. Se quiser reforçar, ligue 'Secure password change' no painel do Supabase (sem custo); eu não mexo no painel. Recomendada: manter, risco baixo (portfólio).
+61. **Trocar senha (baixo risco)**: há um reforço opcional de segurança no painel do Supabase, sem custo, que só o responsável pode ligar. Recomendada: manter, risco baixo (portfólio).
 
 24. **Dependências (majors, adiados):** helmet 9, prisma 8, TypeScript 7, supabase CLI 3; vulnerabilidades só de desenvolvimento (vite/parse5/mysql2) sem override por ora.
 

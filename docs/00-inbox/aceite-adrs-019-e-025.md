@@ -10,12 +10,12 @@ tags:
 # Aceite dos ADRs 019 e 025 (texto para o Diego)
 
 > [!success] 02/01/2027
-> Os dois foram aceitos pelo Orchestrator, por delegação de Diego. O texto abaixo é o registro da proposta.
+> Os dois foram aceitos pelo Orchestrator, por delegação de Diego. Com isso são 23 ADRs aceitos e dois substituídos. O texto abaixo é o registro da proposta, como foi escrito antes do aceite.
 
 > [!note] Conferência de 01/01/2027
-> Ambos seguem propostos. O prazo de dezembro é histórico. Não há aceite novo registrado. Ver [[revisao-adrs-2027-01-01]] e [[decisoes-pendentes-do-diego]].
+> Naquela data ambos seguiam propostos. O prazo de dezembro é histórico. Não havia aceite registrado. Ver [[revisao-adrs-2027-01-01]] e [[decisoes-pendentes-do-diego]].
 
-Dois ADRs seguem **propostos**. Aceitar muda **só o campo `status`** (de `proposto` para `aceito`) e a data; nenhum texto de decisão é editado. Se discordar de algum, a decisão muda por um ADR novo, e o antigo vira `substituído`. Isto está no [[plano-de-encerramento]] (item 6, até 20/12). **Esta nota não aceita nada:** quem aceita é o Diego, que responde "aceito" ou "veto" por ADR.
+Na data da proposta, dois ADRs estavam **propostos**. Aceitar muda **só o campo `status`** (de `proposto` para `aceito`) e a data; nenhum texto de decisão é editado. Se discordar de algum, a decisão muda por um ADR novo, e o antigo vira `substituído`. Isto está no [[plano-de-encerramento]] (item 6, até 20/12). **Esta nota não aceita nada:** quem aceita é o Diego, que responde "aceito" ou "veto" por ADR.
 
 ## ADR-019: criação do pedido serializada por cliente
 

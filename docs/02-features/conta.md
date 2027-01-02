@@ -28,7 +28,7 @@ Funcionalidade: Minha Conta
   Cenário: Ver meus dados
     Dado que entrei na conta com o nome "Diego Lins", o e-mail "diego.lins@email.com" e a data de nascimento "14/03/2004"
     Quando abro "Minha Conta"
-    Então vejo o título "Minha Conta" e a saudação "Olá, Diego!" com o avatar do chapéu de lúpulo
+    Então vejo o título "Minha Conta" e a saudação "Olá, Diego!" com o avatar do lúpulo de cartola
     E vejo no cartão "Meus dados" o nome completo, o e-mail, a data de nascimento e o telefone (opcional)
     E vejo o botão "Editar", os cartões "Meus endereços" e "Meus pedidos", "Pedidos recentes", o botão "Sair da conta" e, abaixo dele, os links dos Termos de Uso e da Política de Privacidade
 
@@ -69,7 +69,7 @@ Funcionalidade: Minha Conta
 - **Conta rica (1/12, design `conta_rica_correto.png`, vetável):** substitui o desenho de 29/11 nestes pontos.
   - **Cabeçalho:** botão de **voltar à esquerda** (círculo com seta, no lugar do perfil, que aqui seria a própria página), logo central menor, folhagens nos cantos; sem ícone da Geladeira ([[layout-loja]]). A **barra inferior de 3 abas aparece sem nenhuma aba ativa**; o contador fica no selo da Geladeira.
   - **Título:** "Minha Conta" em script ("Conta" em verde-limão, com faíscas dos lados) e o fio com o lúpulo. O texto "Gerencie seus dados, endereços e preferências." sai (não há preferências).
-  - **Saudação:** avatar circular com borda verde-limão e o **chapéu de lúpulo** da marca (imagem fixa, sem foto do cliente), "Olá, <primeiro nome>!" com o nome em verde-limão e, abaixo, "Gerencie seus dados, endereços e pedidos." Sem emoji de mão (o desenho não o traz) e sem idade ao lado da data.
+  - **Saudação:** avatar circular com borda verde-limão e o **lúpulo de cartola**, o mascote do logo (imagem fixa e decorativa, sem foto do cliente; não é o ícone `Hop`), "Olá, <primeiro nome>!" com o nome em verde-limão e, abaixo, "Gerencie seus dados, endereços e pedidos." Sem emoji de mão (o desenho não o traz) e sem idade ao lado da data. A partir de 320 px a saudação ocupa no máximo 2 linhas, e o esqueleto de carregamento reserva o espaço do avatar.
   - **Cartão "Meus dados":** ícone, título e o botão **"Editar"** (contorno, com lápis) que abre `/conta/dados-pessoais` ([[dados-pessoais]]). Quatro linhas com ícone, rótulo e valor: **Nome**, **E-mail**, **Data de nascimento** ("dd/mm/aaaa") e **Telefone (opcional)** com a máscara do perfil. Os valores do desenho são exemplo; **valem os dados reais**. Só leitura aqui. **Telefone sem valor:** a linha fica com o rótulo e sem valor.
   - **Dois cartões lado a lado** (com ilustração decorativa, `aria-hidden`; cada um inteiro é um toque de 44 px ou mais, com seta):
     - **"Meus endereços":** "N endereços cadastrados" (singular "1 endereço cadastrado"; sem endereço, "Nenhum endereço cadastrado"), N pela lista de endereços já existente; abre `/conta/enderecos` ([[enderecos-entrega]]).
@@ -82,7 +82,7 @@ Funcionalidade: Minha Conta
 - **Acessibilidade:** o título é o `h1`; os atalhos e botões têm alvo de 44 px; o ícone e as ilustrações são decorativos.
 
 > [!warning] Reconciliado com o código em 15/12
-> A `/conta` na `main` bate com esta spec **exceto** o avatar, que é um **ícone de lúpulo** (lucide `Hop`), não a imagem do chapéu da marca (decisão do Diego, ponto 7 de [[decisoes-pendentes-conta-enderecos]]). **Entraram também:** o **esqueleto de carregamento** de `/conta` e de Dados pessoais (`loading.tsx`, #528 e `c8f84051`) e a correção do **e-mail longo** no cartão "Meus dados" (a coluna do valor quebra em qualquer ponto e o rótulo tem largura mínima, sem rolagem lateral em 320 e 360 px, `44e84206`). **O botão "Editar" e a rota `/conta/dados-pessoais` entraram no #539** (16/12): depois de salvar, fica na Conta com o aviso "Perfil atualizado", e vindo do checkout volta a `/checkout`.
+> A `/conta` na `main` batia com esta spec **exceto** o avatar, que era um ícone de lúpulo (lucide `Hop`, ponto 7 de [[decisoes-pendentes-conta-enderecos]]). **Em 02/01/2027 (#714)** o avatar passou a ser o **lúpulo de cartola** (`/marca/lupulo-cartola.webp`), decisão do Orchestrator, vetável pelo Diego. Falta conferir em celular real. **Entraram também:** o **esqueleto de carregamento** de `/conta` e de Dados pessoais (`loading.tsx`, #528 e `c8f84051`) e a correção do **e-mail longo** no cartão "Meus dados" (a coluna do valor quebra em qualquer ponto e o rótulo tem largura mínima, sem rolagem lateral em 320 e 360 px, `44e84206`). **O botão "Editar" e a rota `/conta/dados-pessoais` entraram no #539** (16/12): depois de salvar, fica na Conta com o aviso "Perfil atualizado", e vindo do checkout volta a `/checkout`.
 
 ## Mudanças para o Front e o Back
 
