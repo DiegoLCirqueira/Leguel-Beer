@@ -6,6 +6,7 @@ import {
   type PedidoCriado,
 } from "@leguele/shared";
 import { NotFoundError } from "../../../common/errors/not-found-error.js";
+import { applyCoupon } from "../domain/apply-coupon.js";
 import type {
   CreateOrderUnit,
   CustomerSource,
@@ -61,6 +62,8 @@ function hashOf(request: CriarPedidoRequest): string {
     enderecoId: request.modo === "entrega" ? request.enderecoId : undefined,
     pagamento: toPaymentRecord(request),
     totalVistoCentavos: request.totalVistoCentavos,
+    // Ausente não entra no texto: pedido sem cupom mantém o hash de antes.
+    cupom: request.cupom,
   });
   return createHash("sha256").update(canonical).digest("hex");
 }
@@ -123,7 +126,14 @@ export class CreateOrder {
       shipTo = priced.shipTo;
       shippingCents = priced.quote.freteCentavos;
     }
-    const totalCents = subtotalCents + shippingCents;
+    // O cupom é conferido depois do frete (que olha o subtotal sem desconto) e antes do total visto,
+    // para o cliente receber o motivo e não só "o total mudou".
+    const coupon = request.cupom
+      ? await applyCoupon(request.cupom, { subtotalCents, now }, (code) =>
+          unit.lockCoupon(code, now),
+        )
+      : null;
+    const totalCents = subtotalCents - (coupon?.discountCents ?? 0) + shippingCents;
     if (totalCents !== request.totalVistoCentavos) {
       throw new TotalChangedError(adjustments, totalCents);
     }
@@ -154,6 +164,7 @@ export class CreateOrder {
       lines,
       subtotalCents,
       shippingCents,
+      coupon,
       totalCents,
     };
     const body = toResponse(order);
@@ -185,6 +196,9 @@ function toResponse(order: NewOrder): PedidoCriado {
     })),
     subtotalCentavos: order.subtotalCents,
     freteCentavos: order.shippingCents,
+    ...(order.coupon
+      ? { cupom: order.coupon.code, descontoCentavos: order.coupon.discountCents }
+      : {}),
     totalCentavos: order.totalCents,
   };
 }

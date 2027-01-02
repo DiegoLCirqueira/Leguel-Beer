@@ -1,4 +1,4 @@
-import type { AjusteDaGeladeira } from "@leguele/shared";
+import type { AjusteDaGeladeira, MotivoDaRecusa } from "@leguele/shared";
 
 /** Erros de negócio da criação do pedido; a camada HTTP os traduz para os códigos do contrato. */
 export class UnderageError extends Error {
@@ -63,6 +63,17 @@ export class OutOfStockError extends Error {
   ) {
     super("Algumas cervejas não têm mais a quantidade pedida.");
     this.name = "OutOfStockError";
+  }
+}
+
+/** O cupom não vale nesta compra; a mensagem é a que o cliente vê. */
+export class CouponRejectedError extends Error {
+  constructor(
+    readonly reason: MotivoDaRecusa,
+    message: string,
+  ) {
+    super(message);
+    this.name = "CouponRejectedError";
   }
 }
 
