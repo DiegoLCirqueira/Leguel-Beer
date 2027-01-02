@@ -87,6 +87,20 @@ describe("/conta (Conta rica)", () => {
     expect(avatar?.parentElement).toHaveClass("size-20", "rounded-full", "border-primaria");
   });
 
+  it("nome enorme: saudação em até 2 linhas, nome inteiro acessível e avatar preso ao topo", async () => {
+    const nome = "Maximilianoalexandrinodasilvaxavier";
+    buscarPerfil.mockResolvedValue({
+      tipo: "ok",
+      perfil: { ...perfil, nome: `${nome} Souza` },
+    });
+    const { container } = render(await Conta());
+
+    const saudacao = screen.getByRole("heading", { level: 2, name: `Olá, ${nome}!` });
+    expect(saudacao).toHaveClass("line-clamp-2", "break-words");
+    const circulo = container.querySelector('img[src*="lupulo-cartola"]')?.parentElement;
+    expect(circulo).toHaveClass("self-start");
+  });
+
   it("mostra o título, a saudação com o primeiro nome e o texto de apoio", async () => {
     render(await Conta());
 
