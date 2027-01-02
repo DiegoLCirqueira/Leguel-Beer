@@ -90,7 +90,7 @@ export function FormularioDeDadosPessoais({ perfil, retorno }: Props) {
   }
 
   return (
-    <form onSubmit={enviar} noValidate className="flex flex-col gap-3">
+    <form method="post" onSubmit={enviar} noValidate className="flex flex-col gap-3">
       <Campo
         id="nome"
         name="nome"

@@ -182,7 +182,7 @@ export function FormularioDeEndereco({
   }
 
   return (
-    <form onSubmit={enviar} noValidate className="flex flex-col gap-3">
+    <form method="post" onSubmit={enviar} noValidate className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
         <div className="flex items-end gap-2">
           <div className="min-w-0 flex-1">
