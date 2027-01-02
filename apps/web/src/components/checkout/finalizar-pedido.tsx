@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { ResultadoDoFrete } from "@/app/geladeira/frete";
+import type { aplicarCupomAction } from "@/app/checkout/cupom";
 import type { finalizarPedidoAction } from "@/app/checkout/finalizar";
 import { useGeladeira } from "@/components/geladeira/geladeira-provider";
 import {
@@ -35,6 +36,7 @@ type Props = {
   enderecos: EnderecoResposta[];
   cotarFrete: (enderecoId: string) => Promise<ResultadoDoFrete>;
   finalizar: typeof finalizarPedidoAction;
+  aplicarCupom?: typeof aplicarCupomAction;
 };
 
 const SECOES = [
