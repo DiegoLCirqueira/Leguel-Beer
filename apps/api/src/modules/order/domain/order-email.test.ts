@@ -92,4 +92,16 @@ describe("buildConfirmationEmail", () => {
     }
     expect(Object.keys(DATA)).not.toContain("phone");
   });
+
+  it("com cupom, a linha do desconto fica entre o subtotal e o frete; sem cupom, não aparece", () => {
+    const discounted = buildConfirmationEmail(
+      { ...DATA, coupon: { code: "LEGUELE10", discountCents: 2_090 }, totalCents: 20_110 },
+      "https://x.test",
+    );
+
+    const text = discounted.text.replaceAll("\u00a0", " ");
+    expect(text).toContain("Subtotal: R$ 209,00\nDesconto (LEGUELE10): - R$ 20,90\nFrete:");
+    expect(discounted.html).toContain("Desconto (LEGUELE10)");
+    expect(email.text).not.toContain("Desconto");
+  });
 });
