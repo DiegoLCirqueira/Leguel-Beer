@@ -26,6 +26,7 @@ Desde 02/01/2027 o Orchestrator decide o que aprovar no projeto e só chama Dieg
 | [[ADR-025-limites-de-requisicao-em-memoria-por-instancia]] | Aceito | Sem custo; suficiente para portfólio |
 | Migration de cupons em produção | Aprovada, só com backup antes, as duas revisões e API e site prontos | Não apaga dado; troca uma regra da tabela de pedidos. Depois do primeiro pedido com desconto, só se corrige para a frente |
 | Migration LB-43 | Segue autorizada, com backup e [[roteiro-migration-lb43]] | Aditiva |
+| Arte do avatar | Usado o lúpulo de cartola, o mesmo mascote do logo (#714) | A origem do arquivo não está anotada; se não for sua, me diga |
 | Banner | Fica o do topo do catálogo; o da home vira alternativa guardada | A home cabe sem rolar |
 | Texto da Privacidade (download dos dados) | Correção aprovada, sem novo aceite | O texto atual está errado desde o #692 |
 | Exclusão de conta | Flag desligada | Permissões não validadas |
