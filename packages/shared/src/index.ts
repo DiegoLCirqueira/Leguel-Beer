@@ -198,3 +198,13 @@ export {
   publicarFotoSchema,
 } from "./admin/foto.js";
 export type { CaminhoDeEnvioResposta, PublicarFoto } from "./admin/foto.js";
+export { codigoDoCupomSchema, descontoDoCupom, recusaDoCupom } from "./cupom/cupom.js";
+export type {
+  CompraComCupom,
+  MotivoDaRecusa,
+  SituacaoDoCupom,
+  TipoDeCupom,
+  ValorDoCupom,
+} from "./cupom/cupom.js";
+export { createCouponSchema, type CreateCoupon } from "./admin/coupon.js";
+export { adminCouponSchema, type AdminCoupon } from "./admin/coupon.js";
