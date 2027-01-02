@@ -96,7 +96,11 @@ describe("/conta (Conta rica)", () => {
     const { container } = render(await Conta());
 
     const saudacao = screen.getByRole("heading", { level: 2, name: `Olá, ${nome}!` });
-    expect(saudacao).toHaveClass("line-clamp-2", "break-words");
+    // Abaixo de 320 px (zoom de 200%) o nome não é cortado.
+    expect(saudacao).toHaveClass("min-[320px]:line-clamp-2", "break-words");
+    expect(saudacao).not.toHaveClass("line-clamp-2");
+    // Sem min-w-0 a coluna do texto não encolhe e o nome sem espaços estoura a tela.
+    expect(saudacao.parentElement).toHaveClass("min-w-0");
     const circulo = container.querySelector('img[src*="lupulo-cartola"]')?.parentElement;
     expect(circulo).toHaveClass("self-start");
   });
