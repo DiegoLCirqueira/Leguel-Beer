@@ -14,7 +14,7 @@ export function BannerDoCatalogo() {
         fill
         priority
         sizes="(min-width: 448px) 416px, 100vw"
-        className="object-cover object-[50%_38%]"
+        className="object-cover object-[50%_32%]"
       />
     </div>
   );
