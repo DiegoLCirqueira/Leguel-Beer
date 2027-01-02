@@ -1,5 +1,6 @@
-import { Hop, LogOut } from "lucide-react";
+import { LogOut } from "lucide-react";
 import type { Metadata } from "next";
+import Image from "next/image";
 import { redirect } from "next/navigation";
 import { AtalhosDaConta } from "@/components/conta/atalhos-da-conta";
 import { AtalhosDeAjuda } from "@/components/conta/atalhos-de-ajuda";
@@ -53,12 +54,19 @@ export default async function Conta() {
         <div className="flex items-center gap-4">
           <span
             aria-hidden="true"
-            className="flex size-20 shrink-0 items-center justify-center rounded-full border-2 border-primaria bg-superficie"
+            className="flex size-20 shrink-0 self-start items-center justify-center rounded-full border-2 border-primaria bg-superficie"
           >
-            <Hop className="size-10 text-primaria" />
+            <Image
+              src="/marca/lupulo-cartola.webp"
+              alt=""
+              width={166}
+              height={240}
+              sizes="44px"
+              className="h-16 w-auto"
+            />
           </span>
-          <div>
-            <h2 className="font-titulo text-3xl leading-tight">
+          <div className="min-w-0 flex-1">
+            <h2 className="min-[320px]:line-clamp-2 break-words font-titulo text-3xl leading-tight">
               {primeiroNome ? (
                 <>
                   Olá, <span className="text-primaria">{primeiroNome}</span>!

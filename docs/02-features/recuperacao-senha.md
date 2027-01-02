@@ -123,7 +123,7 @@ Aprovados pelo Diego em 2026-10-29 (pergunta 4), que autorizou acrescentar os te
 ## Fora de escopo
 
 - Recuperação por SMS.
-- Troca de senha de dentro da conta (com a senha atual): vai com o perfil.
+- Troca de senha de dentro da conta (com a senha atual): [[conta-seguranca-suporte]].
 - Envio real de e-mails por um provedor: LB-8 (#17).
 
 ## Decisões relacionadas
