@@ -9,6 +9,8 @@ import { Button, Campo } from "@/components/ui";
 const FALHA = "Não foi possível aplicar o cupom. Tente de novo.";
 /** Junta os toques seguidos no stepper numa prévia só: a API aceita 10 por minuto por conta. */
 const ESPERA_MS = 600;
+/** Prazo para a conferência: depois disso o cupom sai, para não travar o Finalizar pedido. */
+const PRAZO_MS = 8000;
 
 /** O desconto só depende do código e do subtotal: uma prévia por par basta. */
 const chaveDa = (codigo: string, subtotalCentavos: number) => `${codigo}|${subtotalCentavos}`;
@@ -23,6 +25,8 @@ type Opcoes = {
   sincronizacoes: number;
   subtotalCentavos: number;
   aoPerderASessao: () => void;
+  /** Busca a Geladeira de novo: a API calculou sobre outra. */
+  ressincronizar: () => void;
 };
 
 /** O cupom do checkout: a API calcula o desconto; o site só guarda o código. */
@@ -34,26 +38,38 @@ export function useCupom(opcoes: Opcoes) {
   const [erro, setErro] = useState<string>();
   const codigo = pedido ?? guardado;
 
-  const receber = useEffectEvent((conferido: string, r: ResultadoDaPrevia) => {
-    if (r.tipo === "sem-sessao") return opcoes.aoPerderASessao();
+  const desistir = useEffectEvent((conferido: string, mensagem: string) => {
     setPedido(undefined);
+    setPrevias({});
+    setTexto((atual) => atual || conferido);
+    setErro(mensagem);
+    guardar(undefined);
+  });
+  const subtotalNaTela = useEffectEvent(() => subtotalCentavos);
+  const receber = useEffectEvent((conferido: string, visto: number, r: ResultadoDaPrevia) => {
+    if (r.tipo === "sem-sessao") return opcoes.aoPerderASessao();
     if (r.tipo === "ok") {
+      const calculado = r.previa.subtotalCentavos;
+      // A tela não mudou desde a pergunta e a API calculou outro subtotal: preço, estoque ou outra aba.
+      if (calculado !== visto && visto === subtotalCentavos) {
+        opcoes.ressincronizar();
+        return desistir(conferido, FALHA);
+      }
+      setPedido(undefined);
       // Pela resposta, não pela tela: a Geladeira pode ter mudado enquanto a API respondia.
       const chave = chaveDa(conferido, r.previa.subtotalCentavos);
       setPrevias((anteriores) => ({ ...anteriores, [chave]: r.previa }));
       setErro(undefined);
       return guardar(conferido);
     }
-    setPrevias({});
-    setTexto((atual) => atual || conferido);
-    setErro(
+    desistir(
+      conferido,
       r.tipo === "recusado"
         ? r.mensagem
         : r.tipo === "limite"
           ? "Muitas tentativas. Aguarde um minuto."
           : FALHA,
     );
-    guardar(undefined);
   });
   const conferir = useEffectEvent((conferido: string) =>
     opcoes.aplicar(conferido).catch((): ResultadoDaPrevia => ({ tipo: "erro" })),
@@ -71,8 +87,9 @@ export function useCupom(opcoes: Opcoes) {
     let vigente = true;
     const perguntar = () => {
       if (jaConferida(codigo)) return;
+      const visto = subtotalNaTela();
       void conferir(codigo).then((r) => {
-        if (vigente) receber(codigo, r);
+        if (vigente) receber(codigo, visto, r);
       });
     };
     const atraso = espera(codigo);
@@ -86,6 +103,13 @@ export function useCupom(opcoes: Opcoes) {
 
   const previa = codigo ? conferida(codigo) : undefined;
   const valendo = Boolean(previa);
+  const emConferencia = Boolean(codigo) && ativo && !valendo;
+
+  useEffect(() => {
+    if (!codigo || !emConferencia) return;
+    const prazo = setTimeout(() => desistir(codigo, FALHA), PRAZO_MS);
+    return () => clearTimeout(prazo);
+  }, [codigo, emConferencia, subtotalCentavos]);
   const esquecer = () => {
     setPedido(undefined);
     setPrevias({});

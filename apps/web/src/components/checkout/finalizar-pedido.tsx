@@ -168,6 +168,7 @@ export function FinalizarPedido({ enderecos, cotarFrete, finalizar, aplicarCupom
     sincronizacoes,
     subtotalCentavos,
     aoPerderASessao: () => roteador.push("/entrar?retorno=%2Fcheckout"),
+    ressincronizar: tentarDeNovo,
   });
   const { descontoCentavos } = cupom;
   const entradas = `${subtotalCentavos}|${descontoCentavos}|${freteCentavos}|${modo}`;
