@@ -87,7 +87,12 @@ describe("pedidoCriadoSchema", () => {
 
 describe("pedido com cupom", () => {
   // 10% de R$ 149,00 = R$ 14,90; o frete não entra no desconto.
-  const comCupom = { ...pedido, cupom: "LEGUELE10", descontoCentavos: 1_490, totalCentavos: 14_710 };
+  const comCupom = {
+    ...pedido,
+    cupom: "LEGUELE10",
+    descontoCentavos: 1_490,
+    totalCentavos: 14_710,
+  };
 
   it("leva o código e o desconto, e o total é subtotal - desconto + frete", () => {
     expect(pedidoCriadoSchema.parse(comCupom)).toEqual(comCupom);

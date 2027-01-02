@@ -7,7 +7,7 @@ import { perfilResponseSchema } from "./perfil.js";
 const enderecoExportadoSchema = enderecoRespostaSchema.omit({ foraDaArea: true });
 
 /** Versão atual do formato: mudar qualquer campo exige subir este número. */
-export const VERSAO_DA_EXPORTACAO = 1;
+export const VERSAO_DA_EXPORTACAO = 2;
 
 /**
  * Cópia dos dados da própria conta (LB-23, `GET /me/dados`): conta, endereços, Geladeira e todos os

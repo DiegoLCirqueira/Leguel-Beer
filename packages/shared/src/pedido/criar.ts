@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { cupomDigitadoSchema } from "../cupom/cupom.js";
 import { formaDePagamentoSchema, type FormaDePagamento } from "../pagamento/forma.js";
 import { modoDeEntregaSchema, type ModoDeEntrega } from "./modo.js";
 
@@ -8,6 +9,7 @@ export type CriarPedidoRequestSaida = {
   pagamento: FormaDePagamento;
   totalVistoCentavos: number;
   enderecoId?: string;
+  cupom?: string | undefined;
 };
 
 const enderecoIdSchema = z.string().min(1).max(64);
@@ -24,6 +26,8 @@ export const criarPedidoRequestSchema = z
     pagamento: formaDePagamentoSchema,
     /** Total que o cliente viu, sem os juros do cartão. */
     totalVistoCentavos: z.int().positive(),
+    /** Só o código; o desconto é calculado pela API. */
+    cupom: cupomDigitadoSchema.optional(),
   })
   .transform(({ enderecoId, ...resto }, ctx): CriarPedidoRequestSaida => {
     if (resto.modo === "retirada" || enderecoId === undefined) return resto;

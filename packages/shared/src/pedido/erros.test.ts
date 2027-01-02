@@ -90,4 +90,3 @@ describe("recusa do cupom", () => {
     expect(erroDoPedidoSchema.safeParse({ ...erro, motivo: "outro" }).success).toBe(false);
   });
 });
-
