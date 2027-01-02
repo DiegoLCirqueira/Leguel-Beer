@@ -255,7 +255,7 @@ Todas as rotas são só do admin (`@Roles('admin')`: sem token 401, cliente 403)
 
 ## Fora de escopo
 
-- Dashboard de vendas (LB-78), banners (LB-79), cupons (LB-80), Clube.
+- Dashboard (LB-78: só contagens, em [[admin-numeros]]), banners (LB-79), cupons (LB-80), Clube.
 - Fila em tempo real, som de novo pedido, impressão de comanda, lançar pedido manual.
 - Reembolso automático; várias fotos por cerveja; importação por planilha; variantes de volume; lote e validade.
 - Tempo de preparo, horário de funcionamento, WhatsApp, bairros atendidos e pedido mínimo (o frete é por distância).

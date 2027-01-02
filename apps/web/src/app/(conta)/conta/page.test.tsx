@@ -75,6 +75,36 @@ describe("/conta (Conta rica)", () => {
     await expect(Conta()).rejects.toThrow("REDIRECT:/entrar?retorno=%2Fconta");
   });
 
+  it("mostra no avatar a arte do lúpulo de cartola, decorativa e sem deslocar a saudação", async () => {
+    const { container } = render(await Conta());
+
+    const avatar = container.querySelector('img[src*="lupulo-cartola"]');
+    const url = new URL(avatar?.getAttribute("src") ?? "", window.location.origin);
+    expect(url.searchParams.get("url") ?? url.pathname).toBe("/marca/lupulo-cartola.webp");
+    expect(avatar).toHaveAttribute("alt", "");
+    expect(avatar).toHaveAttribute("width", "166");
+    expect(avatar).toHaveAttribute("height", "240");
+    expect(avatar?.parentElement).toHaveClass("size-20", "rounded-full", "border-primaria");
+  });
+
+  it("nome enorme: saudação em até 2 linhas, nome inteiro acessível e avatar preso ao topo", async () => {
+    const nome = "Maximilianoalexandrinodasilvaxavier";
+    buscarPerfil.mockResolvedValue({
+      tipo: "ok",
+      perfil: { ...perfil, nome: `${nome} Souza` },
+    });
+    const { container } = render(await Conta());
+
+    const saudacao = screen.getByRole("heading", { level: 2, name: `Olá, ${nome}!` });
+    // Abaixo de 320 px (zoom de 200%) o nome não é cortado.
+    expect(saudacao).toHaveClass("min-[320px]:line-clamp-2", "break-words");
+    expect(saudacao).not.toHaveClass("line-clamp-2");
+    // Sem min-w-0 a coluna do texto não encolhe e o nome sem espaços estoura a tela.
+    expect(saudacao.parentElement).toHaveClass("min-w-0");
+    const circulo = container.querySelector('img[src*="lupulo-cartola"]')?.parentElement;
+    expect(circulo).toHaveClass("self-start");
+  });
+
   it("mostra o título, a saudação com o primeiro nome e o texto de apoio", async () => {
     render(await Conta());
 

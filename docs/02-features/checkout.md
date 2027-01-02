@@ -169,7 +169,7 @@ Funcionalidade: Checkout
 ## Fora de escopo
 
 - Telas de Pix, cartão e boleto: não existem desde a opção A (14/12); o pagamento simulado e a tela "Pagamento confirmado" estão em [[pagamento]]. Cobrança, gateway e webhook não existem ([[ADR-018-pagamento-simulado]]). Confirmação e "Meus pedidos": [[pedidos-cliente]].
-- Cupom e desconto de assinante (MVP+ e Pós-MVP). Boleto e Retirada existem **só como rótulo do design** (sem código de boleto, sem local de retirada).
+- Cupom (spec própria, [[cupons]]) e desconto de assinante (Pós-MVP). Boleto e Retirada existem **só como rótulo do design** (sem código de boleto, sem local de retirada).
 - Prazo de entrega (LB-65), "Preferências de entrega" e agendamento.
 - "Avise-me quando chegar".
 
