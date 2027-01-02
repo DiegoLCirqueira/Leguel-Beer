@@ -1,5 +1,5 @@
 ---
-status: rascunho
+status: em andamento
 modulo: catalogo
 card-notion: LB-32
 prioridade: P2
@@ -23,10 +23,10 @@ tags:
 ## O que já existe (conferido)
 
 - Home em `app/(loja)/page.tsx`: herói (`HeroiDaHome`), faixa de categorias, destaques (cards de cerveja) e faixa de confiança. **Não existe componente de banner** (`rg` por "banner" nos componentes da loja não acha nada).
-- Os arquivos de arte existem **fora do repositório**, em `Imagens/`: `banner-catalogo`, `banner-clube` e `banner-mixmatch`, cada um em `-mobile.webp` (1080×1350, ~160 a 200 KB) e `-desktop.webp` (1672×941, ~155 a 185 KB). **Nenhum está em `apps/web/public`.**
+- Os originais existem em `Imagens/`. As versões do catálogo já estão copiadas para `apps/web/public/home/banner-catalogo.webp` (mobile, 1080×1350) e `banner-catalogo-desktop.webp` (desktop, 1672×941). As artes do Clube e Mix & Match continuam fora de `public` porque esses recursos ainda não estão disponíveis.
 - **Não há tabela, API nem tela de admin de banners** (LB-79 está fora do MVP; ver [[admin]]).
 - Dois dos três banners prometem o que **não existe**: o do **Clube** (Pós-MVP) e o do **Mix & Match** (MVP+, não construído). Mostrar esses seria publicidade de recurso inexistente.
-- A home foi montada para caber na tela com o herói flexível ([[home-topo]]); um banner de proporção 4:5 compete por altura com o herói e os destaques. **Conferir em celular real antes** (não medi).
+- A home foi montada para caber na tela com o herói flexível ([[home-topo]]); a arte mobile em 4:5 compete por altura com o herói e os destaques. A proporção 4:5 é preservada no celular e a versão desktop usa 5:2. **Conferir em celular real antes** (não medi).
 
 ## Cenários (recomendada)
 
@@ -61,7 +61,7 @@ Funcionalidade: Banner da home
 
 ### 2. De onde vêm as imagens e o texto
 
-- **A (recomendada):** copiar `banner-catalogo-mobile.webp` e `-desktop.webp` para `apps/web/public/home/` (arte do Diego, já entregue) e servi-las com `next/image`. **Texto e arte são marca**: o Diego vê antes do merge (item 2 de "Decisões que são do Diego").
+- **A (recomendada):** usar os arquivos do catálogo já copiados em `apps/web/public/home/`, escolhendo a imagem no cliente conforme largura: mobile abaixo de 768 px e desktop a partir de 768 px. **Texto e arte são marca**: falta a revisão do Diego antes do merge (item 2 de "Decisões que são do Diego").
 - B: tabela de banners e tela no admin (LB-79): **migration em produção** e uso do Storage Free; **não agora**.
 
 ### 3. Peso
@@ -79,10 +79,10 @@ Funcionalidade: Banner da home
 | Parte | O que | Tamanho |
 | --- | --- | --- |
 | Arte | Diego confirma que o banner do catálogo vale e o texto da arte | decisão |
-| Web | componente do banner no `ui`, usado na home; vitrine em `/dev/tokens` | pequeno |
-| Web | copiar as imagens para `public/home/`, `next/image`, `sizes` e alt | pequeno |
+| Web | componente responsivo na home, entre categorias e destaques, com proporções próprias para mobile e desktop | implementado; revisão visual pendente |
+| Web | seleção mobile/desktop e acessibilidade no código | implementado; carregamento real pendente |
 | Medição | LCP e rolagem da home em celular antes e depois | pequeno |
-| Doc | atualizar [[home-topo]] e [[destaques-home]] (hoje listam o banner como fora) | pequeno |
+| Doc | atualizar [[home-topo]] e [[destaques-home]] | feito |
 
 Total do card: 3 pontos (LB-32) com a opção A. **Precisa do Diego:** arte e texto (marca) e, se quiser rotativo, o conteúdo dos outros slides.
 

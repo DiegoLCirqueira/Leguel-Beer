@@ -11,7 +11,7 @@ tags:
 # Topo da home
 
 > [!info] Origem
-> Ordem do Diego em 21/11: a parte de cima da home está simples demais (só o título "Leguelé Beer" e a lista de destaques) e deve seguir o design dele, `Imagens/figma/telas/02-inicio.png`. Spec própria, separada de [[destaques-home]], pelo limite de 6 cenários por spec. Substitui, para o herói, o "Não entra" de [[destaques-home]] de 30/10 (o herói aqui é um bloco fixo; o banner rotativo continua fora, LB-32, MVP+).
+> Ordem do Diego em 21/11: a parte de cima da home está simples demais (só o título "Leguelé Beer" e a lista de destaques) e deve seguir o design dele, `Imagens/figma/telas/02-inicio.png`. Spec própria, separada de [[destaques-home]], pelo limite de 6 cenários por spec. Substitui, para o herói, o "Não entra" de [[destaques-home]] de 30/10. O banner estático do catálogo (LB-32) fica entre categorias e destaques; rotação continua fora, ver [[banner-da-home]].
 
 ## História de usuário
 
@@ -85,7 +85,7 @@ Funcionalidade: Topo da home
 
 ## Fora de escopo
 
-- Banner rotativo (LB-32, MVP+), banner do Clube, coração de favoritar. A **busca** (LB-37) mora no catálogo, não na home: [[busca-no-catalogo]].
+- Banner do Clube, rotação automática e coração de favoritar. O banner estático do catálogo fica entre categorias e destaques: [[banner-da-home]]. A **busca** (LB-37) mora no catálogo, não na home: [[busca-no-catalogo]].
 - Seção de destaques e seus cards: [[destaques-home]].
 
 ## Seams de teste
