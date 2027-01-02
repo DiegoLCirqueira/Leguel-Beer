@@ -241,4 +241,70 @@ describe("cupom em Finalizar pedido", () => {
     expect(within(entrega()).getByText("R$ 113,00")).toBeVisible();
     expect(guardado()).toBeUndefined();
   });
+
+  describe("prévias agrupadas (o limite é de 10 por minuto)", () => {
+    const porQuantidade = () => {
+      let quantidade = 2;
+      const conta = contaFalsa();
+      const enviar = conta.enviar;
+      conta.enviar = vi.fn(async (r: GeladeiraRequest) => {
+        quantidade = r.itens[0]?.quantidade ?? 0;
+        return enviar(r);
+      });
+      const aplicarCupom = vi.fn(async () => ok(quantidade * 5000, quantidade * 500));
+      return { conta, aplicarCupom };
+    };
+    const botao = (name: string) => within(resumo()).getByRole("button", { name });
+    const passar = () => act(() => new Promise((r) => setTimeout(r, 900)));
+    const comCupom = async () => {
+      const cenario = porQuantidade();
+      abrir(cenario);
+      await within(entrega()).findByText("R$ 13,00");
+      await aplicar();
+      await within(resumo()).findByText("- R$ 10,00");
+      return cenario.aplicarCupom;
+    };
+
+    it("vários toques seguidos pedem uma só prévia, da quantidade final", async () => {
+      const aplicarCupom = await comCupom();
+
+      await userEvent.click(botao("Aumentar quantidade"));
+      await userEvent.click(botao("Aumentar quantidade"));
+      await userEvent.click(botao("Aumentar quantidade"));
+
+      expect(botaoFinalizar()).toBeDisabled();
+      expect(await within(resumo()).findByText("- R$ 25,00", {}, { timeout: 3000 })).toBeVisible();
+      expect(aplicarCupom).toHaveBeenCalledTimes(2);
+    });
+
+    it("não repete a prévia de uma quantidade já conferida", async () => {
+      const aplicarCupom = await comCupom();
+
+      // Vai e volta antes de a espera acabar.
+      await userEvent.click(botao("Aumentar quantidade"));
+      await userEvent.click(botao("Diminuir quantidade"));
+      await passar();
+      expect(aplicarCupom).toHaveBeenCalledTimes(1);
+
+      // Confere 3, volta a 2 e a 3: as duas já são conhecidas.
+      await userEvent.click(botao("Aumentar quantidade"));
+      await within(resumo()).findByText("- R$ 15,00", {}, { timeout: 3000 });
+      await userEvent.click(botao("Diminuir quantidade"));
+      expect(within(resumo()).getByText("- R$ 10,00")).toBeVisible();
+      await userEvent.click(botao("Aumentar quantidade"));
+      await passar();
+      expect(within(resumo()).getByText("- R$ 15,00")).toBeVisible();
+      expect(aplicarCupom).toHaveBeenCalledTimes(2);
+    });
+
+    it("Remover esquece o que foi conferido: aplicar de novo pergunta à API", async () => {
+      const aplicarCupom = await comCupom();
+
+      await userEvent.click(screen.getByRole("button", { name: "Remover cupom LEGUELE10" }));
+      await aplicar();
+
+      expect(await within(resumo()).findByText("- R$ 10,00")).toBeVisible();
+      expect(aplicarCupom).toHaveBeenCalledTimes(2);
+    });
+  });
 });
