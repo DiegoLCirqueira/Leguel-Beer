@@ -206,3 +206,5 @@ export type {
   TipoDeCupom,
   ValorDoCupom,
 } from "./cupom/cupom.js";
+export { createCouponSchema, type CreateCoupon } from "./admin/coupon.js";
+export { adminCouponSchema, type AdminCoupon } from "./admin/coupon.js";
