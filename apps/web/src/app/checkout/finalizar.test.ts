@@ -44,3 +44,18 @@ describe("finalizarPedidoAction", () => {
     expect(criar).not.toHaveBeenCalled();
   });
 });
+
+describe("finalizarPedidoAction com cupom", () => {
+  it("leva o código normalizado, nunca o valor do desconto", async () => {
+    lerToken.mockResolvedValue("token-1");
+    criar.mockResolvedValue({ tipo: "ok", pedidoId: "p1" });
+
+    await finalizarPedidoAction({
+      ...pedido,
+      cupom: " leguele10 ",
+      descontoCentavos: 999,
+    } as Parameters<typeof finalizarPedidoAction>[0]);
+
+    expect(criar).toHaveBeenLastCalledWith({ token: "token-1", ...pedido, cupom: "LEGUELE10" });
+  });
+});
