@@ -170,18 +170,21 @@ describe("cupom em Finalizar pedido", () => {
     [{ tipo: "recusado", mensagem: "Cupom expirado." }, "Cupom expirado."],
     [{ tipo: "erro" }, "Não foi possível aplicar o cupom. Tente de novo."],
     [{ tipo: "limite" }, "Muitas tentativas. Aguarde um minuto."],
-  ])("não vale (%o): alerta ligado ao campo, texto fica e dá para finalizar sem cupom", async (r, texto) => {
-    const { finalizar } = abrir({ aplicarCupom: vi.fn().mockResolvedValue(r) });
-    await within(entrega()).findByText("R$ 13,00");
+  ])(
+    "não vale (%o): alerta ligado ao campo, texto fica e dá para finalizar sem cupom",
+    async (r, texto) => {
+      const { finalizar } = abrir({ aplicarCupom: vi.fn().mockResolvedValue(r) });
+      await within(entrega()).findByText("R$ 13,00");
 
-    await aplicar("velho10");
+      await aplicar("velho10");
 
-    expect(screen.getByRole("alert")).toHaveTextContent(texto);
-    expect(campo()).toHaveAccessibleDescription(texto);
-    expect(campo()).toHaveValue("velho10");
-    await userEvent.click(botaoFinalizar());
-    expect(finalizar.mock.calls[0]?.[0]).not.toHaveProperty("cupom");
-  });
+      expect(screen.getByRole("alert")).toHaveTextContent(texto);
+      expect(campo()).toHaveAccessibleDescription(texto);
+      expect(campo()).toHaveValue("velho10");
+      await userEvent.click(botaoFinalizar());
+      expect(finalizar.mock.calls[0]?.[0]).not.toHaveProperty("cupom");
+    },
+  );
 
   it("sessão vencida ao aplicar leva a entrar", async () => {
     abrir({ aplicarCupom: vi.fn().mockResolvedValue({ tipo: "sem-sessao" }) });
@@ -206,9 +209,7 @@ describe("cupom em Finalizar pedido", () => {
     await within(entrega()).findByText("R$ 13,00");
     await aplicar();
 
-    await userEvent.click(
-      within(resumo()).getByRole("button", { name: "Aumentar quantidade" }),
-    );
+    await userEvent.click(within(resumo()).getByRole("button", { name: "Aumentar quantidade" }));
 
     expect(await within(resumo()).findByText("- R$ 15,00")).toBeVisible();
     expect(within(entrega()).getByText("R$ 148,00")).toBeVisible();

@@ -13,6 +13,7 @@ type Entrada = {
   enderecoId?: string;
   pagamento: { tipo: "pix" } | { tipo: "boleto" } | { tipo: "cartao"; parcelas: number };
   totalVistoCentavos: number;
+  cupom?: string;
 };
 
 /**

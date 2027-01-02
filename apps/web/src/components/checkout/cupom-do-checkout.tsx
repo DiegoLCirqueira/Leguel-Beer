@@ -1,0 +1,178 @@
+"use client";
+
+import type { PreviaDoCupom } from "@leguele/shared";
+import { Loader2, Ticket } from "lucide-react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
+import type { aplicarCupomAction, ResultadoDaPrevia } from "@/app/checkout/cupom";
+import { Button, Campo } from "@/components/ui";
+
+const FALHA = "Não foi possível aplicar o cupom. Tente de novo.";
+
+type Opcoes = {
+  /** O código aplicado, guardado na aba. */
+  guardado: string | undefined;
+  guardar: (codigo: string | undefined) => void;
+  aplicar: typeof aplicarCupomAction;
+  /** Só confere com a Geladeira da conta já decidida, e de novo quando ela recebe uma mudança. */
+  ativo: boolean;
+  sincronizacoes: number;
+  subtotalCentavos: number;
+  aoPerderASessao: () => void;
+};
+
+/** O cupom do checkout: a API calcula o desconto; o site só guarda o código. */
+export function useCupom(opcoes: Opcoes) {
+  const { guardado, guardar, ativo, sincronizacoes, subtotalCentavos } = opcoes;
+  const [texto, setTexto] = useState("");
+  const [pedido, setPedido] = useState<string>();
+  const [previa, setPrevia] = useState<PreviaDoCupom>();
+  const [erro, setErro] = useState<string>();
+  const codigo = pedido ?? guardado;
+
+  const receber = useEffectEvent((conferido: string, r: ResultadoDaPrevia) => {
+    if (r.tipo === "sem-sessao") return opcoes.aoPerderASessao();
+    setPedido(undefined);
+    if (r.tipo === "ok") {
+      setPrevia(r.previa);
+      setErro(undefined);
+      return guardar(conferido);
+    }
+    setPrevia(undefined);
+    setTexto((atual) => atual || conferido);
+    setErro(
+      r.tipo === "recusado"
+        ? r.mensagem
+        : r.tipo === "limite"
+          ? "Muitas tentativas. Aguarde um minuto."
+          : FALHA,
+    );
+    guardar(undefined);
+  });
+  const conferir = useEffectEvent((conferido: string) =>
+    opcoes.aplicar(conferido).catch((): ResultadoDaPrevia => ({ tipo: "erro" })),
+  );
+
+  useEffect(() => {
+    if (!codigo || !ativo) return;
+    let vigente = true;
+    void conferir(codigo).then((r) => {
+      if (vigente) receber(codigo, r);
+    });
+    return () => {
+      vigente = false;
+    };
+  }, [codigo, ativo, sincronizacoes]);
+
+  const valendo = previa?.cupom === codigo && previa?.subtotalCentavos === subtotalCentavos;
+  const esquecer = () => {
+    setPedido(undefined);
+    setPrevia(undefined);
+    guardar(undefined);
+  };
+
+  return {
+    texto,
+    erro,
+    aplicado: guardado,
+    aplicando: Boolean(codigo) && !valendo,
+    descontoCentavos: codigo && valendo ? previa.descontoCentavos : 0,
+    digitar(valor: string) {
+      setTexto(valor);
+      setErro(undefined);
+    },
+    pedir() {
+      const digitado = texto.trim().toUpperCase();
+      if (!digitado) return;
+      setErro(undefined);
+      setPedido(digitado);
+    },
+    remover() {
+      setTexto("");
+      setErro(undefined);
+      esquecer();
+    },
+    /** A API recusou na criação do pedido: o cupom sai do resumo e a mensagem vai para o campo. */
+    recusar(mensagem: string) {
+      setTexto(guardado ?? "");
+      setErro(mensagem);
+      esquecer();
+    },
+  };
+}
+
+export function CampoDoCupom({ cupom }: { cupom: ReturnType<typeof useCupom> }) {
+  const { aplicado, aplicando, erro } = cupom;
+  const remover = useRef<HTMLButtonElement>(null);
+  const antes = useRef<{ aplicado?: string | undefined; erro?: string | undefined }>({});
+  const pediu = useRef(false);
+
+  useEffect(() => {
+    // Foco só depois de um gesto: ao recarregar a página ele fica onde está.
+    if (pediu.current && aplicado && !antes.current.aplicado) remover.current?.focus();
+    const saiu = !aplicado && antes.current.aplicado;
+    if (saiu || (pediu.current && erro && !antes.current.erro)) {
+      document.getElementById("cupom")?.focus();
+    }
+    antes.current = { aplicado, erro };
+  }, [aplicado, erro]);
+
+  if (aplicado) {
+    return (
+      <div className="flex items-center justify-between gap-3">
+        <p role="status" className="flex min-w-0 items-center gap-2 text-sm">
+          <Ticket aria-hidden="true" className="size-5 shrink-0 text-primaria" />
+          <span className="min-w-0 break-all">
+            Cupom <strong>{aplicado}</strong> {aplicando ? "em conferência" : "aplicado"}
+          </span>
+        </p>
+        <button
+          ref={remover}
+          type="button"
+          aria-label={`Remover cupom ${aplicado}`}
+          onClick={cupom.remover}
+          className="inline-flex min-h-11 items-center font-semibold text-primaria underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
+        >
+          Remover
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <form
+      noValidate
+      className="flex items-start gap-2"
+      onSubmit={(evento) => {
+        evento.preventDefault();
+        pediu.current = true;
+        cupom.pedir();
+      }}
+    >
+      <div className="min-w-0 flex-1">
+        <Campo
+          id="cupom"
+          rotulo="Cupom de desconto"
+          icone={Ticket}
+          value={cupom.texto}
+          onChange={(evento) => cupom.digitar(evento.target.value)}
+          autoCapitalize="characters"
+          autoComplete="off"
+          spellCheck={false}
+          maxLength={64}
+          {...(erro ? { "aria-invalid": true, "aria-describedby": "cupom-recusa" } : {})}
+        />
+        {erro ? (
+          <p id="cupom-recusa" role="alert" className="px-2 pt-1 text-sm text-erro">
+            {erro}
+          </p>
+        ) : null}
+      </div>
+      <Button type="submit" variant="outline" disabled={!cupom.texto.trim() || aplicando}>
+        {aplicando ? (
+          <Loader2 aria-hidden="true" className="size-5 animate-spin motion-reduce:animate-none" />
+        ) : null}
+        Aplicar
+      </Button>
+    </form>
+  );
+}

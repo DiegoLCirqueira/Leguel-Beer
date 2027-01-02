@@ -82,6 +82,7 @@ const abrir = ({
         enderecos={enderecos}
         cotarFrete={cotarFrete}
         finalizar={finalizar as never}
+        aplicarCupom={vi.fn()}
       />
     </GeladeiraProvider>,
   );
@@ -162,7 +163,12 @@ describe("FinalizarPedido: Seu pedido", () => {
     localStorage.setItem(CHAVE_DA_GELADEIRA, JSON.stringify({ versao: 1, itens: [] }));
     render(
       <GeladeiraProvider>
-        <FinalizarPedido enderecos={[casa]} cotarFrete={vi.fn()} finalizar={vi.fn()} />
+        <FinalizarPedido
+          enderecos={[casa]}
+          cotarFrete={vi.fn()}
+          finalizar={vi.fn()}
+          aplicarCupom={vi.fn()}
+        />
       </GeladeiraProvider>,
     );
 
