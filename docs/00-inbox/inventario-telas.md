@@ -1,11 +1,14 @@
 ---
 tipo: inventario
-atualizado: 2026-12-26
+atualizado: 2027-01-01
 tags:
   - inbox
 ---
 
 # Inventário completo de telas (Spec, 16/12/2026)
+
+> [!important] Complemento em 01/01/2027
+> As tabelas abaixo registram a base histórica. Agora há categorias do Admin, busca e exportação de dados integradas. Ver [[paginas-do-projeto]] e [[inventario-git-2027-01-01]]. Preservar `docs/inventario-telas-mvp-mais` para reconciliar após o avatar. [[fila-priorizada-telas-2026-12-31]] lista as telas que ainda precisam de aceite. A ordem atual de pausa em [[handoff]] prevalece.
 
 > [!note] Conferido em 24/12
 > Desde 16/12 a `main` não ganhou tela nova nem mudou estado de tela. Entraram: testes (E2E de foco visível, rotas protegidas), o keep-alive do cron, dependências da API, ajuste de imagem nas boas-vindas, as 5 capturas do README e, em `fab8ca63` (#611), o **texto legal** em Termos (item 3) e Privacidade (item 1), com a data de nascimento e a versão de aceite 2026-12-15; o #612 (`48061b2d`) trouxe o roteiro de exclusão de conta por e-mail e o item de apagar dados ao encerrar. As telas /termos e /privacidade seguem **Feitas** (moldura); só o texto mudou. "Excluir minha conta" continua **sem tela**: o direito é atendido por e-mail ([[auditoria-lgpd]]).

@@ -1,11 +1,17 @@
 ---
 tipo: referencia
 criado: 2026-10-28
-atualizado: 2026-12-30
+atualizado: 2027-01-01
 tags: [maestri, processo]
 ---
 
-# Equipe do Maestri · 30/12
+# Equipe do Maestri · 01/01/2027
+
+Em 01/01 Diego pediu a troca para Claude e a pausa dos trabalhos. Ver [[handoff]] e [[orientacoes-do-diego-2027-01-01]]. Nenhuma ordem nova. A troca de ferramenta não foi executada por esta passagem.
+
+Na conferência do Maestri apareceram Orchestrator, Front, Back, DevOps, Reviewer e Spec. Testes e Postagens não apareciam conectados. Não abrir outra conversa como Orchestrator. Usar a dupla verificação do [[ADR-023-dupla-verificacao-sem-o-codex]]. A configuração de fim de ciclo do Codex incluiu Astra alto em Back e Reviewer, Sol médio em Front e DevOps e Luna médio em Spec. Conferir os papéis no momento da retomada. Nenhuma equivalência de modelos Claude foi definida.
+
+## Histórico de 30/12 · Codex
 
 Orchestrator coordena Front/UI, Back, Devops, Reviewer, Spec e Testes. Os sete cartões foram conferidos em GPT-6.3 Astra com esforço alto na sessão de 30/12. Ao reabrir, confira o papel e a configuração. Não clone a conversa de outro terminal.
 

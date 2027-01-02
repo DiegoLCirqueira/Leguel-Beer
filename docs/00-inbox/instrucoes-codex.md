@@ -1,9 +1,12 @@
 ---
 tags: [inbox, codex, onboarding]
-atualizado: 2026-12-30
+atualizado: 2027-01-01
 ---
 
-# Instruções Codex (leia isto primeiro)
+# Instruções do Codex · arquivo de operação
+
+> [!warning] Procedimento histórico do Codex
+> A troca para Claude foi solicitada em 01/01. Desenvolvimento pausado. Para retomar, seguir [[handoff]] e [[orientacoes-do-diego-2027-01-01]]. [[ADR-023-dupla-verificacao-sem-o-codex]] define a revisão sem depender de um terminal Codex. Não executar a sequência abaixo durante a pausa.
 
 Para qualquer agente Codex que assumir um terminal da banda do Leguelé Beer. Siga os passos em ordem. Não pergunte ao Diego o que está aqui; ele quer que isto baste.
 
@@ -36,6 +39,8 @@ Para qualquer agente Codex que assumir um terminal da banda do Leguelé Beer. Si
 5. Não ligue Docker nem rode `pnpm db:start`, `db:stop` ou `db:reset` sem ordem do Orchestrator. Banco de teste de integração: um por agente (`leguele_<agente>_test`).
 
 ## 4. Onde continuar
+
+Diego autorizou o Orchestrator a usar `/clear` nos agentes entre tarefas independentes para economizar cota. Antes, confira se o agente está ocioso, sem comando em execução, mensagem pendente ou revisão em andamento. Registre papel, worktree, SHA, alterações locais, testes, decisões e próximo passo em `~/leguele/continuidade-leguele.md`. Se faltar algum resultado ou houver risco de perder contexto útil, preserve a sessão. Ao retomar, confirme papel e modelo. Preserve o histórico salvo, os arquivos e as alterações locais.
 
 O [[handoff]] contém a fila e os SHAs. Em [[paginas-do-projeto]] estão as prioridades de design e os critérios de aceite. A configuração atual da equipe está em [[maestri-banda]]. Se o terminal iniciar em `/`, confirme o papel no canvas e entre no worktree da tarefa antes de rodar comandos.
 

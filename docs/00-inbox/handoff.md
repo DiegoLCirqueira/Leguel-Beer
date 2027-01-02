@@ -1,59 +1,61 @@
 ---
-tags: [handoff]
+tags: [handoff, retomada]
 atualizado: 2027-01-01
 ---
 
-# Retomada do Leguelé Beer · 01/01/2027
+# Leguelé Beer · comece aqui, Claude
 
-## Telas em andamento
+> [!warning] Desenvolvimento pausado a pedido de Diego em 01/01/2027
+> Diego está trocando o Codex pelo Claude. Esta passagem encerra o turno. Aguarde ordem de retomada antes de acionar equipe, automações, desenvolvimento, push, PR, merge ou produção. A pausa prevalece sobre a retomada de 30/12, sobre tarefas contínuas e sobre cartões antigos.
 
-- **LB-26 · Login social** — Conferência local em 01/01. `feat/web-login-social` limpa em `b7d0b91d`, com correções de foco, aceite obrigatório, retorno pelo navegador e divisor. Revisão do Reviewer solicitada e pendente de confirmação para esse SHA. Testes e CI desse SHA ainda sem confirmação neste registro. Conferir parecer e validação visual antes de fechar a UI. Spec em `docs/lb26-login-social` (`fb652d46`), `docs/02-features/login-social.md`. Manter provedores ocultos sem configuração e observar ADR-006 para merge.
-- **LB-79 · Banners do admin** — Proposta conferida no chat Projeto Leguelé Beer, 852×1846, proporção de 390×844. Um cartão Catálogo com artes 1080×1350 e 1672×941, “Configurar banner” e “Voltar ao Resumo”. Na próxima revisão, corrigir `/aatalogo` para `/catalogo` e substituir a miniatura ilustrativa pela arte real. Aguardando avaliação do Diego. Implementação adiada conforme `docs/lb79-banners-admin-adiado` (`f4c0295b`), sem decisão sobre retomada, upload ou Storage.
+## Onde está a cópia certa
 
-A preparação visual mantém a ordem de integração anterior. Sem nova confirmação remota de PR, CI ou publicação nesta atualização.
+No Mac, entre em `~/leguele/leguele-docs-30-12`, branch `docs/retomada-30-12`. Abra a pasta `docs` desse worktree no Obsidian. O vault antigo em `~/leguele/lb-data-priv/Código/docs` está na main local `08237150`, 227 commits atrás. Não atualizar esse checkout por cima das notas pessoais. As pastas de trabalho são irmãs em `~/leguele/`. Um clone novo perde os arquivos sem commit.
 
-## Histórico de 30/12
+1. Leia `AGENTS.md`, `CLAUDE.md` e [[orientacoes-do-diego-2027-01-01]] para regras de trabalho, qualidade, design e limites de autonomia. Consulte [[licoes-aprendidas]] e [[maestri-banda]] conforme o papel.
+2. Abra [[inventario-git-2027-01-01]] e seu anexo [[historico-prs-2027-01-01]] para localizar cada pasta, diferença local, branch remota, PR recente e issue aberta. [[fila-priorizada-telas-2026-12-31]] detalha testes, pendências técnicas e dependências por entrega.
+3. Use [[mapa-do-projeto]], [[revisao-adrs-2027-01-01]], [[decisoes-pendentes-do-diego]], [[paginas-do-projeto]] e [[plano-de-encerramento]] para produto, arquitetura e escopo. Histórico em [[2026-12-30]], [[2026-12-31]] e [[2027-01-01]]. Fora do Git há contexto adicional em `~/leguele/continuidade-leguele.md`.
 
-Diego retomou o desenvolvimento em 30/12. Nenhuma rotina foi reativada. Comece por [[instrucoes-codex]], [[2026-12-30]] e [[licoes-aprendidas]].
+## O que está em cada lugar
 
-## Primeira entrega
+- **Integrado no GitHub** em 01/01 às 23h35–23h41 de Maceió, [main](https://github.com/DiegoLCirqueira/Leguel-Beer/commit/55a11624c99e11ea06a4d7f42b99a60632870f13) `55a11624`, PR #711 de 29/12, CI de main verde. Nenhum PR aberto. Entraram, entre outros, categorias, busca, exportação de dados, limites, testes e documentação preparatória. Deploy e estado do banco não foram verificados. Especificação integrada não prova implementação.
+- **Enviado em branches**. A fila abaixo está no GitHub nos SHAs indicados, exceto a correção de Segurança. Também estão lá a base de Cupons `0777e907` e a interface de login social `b7d0b91d`. Nenhum desses pushes equivale a merge ou CI do PR.
+- **Somente no Mac**. Segurança `b004ccbb` → `ec06d4c5`, alternativa da home `b4f64f02` mais cinco arquivos, dez arquivos da API e cinco da web de Cupons, duas notas LB-43 e os demais itens do inventário. A própria branch desta passagem inclui `3e358aff`, `120b80a7` e o registro de encerramento. Consulte `git log --oneline origin/main..HEAD` aqui. Ainda precisa de revisão e envio separado. Não publicar tudo em lote.
 
-Conferir o GitHub antes de abrir PR. A referência local de `origin/main` é `55a11624` e inclui a preparação de 29/12. A lista de PRs de 29/12 perdeu validade. O primeiro trabalho é validar o banner do catálogo com o Front, o Reviewer e o Back. Devops confere a base e o CI.
+## Ordem de integração quando Diego retomar
 
-## Fila de revisão
+| Vez | Branch | Ponta local | Condição específica |
+| --- | --- | --- | --- |
+| 1 | `feat/web-banner-do-catalogo` | `5fd8b9f4` | Duas aprovações em 30/12. Falta recorte real no celular e conferir base, gates e CI. |
+| 2 | `feat/web-avatar-da-conta` | `960b25f1` | Substitui `8d87c035`. Validar autenticado e renovar as duas revisões. Depois reconciliar `docs/inventario-telas-mvp-mais`. |
+| 3 | `test/api-limite-das-categorias-do-admin` | `6a73257a` | Banco isolado e teste de cota por conta. |
+| 4 | `feat/api-ingredientes-e-harmonizacao` | `37f62888` | LB-43. Exige migration específica antes do merge. |
+| 5 | `feat/web-abas-da-ficha` | `4eb2e129` | LB-43. Realinhar após squash da API. |
+| 6 | `feat/api-numeros-do-admin` | `7fac2db3` | LB-78. Conferir contagens e autorização. |
+| 7 | `feat/web-admin-numeros` | `76f79e98` | LB-78. Realinhar após squash da API. |
+| 8 | `fix/web-privacidade-baixar-dados` | `2efff17c` | Conferir versão do texto e exportação existente. |
+| 9 | `feat/web-aviso-de-cookies` | `f84982db` | Aviso informativo. |
+| 10 | `feat/web-chamada-do-clube` | `c88d53a5` | Conferir altura disponível e conflito com Abas. |
+| 11 | `feat/web-seguranca-e-suporte` | `ec06d4c5` | Remoto em `21e1d245`. Revalidar POST sem JS e revisões. |
 
-Aprovações do Reviewer registradas em 29/12. Revalidar o SHA e a revisão cruzada antes de decidir o merge. Entregar um PR por vez. Nas duas duplas API e web, atualizar a base da web após o squash e obter novas aprovações quando o SHA mudar.
+**Outras frentes**. Prosseguir depois com Cupons (API antes da integração web), login social, exclusão de conta com flag desligada e tratamento da senha de contas sociais. A preparação visual paralela não muda a ordem. LB-79 segue adiado. O banner da home é uma alternativa local. Não substituir o do catálogo sem decisão. Detalhes e critérios em [[fila-priorizada-telas-2026-12-31]].
 
-| Ordem | Branch | SHA local em 30/12 |
-| --- | --- | --- |
-| 1 | `feat/web-banner-do-catalogo` | `5fd8b9f4` |
-| 2 | `feat/web-avatar-da-conta` | `8d87c035` |
-| 3 | `test/api-limite-das-categorias-do-admin` | `6a73257a` |
-| 4 | `feat/api-ingredientes-e-harmonizacao` | `37f62888` |
-| 5 | `feat/web-abas-da-ficha` | `4eb2e129` |
-| 6 | `feat/api-numeros-do-admin` | `7fac2db3` |
-| 7 | `feat/web-admin-numeros` | `76f79e98` |
-| 8 | `fix/web-privacidade-baixar-dados` | `2efff17c` |
-| 9 | `feat/web-aviso-de-cookies` | `f84982db` |
-| 10 | `feat/web-chamada-do-clube` | `c88d53a5` |
-| 11 | `feat/web-seguranca-e-suporte` | `21e1d245` |
+## Primeiros passos seguros
 
-O inventário `docs/inventario-telas-mvp-mais` vem após o PR do avatar. O README da API já entrou na preparação.
+```sh
+cd ~/leguele/leguele-docs-30-12
+git status -sb
+git log --oneline origin/main..HEAD
+git worktree list
+git ls-remote --heads origin
+gh pr list --state open
+git -C ../leguele-front-banner status -sb
+git -C ../leguele-front-banner rev-parse HEAD
+```
 
-## Trabalho paralelo
+O GitHub CLI pode precisar de sessão local autenticada. Não copiar tokens para notas ou mensagens. Conferir também arquivos novos, processos, portas, branch de destino e o SHA completo antes de qualquer alteração. Não usar reset, clean, troca de branch, stash ou rebase sobre trabalho alheio. Não religar Docker, containers ou monitor de recuperação automaticamente. Preservar os quatro stashes, `docs/.obsidian` e capturas pessoais.
 
-- Cupons, LB-53/80. A referência inicial de `feat/api-cupons` é `0777e907`, com cálculo, migration e teste de esquema. Continuar segundo [[cupons]]. Nenhuma aplicação da migration no banco real.
-- As branches de documentação `docs/lb23-excluir-conta` (f1d18470), `docs/lb26-login-social` (fb652d46), `docs/lb39-clube-chamada` (3854227f) e `docs/privacidade-baixar-dados` (cfdd5a39) são cópias de segurança. Conferir reaprovações e possível sobreposição com a main.
-- Front revisa as telas novas e as existentes com problemas concretos. Consulte [[paginas-do-projeto]] e [[decisoes-pendentes-do-diego]].
+**Primeiro resultado esperado depois da liberação**. Abrir `/catalogo` no preview correto, conferir o recorte com o Front e registrar evidência. Se a ponta mudar, repetir ambas as revisões. Um PR por vez, gates no resultado da integração, CI verde, Orchestrator decide e DevOps executa o squash. Conferir depois o deploy. Se houver bloqueio, anotar e avançar apenas em trabalho independente autorizado.
 
-## Dependências
-
-- Produção: LB-43 exige aplicar a migration `20261227120000_beers_ingredients_pairing` ANTES do merge (roteiro em `docs/00-inbox/roteiro-migration-lb43.md`; o Devops aplica; o OK do Diego vale só para essa migration). A migration de cupons NÃO é aditiva e precisa de novo OK dele.
-- Fila de trabalho depois dos merges: cupons (API, depois web), login social, excluir conta (atrás de flag desligada), esconder "Senha atual" para quem entrou só com Google, e correção de `apagarGeladeiraLocal()` (na fatia do excluir conta, `apagarGeladeiraLocal()` também deve remover `lb:geladeira-da-conta`; hoje só `sairDaConta()` faz isso. Não há bug no comportamento atual: a função já apaga `lb:geladeira` e `lb:geladeira-pendente`. A spec está em `docs/lb23-excluir-conta`, linha 110, que exige apagar as três chaves).
-
-## Operação
-
-- O Orchestrator decide e Devops executa conforme [[ADR-006-merge-por-agentes]] e [[ADR-023-dupla-verificacao-sem-o-codex]]. O agente Testes audita a entrega final.
-- Usar banco de teste isolado por agente. Conferir servidores e processos ao vivo. Não reutilizar PIDs de anotações antigas. Ver [[runbook-de-incidentes]] e [[monitor-externo-health]].
-- No Mac, o socket pode recusar acesso quando a sessão começa na raiz. O compositor do Maestri e respostas curtas em arquivos locais fora do Git funcionaram com os seis agentes. Registrar impedimentos e conferir o cartão correto antes de enviar.
-- Manter o stash pessoal e `docs/.obsidian` intactos. Os detalhes históricos anteriores à retomada estão no Git, versão `55a11624`, e em [[2026-12-24]].
+> [!danger] Produção
+> [[ADR-021-merge-vira-deploy-na-vercel]] torna o merge uma ação de publicação. O OK anterior de Diego cobre exclusivamente `20261227120000_beers_ingredients_pairing` com backup e [[roteiro-migration-lb43]]. Sem evidência de aplicação nesta passagem. A migration de Cupons precisa de outro OK. Não usar produção para testes. Ver [[runbook-de-incidentes]] e [[monitor-externo-health]].

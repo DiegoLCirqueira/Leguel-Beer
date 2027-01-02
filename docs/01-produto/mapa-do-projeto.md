@@ -1,12 +1,20 @@
 ---
 tipo: produto
-atualizado: 2026-12-24
+atualizado: 2027-01-01
 tags:
   - produto
   - mapa
 ---
 
 # Mapa do projeto
+
+## Passagem ao Claude · 01/01/2027
+
+- [[handoff]] contém a pausa, a primeira verificação e a sequência de integração.
+- [[orientacoes-do-diego-2027-01-01]] reúne regras, limites de autonomia, fluxo visual e ambiente.
+- [[inventario-git-2027-01-01]] separa main, branches publicadas, trabalho local e issues. Os 601 PRs estão em [[historico-prs-2027-01-01]]. Evidências por tarefa em [[fila-priorizada-telas-2026-12-31]].
+- [[revisao-adrs-2027-01-01]] explica as 25 decisões e como se relacionam. Pendências em [[aceite-adrs-019-e-025]] e [[decisoes-pendentes-do-diego]].
+- Últimas notas de trabalho em [[2026-12-30]], [[2026-12-31]] e [[2027-01-01]].
 
 Nota de entrada do vault da Leguelé Beer: por onde começar e onde está cada coisa.
 
@@ -114,7 +122,7 @@ Nota de entrada do vault da Leguelé Beer: por onde começar e onde está cada c
 - [[backlog-snapshot]]: retrato do backlog do Notion antes da migração para o GitHub Issues.
 - [[sequencia-telas]]: ordem de implementação das telas (1 a 9) e divergências do design que seguem a spec.
 - [[maestri-banda]]: a banda de agentes do Maestri e o modelo de cada um.
-- [[instrucoes-codex]] e [[handoff]] para assumir um terminal e consultar a fila.
+- [[handoff]] para assumir um terminal. [[instrucoes-codex]] guarda o procedimento da ferramenta anterior.
 - [[decisoes-pendentes-do-diego]] e [[paginas-do-projeto]] para decisões e revisão visual.
 - [[plano-fim-mvp]]: plano de execução do fim do MVP (telas e APIs que faltam, ordem, donos e paralelismo).
 - [[2026-11-29]]: daily de 29 e 30/11 (design exato do Diego em 17 telas e o layout global, checklist e pendências).

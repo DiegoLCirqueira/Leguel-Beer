@@ -1,12 +1,15 @@
 ---
 tipo: plano
-atualizado: 2026-12-24
+atualizado: 2027-01-01
 prazo: 2026-12-23
 tags:
   - inbox
 ---
 
-# Plano de encerramento (prazo: 23/12/2026)
+# Plano de encerramento · cronograma original de dezembro
+
+> [!warning] Replanejamento em 01/01/2027
+> O prazo de 23/12 passou. Nenhuma nova data foi combinada. A sequência vigente está em [[handoff]]. Concluir as telas liberadas, conferir com Diego, corrigir, revisar materiais, pendências técnicas e operação, então verificar a entrega. Cruzar esta lista com [[inventario-git-2027-01-01]] antes de repetir uma tarefa. Os registros de deploy e banco abaixo são históricos.
 
 Do que falta para o projeto estar **finalizado** como peça de portfólio. Proposta do Spec, vetável pelo Orchestrator e pelo Diego. Estado de partida em 16/12: código das telas completo ([[inventario-telas]]), produção no ar na Vercel e no Supabase com 31 migrations ([[vercel-projetos-e-cron]]), README já reescrito (#561), API e site de novo fazendo deploy (`f7201fe`, `55abc75`), `/health` com a versão no ar, cabeçalhos de segurança e CSP no site (#562 a #570) e roteiro de restauração ensaiado ([[restauracao-do-supabase-passo-a-passo]]), restando o que está abaixo. Os termos e a regra de merge seguem o `CLAUDE.md`; os prazos intermediários são sugestão.
 

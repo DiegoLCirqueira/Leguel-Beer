@@ -1,18 +1,36 @@
 ---
 tags: [inbox, decisoes]
-atualizado: 2026-12-30
+atualizado: 2027-01-01
 ---
 
-# Decisões do Diego · 30/12
+# Decisões do Diego · 01/01/2027
 
-## Em aberto para esta etapa
+> [!warning] Pausa e passagem para Claude em 01/01/2027
+> A retomada anterior está suspensa. A consulta ao GitHub funcionou nesta passagem. Acesso a localhost, sessão autenticada e banco de teste precisam de verificação no ambiente da próxima tarefa. Consultar [[handoff]] antes de agir.
+
+## Decisões e dependências atuais
+
+| Assunto | O que já vale | O que ainda depende de confirmação |
+| --- | --- | --- |
+| ADRs | [[revisao-adrs-2027-01-01]] preserva as decisões aceitas. | Aceitar ou vetar separadamente 019 e 025 em [[aceite-adrs-019-e-025]]. |
+| LB-43 | Autorização específica para a migration aditiva segundo [[roteiro-migration-lb43]]. | Confirmar execução antes de merge, origem dos rótulos de Cupuaçu, Cajupá e Avermelhou, ingredientes e harmonizações em [[textos-ingredientes-harmonizacao]]. |
+| LB-53/80 | Regra simples e gratuita em [[cupons]]. | Autorização separada para a alteração da restrição dos pedidos em produção. |
+| LB-26 e LB-23 | Ocultar provedores não configurados e manter exclusão por e-mail. | Contas externas e configuração segura, permissões de exclusão, alcance dos dados e decisão de ativar a flag. |
+| Conteúdo e arte | Recomendações 49, 53, 54, 59 e 60 registradas abaixo. LB-79 segue adiado. | Avaliação da proposta de banners e conferência final das telas. Não deduzir autorização de marca, textos legais, upload ou Storage. |
+| Encerramento | [[plano-de-encerramento]] é a lista de verificação anterior. | Reconciliar o que foi feito, origem do frete, cadastro real, monitor, backups e eventual nova data. |
+
+## Contexto de 30 e 31/12
+
+### Situação registrada na época
+
+- **Ambiente local · 31/12.** O sandbox bloqueou localhost 3000 e 54322 e a consulta ao GitHub. A automação horária não encontrou o repositório. Para retomar prévias e integração, usar sessão local com acesso autorizado ao projeto e à rede local. Sem alteração de permissões ou produção.
 
 - **58 · Cupons.** A mudança da restrição de valores dos pedidos exige aprovação específica para produção. A autorização do LB-43 se limita à migration aditiva de ingredientes e harmonização, com roteiro e backup.
 - **55 e 57 · Acessos.** Login social depende das contas externas. Exclusão de conta continua atrás de flag desligada até validar permissões e acesso no Supabase. Não colocar credenciais em notas.
 - **56 · Conteúdo.** Confirmar rótulos, ingredientes e harmonizações pendentes do LB-43. Textos legais e mudanças de marca continuam com Diego.
 - **Operação.** Conferir cadastro real, monitor externo, plano de encerramento e nova data do projeto quando aplicável.
 
-## Respostas incorporadas
+### Respostas incorporadas naquele ciclo
 
 Diego retomou o desenvolvimento e autorizou novas propostas visuais, inclusive para telas existentes com problemas identificados pelo Front. A troca para Codex ocorreu. Os antigos itens 51 e 52 sobre modelo e credencial foram superados. Validar o acesso de cada sessão separadamente.
 

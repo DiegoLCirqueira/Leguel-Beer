@@ -1,9 +1,12 @@
 ---
 tags: [inbox, andamento]
-atualizado: 2026-12-30
+atualizado: 2027-01-01
 ---
 
-# Páginas do projeto · 30/12
+# Páginas do projeto · 01/01/2027
+
+> [!info] Pausa de 01/01
+> [[fila-priorizada-telas-2026-12-31]] contém os resultados e lacunas de cada tela. O banner do catálogo vem primeiro. A alternativa na home é local. Conta ainda exige sessão autenticada. Cupons está simulado na web. Login social tem componentes sem provedor ativo. LB-79 tem proposta visual e implementação adiada. Nenhum PR aberto no corte.
 
 ## Base já implementada
 
