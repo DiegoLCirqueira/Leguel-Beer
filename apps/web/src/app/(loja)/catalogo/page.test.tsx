@@ -44,6 +44,22 @@ describe("/catalogo", () => {
     expect(screen.getByRole("button", { name: "IPA" })).toBeInTheDocument();
   });
 
+  it("o banner do catálogo fica entre o cabeçalho e a busca, antes dos filtros e da lista", async () => {
+    buscar.mockResolvedValue({ ok: true, dados });
+
+    const { container } = await abrir({});
+
+    const titulo = screen.getByRole("heading", { level: 1, name: "Nosso Catálogo" });
+    const banner = container.querySelector('img[src*="banner-catalogo"]');
+    const busca = screen.getByRole("search");
+    const chips = screen.getByRole("button", { name: "IPA" });
+    const depois = Node.DOCUMENT_POSITION_FOLLOWING;
+    expect(banner).not.toBeNull();
+    expect(titulo.compareDocumentPosition(banner!) & depois).toBeTruthy();
+    expect(banner!.compareDocumentPosition(busca) & depois).toBeTruthy();
+    expect(banner!.compareDocumentPosition(chips) & depois).toBeTruthy();
+  });
+
   it("categoria que não existe é ignorada: uma só busca, Todas marcada e sem Limpar filtros", async () => {
     buscar.mockResolvedValue({ ok: true, dados });
 
