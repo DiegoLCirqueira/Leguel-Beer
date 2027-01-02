@@ -307,4 +307,43 @@ describe("cupom em Finalizar pedido", () => {
       expect(aplicarCupom).toHaveBeenCalledTimes(2);
     });
   });
+
+  describe("prévia que não fecha com a tela", () => {
+    const FALHA = "Não foi possível aplicar o cupom. Tente de novo.";
+    const semCupom = () => {
+      expect(guardado()).toBeUndefined();
+      expect(screen.queryByText(/Desconto \(/)).toBeNull();
+      expect(botaoFinalizar()).toBeEnabled();
+    };
+
+    it("subtotal diferente (preço mudou ou outra aba): avisa, busca a Geladeira de novo e libera Finalizar", async () => {
+      const conta = contaFalsa();
+      abrir({ conta, aplicarCupom: vi.fn().mockResolvedValue(ok(12000, 1200)) });
+      await within(entrega()).findByText("R$ 13,00");
+      const buscas = vi.mocked(conta.buscar).mock.calls.length;
+
+      await aplicar();
+
+      expect(await screen.findByRole("alert")).toHaveTextContent(FALHA);
+      semCupom();
+      expect(conta.buscar).toHaveBeenCalledTimes(buscas + 1);
+    });
+
+    it("sem resposta que sirva em 8 s, o cupom sai com aviso em vez de travar o Finalizar", async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      try {
+        abrir({ aplicarCupom: vi.fn(() => new Promise(() => {})) });
+        await within(entrega()).findByText("R$ 13,00");
+        await aplicar();
+        expect(botaoFinalizar()).toBeDisabled();
+
+        await act(() => vi.advanceTimersByTimeAsync(8000));
+
+        expect(screen.getByRole("alert")).toHaveTextContent(FALHA);
+        semCupom();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+  });
 });
