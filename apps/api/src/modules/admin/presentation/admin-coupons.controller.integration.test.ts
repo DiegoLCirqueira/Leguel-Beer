@@ -121,4 +121,8 @@ describe("/admin/cupons (HTTP, banco real)", () => {
 
     expect((await prisma.coupon.findUnique({ where: { id: body.id } }))?.active).toBe(true);
   });
+
+  it("id que não é UUID na ativação responde 400, não erro interno", async () => {
+    await setActive("nao-e-uuid", { ativo: false }).expect(400);
+  });
 });
