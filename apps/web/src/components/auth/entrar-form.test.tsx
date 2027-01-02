@@ -32,7 +32,9 @@ async function preencher(email = "ana@exemplo.com", senha = "qualquer") {
 
 describe("EntrarForm", () => {
   it("sem JavaScript o envio nativo usa POST para manter a senha fora da URL", () => {
-    const html = renderToStaticMarkup(<EntrarForm entrar={vi.fn()} reenviar={vi.fn()} />);
+    const html = renderToStaticMarkup(
+      <EntrarForm entrar={vi.fn()} reenviar={vi.fn()} manterConectadoInicial />,
+    );
     const documento = new DOMParser().parseFromString(html, "text/html");
     const botao = documento.querySelector<HTMLButtonElement>('button[type="submit"]');
 
