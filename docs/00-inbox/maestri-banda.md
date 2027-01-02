@@ -11,6 +11,21 @@ Em 01/01 Diego pediu a troca para Claude e a pausa dos trabalhos. Ver [[handoff]
 
 Na conferência do Maestri apareceram Orchestrator, Front, Back, DevOps, Reviewer e Spec. Testes e Postagens não apareciam conectados. Não abrir outra conversa como Orchestrator. Usar a dupla verificação do [[ADR-023-dupla-verificacao-sem-o-codex]]. A configuração de fim de ciclo do Codex incluiu Astra alto em Back e Reviewer, Sol médio em Front e DevOps e Luna médio em Spec. Conferir os papéis no momento da retomada. Nenhuma equivalência de modelos Claude foi definida.
 
+## Equipe desde 02/01/2027
+
+A pedido de Diego, commits, push, PR e merge têm um responsável: o **DevOps**, que já executava o merge pelo [[ADR-006-merge-por-agentes]]. O terminal de Testes (Codex) foi removido. Quem implementa continua fazendo os commits red e green. Os textos vigentes dos papéis são os do Maestri; os blocos arquivados abaixo são históricos.
+
+| Agente | Modelo | Esforço |
+| --- | --- | --- |
+| Orchestrator | Opus 5.6 | médio |
+| Reviewer | Opus 5.6 | alto |
+| Back | Sonnet 5.6 | alto |
+| Front | Sonnet 5.6 | médio |
+| DevOps | Sonnet 5.6 | médio |
+| Spec | Sonnet 5.6 | médio |
+
+Fixados no `.claude/settings.local.json` de cada pasta de papel. Sem Fable, que consome créditos pagos. Manter 2 ou 3 agentes ativos por vez.
+
 ## Histórico de 30/12 · Codex
 
 Orchestrator coordena Front/UI, Back, Devops, Reviewer, Spec e Testes. Os sete cartões foram conferidos em GPT-6.3 Astra com esforço alto na sessão de 30/12. Ao reabrir, confira o papel e a configuração. Não clone a conversa de outro terminal.

@@ -1,12 +1,12 @@
 ---
 tags: [handoff, retomada]
-atualizado: 2027-01-01
+atualizado: 2027-01-02
 ---
 
 # Leguelé Beer · comece aqui, Claude
 
-> [!warning] Desenvolvimento pausado a pedido de Diego em 01/01/2027
-> Diego está trocando o Codex pelo Claude. Esta passagem encerra o turno. Aguarde ordem de retomada antes de acionar equipe, automações, desenvolvimento, push, PR, merge ou produção. A pausa prevalece sobre a retomada de 30/12, sobre tarefas contínuas e sobre cartões antigos.
+> [!success] Desenvolvimento retomado em 02/01/2027
+> Diego liberou commits, envio e desenvolvimento, e delegou as aprovações do projeto ao Orchestrator. A pausa de 01/01 acabou. Estado vivo no cartão "Status da banda" e em [[decisoes-pendentes-do-diego]].
 
 ## Onde está a cópia certa
 

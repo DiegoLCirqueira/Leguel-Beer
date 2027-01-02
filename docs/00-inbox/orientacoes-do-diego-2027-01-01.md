@@ -51,3 +51,8 @@ Em `~/leguele/`, consultar `briefing-admin-cupons.md` para arte e estados, `rote
 Diego reforçou que commit local sozinho não protege o trabalho. Durante uma ordem ativa, concluir os gates e revisões, enviar a branch de tarefa e comparar `git rev-parse HEAD` com `git ls-remote --heads origin refs/heads/<branch>`. Registrar separadamente commit, push, PR, CI, merge e deploy. Sem push forçado, sem atribuição de IA em commits ou PRs, sem copiar credencial do Chaveiro. Esta passagem fica local durante a pausa.
 
 Ver [[ADR-006-merge-por-agentes]], [[ADR-023-dupla-verificacao-sem-o-codex]] e [[ADR-021-merge-vira-deploy-na-vercel]]. Uma aprovação antiga não cobre nova ponta. Após autorização e merge, conferir ambos os deploys, versão da API em `/health` e smoke conforme [[checklist-producao]]. Se algo falhar, consultar [[runbook-de-incidentes]]. Jamais confundir permissão de uma migration com autorização de outra.
+
+## 02/01/2027
+
+- O Orchestrator tem permissão total para decidir o que aprovar no projeto; chamar Diego só quando for muito necessário. Segredos, contas externas, custos e apagar dados continuam fora.
+- Manter todas as notas atualizadas e organizadas.
