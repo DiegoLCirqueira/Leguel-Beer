@@ -117,6 +117,14 @@ describe("cupom em Finalizar pedido", () => {
     expect(violations).toEqual([]);
   });
 
+  it("o botão Aplicar ocupa só o seu texto: o campo fica com a largura que sobra", () => {
+    abrir();
+
+    const botao = screen.getByRole("button", { name: "Aplicar" });
+    expect(botao).toHaveClass("w-auto", "shrink-0");
+    expect(botao).not.toHaveClass("w-full");
+  });
+
   it("aplicado: linha com o desconto da API, total menor, Remover com foco e código enviado ao finalizar", async () => {
     const { aplicarCupom, finalizar } = abrir();
     expect(await within(entrega()).findByText("R$ 13,00")).toBeVisible();
